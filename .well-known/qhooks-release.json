@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "b7b65831-9f6c-4f28-82c2-df882e9c29dd",
+  "releaseId": "01111532-9ef2-4133-98a8-ba316f694878",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -53,8 +53,8 @@
       "bytes": 1530
     },
     "_headers": {
-      "sha256": "d0e6d9a7dd7781328fab1107ca9bdbdb0b653610fd05ecc2cec730376bea71e3",
-      "bytes": 21570
+      "sha256": "399d04f564801e6936b2fc9c2054262867ef84e9e99a4f8cad2bb7edbd917f31",
+      "bytes": 21976
     },
     "_redirects": {
       "sha256": "b0064a6e748cb4421e4ff024a6219ff6600077feec61978bcd07fb0bd7a87010",
@@ -89421,7 +89421,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "8498b0b07e7b8d317b5c76844f8154f5f1b9a08153b72a2411064ee97a6a768c",
+      "sha256": "87d3e93835b1c44afbd00883d2282026c21f8ad9254d360ed48a7831bffb0a40",
       "bytes": 2607
     },
     "hook-marketplace.html": {
@@ -90916,6 +90916,10 @@
       "sha256": "35f08c60e698796d907ff94b5e3ce69f8d3ab15b38428a8f0d4c1ff76d9d166c",
       "bytes": 607236
     },
+    "new/app.b824ab80a1.js": {
+      "sha256": "8aff833316a5e8e65c5b65462edccd47ba19929de73e3f44a45c97346e6c71fe",
+      "bytes": 683717
+    },
     "new/app.b9eaaa324f.js": {
       "sha256": "4edfe047ef20eccc8d7cbac8705d84d32068715313cb37d2df5a3aa39c526d1a",
       "bytes": 600207
@@ -91041,7 +91045,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "aa3ebbe86fb59331eccfd70301b0f2de42626e0169060204394ed7bea4d1af3a",
+      "sha256": "e4eaede5b560b914eb9a7fe53123bb4ac37901c2fd9447bb533efe9c9bf02175",
       "bytes": 1302
     },
     "new/js/orbio-chip.js": {
@@ -91083,6 +91087,10 @@
     "new/js/simple-collect.mjs": {
       "sha256": "5e813ce31451e337d5fa2e080057366aec3dfbb8543da27cad93c88e2e5deeb7",
       "bytes": 3292
+    },
+    "new/js/texel-art.js": {
+      "sha256": "eaa581821c6b7bfa58e1c02985cd702a19702b6059dcb8bf1ab6d3635715e7a9",
+      "bytes": 14983
     },
     "new/js/token-chart.js": {
       "sha256": "47ec5697ae9bc63498bcebea549d5232ed5f26f50f4e277a37484564b6bc50ca",
@@ -96676,6 +96684,10 @@
       "sha256": "73637ace4aab514e795f10d7b5229882ca1d3e5379f16a7a7c9f345b2b58dbb0",
       "bytes": 1337
     },
+    "qcaster-art-intent.mjs": {
+      "sha256": "e99e7daae6d1ba68388046aa42e2491f6067e0a7f9f0fa8102444b23e6d29947",
+      "bytes": 3135
+    },
     "qcaster-core.mjs": {
       "sha256": "a175ae17dec420d583cfda775b2dd1f28f7a6adf3b9e660b53e5ee80839a2ab6",
       "bytes": 17403
@@ -97753,8 +97765,8 @@
       "bytes": 4515
     },
     "qx-a/pages/qcaster.css": {
-      "sha256": "de43a4a787a79caca88c4ef2eee856f8a72a8637d3e8e1b81d7348bae416a825",
-      "bytes": 10034
+      "sha256": "cd0531c2f873107cf18cda2dd0d7995bf6c589bf2526690fa694857b5b132e6c",
+      "bytes": 12384
     },
     "qx-a/pages/qproof.css": {
       "sha256": "0c843f4eebad5fa4777281de03be311fc884071e0542eba012b7d9dfc511ed7e",
@@ -100064,9 +100076,13 @@
       "sha256": "4f5dc5d1fafc2416689fca9b224c2ec9bb8f645093c748ed3eced895fd0e6915",
       "bytes": 830
     },
+    "qx-qcaster-texel.mjs": {
+      "sha256": "3f43d547eef3d2b67f19669c6edda37b1ddf732310bd21c782b2d4cfbd347a74",
+      "bytes": 7216
+    },
     "qx-qcaster.mjs": {
-      "sha256": "f7acec0d46d07b03418b25297062201b4f2c90f1e75cd265e84c0f23244abf10",
-      "bytes": 10112
+      "sha256": "ea952cf0dfb9f1ddbef28a71a5998bc6ee933cf807c9a3f3b4ca407b2dc6cc52",
+      "bytes": 10484
     },
     "qx-qlocks-alerts.mjs": {
       "sha256": "5c88868edb0dcdc25704b250dcc2bf1ae3deb5ee2e3d0dc3241af3fb32e1a24d",
@@ -101841,5 +101857,5 @@
       "bytes": 5230
     }
   },
-  "contentDigest": "f1e47a01b40bb0c5411b7042dfabbe2db437cf89d4534997f06a81f9a9568bf1"
+  "contentDigest": "b25ad5b74f7c9dad375b4d4b634b908f9efa1b75fb45ad5d037129b6a2d8aa12"
 }
