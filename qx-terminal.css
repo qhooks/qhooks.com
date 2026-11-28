@@ -611,3 +611,9 @@ body.qx.qxt{font-size:13px;line-height:1.4}
  .qxt-list li.qxt-act .qxt-r1{flex-wrap:wrap}
  .qxt-list li.qxt-act .qxt-qb{position:static;display:block;width:max-content;margin:0 10px 9px auto}
 }
+/* chart-intel 2026-11-18: layer swatches are squares (no circles), the three new layers, hook-risk context, call results. */
+.qxt-layer-dot{border-radius:1px;width:7px;height:7px}
+.qxt-layer-dot[data-layer=dev]{background:#858b95}.qxt-layer-dot[data-layer=snipers]{background:#d9774a}.qxt-layer-dot[data-layer=holders]{background:#4fb3a9}.qxt-layer-dot[data-layer=hooks]{background:#e4dccb}
+.qxt-layer-chip[data-layer=hooks][data-risk=danger]{border-color:var(--qxt-down,#FF5E64)}.qxt-layer-chip[data-layer=hooks][data-risk=watch]{border-color:var(--qa-gold,#D2AD72)}
+.qxt-layer-context{margin:0 0 6px;padding:6px 8px;border-left:2px solid var(--qa-gold,#D2AD72);font:500 11px/1.4 var(--qx-sans);font-style:normal;color:var(--qx-muted)}
+.qxt-layer-result{font:600 11px var(--qx-mono);font-style:normal}.qxt-layer-result.up{color:var(--qxt-up,#3EDD8F)}.qxt-layer-result.down{color:var(--qxt-down,#FF5E64)}

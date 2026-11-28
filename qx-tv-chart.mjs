@@ -6,7 +6,7 @@
 // The native lightweight chart keeps rendering underneath and is the fallback: this layer only covers it once the
 // widget reports ready. It gives up (and removes itself) when the library does not load and draw within LOAD_TIMEOUT_MS,
 // when the datafeed reports an error, or when the browser lacks what the library needs.
-import {createDatafeed, symbolFor, TF_TO_RES} from './qx-tv-datafeed.mjs';
+import {createDatafeed, symbolFor, parseSymbol, TF_TO_RES} from './qx-tv-datafeed.mjs';
 
 export const LIB_PATH = '/charting_library/';
 export const LIB_SCRIPT = LIB_PATH + 'charting_library.standalone.js';
@@ -85,10 +85,22 @@ function ensureStyle(doc) {
 }
 
 /// One layer per page. update(view) on every chart render; hide() when the page shows a chart we do not feed.
-/// view = {sel, unit:'price'|'mcap', tf, bars, k, label, priceUnit, format(value, unit), overlay:{entry, entryText, markers}}
+/// view = {sel, unit:'price'|'mcap', tf, bars, k, label, priceUnit, format(value, unit), overlay:{entry, entryText, layers:{shapes, ticks}}}
 export function createTvLayer({host, doc = globalThis.document, win = globalThis, timeoutMs = LOAD_TIMEOUT_MS, load = loadLibrary,
-  phone = () => !!win.matchMedia?.('(max-width:760px)').matches, colors = () => readColors(doc.body, win), onFallback = () => {}, onReady = () => {}} = {}) {
+  phone = () => !!win.matchMedia?.('(max-width:760px)').matches, colors = () => readColors(doc.body, win), onFallback = () => {}, onReady = () => {}, onMarkClick = () => {}} = {}) {
   let state = 'idle', widget = null, el = null, timer = null, current = null, pending = null, reason = null, shapes = [], overlayKey = '', visible = false, lastView = null;
+  let entryShape = null, entryText = null, lineKey = '', entryTurn = 0;
+  // chart-intel: a page that passes no overlay.layers (the main app) gets the same layers through qx-tv-intel.mjs.
+  let intel = null, intelLoad = null;
+  function withIntel(view) {
+    if (!view?.sel || view.overlay?.layers) return view;
+    if (!intel) {
+      intelLoad ??= import('./qx-tv-intel.mjs').then((m) => { intel = m.createTvIntel({host, doc, win, onChange: () => { if (lastView) drawOverlay(lastView); }}); if (lastView) drawOverlay(lastView); }).catch(() => {});
+      return view;
+    }
+    const layers = intel.update(view);
+    return layers ? {...view, overlay: {...(view.overlay || {}), layers}} : view;
+  }
   const feed = createDatafeed({fetcher: win.fetch?.bind(win), onError: (why) => fail('datafeed_' + why)});
   const mark = (on) => { host?.classList.toggle('qx-tv-on', on); if (el) el.dataset.state = state; };
   function fail(why) {
@@ -112,29 +124,45 @@ export function createTvLayer({host, doc = globalThis.document, win = globalThis
   // draw's ids were still pending, so those shapes were never removed (duplicates) or a later clear removed the
   // newer line (the average-entry line went missing while the markers stayed).
   let drawing = Promise.resolve();
+  // chart-intel: the chart layers on TradingView. Price-pane shapes (locked, unsaved, out of the object tree): the
+  // average-entry line with live PnL, arrows for trades, flags for calls. Every bar with activity also gets one timescale
+  // mark (a tag, never a circle) whose tooltip lists its events; tapping it opens the page's activity list.
   function drawOverlay(view) {
-    drawing = drawing.then(() => drawNow(view)).catch(() => {});
-  }
-  async function drawNow(view) {
     if (state !== 'ready' || !widget) return;
-    const o = view?.overlay || {}, key = JSON.stringify([current?.symbol, current?.tf, o.entry, o.entryText, (o.markers || []).map((m) => [m.time, m.side])]);
-    if (key === overlayKey) return;
+    view = withIntel(view);
+    const o = view?.overlay || {}, layers = o.layers || {shapes: [], ticks: []};
+    const legacy = (o.markers || []).map((m) => ({kind: m.side === 'buy' ? 'arrow_up' : 'arrow_down', time: m.time, price: m.price, layer: 'you', text: m.text || (m.side === 'buy' ? 'You buy' : 'You sell')}));
+    const shapeList = [...(layers.shapes || []), ...legacy];
     let chart; try { chart = widget.activeChart(); } catch { return; }
-    overlayKey = key;
+    const base = parseSymbol(current?.symbol)?.base || null;
+    if (base && feed.setTimescaleMarks(base, layers.ticks)) { try { chart.refreshMarks(); } catch {} }
+    const opts = {lock: true, disableSelection: true, disableSave: true, disableUndo: true, showInObjectsTree: false};
+    const c = colors(), plain = {italic: false, bold: false};
+    // The entry line's live PnL text changes every price tick: update it in place instead of redrawing every shape.
+    const entryKey = JSON.stringify([current?.symbol, current?.tf, o.entry > 0 ? o.entry : null]);
+    if (entryKey !== lineKey) {
+      lineKey = entryKey; const old = entryShape; entryShape = null; entryText = null;
+      if (old != null) { try { chart.removeEntity(old); } catch {} }
+      if (o.entry > 0) {
+        const turn = ++entryTurn;
+        chart.createShape({price: o.entry}, {...opts, shape: 'horizontal_line', text: o.entryText || '', overrides: {...plain, linecolor: c.up, linestyle: 2, linewidth: 1, showLabel: true, textcolor: c.up, horzLabelsAlign: 'left', fontsize: 11}})
+          ?.then?.((id) => { if (turn === entryTurn && lineKey === entryKey) { entryShape = id; entryText = o.entryText || ''; } else { try { chart.removeEntity(id); } catch {} } }).catch(() => {});
+      }
+    } else if (entryShape != null && (o.entryText || '') !== entryText) {
+      entryText = o.entryText || '';
+      try { chart.getShapeById(entryShape).setProperties({text: entryText}); } catch {}
+    }
+    const key = JSON.stringify([current?.symbol, current?.tf, shapeList.map((m) => [m.kind, m.time, m.price, m.color, m.text])]);
+    if (key === overlayKey) return; overlayKey = key;
     for (const id of shapes) { try { chart.removeEntity(id); } catch {} }
     shapes = [];
-    const opts = {lock: true, disableSelection: true, disableSave: true, disableUndo: true, showInObjectsTree: false};
-    const c = colors(), made = [];
-    const add = (r) => { made.push(Promise.resolve(r).then((id) => id, () => null)); };
-    if (o.entry > 0) add(chart.createShape({price: o.entry}, {...opts, shape: 'horizontal_line', text: o.entryText || '', overrides: {linecolor: c.up, linestyle: 2, linewidth: 1, showLabel: !!o.entryText, textcolor: c.up, horzLabelsAlign: 'left'}}));
-    for (const m of (o.markers || []).slice(-60)) {
-      const buy = m.side === 'buy';
-      add(chart.createShape({time: m.time, price: m.price}, {...opts, shape: buy ? 'arrow_up' : 'arrow_down', text: m.text || (buy ? 'You buy' : 'You sell'), overrides: {color: buy ? c.up : c.down, arrowColor: buy ? c.up : c.down, fontsize: 11}}));
+    const add = (p) => p?.then?.((id) => { if (id != null) shapes.push(id); }).catch(() => {});
+    for (const m of shapeList.slice(0, 80)) {
+      if (!(m.price > 0)) continue;
+      if (m.kind === 'flag') { add(chart.createShape({time: m.time, price: m.price}, {...opts, shape: 'flag', overrides: {flagColor: m.color || c.gold}})); continue; }
+      const buy = m.kind === 'arrow_up', color = m.layer === 'you' || !m.color ? (buy ? c.up : c.down) : m.color;
+      add(chart.createShape({time: m.time, price: m.price}, {...opts, shape: buy ? 'arrow_up' : 'arrow_down', text: m.text || '', overrides: {...plain, color, arrowColor: color, fontsize: 11, showLabel: !!m.text}}));
     }
-    const ids = (await Promise.all(made)).filter((id) => id != null);
-    shapes = ids;
-    // If the line was asked for but did not come back (TradingView refused it mid-load), let the next update retry.
-    if (o.entry > 0 && made.length && (await made[0]) == null) overlayKey = '';
   }
   function apply(view) {
     if (state !== 'ready' || !widget) return;
@@ -161,6 +189,7 @@ export function createTvLayer({host, doc = globalThis.document, win = globalThis
       const ready = () => {
         if (state !== 'loading') return;
         clearTimeout(timer); state = 'ready'; chartType();
+        try { widget.subscribe('onTimescaleMarkClick', (id) => { const t = Number(String(id).replace(/^qx:/, '')); if (Number.isFinite(t)) { onMarkClick(t); intel?.openAt(t); } }); } catch {}
         if (pending) { const v = pending; pending = null; apply(v); }
         try { onReady(); } catch {}
       };
@@ -190,7 +219,7 @@ export function createTvLayer({host, doc = globalThis.document, win = globalThis
       return visible;
     },
     hide() { pending = null; show(false); },
-    destroy() { themeWatch?.disconnect(); doc.removeEventListener('click', onModeClick); clearTimeout(timer); try { widget?.remove(); } catch {} widget = null; el?.remove(); el = null; state = 'failed'; reason = 'destroyed'; mark(false); },
+    destroy() { try { intel?.destroy(); } catch {} intel = null; themeWatch?.disconnect(); doc.removeEventListener('click', onModeClick); clearTimeout(timer); try { widget?.remove(); } catch {} widget = null; el?.remove(); el = null; state = 'failed'; reason = 'destroyed'; mark(false); },
     get state() { return state; }, get reason() { return reason; }, get visible() { return visible; }, get widget() { return widget; }, feed,
   };
 }

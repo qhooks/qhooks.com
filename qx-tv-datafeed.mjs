@@ -54,6 +54,9 @@ export function createDatafeed({fetcher = globalThis.fetch, maxBars = MAX_BARS, 
   const served = new Map(); // ticker|res → last bar time (s) handed to the library
   const earliest = new Map(); // base|tf → first bar time (s) /api/candles has for it (no older reads past it)
   const fail = (cb, why) => { try { onError?.(why); } catch {} cb(why); };
+  // chart-intel: timescale marks per base symbol (the chart layers' one tag per bar with activity). Never bar marks:
+  // Advanced Charts draws those as circles.
+  const tsMarks = new Map(); // base symbol → [{id, time s, color, label, tooltip[], shape}]
 
   function push(base, snapshot) {
     if (!base || !snapshot) return;
@@ -74,16 +77,28 @@ export function createDatafeed({fetcher = globalThis.fetch, maxBars = MAX_BARS, 
     }
   }
   const snapshot = (base) => snaps.get(base) || null;
+  function setTimescaleMarks(base, marks) {
+    const list = (marks || []).filter((m) => m && Number.isFinite(m.time) && m.id != null).map((m) => ({id: String(m.id), time: m.time, color: m.color,
+      labelFontColor: m.labelFontColor || '#0B0D0C', label: String(m.label || '').slice(0, 2), tooltip: (m.tooltip || []).map(String).slice(0, 8),
+      shape: ['earningUp', 'earningDown', 'earning'].includes(m.shape) ? m.shape : 'earning'}));
+    const before = JSON.stringify(tsMarks.get(base) || []), after = JSON.stringify(list);
+    tsMarks.set(base, list);
+    return before !== after;
+  }
 
   return {
-    push, snapshot,
+    push, snapshot, setTimescaleMarks,
     /// For the widget's priceFormatterFactory: the terminal's own formatter for this symbol (header and axis agree).
     formatter(symbolInfo) {
       const sel = parseSymbol(symbolInfo?.ticker), snap = sel && snaps.get(sel.base);
       if (!snap?.format) return null;
       return {format: (value) => snap.format(value, sel.unit)};
     },
-    onReady(cb) { defer(() => cb({supported_resolutions: [...SUPPORTED], supports_marks: false, supports_timescale_marks: false, supports_time: false, exchanges: [], symbols_types: []})); },
+    onReady(cb) { defer(() => cb({supported_resolutions: [...SUPPORTED], supports_marks: false, supports_timescale_marks: true, supports_time: false, exchanges: [], symbols_types: []})); },
+    getTimescaleMarks(info, from, to, onResult) {
+      const sel = parseSymbol(info?.ticker);
+      defer(() => onResult(sel ? (tsMarks.get(sel.base) || []).filter((m) => m.time >= from && m.time <= to) : []));
+    },
     searchSymbols(_q, _e, _t, onResult) { onResult([]); }, // QHooks search lives in the terminal, not in the chart.
     resolveSymbol(name, onResolve, onFail) {
       const sel = parseSymbol(name);

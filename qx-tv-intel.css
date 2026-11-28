@@ -1,0 +1,56 @@
+/* chart-intel 2026-11-28: the terminal's layer legend and activity list for the main app's TradingView chart (qx-tv-intel.mjs). */
+.qx-tv-intel{--qx-bg:var(--bg,#0b0d0c);--qx-panel:var(--s1,#111413);--qx-line:var(--line,#232826);--qx-line-2:var(--line,#2d3330);--qx-ink:var(--tx,#f1eee6);--qx-muted:var(--mut,#8a938e);
+ --qx-brass:var(--gold,#d2ad72);--qa-gold:var(--gold,#d2ad72);--qxt-up:var(--up,#4cc38a);--qxt-down:var(--dn,#f2695c);--qx-sans:var(--display,-apple-system,system-ui,sans-serif);--qx-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+ position:relative;display:block;min-width:0;max-width:100%;font-style:normal}
+.qx-tv-intel-anchor{display:none}
+.qx-tv-intel .qxt-layer-legend{padding:4px 8px}
+.qx-tv-intel .qxt-layer-chip{min-height:28px;font-size:11px}
+.qx-tv-intel .qxt-layer-list{position:absolute;left:8px;right:8px;top:100%;z-index:6;max-height:46vh;overflow:auto;border:1px solid var(--qx-line);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+@media(max-width:760px){.qx-tv-intel .qxt-layer-chip{min-height:32px}}
+.qx-tv-intel .qxt-layer-legend{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;max-width:100%;min-width:0;padding:6px 12px;scrollbar-width:thin;border-top:1px solid var(--qx-line)}
+@media(min-width:768px){.qx-tv-intel .qxt-layer-legend{position:static;flex:0 0 auto;box-sizing:border-box;min-height:48px;align-items:center;margin:0}}
+.qx-tv-intel .qxt-layer-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 9px;border:1px solid var(--qx-line-2);border-radius:18px;font:500 11px var(--qx-sans);font-style:normal;color:var(--qx-ink);background:transparent;cursor:pointer;white-space:nowrap}
+.qx-tv-intel .qxt-layer-chip[aria-pressed=false]{color:var(--qx-muted);border-color:transparent}
+.qx-tv-intel .qxt-layer-chip[aria-pressed=false] .qxt-layer-dot{opacity:.3}
+.qx-tv-intel .qxt-layer-dot{width:6px;height:6px;border-radius:50%;background:#858b95}
+.qx-tv-intel .qxt-layer-dot[data-layer=you]{background:#38b87c}
+.qx-tv-intel .qxt-layer-dot[data-layer=following]{background:#548fd1}
+.qx-tv-intel .qxt-layer-dot[data-layer=smart]{background:#aa79d6}
+.qx-tv-intel .qxt-layer-dot[data-layer=calls]{background:#be8e36}
+.qx-tv-intel .qxt-layer-badges{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.qx-tv-intel .qxt-layer-more{position:absolute;pointer-events:auto;min-width:34px;min-height:32px;padding:3px 6px;border:1px solid var(--qx-line-2);border-radius:7px;background:var(--qx-panel);color:var(--qx-ink);font:600 11px var(--qx-mono);cursor:pointer}
+.qx-tv-intel .qxt-layer-badges .qxt-layer-label{position:absolute;display:block;pointer-events:auto;width:max-content;height:14px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;font:500 11px/14px var(--qx-sans);font-style:normal;text-transform:none;white-space:nowrap;cursor:pointer}
+.qx-tv-intel .qxt-layer-label:focus-visible{outline:2px solid var(--qx-brass);outline-offset:2px}
+.qx-tv-intel .qxt-layer-badges .qxt-layer-hit{position:absolute;z-index:0;pointer-events:auto;display:block;box-sizing:border-box;min-width:32px;min-height:32px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;touch-action:manipulation;cursor:pointer}
+.qx-tv-intel .qxt-layer-hit:focus-visible{outline:2px solid var(--qx-brass);outline-offset:-2px}
+@media(min-width:768px){.qx-tv-intel .qxt-layer-hit{display:none!important}}
+.qx-tv-intel .qxt-layer-label{z-index:1}
+.qx-tv-intel .qxt-layer-more{z-index:2}
+.qx-tv-intel /* auditC: layer markers are short ticks on the time axis,.qx-tv-intel never beads on the line */
+.qxt-layer-badges .qxt-layer-tick{position:absolute;z-index:1;pointer-events:auto;display:flex;align-items:flex-end;justify-content:center;gap:2px;box-sizing:border-box;width:24px;height:24px;min-width:0;min-height:0;margin:0;padding:0 0 1px;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation}
+.qx-tv-intel .qxt-layer-tick-mark{display:block;width:3px;height:11px;border-radius:1px;box-shadow:0 0 0 1.5px var(--qx-bg,#070707)}
+.qx-tv-intel .qxt-layer-tick:hover .qxt-layer-tick-mark{height:14px}
+.qx-tv-intel .qxt-layer-tick:focus-visible{outline:2px solid var(--qx-brass);outline-offset:-2px}
+@media(max-width:767px){.qx-tv-intel .qxt-layer-label:not([data-layer=you]){display:none!important}}
+.qx-tv-intel .qxt-layer-list{padding:12px;border-top:1px solid var(--qx-line);background:var(--qx-panel);max-height:240px;overflow:auto;font-size:12px;font-style:normal}
+.qx-tv-intel .qxt-layer-list[hidden]{display:none}
+.qx-tv-intel .qxt-layer-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qx-tv-intel .qxt-layer-list-head button{min-width:36px;min-height:36px;background:transparent;color:var(--qx-ink);border:0;font-size:20px;cursor:pointer}
+.qx-tv-intel .qxt-layer-list ul{list-style:none;margin:6px 0 0;padding:0}
+.qx-tv-intel .qxt-layer-list li{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 0;border-top:1px solid var(--qx-line);overflow-wrap:anywhere}
+.qx-tv-intel .qxt-layer-list li p{flex-basis:100%;margin:0;white-space:pre-wrap}
+.qx-tv-intel .qxt-layer-list time{color:var(--qx-muted);margin-left:auto}
+.qx-tv-intel .qxt-layer-list a{color:var(--qx-brass)}
+.qx-tv-intel .qxt-layer-chip:focus-visible,.qx-tv-intel .qxt-layer-more:focus-visible,.qx-tv-intel .qxt-layer-list :focus-visible{outline:2px solid var(--qx-brass);outline-offset:2px}
+@media(max-width:760px){.qx-tv-intel .qxt-layer-chip{min-height:40px}.qx-tv-intel .qxt-layer-legend{padding-inline:8px}.qx-tv-intel .qxt-layer-legend,.qx-tv-intel .qxt-layer-list{order:4}.qx-tv-intel .qxt-layer-more{min-height:36px}}
+.qx-tv-intel .qxt-layer-dot{border-radius:1px;width:7px;height:7px}
+.qx-tv-intel .qxt-layer-dot[data-layer=dev]{background:#858b95}
+.qx-tv-intel .qxt-layer-dot[data-layer=snipers]{background:#d9774a}
+.qx-tv-intel .qxt-layer-dot[data-layer=holders]{background:#4fb3a9}
+.qx-tv-intel .qxt-layer-dot[data-layer=hooks]{background:#e4dccb}
+.qx-tv-intel .qxt-layer-chip[data-layer=hooks][data-risk=danger]{border-color:var(--qxt-down,#FF5E64)}
+.qx-tv-intel .qxt-layer-chip[data-layer=hooks][data-risk=watch]{border-color:var(--qa-gold,#D2AD72)}
+.qx-tv-intel .qxt-layer-context{margin:0 0 6px;padding:6px 8px;border-left:2px solid var(--qa-gold,#D2AD72);font:500 11px/1.4 var(--qx-sans);font-style:normal;color:var(--qx-muted)}
+.qx-tv-intel .qxt-layer-result{font:600 11px var(--qx-mono);font-style:normal}
+.qx-tv-intel .qxt-layer-result.up{color:var(--qxt-up,#3EDD8F)}
+.qx-tv-intel .qxt-layer-result.down{color:var(--qxt-down,#FF5E64)}
