@@ -4,7 +4,8 @@
 // and promises nothing.
 import {claimManyData} from './qdrops-core.mjs';
 
-const SOURCE = {launch: 'Launch-week drop', weekly: 'Weekly drop', holders: 'Holder drop', stakers: 'Staker drop', callouts: 'Callout reward', referrals: 'Referral top-up'};
+export const DROP_SOURCES = Object.freeze({launch: 'Launch-week drop', weekly: 'Weekly drop', holders: 'Holder drop', stakers: 'Staker drop', callouts: 'Callout reward', referrals: 'Referral top-up'});
+const SOURCE = DROP_SOURCES;
 const LAUNCH = 'Launch-week drop: 1,000,000 QHOOKS to holders and stakers. The list publishes after Nov 14, 00:00 UTC, and claims open 24 hours later.';
 const NOT_LIVE = 'Drops start once the distributor is live. Until then unlocked tokens stay in the QHooks Safe.';
 
@@ -36,6 +37,72 @@ export function dropsModel(d) {
     return {chainId: c.chainId, name: c.name, contract: c.contract, epoch: c.activeEpoch, claimable, items, history, next: c.nextEpoch ? dayText(c.nextEpoch.day) : null};
   });
   return {live: true, chains, anyClaimable: chains.some(c => c.claimable.length)};
+}
+
+// The contract records claimed amounts per token, not per source. Attribute
+// only whole, reconciled epochs after the last claim; never display cumulative
+// source awards as though they were all still claimable.
+export function claimableSources(claim, chain, previous = null) {
+  const cumulative = BigInt(claim.cumulative), claimed = BigInt(claim.claimed), left = cumulative - claimed;
+  if (left <= 0n) return {};
+  const amounts = value => Object.fromEntries(Object.entries(value || {}).map(([k,v]) => [k,BigInt(v)]));
+  const sum = value => Object.values(value).reduce((a,b) => a+b,0n);
+  const current = amounts(claim.sources);
+  if (Object.values(current).some(v=>v<0n) || sum(current)!==cumulative) return null;
+  if (claimed===0n) return Object.fromEntries(Object.entries(current).map(([k,v])=>[k,String(v)]));
+  if (previous && BigInt(previous.cumulative)===claimed) {
+    const prior=amounts(previous.sources),result={};
+    if (sum(prior)!==claimed || Object.entries(prior).some(([k,v])=>v<0n||v>(current[k]||0n))) return null;
+    for (const [k,v] of Object.entries(current)) result[k]=v-(prior[k]||0n);
+    return sum(result)===left?Object.fromEntries(Object.entries(result).map(([k,v])=>[k,String(v)])):null;
+  }
+  const epochs=new Map();
+  for (const h of chain.history || []) {
+    if (String(h.token).toLowerCase()!==String(claim.token).toLowerCase() || !Number.isSafeInteger(h.epoch) || h.epoch>chain.activeEpoch) continue;
+    const amount=BigInt(h.amount);if(amount<0n)return null;
+    const e=epochs.get(h.epoch)||{};e[h.source]=(e[h.source]||0n)+amount;epochs.set(h.epoch,e);
+  }
+  let remaining=left;const result={};
+  for(const [,e]of [...epochs].sort((a,b)=>b[0]-a[0])){
+    const n=sum(e);if(n>remaining)return null;
+    for(const [k,v]of Object.entries(e))result[k]=(result[k]||0n)+v;
+    remaining-=n;if(remaining===0n)break;
+  }
+  if(remaining!==0n||Object.entries(result).some(([k,v])=>v>(current[k]||0n)))return null;
+  return Object.fromEntries(Object.entries(result).map(([k,v])=>[k,String(v)]));
+}
+
+export async function dropsSourcesModel(d, {readEpoch = null} = {}) {
+  const model=dropsModel(d);
+  for (const c of model.chains) {
+    const raw=d.chains.find(x=>String(x.chainId)===String(c.chainId)),grouped=new Map();c.unattributed=[];
+    for(const claim of raw.claims||[]){
+      if(claim.claimed==null||BigInt(claim.cumulative)<=BigInt(claim.claimed))continue;
+      let sources=claimableSources(claim,raw);
+      if(!sources&&readEpoch&&Number.isSafeInteger(raw.activeEpoch)&&raw.activeEpoch>1){
+        // Cumulative leaves are monotone. The last claimed cumulative must
+        // match an exact earlier leaf; a bounded archive search resolves it.
+        let lo=1,hi=raw.activeEpoch-1,previous=null,reads=0;
+        try{while(lo<=hi&&reads++<12){
+          const mid=Math.floor((lo+hi)/2),epoch=await readEpoch(raw.chainId,mid);
+          if(String(epoch.chainId)!==String(raw.chainId)||Number(epoch.epoch)!==mid||String(epoch.contract).toLowerCase()!==String(raw.contract).toLowerCase())throw Error('epoch_identity');
+          const leaf=(epoch.leaves||[]).find(l=>String(l.account).toLowerCase()===String(d.wallet).toLowerCase()&&String(l.token).toLowerCase()===String(claim.token).toLowerCase());
+          const n=BigInt(leaf?.cumulative||0);
+          if(n===BigInt(claim.claimed)){previous=leaf;break;}if(n<BigInt(claim.claimed))lo=mid+1;else hi=mid-1;
+        }}catch{} // The exact total/proof remains usable when archive detail cannot be read.
+        if(previous)sources=claimableSources(claim,raw,previous);
+      }
+      const token=raw.tokens.find(t=>String(t.address).toLowerCase()===String(claim.token).toLowerCase())||{symbol:'?',decimals:18};
+      if(!sources){c.unattributed.push(units(BigInt(claim.cumulative)-BigInt(claim.claimed),token.decimals)+' '+token.symbol);continue;}
+      for(const [source,amount]of Object.entries(sources)){
+        if(BigInt(amount)<=0n)continue;const list=grouped.get(source)||[];list.push(units(amount,token.decimals)+' '+token.symbol);grouped.set(source,list);
+      }
+    }
+    const order=Object.keys(SOURCE);
+    c.sourceRows=[...grouped].sort((a,b)=>(order.indexOf(a[0])<0?99:order.indexOf(a[0]))-(order.indexOf(b[0])<0?99:order.indexOf(b[0])))
+      .map(([source,amounts])=>({source,label:SOURCE[source]||source,text:amounts.join(' + ')}));
+  }
+  return model;
 }
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
