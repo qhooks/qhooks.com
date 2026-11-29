@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "6edaf1ad-4e3f-4e99-95f5-d9a20eb76751",
+  "releaseId": "6796da56-2f62-42a9-b90e-d96c7eb679e8",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -88261,7 +88261,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "fcfd53c74bf95660e8ac2b24c0a94fa4ccb80e107a71148ab786c502a07b3941",
+      "sha256": "b9d9e906a2f2e58dd3348787ef62dd9c6ec90a56ed916999b6bcf2f1cf6b4018",
       "bytes": 2607
     },
     "hook-marketplace.html": {
@@ -89636,6 +89636,10 @@
       "sha256": "46d6225da3a6379ee13bfd58b57136753005456d184f4cb608396e2b68c40e98",
       "bytes": 683004
     },
+    "new/app.105b8a9dfb.js": {
+      "sha256": "34f569c293ed3e4b1dc6ecd3ea5b892b3d5ab7210f88f8d80f9e73ed2512b423",
+      "bytes": 866043
+    },
     "new/app.1618e7b530.css": {
       "sha256": "1618e7b5304ad76f59f440f8fe7e62676adb43b6bb24f830e0fc5b6ab910cdf3",
       "bytes": 76102
@@ -89723,6 +89727,10 @@
     "new/app.63bf6a7b5f.js": {
       "sha256": "47d4dd222520862093b550caf7833bf056eab6e47c587a4bc2711bb83f82d31e",
       "bytes": 610347
+    },
+    "new/app.67f9066b5a.js": {
+      "sha256": "ac861bf46cc8edce47aff4cfecaac9d3117efcb0a49581c3275610dd29ed4f3e",
+      "bytes": 864919
     },
     "new/app.6ac58826c9.js": {
       "sha256": "44078b939f2e0fb679d0c9ebcc28dba4e19a83df1113e3fe6ab74f47dc35336e",
@@ -89860,9 +89868,69 @@
       "sha256": "84ae0661e010ad1efbb2a99ca370ce2366fca90c25263e65577201301d7df469",
       "bytes": 90999
     },
+    "new/brand/pnl/coat-loss.jpg": {
+      "sha256": "f34e8c38d4a127f9f0535081d8a80f9840413b723f997ef83af5af4f2fc2169d",
+      "bytes": 257509
+    },
+    "new/brand/pnl/coat-win.jpg": {
+      "sha256": "3224c4832c3157ce65413a2f453a87df900d474667c4ff916e7069e7888c0a1f",
+      "bytes": 220989
+    },
+    "new/brand/pnl/fighter-loss.jpg": {
+      "sha256": "1cd3a212b39e8831081ad88cf1e0ce2b963db407aea01fd06aa8abb2ec67fb82",
+      "bytes": 276916
+    },
+    "new/brand/pnl/fighter-win.jpg": {
+      "sha256": "54e04d192fb7a409e9a5454c63ba6253ac6806bb47543b7da725516fcf26e194",
+      "bytes": 242218
+    },
+    "new/brand/pnl/headphones-loss.jpg": {
+      "sha256": "fb65f2b81192862015c0731dc05e0d562b5d8647a0f8841b2a0e9df5a26885b2",
+      "bytes": 293625
+    },
+    "new/brand/pnl/headphones-win.jpg": {
+      "sha256": "22e48302cb48a43f91ece1e5d8dcfae8ac21e737f425d884c02ad6ebed914bae",
+      "bytes": 316208
+    },
+    "new/brand/pnl/money-loss.jpg": {
+      "sha256": "8cd06066a6f63bee619ed87f765b7cdc5c81f522299e021714c8ff84b1e6d631",
+      "bytes": 271718
+    },
+    "new/brand/pnl/money-win.jpg": {
+      "sha256": "5478554e78c15e6b9a85009543ba167e30464e95f2b1dcb4d6f9286a593cf33e",
+      "bytes": 322522
+    },
+    "new/brand/pnl/ronin-loss.jpg": {
+      "sha256": "adec884ff3c0d7e5fdf736e00b8bd815f66d1cc6f49a18523d789e3845ad4bf7",
+      "bytes": 230240
+    },
+    "new/brand/pnl/ronin-win.jpg": {
+      "sha256": "fac7c5259c0f2dce512aa801529a1ba6957d9a294e8decda4daa37e15dba707e",
+      "bytes": 334470
+    },
+    "new/brand/pnl/skater-loss.jpg": {
+      "sha256": "a6a66e21aa85ff915128bb51a24bedd1a02ae1535ca27ba3e5e95604a07613c4",
+      "bytes": 246677
+    },
+    "new/brand/pnl/skater-win.jpg": {
+      "sha256": "368c0e1046d5f3e06befd0e8e1602ff2ffa92f3c9f2085fe883d3fd4247f2285",
+      "bytes": 221319
+    },
+    "new/brand/pnl/sunrise-loss.jpg": {
+      "sha256": "96f8af7a18eded26af48747a8ddbda73fd37ed0898576f515c604b365b4a7990",
+      "bytes": 313808
+    },
+    "new/brand/pnl/sunrise-win.jpg": {
+      "sha256": "bcd1b3521a1045bbac7eebb538033fc4a36b0e20658c9b3e4784a52fc63a444c",
+      "bytes": 327649
+    },
     "new/brand/qh-mark.jpg": {
       "sha256": "e7beee93129ed3f92c18c4625364e213507132261d5c754b005c4a5a1955ee91",
       "bytes": 10550
+    },
+    "new/early.06186c2134.js": {
+      "sha256": "06186c213437181545d065afcff6261456fffa4275abfa46b75384d46f232d24",
+      "bytes": 4108
     },
     "new/early.4743cbca6b.js": {
       "sha256": "4743cbca6befde92d9f60605e1001874b44f299951f7939ad3da33fe86e9e9bb",
@@ -89889,7 +89957,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "6df699643fa87beae71e1687230e70349f95812c0c1cc0c97d5bc4f73e60227a",
+      "sha256": "76548e97f0d675c31b3a049881affc428d050aab30122c42ce7dbadb66d4cc26",
       "bytes": 1302
     },
     "new/js/orbio-chip.js": {
@@ -89983,6 +90051,10 @@
     "new/main.9c3f76ddb4.js": {
       "sha256": "c74c6bf2b311eac501d87311ac5bb2267081c7b0de46e0f636ef3d9e536f71bd",
       "bytes": 49881
+    },
+    "new/main.9cfe21e8d0.js": {
+      "sha256": "3d67951eeef98ba59abd951158a2f13627896ecb3c0b2f6ff10a47f62e678751",
+      "bytes": 72348
     },
     "new/main.a3935f3647.js": {
       "sha256": "8ec1725a7d0491f60a60c14a5d29843ec4ee007c5d7c428ef58d78962477984f",
@@ -100701,5 +100773,5 @@
       "bytes": 5230
     }
   },
-  "contentDigest": "653a0a5ed248a462e46400f582a458c43979bd3802669f64e25319d6e02fc96a"
+  "contentDigest": "370824f2aa625155cfbc13adca480ad7535d22955ddc4d05f7a86b9098d8adc6"
 }
