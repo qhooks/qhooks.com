@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "6796da56-2f62-42a9-b90e-d96c7eb679e8",
+  "releaseId": "58404e00-6379-4430-a853-8305ea8fc2c9",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -87013,8 +87013,8 @@
       "bytes": 1308
     },
     "discover.html": {
-      "sha256": "0f237d393597115f3444e1c8f869d18fb5f6de219690b0a1dc52b0500200821e",
-      "bytes": 11180
+      "sha256": "808a6551491f90c8eb2dc9863f4b85741c4723ab7b7f6a00cd4114ff34751424",
+      "bytes": 11222
     },
     "discover/data/families.json": {
       "sha256": "746dab48bdf04ee6002943b0c41119b5aecd3a228e8f5a5fd0912282e62d3578",
@@ -88261,8 +88261,8 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "b9d9e906a2f2e58dd3348787ef62dd9c6ec90a56ed916999b6bcf2f1cf6b4018",
-      "bytes": 2607
+      "sha256": "bd5ccfbd76b3ec8a09ffa3e5f2f0f94eea1aca35d2a85de6439c657f89557ee3",
+      "bytes": 2649
     },
     "hook-marketplace.html": {
       "sha256": "9ecd79c615eaa287c32957186de71aa954307e75812ca5d81a87600e89f30e7d",
@@ -88297,8 +88297,8 @@
       "bytes": 17324
     },
     "index.html": {
-      "sha256": "11b49f2f87cd8c3ccdc8baaec76e7125ef6227316e2cebfbc195bd6a2dea65cb",
-      "bytes": 28518
+      "sha256": "1a8ff14e7b075fc3aefac0221224fa1f772306ee6d208fe2894da2c47319255b",
+      "bytes": 28560
     },
     "inspect.html": {
       "sha256": "e1319dc860934d1ced71d84f9c317f64898e88c06a59fc27e8c17a444f3f6e7b",
@@ -89824,6 +89824,10 @@
       "sha256": "0634f74acf8395e47067b8a800574f7a3a3d6bab3e359cfed0097349d3ce1242",
       "bytes": 819043
     },
+    "new/app.fe5c57fecf.js": {
+      "sha256": "a924be7a7c97f370e6eae13327786b75bfa1e3d1d43cb4e8a81c998a9de99a21",
+      "bytes": 866534
+    },
     "new/brand/archivo.woff2": {
       "sha256": "4c98b9d490d1698ec95f2ff17a6c7d0e72691864c0c5d7bc2a2c161b45afe5ad",
       "bytes": 90096
@@ -89957,8 +89961,8 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "76548e97f0d675c31b3a049881affc428d050aab30122c42ce7dbadb66d4cc26",
-      "bytes": 1302
+      "sha256": "e7b71e36227642c679a3821ba73c9d76b38182cbb5cb29eabd5cbad5d6199f9e",
+      "bytes": 1344
     },
     "new/js/orbio-chip.js": {
       "sha256": "79b02c58d680823b9ea0a9dcbdfdbeb8cae94198b308c448758a4229378a44c8",
@@ -90043,6 +90047,10 @@
     "new/main.5f377550d6.js": {
       "sha256": "f503b3731015fc3dedb8f5bf03b97c9a9518bbe7f0965244c2e457dd375c8110",
       "bytes": 54293
+    },
+    "new/main.68902989c0.js": {
+      "sha256": "81abca709dd1025c1a109f81b7264aee9424e83501dcd948612f818a011f7e0f",
+      "bytes": 72765
     },
     "new/main.84d18f1395.js": {
       "sha256": "ab37c02f6251fe689c666ce26a8c06ba2854009a1285a445c316f5b62f129912",
@@ -90193,8 +90201,8 @@
       "bytes": 1971
     },
     "portfolio.html": {
-      "sha256": "07283c773b354b12a4975f97570125fe28c716d346d5ae2188f823af020f3d3a",
-      "bytes": 17170
+      "sha256": "bbc96ebba4578150dbefcafd24e314d0fa2d3d1383d0ecbcb8d0d310ed3258ad",
+      "bytes": 17212
     },
     "pq-setup.html": {
       "sha256": "a28b36d1ad8ff9834e99eea36e5ebe86e64d5868e068896f86e47da3b44b44e8",
@@ -98720,6 +98728,10 @@
       "sha256": "ac7c5e9ca1f39e398a4f4546923e899d20c30fcaeefb0204a7f01abf40afb06b",
       "bytes": 12360
     },
+    "qx-owned-reads.js": {
+      "sha256": "319f50835b6fc7350c4c378954228fe1d433d4a360dabe2083a669a4986f5a7c",
+      "bytes": 2809
+    },
     "qx-pair.mjs": {
       "sha256": "8e85c41c32e07cee469a0b4027e7614cb960ebef6d0744fad2b9dff1254476e9",
       "bytes": 2203
@@ -100305,8 +100317,8 @@
       "bytes": 6801
     },
     "terminal.html": {
-      "sha256": "f7a7e3b80b9df0ec46fa7cff06a0ca0baecf1a89c9acbbbf7bfeafd0d1e36315",
-      "bytes": 26364
+      "sha256": "9444a0a02db4868177be660f9eb09222b51ef336140710e1ba5a38f0c133b527",
+      "bytes": 26406
     },
     "terms.html": {
       "sha256": "ea0c86174ccfac31df8d58b28495b3588f445902db7c6fc3a6a78a620ce0d4ad",
@@ -100773,5 +100785,5 @@
       "bytes": 5230
     }
   },
-  "contentDigest": "370824f2aa625155cfbc13adca480ad7535d22955ddc4d05f7a86b9098d8adc6"
+  "contentDigest": "3092599e9db14f0e719e0a132ea9b3752bd6a7088dce82740bcefdf727e4e185"
 }
