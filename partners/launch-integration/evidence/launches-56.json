@@ -1,0 +1,133 @@
+{
+  "retrievedAt": "2026-11-29T15:40:23.406057+00:00",
+  "url": "https://qhooks.com/api/v1/launches?chain=56&limit=200",
+  "response": {
+    "version": 1,
+    "kind": "qhooks-simple-launches",
+    "indexObservedAt": 1795966811234,
+    "indexCoverage": [
+      {
+        "key": "4663",
+        "factory": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+        "cursor": 125847718,
+        "observedAt": 1795966811310
+      },
+      {
+        "key": "56",
+        "factory": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+        "cursor": 136448029,
+        "observedAt": 1795966814405
+      },
+      {
+        "key": "8453",
+        "factory": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+        "cursor": 63882173,
+        "observedAt": 1795966812430
+      },
+      {
+        "key": "42161",
+        "factory": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+        "cursor": 528594193,
+        "observedAt": 1795966811407
+      },
+      {
+        "key": "99901",
+        "factory": "0x8223f9ce8998fb436fc32bdf541cc34d668420cc",
+        "cursor": 12996292,
+        "observedAt": 1795966811902
+      },
+      {
+        "key": "4663@fb5a5598",
+        "factory": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+        "cursor": 125847718,
+        "observedAt": 1795966811310
+      },
+      {
+        "key": "1@34ac8c4e",
+        "factory": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "cursor": 26521869,
+        "observedAt": 1795966811234
+      },
+      {
+        "key": "56@34ac8c4e",
+        "factory": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "cursor": 136448029,
+        "observedAt": 1795966814405
+      },
+      {
+        "key": "4663@34ac8c4e",
+        "factory": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "cursor": 125847718,
+        "observedAt": 1795966811310
+      },
+      {
+        "key": "8453@34ac8c4e",
+        "factory": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "cursor": 63882173,
+        "observedAt": 1795966812430
+      },
+      {
+        "key": "42161@34ac8c4e",
+        "factory": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "cursor": 528594193,
+        "observedAt": 1795966811407
+      },
+      {
+        "key": "99901@c7faaf2e",
+        "factory": "0xc7faaf2e1b01e5e2cae4f967a020b49b290ca0cc",
+        "cursor": 12996292,
+        "observedAt": 1795966811902
+      },
+      {
+        "key": "4663@efe39a56",
+        "factory": "0xefe39a5632212911fe8e3ddcb07f08e5e220e0cc",
+        "cursor": 125847718,
+        "observedAt": 1795966811310
+      },
+      {
+        "key": "1@3fcf7693",
+        "factory": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "cursor": 26521869,
+        "observedAt": 1795966811234
+      },
+      {
+        "key": "56@3fcf7693",
+        "factory": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "cursor": 136448029,
+        "observedAt": 1795966814405
+      },
+      {
+        "key": "4663@3fcf7693",
+        "factory": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "cursor": 125847718,
+        "observedAt": 1795966811310
+      },
+      {
+        "key": "8453@3fcf7693",
+        "factory": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "cursor": 63882173,
+        "observedAt": 1795966812430
+      },
+      {
+        "key": "42161@3fcf7693",
+        "factory": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "cursor": 528594193,
+        "observedAt": 1795966811407
+      },
+      {
+        "key": "99901@9a9d37bc",
+        "factory": "0x9a9d37bca2e9874a1da1a1bab51f242a9d1ca0cc",
+        "cursor": 12996292,
+        "observedAt": 1795966811902
+      },
+      {
+        "key": "143@0f73962e",
+        "factory": "0x0f73962ed759b0abdb92cbecbc3ef2bf462a20cc",
+        "cursor": 126471821,
+        "observedAt": 1795966814897
+      }
+    ],
+    "generatedAt": "2026-11-29T15:40:23.660Z",
+    "launches": []
+  }
+}

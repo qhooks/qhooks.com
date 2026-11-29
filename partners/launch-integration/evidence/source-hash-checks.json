@@ -1,0 +1,538 @@
+[
+  {
+    "runtimeSha256": "bbde4b1acbe477baaadaf8b4cc079ca5e2b24cd79b8594ecf3a8acc3e258daf2",
+    "sourceHashChecks": [
+      {
+        "file": "src-l200/prototypes/launch-revenue/FeeDelta.sol",
+        "keccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "metadataKeccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/launch-revenue/LaunchFeePolicy.sol",
+        "keccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "metadataKeccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleBlocks.sol",
+        "keccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "metadataKeccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol",
+        "keccak": "0xf9137368c14c17b8cb7a3eed5a126b334762207dc3c61467b733a291972e2e74",
+        "metadataKeccak": "0xf9137368c14c17b8cb7a3eed5a126b334762207dc3c61467b733a291972e2e74",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleToken2.sol",
+        "keccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "metadataKeccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/SimpleLaunchImpls.sol",
+        "keccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "metadataKeccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "match": true
+      }
+    ],
+    "compiler": {
+      "version": "0.8.26+commit.8a97fa7a"
+    },
+    "settings": {
+      "remappings": [
+        "@uniswap/v4-core/=src-l200/vendor/uniswap-v4-core/",
+        "forge-std/=lib/forge-std/src/",
+        "solmate/=src-l200/vendor/solmate/",
+        "uniswap-v4-core/=src-l200/vendor/uniswap-v4-core/src/"
+      ],
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "metadata": {
+        "bytecodeHash": "none"
+      },
+      "compilationTarget": {
+        "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol": "QSimpleLaunch"
+      },
+      "evmVersion": "cancun",
+      "libraries": {},
+      "viaIR": true
+    }
+  },
+  {
+    "runtimeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+    "sourceHashChecks": [
+      {
+        "file": "src-l200/prototypes/launch-revenue/FeeDelta.sol",
+        "keccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "metadataKeccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/launch-revenue/LaunchFeePolicy.sol",
+        "keccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "metadataKeccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleBlocks.sol",
+        "keccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "metadataKeccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol",
+        "keccak": "0xf0a1f68c40bacb7956c17401459fca0af18ba16a4cee7c0df397071bfcf080af",
+        "metadataKeccak": "0xf0a1f68c40bacb7956c17401459fca0af18ba16a4cee7c0df397071bfcf080af",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleToken2.sol",
+        "keccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "metadataKeccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/SimpleLaunchImpls.sol",
+        "keccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "metadataKeccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "match": true
+      }
+    ],
+    "compiler": {
+      "version": "0.8.26+commit.8a97fa7a"
+    },
+    "settings": {
+      "remappings": [
+        "@uniswap/v4-core/=src-l200/vendor/uniswap-v4-core/",
+        "forge-std/=lib/forge-std/src/",
+        "solmate/=src-l200/vendor/solmate/",
+        "uniswap-v4-core/=src-l200/vendor/uniswap-v4-core/src/"
+      ],
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "metadata": {
+        "bytecodeHash": "none"
+      },
+      "compilationTarget": {
+        "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol": "QSimpleLaunch"
+      },
+      "evmVersion": "cancun",
+      "libraries": {},
+      "viaIR": true
+    }
+  },
+  {
+    "runtimeSha256": "69f2a061959f39a44ab82faa95e24c240c12c6c0cfd34c0fa6585d905a7f5d17",
+    "sourceHashChecks": [
+      {
+        "file": "src-l200/prototypes/launch-revenue/FeeDelta.sol",
+        "keccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "metadataKeccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/launch-revenue/LaunchFeePolicy.sol",
+        "keccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "metadataKeccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleBlocks.sol",
+        "keccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "metadataKeccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol",
+        "keccak": "0xb78ca4b0c08bfb4dbedb769d8ea91189067745d95b9f125a656bede79b72acc8",
+        "metadataKeccak": "0xb78ca4b0c08bfb4dbedb769d8ea91189067745d95b9f125a656bede79b72acc8",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleToken2.sol",
+        "keccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "metadataKeccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/SimpleLaunchImpls.sol",
+        "keccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "metadataKeccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "match": true
+      }
+    ],
+    "compiler": {
+      "version": "0.8.26+commit.8a97fa7a"
+    },
+    "settings": {
+      "remappings": [
+        "@uniswap/v4-core/=src-l200/vendor/uniswap-v4-core/",
+        "forge-std/=lib/forge-std/src/",
+        "solmate/=src-l200/vendor/solmate/",
+        "uniswap-v4-core/=src-l200/vendor/uniswap-v4-core/src/"
+      ],
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "metadata": {
+        "bytecodeHash": "none"
+      },
+      "compilationTarget": {
+        "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol": "QSimpleLaunch"
+      },
+      "evmVersion": "cancun",
+      "libraries": {},
+      "viaIR": true
+    }
+  },
+  {
+    "runtimeSha256": "735c16ef42f5aca87af4693111fa4f053b6fa334e13b5d73d841ac615d47eb49",
+    "sourceHashChecks": [
+      {
+        "file": "src-l200/prototypes/launch-revenue/FeeDelta.sol",
+        "keccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "metadataKeccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/launch-revenue/LaunchFeePolicy.sol",
+        "keccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "metadataKeccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleBlocks.sol",
+        "keccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "metadataKeccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol",
+        "keccak": "0x03d79f8282a697e2a1eed452c70b07fe0eab973e2778e444a99a1f28b18a7bf2",
+        "metadataKeccak": "0x03d79f8282a697e2a1eed452c70b07fe0eab973e2778e444a99a1f28b18a7bf2",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleToken2.sol",
+        "keccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "metadataKeccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/SimpleLaunchImpls.sol",
+        "keccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "metadataKeccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "match": true
+      }
+    ],
+    "compiler": {
+      "version": "0.8.26+commit.8a97fa7a"
+    },
+    "settings": {
+      "remappings": [
+        "@uniswap/v4-core/=src-l200/vendor/uniswap-v4-core/",
+        "forge-std/=lib/forge-std/src/",
+        "solmate/=src-l200/vendor/solmate/",
+        "uniswap-v4-core/=src-l200/vendor/uniswap-v4-core/src/"
+      ],
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "metadata": {
+        "bytecodeHash": "none"
+      },
+      "compilationTarget": {
+        "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol": "QSimpleLaunch"
+      },
+      "evmVersion": "cancun",
+      "libraries": {},
+      "viaIR": true
+    }
+  },
+  {
+    "runtimeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+    "sourceHashChecks": [],
+    "compiler": {
+      "version": "0.8.26+commit.8a97fa7a"
+    },
+    "settings": {
+      "remappings": [
+        "@uniswap/v4-core/=/Users/randallholt/.codex/.chatgpt-projects/g-p-6942a2559d94819197bc2c26ef325393/work/qhooks-blocks-20261102/src-l200/vendor/uniswap-v4-core/",
+        "forge-std/=/Users/randallholt/.codex/.chatgpt-projects/g-p-6942a2559d94819197bc2c26ef325393/work/qhooks-blocks-20261102/lib/forge-std/src/",
+        "solmate/=/Users/randallholt/.codex/.chatgpt-projects/g-p-6942a2559d94819197bc2c26ef325393/work/qhooks-blocks-20261102/src-l200/vendor/solmate/",
+        "uniswap-v4-core/=/Users/randallholt/.codex/.chatgpt-projects/g-p-6942a2559d94819197bc2c26ef325393/work/qhooks-blocks-20261102/src-l200/vendor/uniswap-v4-core/src/"
+      ],
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "metadata": {
+        "bytecodeHash": "none"
+      },
+      "compilationTarget": {
+        "src/QSaleLaunch.sol": "QSaleLaunch"
+      },
+      "evmVersion": "cancun",
+      "libraries": {},
+      "viaIR": true
+    }
+  },
+  {
+    "runtimeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+    "sourceHashChecks": [
+      {
+        "file": "src-l200/prototypes/launch-revenue/FeeDelta.sol",
+        "keccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "metadataKeccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/launch-revenue/LaunchFeePolicy.sol",
+        "keccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "metadataKeccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleBlocks.sol",
+        "keccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "metadataKeccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol",
+        "keccak": "0x77bac1788458509303e7ed71661fe546a725bfaeb4f508b754d05b443415041a",
+        "metadataKeccak": "0x77bac1788458509303e7ed71661fe546a725bfaeb4f508b754d05b443415041a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/SimpleLaunchImpls.sol",
+        "keccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "metadataKeccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "match": true
+      }
+    ],
+    "compiler": {
+      "version": "0.8.26+commit.8a97fa7a"
+    },
+    "settings": {
+      "remappings": [
+        "@uniswap/v4-core/=src-l200/vendor/uniswap-v4-core/",
+        "forge-std/=lib/forge-std/src/",
+        "solmate/=src-l200/vendor/solmate/",
+        "uniswap-v4-core/=src-l200/vendor/uniswap-v4-core/src/"
+      ],
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "metadata": {
+        "bytecodeHash": "none"
+      },
+      "compilationTarget": {
+        "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol": "QSimpleLaunch"
+      },
+      "evmVersion": "cancun",
+      "libraries": {},
+      "viaIR": true
+    }
+  },
+  {
+    "runtimeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+    "sourceHashChecks": [
+      {
+        "file": "src-l200/prototypes/launch-revenue/FeeDelta.sol",
+        "keccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "metadataKeccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/launch-revenue/LaunchFeePolicy.sol",
+        "keccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "metadataKeccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleBlocks.sol",
+        "keccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "metadataKeccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol",
+        "keccak": "0x77bac1788458509303e7ed71661fe546a725bfaeb4f508b754d05b443415041a",
+        "metadataKeccak": "0x77bac1788458509303e7ed71661fe546a725bfaeb4f508b754d05b443415041a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/SimpleLaunchImpls.sol",
+        "keccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "metadataKeccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "match": true
+      }
+    ],
+    "compiler": {
+      "version": "0.8.26+commit.8a97fa7a"
+    },
+    "settings": {
+      "remappings": [
+        "@uniswap/v4-core/=src-l200/vendor/uniswap-v4-core/",
+        "forge-std/=lib/forge-std/src/",
+        "solmate/=src-l200/vendor/solmate/",
+        "uniswap-v4-core/=src-l200/vendor/uniswap-v4-core/src/"
+      ],
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "metadata": {
+        "bytecodeHash": "none"
+      },
+      "compilationTarget": {
+        "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol": "QSimpleLaunch"
+      },
+      "evmVersion": "cancun",
+      "libraries": {},
+      "viaIR": true
+    }
+  },
+  {
+    "runtimeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+    "sourceHashChecks": [
+      {
+        "file": "src-l200/prototypes/launch-revenue/FeeDelta.sol",
+        "keccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "metadataKeccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/launch-revenue/LaunchFeePolicy.sol",
+        "keccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "metadataKeccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleBlocks.sol",
+        "keccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "metadataKeccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol",
+        "keccak": "0x385068fe786c82b43068687a9d9850c6b44c641aae7751830458f3296c95f682",
+        "metadataKeccak": "0x385068fe786c82b43068687a9d9850c6b44c641aae7751830458f3296c95f682",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleToken2.sol",
+        "keccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "metadataKeccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/SimpleLaunchImpls.sol",
+        "keccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "metadataKeccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "match": true
+      }
+    ],
+    "compiler": {
+      "version": "0.8.26+commit.8a97fa7a"
+    },
+    "settings": {
+      "remappings": [
+        "@uniswap/v4-core/=src-l200/vendor/uniswap-v4-core/",
+        "forge-std/=lib/forge-std/src/",
+        "solmate/=src-l200/vendor/solmate/",
+        "uniswap-v4-core/=src-l200/vendor/uniswap-v4-core/src/"
+      ],
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "metadata": {
+        "bytecodeHash": "none"
+      },
+      "compilationTarget": {
+        "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol": "QSimpleLaunch"
+      },
+      "evmVersion": "cancun",
+      "libraries": {},
+      "viaIR": true
+    }
+  },
+  {
+    "runtimeSha256": "b285500ced0f50015f0bb479ba4fee9cb2462d1dccdc650fa1759237c33f70df",
+    "sourceHashChecks": [
+      {
+        "file": "src-l200/prototypes/launch-revenue/FeeDelta.sol",
+        "keccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "metadataKeccak": "0xd6c0750d2915229ad7e30a3351bf457a89818700d1bc61ec1d44f2779cedf77d",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/launch-revenue/LaunchFeePolicy.sol",
+        "keccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "metadataKeccak": "0x993b1218f90f628e202b458513d86453c7aafad2c2c9d28a905330805eaaab75",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleBlocks.sol",
+        "keccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "metadataKeccak": "0xb196b0e846f1cc4813b5b79e5d2b1ad0bbd83b9ed22ed7693388606a64a7913a",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol",
+        "keccak": "0xa85948f04db04e64f2404d4ef72fdd66ebee1139df3013033b8b1cf87a2fb0b5",
+        "metadataKeccak": "0xa85948f04db04e64f2404d4ef72fdd66ebee1139df3013033b8b1cf87a2fb0b5",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/QSimpleToken2.sol",
+        "keccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "metadataKeccak": "0x570dd9a8626742457d29124bd8297b11ead9376e8e0a15354ff67553510e61d7",
+        "match": true
+      },
+      {
+        "file": "src-l200/prototypes/simple-launch/src/SimpleLaunchImpls.sol",
+        "keccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "metadataKeccak": "0xcf4841c21ebbe58b511285f7485641087fcf775d716999e8b8cbbcad5152449e",
+        "match": true
+      }
+    ],
+    "compiler": {
+      "version": "0.8.26+commit.8a97fa7a"
+    },
+    "settings": {
+      "remappings": [
+        "@uniswap/v4-core/=src-l200/vendor/uniswap-v4-core/",
+        "forge-std/=lib/forge-std/src/",
+        "solmate/=src-l200/vendor/solmate/",
+        "uniswap-v4-core/=src-l200/vendor/uniswap-v4-core/src/"
+      ],
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "metadata": {
+        "bytecodeHash": "none"
+      },
+      "compilationTarget": {
+        "src-l200/prototypes/simple-launch/src/QSimpleLaunch.sol": "QSimpleLaunch"
+      },
+      "evmVersion": "cancun",
+      "libraries": {},
+      "viaIR": true
+    }
+  }
+]

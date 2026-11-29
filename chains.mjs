@@ -252,6 +252,12 @@ const rows = [
     data: { gecko: 'monad', dex: 'monad', alchemy: 'monad-mainnet', zeroEx: false }
   },
   {
+    id:'33002',hex:'0x80ea',key:'zero',name:'Zero',short:'Zero',icon:null,status:'planned',family:'evm',
+    native:'ZRO',rpc:null,logsRpc:null,explorer:null,eid:33002,
+    layerZero:{eid:33002,endpoint:'0xc8cb2dfb4e970e66cc1566703cdcd25a3e7cb9c0'},
+    contracts:{},router:false,lab:false,data:{alchemy:null,zeroEx:false}
+  },
+  {
     // Uniswap's own OP-stack L2. Assessed, not built (Randall decides): CHAINS.md#unichain.
     id: '130', hex: '0x82', key: 'unichain', name: 'Unichain', short: 'Unichain', icon: null, status: 'planned', family: 'op-stack',
     feeModel: 'op-stack', feeAccounting: 'separate-data-and-operator-fees', feeCapWei: null, gasFloorWei: null,

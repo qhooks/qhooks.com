@@ -166,6 +166,10 @@ export function qproofAutonomoView(value){
  const a=value&&typeof value==='object'?(value.autonomo??value.report?.autonomo):null;
  if(!a||typeof a!=='object'||a.version!==1)return null;
  const d=a.devWallet&&typeof a.devWallet==='object'?a.devWallet:null,t=a.launchTx&&typeof a.launchTx==='object'?a.launchTx:null,p=a.page&&typeof a.page==='object'?a.page:null;
+ const c=a.websiteComparison??p?.websiteComparison,comparison=c&&typeof c==='object'?c:null;
+ const website=comparison?.website&&autoText(comparison.website.text,260)?{level:comparison.website.level==='watch'?'watch':'info',text:autoText(comparison.website.text,260),where:(Array.isArray(comparison.website.where)?comparison.website.where:[comparison.website.where]).map(v=>autoText(v,120)).filter(Boolean).slice(0,4)}:null;
+ const comparisons=(Array.isArray(comparison?.comparisons)?comparison.comparisons:[]).slice(0,8).filter(r=>r&&['locks','taxes','supply','audit'].includes(r.kind)).map(r=>({kind:r.kind,claim:autoText(r.claim,300),chain:autoText(r.chain,300),contradiction:r.kind!=='audit'&&r.contradiction===true})).filter(r=>r.claim);
+ const social=(Array.isArray(comparison?.social?.mismatches)?comparison.social.mismatches:[]).slice(0,6).map(r=>({platform:autoText(r.platform,40),website:autoText(r.website,160),profile:autoText(r.profile,160)})).filter(r=>r.website&&r.profile);
  const s=d?.supply||{},supply=[['holds',s.holdsPercent],['sold',s.soldPercent],['locked',s.lockedPercent],['burned',s.burnedPercent],['pooled',s.pooledPercent]].map(([k,v])=>autoPct(v)?k+' '+autoPct(v):null).filter(Boolean);
  return {state:a.state,
   creator:d?.creator?.address?{short:autoShort(d.creator.address),url:safeQProofUrl(d.explorer)}:null,
@@ -174,7 +178,8 @@ export function qproofAutonomoView(value){
   others:Number.isSafeInteger(d?.otherLaunches?.count)?(d.otherLaunches.count===0?'No other launches by this creator':'Other launches by this creator: '+d.otherLaunches.count):null,
   flags:Array.isArray(d?.flags)?d.flags.slice(0,8).map(f=>({severity:autoText(f?.severity,16)||'info',text:autoText(f?.text,200)})).filter(f=>f.text):[],
   launch:t?.summary?{text:autoText(t.summary,280),url:safeQProofUrl(t.explorer)}:null,
-  page:p&&(p.title||p.description)?{title:autoText(p.title,120),description:autoText(p.description,300),url:safeQProofUrl(p.url)}:null};
+  page:p&&(p.title||p.description||website||comparisons.length||p.rendering||p.detailsTruncated===true)?{title:autoText(p.title,120),description:autoText(p.description,300),url:safeQProofUrl(p.url),detailsTruncated:p.detailsTruncated===true,rendering:{rendered:typeof p.rendering?.rendered==='boolean'?p.rendering.rendered:null,renderMs:finite(p.rendering?.renderMs),renderNote:autoText(p.rendering?.renderNote,180)}}:null,
+  website,comparisons,social};
 }
 export function renderQProofAutonomo(h,value){
  const v=qproofAutonomoView(value);if(!v)return null;
@@ -189,6 +194,15 @@ export function renderQProofAutonomo(h,value){
   v.others?h('p',{class:'qp-holders__note'},v.others):null,
   v.flags.length?h('ul',{class:'qp-autonomo__flags'},v.flags.map(f=>h('li',{class:'is-'+f.severity.toLowerCase().replace(/[^a-z]/g,'')},f.text))):null,
   v.launch?h('p',{class:'qp-holders__note'},'Launch: ',v.launch.text,v.launch.url?[' ',h('a',{href:v.launch.url,target:'_blank',rel:'noopener noreferrer'},'Transaction')]:null):null,
-  v.page?h('p',{class:'qp-holders__note'},'Website: ',v.page.title||'',v.page.description?' · '+v.page.description:''):null,
+  v.website?h('p',{class:'qp-autonomo__website is-'+v.website.level},v.website.text,v.website.where.length?h('small',null,'Seen in '+v.website.where.join(' · ')):null):null,
+  v.page&&(v.page.title||v.page.description)?h('p',{class:'qp-holders__note'},v.website?'':'Website: ',v.page.title||'',v.page.description?' · '+v.page.description:''):null,
+  v.comparisons.length?h('section',{class:'qp-site-comparison','aria-label':'Website claims and on-chain evidence'},
+   h('div',{class:'qp-site-comparison__head','aria-hidden':'true'},h('b',null,'What the site says'),h('b',null,'What the chain shows')),
+   v.comparisons.map(r=>h('div',{class:'qp-site-comparison__row'+(r.contradiction?' is-contradiction':''),'data-claim-kind':r.kind},
+    h('p',null,h('span',{class:'qp-site-comparison__label'},'What the site says'),r.kind==='audit'?'Audit claim: ':'',r.claim),
+    h('p',null,h('span',{class:'qp-site-comparison__label'},'What the chain shows'),r.chain||(r.kind==='audit'?'Audit claim only. It does not improve this verdict.':'Not checked.'),r.contradiction?h('strong',null,'Contradiction'):null)))):null,
+  v.social.length?h('div',{class:'qp-autonomo__social'},v.social.map(r=>h('p',{class:'qp-holders__note'},r.platform?r.platform+' links differ. ':'Social links differ. ','Website: '+r.website+'. Profile: '+r.profile+'.'))):null,
+  v.page?.rendering.renderNote?h('p',{class:'qp-autonomo__render-note'},'The page could not be fully loaded. Showing the readable page text.'):null,
+  v.page?.detailsTruncated?h('p',{class:'qp-autonomo__detail-note'},'Some page details are shortened.'):null,
   h('p',{class:'qp-autonomo__credit'},h('a',{href:AUTONOMO_SITE,target:'_blank',rel:'noopener noreferrer'},'Project read and transaction lookup by Autonomo')));
 }

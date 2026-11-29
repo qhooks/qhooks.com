@@ -1,0 +1,59 @@
+{
+  "retrievedAt": "2026-11-29T15:41:28.012900+00:00",
+  "url": "https://qhooks.com/api/rpc/99901",
+  "request": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x8223f9ce8998fb436fc32bdf541cc34d668420cc",
+          "data": "0x3f080f38"
+        },
+        "latest"
+      ]
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xc7faaf2e1b01e5e2cae4f967a020b49b290ca0cc",
+          "data": "0x3f080f38"
+        },
+        "latest"
+      ]
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x9a9d37bca2e9874a1da1a1bab51f242a9d1ca0cc",
+          "data": "0x3f080f38"
+        },
+        "latest"
+      ]
+    }
+  ],
+  "response": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "retrievedAt": "2026-11-29T15:42:47.180296+00:00",
+  "url": "https://qhooks.com/api/qproof/latest?chain=robinhood&address=0x0000000000000000000000000000000000000001&cached_only=1",
+  "response": {
+    "version": 2,
+    "state": "not_checked",
+    "subject": {
+      "chain": "robinhood",
+      "address": "0x0000000000000000000000000000000000000001"
+    },
+    "report": null,
+    "sourceCache": "engine",
+    "watched": false,
+    "queued": false,
+    "refreshAdmission": null,
+    "retryAfter": null,
+    "refreshMs": null,
+    "refreshEtaSec": null,
+    "presentationVersion": 2,
+    "policyVersion": "qproof-presentation-v2",
+    "verdict": {
+      "level": "incomplete",
+      "label": "Partly checked",
+      "reason": "This token has no stored report yet.",
+      "headline": "This token has no stored report yet.",
+      "flags": [],
+      "counts": {
+        "danger": 0,
+        "watch": 0,
+        "clear": 0,
+        "incomplete": 0,
+        "info": 0,
+        "requiredMissing": 0,
+        "optionalMissing": 0,
+        "total": 0
+      },
+      "evidence": []
+    },
+    "freshness": {
+      "checkedAt": null,
+      "ageSec": null,
+      "block": null,
+      "slot": null,
+      "stale": true,
+      "refreshQueued": false,
+      "refreshEtaSec": null,
+      "nextRefreshAt": null,
+      "refreshWindowDeferred": false
+    },
+    "keyNumbers": {
+      "buyTaxPct": null,
+      "sellTaxPct": null,
+      "buyChargePct": null,
+      "sellChargePct": null,
+      "poolFeePct": null,
+      "sellable": null,
+      "roundTripReturnPct": null,
+      "lpLockedPct": null,
+      "lpBurnedPct": null,
+      "lpUnlockAt": null,
+      "top10Pct": null,
+      "creatorPct": null,
+      "holders": null,
+      "sellableBasis": null,
+      "taxBasis": null,
+      "reportedSellable": null,
+      "reportedBuyTaxPct": null,
+      "reportedSellTaxPct": null
+    },
+    "keyEvidence": {},
+    "notChecked": [],
+    "links": {
+      "report": null,
+      "reportVersion": null
+    },
+    "checkedAt": null,
+    "stale": false,
+    "cachedOnly": true
+  }
+}

@@ -280,3 +280,10 @@
   x-content-type-options: nosniff
   x-frame-options: DENY
 # END root home
+
+# Partner launch integration (static public documentation)
+/partners/launch-integration.md
+  Content-Type: text/markdown; charset=utf-8
+
+/partners/launch-integration/*
+  Content-Type: application/json; charset=utf-8

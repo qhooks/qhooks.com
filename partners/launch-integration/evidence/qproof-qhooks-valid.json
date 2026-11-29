@@ -1,0 +1,4665 @@
+{
+  "retrievedAt": "2026-11-29T15:42:45.708681+00:00",
+  "url": "https://qhooks.com/api/qproof/latest?chain=robinhood&address=0x20429af7ca3b0ce4d99edbaa0693f26c5df05195&cached_only=1",
+  "response": {
+    "version": 2,
+    "state": "ready",
+    "subject": {
+      "chain": "robinhood",
+      "address": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195"
+    },
+    "report": {
+      "status": "observed",
+      "input": {
+        "family": "evm",
+        "chain": "robinhood",
+        "address": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195"
+      },
+      "subject": {
+        "type": "token",
+        "chain": "robinhood",
+        "address": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+        "label": "$QHOOKS",
+        "name": "QHOOKS",
+        "decimals": 18,
+        "supply": "1000000000000000000000000000",
+        "owner": null,
+        "proxy": null,
+        "pool": {
+          "address": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+          "venue": "Uniswap V4",
+          "hooks": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+          "launch": "QHooks",
+          "factory": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+          "rules": "0xf14965a00bb489b8cddfb31bf7687cc7babc5606"
+        },
+        "seenOn": [
+          "robinhood"
+        ],
+        "redirected": null,
+        "launch": {
+          "kind": "QHooks",
+          "factory": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+          "rules": "0xf14965a00bb489b8cddfb31bf7687cc7babc5606",
+          "creator": "0x9b1559adc9b9c2dce8a32957f3024f3393ae5bf3"
+        }
+      },
+      "verdict": {
+        "level": "clear",
+        "label": "Clear",
+        "reason": "No red flags in the checks that were read \u00b7 6 optional checks were not read.",
+        "headline": "No red flags in the checks that were read \u00b7 6 optional checks were not read.",
+        "flags": [],
+        "counts": {
+          "danger": 0,
+          "watch": 0,
+          "clear": 23,
+          "incomplete": 6,
+          "info": 8,
+          "requiredMissing": 0,
+          "optionalMissing": 6,
+          "total": 37
+        },
+        "evidence": [
+          {
+            "kind": "contract_read",
+            "label": "Report read at block 125,786,932",
+            "block": 125786932,
+            "receipt": 1,
+            "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932"
+          },
+          {
+            "kind": "source_verification",
+            "label": "Source check captured 2026-11-29 13:48 UTC",
+            "receipt": 16,
+            "receiptSha256": "c39a6b1ec6c9f0fa9b96d19157e8d06c6fbc0c7f8a5f2c47a9eb0754e473b9e6"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "id": "holders-insiders",
+          "lane": "wallet",
+          "status": "unknown",
+          "title": "Team wallets (named) hold 1.5%, unlocked",
+          "detail": "1 wallet; largest 0x2b1c\u20263e71 (QHooks treasury Safe) 1.5%; not complete: the top holder ranking is not proven; the first funders of 4 token senders were not read.",
+          "evidence": [
+            22,
+            23,
+            24,
+            25
+          ],
+          "data": {
+            "signal": "insiders",
+            "pct": null,
+            "atLeastPct": 1.52054184,
+            "wallets": {
+              "member1": {
+                "address": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71"
+              }
+            }
+          },
+          "required": false,
+          "level": "incomplete",
+          "notCheckedReason": "This check was not completed in this report.",
+          "evidenceLinks": [
+            {
+              "kind": "address",
+              "value": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+              "url": "https://robinhoodchain.blockscout.com/address/0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71"
+            }
+          ],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 22,
+              "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "holders-bundles",
+          "lane": "wallet",
+          "status": "unknown",
+          "title": "Bundled buys: not read",
+          "detail": "the top holder ranking is not proven.",
+          "evidence": [
+            22,
+            23,
+            24,
+            25
+          ],
+          "data": {
+            "signal": "bundles",
+            "pct": null,
+            "atLeastPct": null,
+            "wallets": {}
+          },
+          "required": false,
+          "level": "incomplete",
+          "notCheckedReason": "This check was not completed in this report.",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 22,
+              "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "holders-funded",
+          "lane": "wallet",
+          "status": "unknown",
+          "title": "Wallets funded from one source: not read",
+          "detail": "the top holder ranking is not proven; Funding history not read: no first ETH credit was established within the page limits..",
+          "evidence": [
+            22,
+            23,
+            24,
+            25
+          ],
+          "data": {
+            "signal": "fundedGroup",
+            "pct": null,
+            "atLeastPct": null,
+            "wallets": {}
+          },
+          "required": false,
+          "level": "incomplete",
+          "notCheckedReason": "This check was not completed in this report.",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 22,
+              "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "holders-snipers",
+          "lane": "wallet",
+          "status": "unknown",
+          "title": "Snipers: not read",
+          "detail": "the top holder ranking is not proven.",
+          "evidence": [
+            22,
+            23,
+            24,
+            25
+          ],
+          "data": {
+            "signal": "snipers",
+            "pct": null,
+            "atLeastPct": null,
+            "wallets": {}
+          },
+          "required": false,
+          "level": "incomplete",
+          "notCheckedReason": "This check was not completed in this report.",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 22,
+              "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "holders-fresh",
+          "lane": "wallet",
+          "status": "unknown",
+          "title": "Fresh wallets: not read",
+          "detail": "the top holder ranking is not proven; Funding history not read: no first ETH credit was established within the page limits..",
+          "evidence": [
+            22,
+            23,
+            24,
+            25
+          ],
+          "data": {
+            "signal": "fresh",
+            "pct": null,
+            "atLeastPct": null,
+            "wallets": {}
+          },
+          "required": false,
+          "level": "incomplete",
+          "notCheckedReason": "This check was not completed in this report.",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 22,
+              "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-transfer-tax",
+          "lane": "code",
+          "status": "unknown",
+          "title": "Transfer tax",
+          "detail": "Live transfer probe unavailable: no funded candidate holder or the bounded read did not complete.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "unknown",
+              "value": null,
+              "definition": null,
+              "reason": "Live transfer probe unavailable: no funded candidate holder or the bounded read did not complete.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "incomplete",
+          "notCheckedReason": "This check was not completed in this report.",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "upgradeable",
+          "lane": "code",
+          "status": "clear",
+          "title": "Code is fixed",
+          "detail": "No upgradeable-proxy slot is set; the deployed code cannot be swapped.",
+          "evidence": [
+            2
+          ],
+          "required": true,
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "source": "Native exact EIP-1167 runtime",
+              "evidence": [
+                1,
+                4
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": true,
+              "method": "evm.native_eip1167_target.v1",
+              "scope": "fixed_eip1167_dispatch_target_only",
+              "reason": "The exact minimal-proxy runtime embeds one fixed target. This does not establish immutable behavior or authority in the target/downstream code."
+            }
+          },
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 2,
+              "receiptSha256": "22f862e76e87a7b74bcdc1a6218dea1bc93730eb90ccc87da38a57c9bf6be02b",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "ownership",
+          "lane": "code",
+          "status": "clear",
+          "title": "No owner or admin functions",
+          "detail": "owner() and getOwner() have no owner, admin() has none either, the proxy admin slots are empty, and the scanned code has no owner, role or admin function.",
+          "evidence": [
+            2,
+            4
+          ],
+          "required": true,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 2,
+              "receiptSha256": "22f862e76e87a7b74bcdc1a6218dea1bc93730eb90ccc87da38a57c9bf6be02b",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "functions",
+          "lane": "code",
+          "status": "clear",
+          "title": "No mint, blacklist, pause or fee switches",
+          "detail": "None of 51 risky function signatures appear in the bytecode.",
+          "evidence": [
+            4,
+            5
+          ],
+          "data": {
+            "scannedCode": {
+              "proxy": {
+                "address": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+                "kind": "eip1167",
+                "codeHash": "0xf97e5e72422980eab82697bfa580b48fe5cd38297de788df08773caf4d6c0cc1"
+              },
+              "implementation": {
+                "address": "0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f",
+                "codeHash": "0x2ccee759cd0fddb402f7f992176d65ce8fd28bececbcccea497d97dd81801812",
+                "block": "125786932",
+                "reused": false
+              }
+            }
+          },
+          "required": true,
+          "level": "clear",
+          "evidenceLinks": [
+            {
+              "kind": "address",
+              "value": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+              "url": "https://robinhoodchain.blockscout.com/address/0x20429af7ca3b0ce4d99edbaa0693f26c5df05195"
+            },
+            {
+              "kind": "address",
+              "value": "0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f",
+              "url": "https://robinhoodchain.blockscout.com/address/0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f"
+            }
+          ],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 4,
+              "receiptSha256": "01726cd26a425bf214671a66e3a00bac7ed158188cc678b1f0b9f9d96a7461e7",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "liquidity",
+          "lane": "pool",
+          "status": "clear",
+          "title": "\u224821.04 WETH of depth",
+          "detail": "Uniswap V4 pool 0x007d\u202653fe (hook 0x0236\u202660cc): about 21.039 WETH of liquidity at the current price (in range).",
+          "evidence": [
+            14
+          ],
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "simulation",
+              "label": "Sell test at block 125,786,932",
+              "block": 125786932,
+              "receipt": 14,
+              "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932",
+              "inputs": {
+                "venue": "Uniswap V4",
+                "pool": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+                "quote": "WETH",
+                "outcome": "sold",
+                "amountIn": "21038765959233017",
+                "tokensReceived": "62779778368205265381460",
+                "tokensSold": "62779778368205265381460",
+                "amountBack": "19685507897805981"
+              }
+            }
+          ]
+        },
+        {
+          "id": "lp-burn",
+          "lane": "pool",
+          "status": "clear",
+          "title": "Launch liquidity is locked for good",
+          "detail": "The launch\u2019s liquidity is a position held by QHooks\u2019 launch factory 0x0236\u202660cc, whose code has no way to remove it.",
+          "evidence": [
+            15
+          ],
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 15,
+              "receiptSha256": "f32aa7a3a65216025dd8652d47e693033c10ef90aa4b8a2fac7107ef2277f536",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "launch-creator",
+          "lane": "pool",
+          "status": "clear",
+          "title": "Creator key is post-quantum protected",
+          "detail": "The creator role is held by QHooks\u2019 creator-key contract 0x9b15\u20265bf3: changing where launch fees go (now 0x2b1c\u20263e71) or handing on the role needs wallet 0xaf48\u20268c73 plus a post-quantum (SLH-DSA) signature. Rules and liquidity stay fixed either way.",
+          "evidence": [
+            15
+          ],
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 15,
+              "receiptSha256": "f32aa7a3a65216025dd8652d47e693033c10ef90aa4b8a2fac7107ef2277f536",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "lane": "code",
+          "status": "clear",
+          "title": "Source code is published and verified",
+          "detail": "Launch contract 0x0236\u202660cc: verified source published; Token code (clone of) 0xdb3b\u2026007f: verified source published.",
+          "evidence": [
+            16,
+            17
+          ],
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "source_verification",
+              "label": "Source check captured 2026-11-29 13:48 UTC",
+              "receipt": 16,
+              "receiptSha256": "c39a6b1ec6c9f0fa9b96d19157e8d06c6fbc0c7f8a5f2c47a9eb0754e473b9e6"
+            }
+          ]
+        },
+        {
+          "id": "sell-simulation",
+          "lane": "pool",
+          "status": "clear",
+          "title": "Launch charges: buy 2.00% \u00b7 sell 2.00%",
+          "detail": "Bought with 0.0210 WETH through Uniswap V4 pool 0x007d\u202653fe (hook 0x0236\u202660cc), then sold all 62.8K QHOOKS straight back for 0.0197 WETH (93.6% returned; the pool fee is 1.00% each way). The launch\u2019s fixed rules charge this now (4.34% over a buy and an immediate sale, protocol fee included); it matches what the simulation lost. Ordinary trades cost at most 2.00% in the token\u2019s own charges, fixed by QHooks\u2019 pinned rules code. The pool fee (1.00% each way) and QHooks\u2019 protocol fee (0.20% each way) are shown separately and not counted as the token\u2019s charge. Selling back in the same block as a buy costs up to 8.00% more; that is not counted in the ceiling. Simulated with eth_call at block 125,786,932; nothing was signed or sent.",
+          "evidence": [
+            14,
+            15
+          ],
+          "required": true,
+          "data": {
+            "nativeScopedHoneypot": {
+              "state": "known",
+              "value": false,
+              "source": "Native fixed-probe attempted sale",
+              "evidence": [
+                1,
+                14
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_probe_sale_outcome.v1",
+              "scope": "Fixed probe 0xaa0b0c061df8ff489690b7d9722aec83e7f8a922; pool 0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe; block 125786932; quote input 21038765959233017; token sold 62779778368205265381460; state override supplies probe code/funds; no transaction sent.",
+              "reason": "Scoped sale outcome only. A failed sale is not a universal malicious-token or all-wallet honeypot classification. Numeric-block read associated with the original header; execution was not pinned by EIP-1898."
+            }
+          },
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "simulation",
+              "label": "Sell test at block 125,786,932",
+              "block": 125786932,
+              "receipt": 14,
+              "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932",
+              "inputs": {
+                "venue": "Uniswap V4",
+                "pool": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+                "quote": "WETH",
+                "outcome": "sold",
+                "amountIn": "21038765959233017",
+                "tokensReceived": "62779778368205265381460",
+                "tokensSold": "62779778368205265381460",
+                "amountBack": "19685507897805981"
+              }
+            }
+          ]
+        },
+        {
+          "id": "holders",
+          "lane": "wallet",
+          "status": "clear",
+          "title": "Top 10 wallets hold 21.4%",
+          "detail": "The largest wallet holds 3.22%. Read on chain at block 125786932; pools, locks, staking, burn and the token contract are left out.",
+          "evidence": [
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "holderSource": false,
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "holder_snapshot",
+              "label": "Holder list at block 125,786,932",
+              "block": 125786932,
+              "receipt": 22,
+              "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-anti-whale",
+          "lane": "code",
+          "status": "clear",
+          "title": "Active transfer limits",
+          "detail": "No max-tx / max-wallet getter, flag or setter in the scanned code.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_limit_code",
+              "reason": "No max-tx / max-wallet getter, flag or setter in the scanned code.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-anti-whale-modifiable",
+          "lane": "code",
+          "status": "clear",
+          "title": "Limit controls",
+          "detail": "No limit switch selector in the scanned code.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_limit_switch",
+              "reason": "No limit switch selector in the scanned code.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-external-call",
+          "lane": "code",
+          "status": "clear",
+          "title": "External calls",
+          "detail": "No live CALL/CALLCODE/DELEGATECALL in the implementation runtime (STATICCALL 0, e.g. ecrecover or balance reads, not counted), so a transfer cannot call out. Opcode upper bound; transfer-path reachability was not traced.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_call_opcode",
+              "reason": "No live CALL/CALLCODE/DELEGATECALL in the implementation runtime (STATICCALL 0, e.g. ecrecover or balance reads, not counted), so a transfer cannot call out. Opcode upper bound; transfer-path reachability was not traced.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded.",
+              "upperBound": true
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-slippage-modifiable",
+          "lane": "code",
+          "status": "clear",
+          "title": "Fee controls",
+          "detail": "No fee switch selector in the scanned code.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_fee_switch",
+              "reason": "No fee switch selector in the scanned code.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-personal-slippage-modifiable",
+          "lane": "code",
+          "status": "clear",
+          "title": "Personal fee controls",
+          "detail": "No per_address_fee switch selector in the scanned code.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_per_address_fee_switch",
+              "reason": "No per_address_fee switch selector in the scanned code.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-can-take-back-ownership",
+          "lane": "code",
+          "status": "clear",
+          "title": "Ownership recovery",
+          "detail": "Owner renounced/absent; no lock-unlock, previous-owner, pending-owner or open transferOwnership path found.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_owner_interface",
+              "reason": "Owner renounced/absent; no lock-unlock, previous-owner, pending-owner or open transferOwnership path found.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-trading-cooldown",
+          "lane": "code",
+          "status": "clear",
+          "title": "Transfer cooldown",
+          "detail": "No cooldown / transfer-delay selector in the scanned code.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_cooldown_code",
+              "reason": "No cooldown / transfer-delay selector in the scanned code.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-is-whitelisted",
+          "lane": "code",
+          "status": "clear",
+          "title": "Allow lists",
+          "detail": "No allow_or_fee_exempt_list switch selector in the scanned code.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_allow_or_fee_exempt_list_switch",
+              "reason": "No allow_or_fee_exempt_list switch selector in the scanned code.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-is-blacklisted",
+          "lane": "code",
+          "status": "clear",
+          "title": "Block lists",
+          "detail": "No blocklist switch selector in the scanned code.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_blocklist_switch",
+              "reason": "No blocklist switch selector in the scanned code.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-hidden-owner",
+          "lane": "code",
+          "status": "clear",
+          "title": "Other controllers",
+          "detail": "No admin()/minter()/operator()/governance()/manager()/controller() holder other than owner and no role interface.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_other_controller",
+              "reason": "No admin()/minter()/operator()/governance()/manager()/controller() holder other than owner and no role interface.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-owner-change-balance",
+          "lane": "code",
+          "status": "clear",
+          "title": "Balance controls",
+          "detail": "No setBalance/adminBurn/forceTransfer/burn(address,uint256)-style selector in the scanned code.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_balance_edit_switch",
+              "reason": "No setBalance/adminBurn/forceTransfer/burn(address,uint256)-style selector in the scanned code.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-selfdestruct",
+          "lane": "code",
+          "status": "clear",
+          "title": "Self destruction",
+          "detail": "No 0xff opcode in a valid live block (0 rejected as data).",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_selfdestruct_opcode",
+              "reason": "No 0xff opcode in a valid live block (0 rejected as data).",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded."
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "native-transfer-pausable",
+          "lane": "code",
+          "status": "clear",
+          "title": "Transfer pause",
+          "detail": "No pause switch selector in the scanned code.",
+          "evidence": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "data": {
+            "nativeScopedFact": {
+              "state": "known",
+              "value": false,
+              "definition": "no_pause_switch",
+              "reason": "No pause switch selector in the scanned code.",
+              "source": "Native contract code checks",
+              "evidence": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "acquiredAt": "2026-11-29T13:48:42.217Z",
+              "basis": "onchain",
+              "proven": false,
+              "method": "evm.native_codechecks.v1",
+              "scope": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; block 125786932. Selector/opcode diagnostics and the explicitly tested calls only; unlisted controls and dynamic paths are not excluded.",
+              "pausedNow": {}
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 1,
+              "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "lp-pull",
+          "lane": "pool",
+          "status": "clear",
+          "title": "Launch liquidity cannot be pulled",
+          "detail": "The launch\u2019s liquidity in Uniswap V4 pool 0x007d\u202653fe is a position held by QHooks\u2019 launch factory 0x0236\u202660cc, whose code (hash 0x847f02702fef5d54a7377ab672b48059ab651af9d63c94de9e755adfa9f801fd, matched in this report) has no way to remove it. Other positions in this pool, if any, were not read, so this covers the launch position only.",
+          "evidence": [
+            15
+          ],
+          "data": {
+            "launchLp": {
+              "factory": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+              "factoryCodeHash": "0x847f02702fef5d54a7377ab672b48059ab651af9d63c94de9e755adfa9f801fd",
+              "pool": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+              "sharePct": null
+            }
+          },
+          "required": false,
+          "level": "clear",
+          "evidenceLinks": [
+            {
+              "kind": "address",
+              "value": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+              "url": "https://robinhoodchain.blockscout.com/address/0x023623568f41c032ec2f4bba368dbafc123160cc"
+            }
+          ],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 15,
+              "receiptSha256": "f32aa7a3a65216025dd8652d47e693033c10ef90aa4b8a2fac7107ef2277f536",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "implementation-code",
+          "lane": "code",
+          "status": "info",
+          "title": "Implementation scanned",
+          "detail": "Implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f scanned for the listed function signatures. The implementation runtime was read at block 125786932; this is not whole-program verification or a source-verification claim.",
+          "evidence": [
+            4,
+            5
+          ],
+          "data": {
+            "scannedCode": {
+              "proxy": {
+                "address": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+                "kind": "eip1167",
+                "codeHash": "0xf97e5e72422980eab82697bfa580b48fe5cd38297de788df08773caf4d6c0cc1"
+              },
+              "implementation": {
+                "address": "0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f",
+                "codeHash": "0x2ccee759cd0fddb402f7f992176d65ce8fd28bececbcccea497d97dd81801812",
+                "block": "125786932",
+                "reused": false
+              }
+            }
+          },
+          "required": false,
+          "level": "info",
+          "evidenceLinks": [
+            {
+              "kind": "address",
+              "value": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+              "url": "https://robinhoodchain.blockscout.com/address/0x20429af7ca3b0ce4d99edbaa0693f26c5df05195"
+            },
+            {
+              "kind": "address",
+              "value": "0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f",
+              "url": "https://robinhoodchain.blockscout.com/address/0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f"
+            }
+          ],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 4,
+              "receiptSha256": "01726cd26a425bf214671a66e3a00bac7ed158188cc678b1f0b9f9d96a7461e7",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "launch-rules",
+          "lane": "pool",
+          "status": "info",
+          "title": "QHooks launch \u00b7 rules fixed at launch",
+          "detail": "Buy charge 2% \u00b7 sell charge 2%. Up to 8% on trades that undo a same-block move. Charges fund 37.5% buyback and burn, 12.5% referrals; the rest goes to the creator\u2019s payees. The pool\u2019s hook is QHooks\u2019 published launch factory and the rules contract is a copy of QHooks\u2019 published rules code; no one can change these rules, and no charge can pass 50%. Trades also pay the pool fee (1.00%) and QHooks\u2019 protocol fee (0.20%).",
+          "evidence": [
+            15
+          ],
+          "address": "0xf14965a00bb489b8cddfb31bf7687cc7babc5606",
+          "required": false,
+          "level": "info",
+          "evidenceLinks": [
+            {
+              "kind": "address",
+              "value": "0xf14965a00bb489b8cddfb31bf7687cc7babc5606",
+              "url": "https://robinhoodchain.blockscout.com/address/0xf14965a00bb489b8cddfb31bf7687cc7babc5606"
+            }
+          ],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 15,
+              "receiptSha256": "f32aa7a3a65216025dd8652d47e693033c10ef90aa4b8a2fac7107ef2277f536",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        },
+        {
+          "id": "pool-fee",
+          "lane": "pool",
+          "status": "info",
+          "title": "The deepest pool charges 1.00% per swap",
+          "detail": "Uniswap V4 pool 0x007d\u202653fe, the pool the sell test used, takes 1.00% of every swap as its liquidity-provider fee. This is the pool\u2019s fee, not a token tax; a buy and an immediate sale lose it twice.",
+          "evidence": [
+            14
+          ],
+          "address": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+          "required": false,
+          "level": "info",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "simulation",
+              "label": "Sell test at block 125,786,932",
+              "block": 125786932,
+              "receipt": 14,
+              "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932",
+              "inputs": {
+                "venue": "Uniswap V4",
+                "pool": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+                "quote": "WETH",
+                "outcome": "sold",
+                "amountIn": "21038765959233017",
+                "tokensReceived": "62779778368205265381460",
+                "tokensSold": "62779778368205265381460",
+                "amountBack": "19685507897805981"
+              }
+            }
+          ]
+        },
+        {
+          "id": "market",
+          "lane": "pool",
+          "status": "info",
+          "title": "MC $525.9K \u00b7 Liq $54.5K \u00b7 Vol $13.3K",
+          "detail": "uniswap v4 pair against WETH; 1 pair listed. Price $0.0005362 (market index).",
+          "evidence": [
+            10
+          ],
+          "required": false,
+          "level": "info",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "provider_report",
+              "label": "Reported data captured 2026-11-29 13:48 UTC",
+              "receipt": 10,
+              "receiptSha256": "d1e55099dcaee9f14b6e3cd4374748210234d697a546927c04ebcdc5933f6107"
+            }
+          ]
+        },
+        {
+          "id": "pair-age",
+          "lane": "pool",
+          "status": "info",
+          "title": "Trading for 21 days",
+          "detail": "Listed pool opened 2026-11-08.",
+          "evidence": [
+            10
+          ],
+          "required": false,
+          "level": "info",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "provider_report",
+              "label": "Reported data captured 2026-11-29 13:48 UTC",
+              "receipt": 10,
+              "receiptSha256": "d1e55099dcaee9f14b6e3cd4374748210234d697a546927c04ebcdc5933f6107"
+            }
+          ]
+        },
+        {
+          "id": "flow",
+          "lane": "pool",
+          "status": "info",
+          "title": "169 buys \u00b7 50 sells in 24 h",
+          "detail": "Last hour: 10 buys, 3 sells.",
+          "evidence": [
+            10
+          ],
+          "required": false,
+          "level": "info",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "provider_report",
+              "label": "Reported data captured 2026-11-29 13:48 UTC",
+              "receipt": 10,
+              "receiptSha256": "d1e55099dcaee9f14b6e3cd4374748210234d697a546927c04ebcdc5933f6107"
+            }
+          ]
+        },
+        {
+          "id": "links",
+          "lane": "token",
+          "status": "info",
+          "title": "Links: website, X, Telegram",
+          "detail": "qhooks.com \u00b7 x.com/qHooks_ \u00b7 t.me/qhooks_bot. Shown as listed; not visited.",
+          "evidence": [
+            10
+          ],
+          "required": false,
+          "level": "info",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "provider_report",
+              "label": "Reported data captured 2026-11-29 13:48 UTC",
+              "receipt": 10,
+              "receiptSha256": "d1e55099dcaee9f14b6e3cd4374748210234d697a546927c04ebcdc5933f6107"
+            }
+          ]
+        },
+        {
+          "id": "holders-excluded",
+          "lane": "wallet",
+          "status": "info",
+          "title": "Excluded from these figures: locked 29.0% (QLocks v1, unlocks 2027-11-03 to 2029-02-04) \u00b7 staked 15.8% \u00b7 pools 5.48% \u00b7 burned 1.94%",
+          "detail": "These holders are not counted as wallets in the concentration lines; each is listed in the holder table with its label. Lock amounts and unlock dates are read from each locker's own records at the same block. Only the holders read so far are counted, so these shares are a floor.",
+          "evidence": [
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "links": [
+            {
+              "label": "QLocks v1 contract",
+              "url": "https://robinhoodchain.blockscout.com/address/0xd921e59e25f6bc283d60ec92799dc35fc40ce02a"
+            }
+          ],
+          "required": false,
+          "level": "info",
+          "evidenceLinks": [],
+          "evidenceRefs": [
+            {
+              "kind": "contract_read",
+              "label": "Read at block 125,786,932",
+              "block": 125786932,
+              "receipt": 22,
+              "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+              "url": "https://robinhoodchain.blockscout.com/block/125786932"
+            }
+          ]
+        }
+      ],
+      "observations": {
+        "shares": [
+          {
+            "label": "Uniswap V4",
+            "raw": "54841831536914264203148705",
+            "share": 5.4841
+          },
+          {
+            "label": "Burned",
+            "raw": "19388338938099891893811368",
+            "share": 1.9388
+          },
+          {
+            "label": "Everyone else",
+            "raw": "925769829524985843903039927",
+            "share": 92.5769,
+            "unranked": true
+          }
+        ],
+        "liquidity": {
+          "venue": "Uniswap V4",
+          "quoteSymbol": "WETH",
+          "quote": 21.038765959233015,
+          "base": null,
+          "pools": [
+            {
+              "venue": "Uniswap V4",
+              "address": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+              "weth": 21.038765959233015
+            }
+          ],
+          "depthAtPrice": true
+        },
+        "lpBurned": null,
+        "poolSearch": {
+          "status": "resolved"
+        },
+        "qhooksSupplyContext": {
+          "state": "unavailable",
+          "reason": "source_stale",
+          "observedAt": null,
+          "throughBlock": null,
+          "cache": null
+        },
+        "market": {
+          "source": "DexScreener",
+          "pairs": 1,
+          "dex": "uniswap",
+          "labels": [
+            "v4"
+          ],
+          "pair": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53",
+          "quote": "WETH",
+          "quoteAddress": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+          "priceUsd": "0.0005362",
+          "marketCap": 525856,
+          "fdv": 525856,
+          "capFromSupply": 536200,
+          "liquidityUsd": 54495.06,
+          "liquidityTotalUsd": 54495.06,
+          "volumeTotal24": 13336.65,
+          "volume": {
+            "h24": 13336.65,
+            "h6": 1279.64,
+            "h1": 559.39
+          },
+          "txns": {
+            "h24": {
+              "buys": 169,
+              "sells": 50
+            },
+            "h1": {
+              "buys": 10,
+              "sells": 3
+            }
+          },
+          "change": {
+            "m5": null,
+            "h1": -0.66,
+            "h6": -3.43,
+            "h24": -8.57
+          },
+          "pairCreatedAt": "2026-11-08T02:03:27.000Z",
+          "listedName": "QHOOKS",
+          "listedSymbol": "QHOOKS",
+          "venues": [
+            {
+              "dex": "uniswap",
+              "labels": [
+                "v4"
+              ],
+              "liquidityUsd": 54495.06,
+              "pair": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+              "createdAt": 1794103407000
+            }
+          ],
+          "info": {
+            "websites": [
+              {
+                "label": "Website",
+                "url": "https://qhooks.com/"
+              }
+            ],
+            "socials": [
+              {
+                "type": "twitter",
+                "url": "https://x.com/qHooks_"
+              },
+              {
+                "type": "telegram",
+                "url": "https://t.me/qhooks_bot"
+              }
+            ]
+          }
+        },
+        "holders": {
+          "source": "native",
+          "method": "evm.native_holders.v2",
+          "pinBlock": {
+            "number": "125786932",
+            "hash": "0xaee7956e59397343a157b25df02881764b4b8ba9356ceff7181266e1ce7617ad"
+          },
+          "complete": false,
+          "holderCount": null,
+          "rawTop10Pct": 66.6650198,
+          "labeledTop10Pct": 21.36022283,
+          "bounds": {
+            "holderCount": {
+              "low": 117,
+              "high": null
+            },
+            "rawTop10Pct": null,
+            "labeledTop10Pct": null
+          },
+          "top100": [
+            {
+              "rank": 1,
+              "address": "0xd921e59e25f6bc283d60ec92799dc35fc40ce02a",
+              "balance": "289750000000000000000000000",
+              "pct": 28.975,
+              "label": "lock",
+              "labelDetail": "QLocks v1 custody; 5 token lock(s); unlock 2027-11-03 to 2029-02-04; locks cover the whole balance",
+              "unlockAt": "2027-11-03T02:05:45.000Z",
+              "locks": [
+                {
+                  "id": "0",
+                  "amount": "120000000000000000000000000",
+                  "unlockAt": "2028-11-07T02:05:09.000Z",
+                  "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71"
+                },
+                {
+                  "id": "1",
+                  "amount": "50000000000000000000000000",
+                  "unlockAt": "2028-10-28T02:05:22.000Z",
+                  "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71"
+                },
+                {
+                  "id": "2",
+                  "amount": "50000000000000000000000000",
+                  "unlockAt": "2029-02-04T02:05:28.000Z",
+                  "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71"
+                },
+                {
+                  "id": "3",
+                  "amount": "40000000000000000000000000",
+                  "unlockAt": "2027-11-03T02:05:45.000Z",
+                  "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71"
+                },
+                {
+                  "id": "4",
+                  "amount": "29750000000000000000000000",
+                  "unlockAt": "2028-10-28T02:05:54.000Z",
+                  "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71"
+                }
+              ],
+              "locker": "QLocks v1",
+              "lockerUrl": "https://robinhoodchain.blockscout.com/address/0xd921e59e25f6bc283d60ec92799dc35fc40ce02a"
+            },
+            {
+              "rank": 2,
+              "address": "0x6248098bfa019b9035a21722a86bdee3f6e9b934",
+              "balance": "156890879845716569483102774",
+              "pct": 15.68908798,
+              "label": "staking",
+              "labelDetail": "Staking custody; beneficial owners not resolved"
+            },
+            {
+              "rank": 3,
+              "address": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+              "balance": "54841831536914264203148705",
+              "pct": 5.48418315,
+              "label": "pool",
+              "labelDetail": "Uniswap v4 PoolManager"
+            },
+            {
+              "rank": 4,
+              "address": "0xe64785f0611ed19e9567f38f9ae076385b76a7dd",
+              "balance": "32223051040136797303603200",
+              "pct": 3.2223051,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 5,
+              "address": "0xd280988d4f729acef09e75b0114190b03994909a",
+              "balance": "30000002449672052047181127",
+              "pct": 3.00000024,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 6,
+              "address": "0x7036c000edf426c195d49f12806cabd2ecd4181e",
+              "balance": "23027952068782308958408098",
+              "pct": 2.3027952,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 7,
+              "address": "0x67312a62aab218f6d863c1d909f4abfab184e9a6",
+              "balance": "20162128010016342764429240",
+              "pct": 2.0162128,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 8,
+              "address": "0xaeef28825cf207f1392764d1823b5476ba3f4641",
+              "balance": "20145862296493392789724110",
+              "pct": 2.01458622,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 9,
+              "address": "0xe641b2e326b0e1cdce3f85c91315cec629ecf749",
+              "balance": "20065347433366809084099079",
+              "pct": 2.00653474,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 10,
+              "address": "0xf102ac8d5f62aa421711f24aa0c0d55c6f879484",
+              "balance": "19543143407184319611184235",
+              "pct": 1.95431434,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 11,
+              "address": "0x000000000000000000000000000000000000dead",
+              "balance": "19388338938099891893811368",
+              "pct": 1.93883389,
+              "label": "burn",
+              "labelDetail": "Burn address"
+            },
+            {
+              "rank": 12,
+              "address": "0xbb365cba66fd644671f41e8c1943f7ed48066567",
+              "balance": "18849530935405187695911896",
+              "pct": 1.88495309,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 13,
+              "address": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+              "balance": "15205418405987533514466600",
+              "pct": 1.52054184,
+              "label": "multisig",
+              "labelDetail": "QHooks Safe"
+            },
+            {
+              "rank": 14,
+              "address": "0xec662f7c8480978a2f7f4d3c9106e8a3363344a1",
+              "balance": "14379792254107157937235147",
+              "pct": 1.43797922,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 15,
+              "address": "0xf65d7e8ec4bb33aa0fa90ec4ba580f9709ed2f1b",
+              "balance": "13825712518502707003996556",
+              "pct": 1.38257125,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 16,
+              "address": "0x274c554ca81da51804eacdf0b9adad461d12825e",
+              "balance": "12534456169090232524428747",
+              "pct": 1.25344561,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 17,
+              "address": "0x15f319f663601e44f3b0c413bd80ca95b19b1632",
+              "balance": "10838821959076072836398360",
+              "pct": 1.08388219,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 18,
+              "address": "0x383fa6d9069e2d1cce8a33ca9bf26b1a670fed8b",
+              "balance": "10498033082202846291408632",
+              "pct": 1.0498033,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 19,
+              "address": "0xaad49ff2a1ed42cec10fcebb9717ca78a99ef43b",
+              "balance": "10037549427822168385525860",
+              "pct": 1.00375494,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 20,
+              "address": "0x74b83ef68282655592aa0a0c5fb829393c7fdd13",
+              "balance": "9875212672257410814448638",
+              "pct": 0.98752126,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 21,
+              "address": "0xd929fce80152e986088af291b582890a6c6bc619",
+              "balance": "9762263375496709844027113",
+              "pct": 0.97622633,
+              "label": "unknown contract",
+              "labelDetail": "Unknown contract"
+            },
+            {
+              "rank": 22,
+              "address": "0x3385d903d20a625958b28f3d67fa4ecbfbafa859",
+              "balance": "9495492079064904145278405",
+              "pct": 0.9495492,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 23,
+              "address": "0xc15729d9fc7f9b07a07dc7c3ba97406430adc5a1",
+              "balance": "8460511566477621476310176",
+              "pct": 0.84605115,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 24,
+              "address": "0x03383ffb119732c35a7a8d51775dae48aa78a5e0",
+              "balance": "6638999708914196144419948",
+              "pct": 0.66389997,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 25,
+              "address": "0x84d5ccc5e589b54d8ef5d5ebce1603965f0530a4",
+              "balance": "6393069859591546201716674",
+              "pct": 0.63930698,
+              "label": "unknown contract",
+              "labelDetail": "Unknown contract"
+            },
+            {
+              "rank": 26,
+              "address": "0xf78cfd40bc52c51d1e8d0c28623125513d11afde",
+              "balance": "6190773694452228985489065",
+              "pct": 0.61907736,
+              "label": "unknown contract",
+              "labelDetail": "Unknown contract"
+            },
+            {
+              "rank": 27,
+              "address": "0xb40cdb3d6396485ffc9fae9e6b0e03ee537a6ba4",
+              "balance": "5889547272535050465038386",
+              "pct": 0.58895472,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 28,
+              "address": "0xf4a37c563a7f22d18f5b3df8eb80499b4699417e",
+              "balance": "5357093779492561486427128",
+              "pct": 0.53570937,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 29,
+              "address": "0xf079f73c15ab85227645f1a0922ac9d12fce1c07",
+              "balance": "5065900142511319642049708",
+              "pct": 0.50659001,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 30,
+              "address": "0xb150c003a824ab1bbbd43f35f217eb973cd28c55",
+              "balance": "5005911053650398280757015",
+              "pct": 0.5005911,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 31,
+              "address": "0xa393e27ddf15d08d5f719a43c0a5c2a92dba2ae5",
+              "balance": "5000000000000000000000000",
+              "pct": 0.5,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 32,
+              "address": "0x22f1d8e414ef3c8eb426489498eeaef2488a44f9",
+              "balance": "4999999721452699504866359",
+              "pct": 0.49999997,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 33,
+              "address": "0xc913d477203cfabb16e710a71502b7d46dce24f9",
+              "balance": "4980688221566536964695957",
+              "pct": 0.49806882,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 34,
+              "address": "0xf4568cf9e5ef513617bd690822cba40e18d0842f",
+              "balance": "4736916855466139154002179",
+              "pct": 0.47369168,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 35,
+              "address": "0x61d6169bd4d34c81ae32dad37095c642c9378f69",
+              "balance": "4673578046892231943110356",
+              "pct": 0.4673578,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 36,
+              "address": "0xf273063c65dca3b11f99e604e949b38a86918266",
+              "balance": "4623990742449161211282954",
+              "pct": 0.46239907,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 37,
+              "address": "0x02f5e5749afe751c828a7317f9d5f58b128fef0e",
+              "balance": "4285058578020621179158868",
+              "pct": 0.42850585,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 38,
+              "address": "0x950067b78f91b584c767ebcdf54f4797fcf82656",
+              "balance": "4000000442497593276260407",
+              "pct": 0.40000004,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 39,
+              "address": "0x7c3a6c65e78eef599af1677f3b89e022e0238519",
+              "balance": "3888651693518977018493719",
+              "pct": 0.38886516,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 40,
+              "address": "0x3d186b818e6897229cfee292cbabd950dac85b3a",
+              "balance": "3857186612561460696539183",
+              "pct": 0.38571866,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 41,
+              "address": "0x5b1262b77eb80595a9463f69fbf041ffc66e534b",
+              "balance": "3695814632464802662245411",
+              "pct": 0.36958146,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 42,
+              "address": "0xb85e67cf7728572033a9d36aee3218dadf85baa2",
+              "balance": "3384893860841364864167307",
+              "pct": 0.33848938,
+              "label": "treasury",
+              "labelDetail": "QFlywheel fee wallet"
+            },
+            {
+              "rank": 43,
+              "address": "0x4123ffc81579e38dfff74b75d8bdf21c41e62237",
+              "balance": "3300000000000000000000000",
+              "pct": 0.33,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 44,
+              "address": "0xaf203bb78405648032f574a40c04bda226f8bd3f",
+              "balance": "3274732139677122030883325",
+              "pct": 0.32747321,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 45,
+              "address": "0xac5ec245b4bb913348396516c9b5b776c9f9c802",
+              "balance": "3167900341927142525355768",
+              "pct": 0.31679003,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 46,
+              "address": "0xa5d05948645e30a53e096e3ef9edc6a778c6302a",
+              "balance": "3094046639556962987465279",
+              "pct": 0.30940466,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 47,
+              "address": "0x00000000cf1cd5867be5d90b99a6ebd683bc031c",
+              "balance": "2519534499164138034729139",
+              "pct": 0.25195344,
+              "label": "unknown contract",
+              "labelDetail": "Unknown contract"
+            },
+            {
+              "rank": 48,
+              "address": "0x4020cd6298385c5cc5c8a56ee0b1381acbd0ce9c",
+              "balance": "2263034360953528422391638",
+              "pct": 0.22630343,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 49,
+              "address": "0x385dd5be23961511f9d762988f194998c3ca0308",
+              "balance": "2095291024022086619730307",
+              "pct": 0.2095291,
+              "label": "unknown contract",
+              "labelDetail": "Unknown contract"
+            },
+            {
+              "rank": 50,
+              "address": "0x79642a8457b3bee964de057c76a9302c027af8d7",
+              "balance": "1930630450977160556108739",
+              "pct": 0.19306304,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 51,
+              "address": "0x2a966ba481765b012d0b976df45bd9b067a4507f",
+              "balance": "1887337060728612900572288",
+              "pct": 0.1887337,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 52,
+              "address": "0x5a7a61face3c7bf578098ad80fe7e7c471b4277c",
+              "balance": "1843213250983126682296031",
+              "pct": 0.18432132,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 53,
+              "address": "0x5d081e65f6b400e7bfcce60e275823e1b191d3b5",
+              "balance": "1671116849997246564435167",
+              "pct": 0.16711168,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 54,
+              "address": "0x4218da6505633692d19073fc6a1f565a403b9265",
+              "balance": "1626731583803710078338138",
+              "pct": 0.16267315,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 55,
+              "address": "0x97ed8cc6e5840aad9a21648182280014b84ebb93",
+              "balance": "1624685886422524258868783",
+              "pct": 0.16246858,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 56,
+              "address": "0xa9ef9dad1afd3d5ccd573916bcab8be62bf3ad95",
+              "balance": "1553104447490336910853408",
+              "pct": 0.15531044,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 57,
+              "address": "0x5b7e4dbddc57195db06b852d5bc874b5305a39d1",
+              "balance": "1529177478063346382035124",
+              "pct": 0.15291774,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 58,
+              "address": "0x2e27296db73efa090c33823b0b637f031d1a1f97",
+              "balance": "1468057689358040749179817",
+              "pct": 0.14680576,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 59,
+              "address": "0xe2cd1c8287a36496936083f1c175c5144ec52006",
+              "balance": "1447261038404523313743387",
+              "pct": 0.1447261,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 60,
+              "address": "0xdb538460fcbe9c7991a58a5ab29239e4876eb178",
+              "balance": "1309685374937239608528317",
+              "pct": 0.13096853,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 61,
+              "address": "0x2f015bbdb7fc7342eb71e86d3d4fffeb94949adc",
+              "balance": "1185076038861815417833866",
+              "pct": 0.1185076,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 62,
+              "address": "0x8b70d0595f8dd15869174fbd1eb2cb87466beebe",
+              "balance": "1167170342336074801088732",
+              "pct": 0.11671703,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 63,
+              "address": "0x3348aad716d66dbc784247894eb249b5345ffc06",
+              "balance": "1165826865610344362108693",
+              "pct": 0.11658268,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 64,
+              "address": "0x37d61ca9c65fc5e302f0880868c43195c07820ef",
+              "balance": "1165177696479863619630647",
+              "pct": 0.11651776,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 65,
+              "address": "0xb2469c8e92cd312dc4d79db9c993cc6fbbf9ca59",
+              "balance": "1110455474161202021689316",
+              "pct": 0.11104554,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 66,
+              "address": "0xbd34d22083b10650adfebef3f6c7037820b13234",
+              "balance": "1092370098250105835859423",
+              "pct": 0.109237,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 67,
+              "address": "0x0d22c906f8dcee726bcbab7bc347b3675f76cdd2",
+              "balance": "1043544339868365388464409",
+              "pct": 0.10435443,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 68,
+              "address": "0x13d64c4063785695733f9c04a5cb0c03789ca5e6",
+              "balance": "1032617732913144628953019",
+              "pct": 0.10326177,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 69,
+              "address": "0x9de5b3a40611dd93c1cb2cef825e0700c56fb757",
+              "balance": "1027546226904117446761852",
+              "pct": 0.10275462,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 70,
+              "address": "0xbb297b0fb9a6dc9759ec6ae2b388fba125fa13c2",
+              "balance": "1014456895286311105092952",
+              "pct": 0.10144568,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 71,
+              "address": "0x89eb481a2ea221e62647c113c88de67e7b9a5a70",
+              "balance": "1009770945921274787231965",
+              "pct": 0.10097709,
+              "label": "treasury",
+              "labelDetail": "QDrops distributor"
+            },
+            {
+              "rank": 72,
+              "address": "0x3ac5592b1348b48bfc7099c431f76cf8f2b1310d",
+              "balance": "1000806173740515094177589",
+              "pct": 0.10008061,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 73,
+              "address": "0xeaa97f95e987f3e25f8d417dc28471984f342196",
+              "balance": "1000000000000000000000000",
+              "pct": 0.1,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 74,
+              "address": "0x50a97bc5957e19079de9d641095bfd2a97c039b7",
+              "balance": "998417445772816461597422",
+              "pct": 0.09984174,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 75,
+              "address": "0xbe184b04f1ace3e69ed978cc7a55805903ff35e3",
+              "balance": "987530787861311910593228",
+              "pct": 0.09875307,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 76,
+              "address": "0x807390f11e52e8508636bac3c54b47b17a66dae3",
+              "balance": "973534204615300506297674",
+              "pct": 0.09735342,
+              "label": "staking",
+              "labelDetail": "Timed staking custody; beneficial owners not resolved"
+            },
+            {
+              "rank": 77,
+              "address": "0x114f1c64e68dc578ab02bbe7468c311ee981ce7a",
+              "balance": "972031508679744639568941",
+              "pct": 0.09720315,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 78,
+              "address": "0x21063207ee918919f243ae110c29dda1f64b0912",
+              "balance": "929978024571135899001529",
+              "pct": 0.0929978,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 79,
+              "address": "0x271a1721605e75507400d0ea221502fa3828f9fb",
+              "balance": "928345356973609590897270",
+              "pct": 0.09283453,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 80,
+              "address": "0x96f64c823330022b6daa72d21fe471498c6f146e",
+              "balance": "808531840944223249244875",
+              "pct": 0.08085318,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 81,
+              "address": "0x4d257952b61b757f69438278dcdb0c1d70fbb371",
+              "balance": "806770513231089419311251",
+              "pct": 0.08067705,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 82,
+              "address": "0x2977b96b4235330075165ca5e3b0ef563745c354",
+              "balance": "795262549440133051899594",
+              "pct": 0.07952625,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 83,
+              "address": "0xf0cf3a18c2adef9fdeee9959c4fd1b028b00f8fb",
+              "balance": "779672381246958118915695",
+              "pct": 0.07796723,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 84,
+              "address": "0xae36cdbdad0cc68d9192abe6383854c39eca0ae0",
+              "balance": "735390831257902995843191",
+              "pct": 0.07353908,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 85,
+              "address": "0x81a2cbc2051ca81e833b977ad220fbe959a2b891",
+              "balance": "711540804432052814556404",
+              "pct": 0.07115408,
+              "label": "unknown contract",
+              "labelDetail": "Unknown contract"
+            },
+            {
+              "rank": 86,
+              "address": "0x8dd2bf57b61c731d68190b41fdffe8859743d8e3",
+              "balance": "682580871328825763434858",
+              "pct": 0.06825808,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 87,
+              "address": "0xd784cf200108a0e95d762c4b44a4f089686031eb",
+              "balance": "648716488401204563832268",
+              "pct": 0.06487164,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 88,
+              "address": "0xc1d1ebd2ac0494f5c107743bacd9a75ac2ccf582",
+              "balance": "617003212460003639521395",
+              "pct": 0.06170032,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 89,
+              "address": "0x42ee0c578375ab49d50c2ecd432fb72b74ead46e",
+              "balance": "601097003748573104323808",
+              "pct": 0.0601097,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 90,
+              "address": "0x6d0b2181d3b753d7fde03f70d68e90adab727d77",
+              "balance": "579590071747155744645413",
+              "pct": 0.057959,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 91,
+              "address": "0xeecb6ae4994180665dc3d1ebaad3e80a9d70403e",
+              "balance": "550000000000000000000000",
+              "pct": 0.055,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 92,
+              "address": "0xa101ed80cf15d330b335a485481f8431561ef8ba",
+              "balance": "530847087323824024929194",
+              "pct": 0.0530847,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 93,
+              "address": "0x9301ddadc410ce890b9df659311fb33856cea228",
+              "balance": "519425819672285887487555",
+              "pct": 0.05194258,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 94,
+              "address": "0x5c87dad1b08315c88f7687510f5a4b7534342ae7",
+              "balance": "476228733090764909938740",
+              "pct": 0.04762287,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 95,
+              "address": "0xffa36b6e515b030a46cbb916c0bc941b491af246",
+              "balance": "468994306651747526717853",
+              "pct": 0.04689943,
+              "label": "unknown contract",
+              "labelDetail": "Unknown contract"
+            },
+            {
+              "rank": 96,
+              "address": "0x553e6d692e8ad11cb13e3581e33ebb85e9eacbf1",
+              "balance": "464691394067846561495742",
+              "pct": 0.04646913,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 97,
+              "address": "0x2e16ea34673dc7fb4ddcabb65b09cadc9dbe01d9",
+              "balance": "452866193709038583196806",
+              "pct": 0.04528661,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 98,
+              "address": "0xdd96a739399ffc2e5f99ca477ebd33048d6b6453",
+              "balance": "449341663254084061537064",
+              "pct": 0.04493416,
+              "label": "wallet-7702",
+              "labelDetail": null
+            },
+            {
+              "rank": 99,
+              "address": "0x6c742cc09cdfb037e70894c989d03cde4bc303cf",
+              "balance": "442585461284701338779512",
+              "pct": 0.04425854,
+              "label": "wallet",
+              "labelDetail": null
+            },
+            {
+              "rank": 100,
+              "address": "0x8100752a9459f56e535bd0f45f9efbca6f5008ca",
+              "balance": "438781220211424145446522",
+              "pct": 0.04387812,
+              "label": "wallet-7702",
+              "labelDetail": null
+            }
+          ],
+          "top100Proven": false,
+          "excluded": {
+            "lock": {
+              "rows": 1,
+              "pct": 28.975,
+              "custody": [
+                {
+                  "name": "QLocks v1",
+                  "address": "0xd921e59e25f6bc283d60ec92799dc35fc40ce02a",
+                  "firstUnlockAt": "2027-11-03T02:05:45.000Z",
+                  "lastUnlockAt": "2029-02-04T02:05:28.000Z",
+                  "unlockPassed": false,
+                  "url": "https://robinhoodchain.blockscout.com/address/0xd921e59e25f6bc283d60ec92799dc35fc40ce02a",
+                  "pct": 28.975
+                }
+              ]
+            },
+            "staking": {
+              "rows": 2,
+              "pct": 15.7864414
+            },
+            "pool": {
+              "rows": 1,
+              "pct": 5.48418315
+            },
+            "burn": {
+              "rows": 1,
+              "pct": 1.93883389
+            }
+          },
+          "excludedPct": 52.18445845,
+          "excludedObservedOnly": true,
+          "totalSupply": "1000000000000000000000000000",
+          "top10Share": 21.36022283,
+          "largest": {
+            "owner": "0xe64785f0611ed19e9567f38f9ae076385b76a7dd",
+            "share": 3.2223051,
+            "label": "wallet"
+          },
+          "largestVerifiedWallet": {
+            "owner": "0xe64785f0611ed19e9567f38f9ae076385b76a7dd",
+            "share": 3.2223051,
+            "label": "wallet"
+          },
+          "history": {
+            "source": "Seeded holder index (root import)",
+            "direction": "forward",
+            "coveredRanges": 1,
+            "fromBlock": "0",
+            "throughBlock": "125640631",
+            "closed": false,
+            "newRanges": 1,
+            "unconfirmedRanges": 0,
+            "seeded": true
+          },
+          "evidence": [
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "acquiredAt": "2026-11-29T13:48:57.856Z",
+          "receiptIndex": 22,
+          "reasons": {
+            "holderCount": "A candidate prefix or incompletely verified history does not prove an exact holder count.",
+            "rawTop10Pct": null,
+            "labeledTop10Pct": null
+          }
+        },
+        "simulation": {
+          "venue": "Uniswap V4",
+          "pool": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+          "hooks": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+          "quote": "WETH",
+          "block": 125786932,
+          "outcome": "sold",
+          "ethIn": "21038765959233017",
+          "tokensQuoted": "62779778368205265381460",
+          "tokensReceived": "62779778368205265381460",
+          "tokensSold": "62779778368205265381460",
+          "tokensArrived": "62779778368205265381460",
+          "ethBack": "19685507897805981",
+          "buyTax": 0,
+          "sellTax": 0,
+          "returned": 93.5677,
+          "lpFee": 1,
+          "buyGas": 246757,
+          "sellGas": 147668,
+          "reason": null,
+          "launch": "QHooks",
+          "buyCharge": 2,
+          "sellCharge": 2,
+          "hookKept": 0.197290710216802
+        },
+        "profile": {
+          "description": null,
+          "links": [
+            {
+              "kind": "website",
+              "url": "https://qhooks.com/",
+              "source": "DexScreener"
+            },
+            {
+              "kind": "x",
+              "url": "https://x.com/qHooks_",
+              "source": "DexScreener"
+            },
+            {
+              "kind": "telegram",
+              "url": "https://t.me/qhooks_bot",
+              "source": "DexScreener"
+            }
+          ],
+          "launchpad": null,
+          "metadataUri": null,
+          "metadataHost": null,
+          "metadataRead": false,
+          "image": null,
+          "facts": [
+            [
+              "Standard",
+              "ERC-20"
+            ],
+            [
+              "Decimals",
+              "18"
+            ],
+            [
+              "Supply",
+              "1.00B"
+            ],
+            [
+              "Owner",
+              "\u2014"
+            ],
+            [
+              "Code",
+              "fixed"
+            ],
+            [
+              "Code hash",
+              "0xf97e\u20260cc1"
+            ],
+            [
+              "Implementation",
+              "0xdb3b\u2026007f"
+            ],
+            [
+              "Implementation hash",
+              "0x2cce\u20261812"
+            ],
+            [
+              "Code size",
+              "45 bytes"
+            ],
+            [
+              "Pool",
+              "Uniswap V4 \u00b7 hook 0x0236\u202660cc"
+            ],
+            [
+              "Launch",
+              "QHooks"
+            ],
+            [
+              "Launch curve",
+              "92.9% sold \u00b7 bonded"
+            ],
+            [
+              "Launch charge",
+              "2.00% buy / 2.00% sell"
+            ]
+          ]
+        },
+        "bytecode": {
+          "bytes": 2395,
+          "strip": [
+            59,
+            106,
+            110,
+            82,
+            96,
+            94,
+            102,
+            100,
+            87,
+            104,
+            95,
+            62,
+            73,
+            81,
+            106,
+            104,
+            119,
+            63,
+            188,
+            69,
+            157,
+            107,
+            77,
+            82,
+            85,
+            64,
+            192,
+            83,
+            85,
+            75,
+            77,
+            59,
+            173,
+            80,
+            93,
+            95,
+            152,
+            137,
+            115,
+            85,
+            48,
+            92,
+            87,
+            83,
+            85,
+            86,
+            135,
+            150,
+            128,
+            101,
+            76,
+            60,
+            95,
+            85,
+            65,
+            80,
+            66,
+            69,
+            83,
+            82,
+            70,
+            103,
+            90,
+            93,
+            95,
+            83,
+            98,
+            101,
+            79,
+            75,
+            94,
+            85,
+            89,
+            77,
+            78,
+            85,
+            63,
+            85,
+            90,
+            63,
+            82,
+            89,
+            73,
+            59,
+            72,
+            73,
+            88,
+            72,
+            101,
+            66,
+            78,
+            149,
+            99,
+            108,
+            112,
+            87,
+            82,
+            82,
+            80,
+            77,
+            70,
+            84,
+            63,
+            54,
+            70,
+            99,
+            70,
+            90,
+            61,
+            89,
+            61,
+            90,
+            96,
+            87,
+            95,
+            81,
+            71,
+            74,
+            94,
+            98,
+            67,
+            97,
+            89,
+            82,
+            79,
+            100,
+            62,
+            84,
+            78,
+            111,
+            102,
+            151,
+            112,
+            116,
+            96,
+            70,
+            87,
+            78,
+            61,
+            140,
+            111,
+            108,
+            116,
+            88,
+            70,
+            90,
+            77,
+            80,
+            88,
+            95,
+            99,
+            97,
+            96,
+            68,
+            64,
+            75,
+            76,
+            88,
+            79,
+            192,
+            78,
+            66,
+            82,
+            128,
+            152,
+            137,
+            110,
+            74,
+            81,
+            92,
+            104,
+            69,
+            82,
+            89,
+            151,
+            112,
+            102,
+            103,
+            169,
+            76
+          ],
+          "hits": []
+        }
+      },
+      "snapshot": {
+        "chain": "robinhood",
+        "block": 125786932,
+        "blockHash": "0xaee7956e59397343a157b25df02881764b4b8ba9356ceff7181266e1ce7617ad"
+      },
+      "receipts": [
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "eth_chainId, eth_blockNumber, eth_getCode, eth_getBalance, eth_getTransactionCount",
+          "requestSha256": "ab0c7346a997afecde6455eb938cf712b1d0773141828ff35801971242f24a58",
+          "httpStatus": 200,
+          "responseBytes": 299,
+          "responseSha256": "ee75893e3965635f1f81cdfab3704fd64bb1a58ad1a9fb800aed75d1e2dac2a2",
+          "capturedAt": "2026-11-29T13:48:41.182Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "snapshot freshness",
+          "requestSha256": "7022542680f8ac4d53b7fb6fd3ef95dbda501746637d5ca6c07994bd9989131e",
+          "httpStatus": 200,
+          "responseBytes": 2027,
+          "responseSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+          "capturedAt": "2026-11-29T13:48:42.217Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "eth_call, eth_call, eth_call, eth_call, eth_call, eth_call, eth_getStorageAt, eth_getStorageAt, eth_getStorageAt, eth_getStorageAt, eth_getStorageAt, eth_getStorageAt, eth_call, eth_call, eth_call, eth_call, eth_call, eth_call, eth_call, eth_call",
+          "requestSha256": "b976ab604da1eec28da5c910fa68c0303789a520c41eebdba597fc6374a5dd8e",
+          "httpStatus": 200,
+          "responseBytes": 2269,
+          "responseSha256": "22f862e76e87a7b74bcdc1a6218dea1bc93730eb90ccc87da38a57c9bf6be02b",
+          "capturedAt": "2026-11-29T13:48:43.397Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "eth_call",
+          "requestSha256": "af44cac2efe5f763dba481460d0480ab74f1942a0c82192e6c3985c727d1146e",
+          "httpStatus": 200,
+          "responseBytes": 103,
+          "responseSha256": "10beed0fa285648d673d4a7e251eb018078ad96738a31861ab83b09560cc69ec",
+          "capturedAt": "2026-11-29T13:48:47.603Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "Native token runtime at canonical block",
+          "requestSha256": "13724b821f0d3570b6571ab52931c169aca44b8029a175d0ba73327584cf91fa",
+          "httpStatus": 200,
+          "responseBytes": 320,
+          "responseSha256": "01726cd26a425bf214671a66e3a00bac7ed158188cc678b1f0b9f9d96a7461e7",
+          "capturedAt": "2026-11-29T13:48:47.610Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "Exact clone implementation runtime",
+          "requestSha256": "63751ae6734b67ca655cb15daabadbc0b703fcc29bf2460cdf7e489f31216643",
+          "httpStatus": 200,
+          "responseBytes": 4828,
+          "responseSha256": "e78e144a1c3ceff17969989dad0a4d6a13460419a3374fa328f971b22382aa63",
+          "capturedAt": "2026-11-29T13:48:47.699Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "launchpad curve",
+          "requestSha256": "0421833f6690208ea78076de24be1ff26bf15fb40651476b8243a66af0b1903e",
+          "httpStatus": 200,
+          "responseBytes": 998,
+          "responseSha256": "65169f181d31880d67c877b9902ca2396fa1ed494c6d4f30cee81f6514a617c1",
+          "capturedAt": "2026-11-29T13:48:47.699Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "QHooks launch pools by computed id (launch factory)",
+          "requestSha256": "dfa424993062d72ba4305928f50e4c3916c57cfee41cb8a2aa1c45d107743bca",
+          "httpStatus": 200,
+          "responseBytes": 1846,
+          "responseSha256": "2019e41409e17ba1f5e79682085425002a3c0c6dd88dbbc557b1e1368b78bb98",
+          "capturedAt": "2026-11-29T13:48:47.798Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "route pools beyond WETH (V2/V3 factory lookups)",
+          "requestSha256": "53b4c47db5144ba8a9b7c5e325be490c8ffeb1f581fddbb678d52e0f53a995c7",
+          "httpStatus": 200,
+          "responseBytes": 516,
+          "responseSha256": "90273cde007f3836d60c5f5935872c0f1f1890b2a5aa1aa356afeeea53d53141",
+          "capturedAt": "2026-11-29T13:48:48.307Z"
+        },
+        {
+          "provider": "robinhoodchain.blockscout.com",
+          "transport": "api.blockscout.com/4663 (keyed gateway; key never recorded)",
+          "request": "RH queried-address source status (Blockscout)",
+          "requestSha256": "b4945a5bcc81aa8d92e60a81b0783dd85185956ff01833137ce2e0f4bb1b82c6",
+          "httpStatus": 200,
+          "responseBytes": 1332,
+          "responseSha256": "57830a14e07855244d6b81a8904c1f145fc52ae919bb5d786d81b076f79c18ad",
+          "capturedAt": "2026-11-29T13:48:49.112Z"
+        },
+        {
+          "provider": "api.dexscreener.com",
+          "request": "market listing for this token",
+          "requestSha256": "f227fc7e20664034338e094d78e0ad65040fc621ed0c854e7c12c51338152ae5",
+          "httpStatus": 200,
+          "responseBytes": 1392,
+          "responseSha256": "d1e55099dcaee9f14b6e3cd4374748210234d697a546927c04ebcdc5933f6107",
+          "capturedAt": "2026-11-29T13:48:49.198Z"
+        },
+        {
+          "provider": "api.gopluslabs.io",
+          "request": "Robinhood typed token facts (GoPlus)",
+          "requestSha256": "2fcfe314a5e4544c38c9d2dfde339a89847325f30d11c8866cdef90792406a76",
+          "httpStatus": 200,
+          "responseBytes": 7241,
+          "responseSha256": "f362183d214c2638c8fb8356bd96aab124fe1b7d2e3b25dcb6fd162b7b078d88",
+          "capturedAt": "2026-11-29T13:48:49.201Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "V4 pool states (eth_call, probe code as a state override)",
+          "requestSha256": "ccde2e3f60797ac4b285d0d4a8d9f2fd3dad79d4c1cd5c82a93495c1e6d25171",
+          "httpStatus": 200,
+          "responseBytes": 358,
+          "responseSha256": "9255a46f3855de28ae231c0aabefd5c1c0b071851f0b680fee55eac4c123bcd4",
+          "capturedAt": "2026-11-29T13:48:49.298Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "V4 pool real liquidity (eth_call, probe code as a state override; quoter-style, nothing settles)",
+          "requestSha256": "7da32a655cb399f2ad7e7b4ce88292abfe32fcec9be5007b40350e3e97e10ff4",
+          "httpStatus": 200,
+          "responseBytes": 486,
+          "responseSha256": "f3ee0d9abffaeae2607f13334357583ea3a7f3c37dfc18b5273f10cc50df6107",
+          "capturedAt": "2026-11-29T13:48:50.347Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "V4 buy-then-sell simulation (eth_call, probe code as a state override) and the pool hooks",
+          "requestSha256": "0269db5a38ad10f5ccec302f419193c7884b7c545f1fa80e50cf89a92b29356d",
+          "httpStatus": 200,
+          "responseBytes": 1540,
+          "responseSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+          "capturedAt": "2026-11-29T13:48:51.598Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "QHooks launch: factory code, launch record, rules, launch time and creator key",
+          "requestSha256": "8e60b3705e15475da32c14a859d1ed39dc008042fa6024234648ddd88114d737",
+          "httpStatus": 200,
+          "responseBytes": 112713,
+          "responseSha256": "f32aa7a3a65216025dd8652d47e693033c10ef90aa4b8a2fac7107ef2277f536",
+          "capturedAt": "2026-11-29T13:48:53.024Z"
+        },
+        {
+          "provider": "sourcify.dev",
+          "request": "published source: launch contract",
+          "requestSha256": "fd09b0e49fa45c0abb3e6e1bea515ffb633fd09817ab3cecb8701101f966b216",
+          "httpStatus": 200,
+          "responseBytes": 193,
+          "responseSha256": "c39a6b1ec6c9f0fa9b96d19157e8d06c6fbc0c7f8a5f2c47a9eb0754e473b9e6",
+          "capturedAt": "2026-11-29T13:48:53.275Z"
+        },
+        {
+          "provider": "sourcify.dev",
+          "request": "published source: token code (clone of)",
+          "requestSha256": "5a781789ef660062ca456215365a95e8dc21a141aa815aa7bc905a6ddd07d0e7",
+          "httpStatus": 200,
+          "responseBytes": 193,
+          "responseSha256": "e053ce219ef02e6ad7196e46b027cc75053d603c6d64cc057de786f462b34bd5",
+          "capturedAt": "2026-11-29T13:48:53.315Z"
+        },
+        {
+          "provider": "rpc.mainnet.chain.robinhood.com",
+          "request": "block times near the hooked pool listing date",
+          "requestSha256": "935939b97c7a8997bcdf8dae6b43ad1ccb6988b331ede6056ff71910a7ebbaa5",
+          "httpStatus": 200,
+          "responseBytes": 4681,
+          "responseSha256": "721f0a8c35cdc095bc731de4c3833d07da82ae8379834f43c4202a2a91702bda",
+          "capturedAt": "2026-11-29T13:48:54.364Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "hooked V4 pool Initialize log",
+          "requestSha256": "caaf544c4cb6c1f35440dbb9acd85761f04809067bdd856e816d371e3af35d9a",
+          "httpStatus": 200,
+          "responseBytes": 993,
+          "responseSha256": "2c9893d8d52b2f3e8a46068e5cc24b494ef9c8b7a0b288665c01459f4e1b99f5",
+          "capturedAt": "2026-11-29T13:48:55.402Z"
+        },
+        {
+          "provider": "sourcify.dev",
+          "request": "RH native source status (Sourcify)",
+          "requestSha256": "e05e488ecc3291dfef53d863c630b5a76c42ee4fa82657703df159ea9488dccd",
+          "httpStatus": 404,
+          "responseBytes": 127,
+          "responseSha256": "55dcb50f53027cebe4997bc1bb3d3ecb4e7bcd66702b447b86d9228ffe5e18bd",
+          "capturedAt": "2026-11-29T13:48:55.564Z"
+        },
+        {
+          "provider": "qhooks.com",
+          "request": "QHooks cached supply context (pool index)",
+          "requestSha256": "f9f0e197b535ffbd21860705e9142b2a6253eab7c7b29e23b6392d0537dc1dae",
+          "httpStatus": 200,
+          "responseBytes": 272,
+          "responseSha256": "fc69005e32872695bb68a4efe5ed6065db67cd32e358f1978851456957875349",
+          "capturedAt": "2026-11-29T13:48:56.526Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "Native holders: pinned balances and identities",
+          "requestSha256": "efcb1e3bae3ff880e0204eba76206ad2db47f5270330c74e04a4d6d33d9fdf6b",
+          "httpStatus": 200,
+          "responseBytes": 3977,
+          "responseSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+          "capturedAt": "2026-11-29T13:48:57.856Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "Native holders: pinned balances and identities",
+          "requestSha256": "5f7747811be5bd82d981980ce2afdcbdcca4f34067fb85c230015e641197a770",
+          "httpStatus": 200,
+          "responseBytes": 38394,
+          "responseSha256": "17b7df58a7f2707556c834a92336ef917bbde167cd739b06522dd676f1cf3da5",
+          "capturedAt": "2026-11-29T13:48:59.111Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "Native holders: pinned balances and identities",
+          "requestSha256": "271f9edd73ebf54a2e401bf0a5189396755409becac1b85cff9cf6ae1d8d3f68",
+          "httpStatus": 200,
+          "responseBytes": 10181,
+          "responseSha256": "5638d64de0ebbf862d37fedf57c8acdd2eef39ea2affb75a4f352acc95850535",
+          "capturedAt": "2026-11-29T13:49:01.665Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "Native holders: pinned balances and identities",
+          "requestSha256": "7037d046d3c42b79c4ee58827db21a0db06702043058357c65c2f4570f5fd216",
+          "httpStatus": 200,
+          "responseBytes": 1581,
+          "responseSha256": "a18cd91d6fda14975b63980118cf3a6d6f89baf61d64cd13c82a30d4b7ac9fe2",
+          "capturedAt": "2026-11-29T13:49:01.699Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "Native holders: pinned balances and identities",
+          "requestSha256": "406efaffa6de774f5ba9b1f15c078ea225ffc51e9bd4b764103029cff1f145e0",
+          "httpStatus": 200,
+          "responseBytes": 4653,
+          "responseSha256": "ce30395552c4cbcedff5715f39f6dda398e193445306faf0b6190b01abb32d23",
+          "capturedAt": "2026-11-29T13:49:03.146Z"
+        },
+        {
+          "provider": "robinhood-mainnet.g.alchemy.com",
+          "request": "Native holders: Transfer history",
+          "requestSha256": "e3b93976aef34f6ca219639e6fd6c487a138f07e4a4d98c2dbb24364f5c04065",
+          "httpStatus": 200,
+          "responseBytes": 12706,
+          "responseSha256": "aac04608ce64a1f9dcd6845c5641a690b777d0c525c9409a7cb9df83a6a9237f",
+          "capturedAt": "2026-11-29T13:49:04.637Z"
+        }
+      ],
+      "retrievedAt": "2026-11-29T13:48:40.021Z",
+      "completedAt": "2026-11-29T13:49:05.996Z",
+      "elapsedMs": 25975,
+      "cached": true,
+      "ageMs": 6846495,
+      "factPack": {
+        "version": 1,
+        "subject": {
+          "family": "evm",
+          "chain": "robinhood",
+          "address": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195"
+        },
+        "fields": {
+          "creatorPct": {
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "evidence": [],
+            "acquiredAt": null,
+            "reason": "creator_identity_unresolved: exact creation transaction or canonical verified-factory launch creator is required; owner/issuer/fee recipient/provider creator-percent fields are insufficient",
+            "proven": false
+          },
+          "mintable": {
+            "state": "known",
+            "value": false,
+            "source": "Reviewed deployed-source/runtime supply closure",
+            "evidence": [
+              1,
+              4,
+              5
+            ],
+            "acquiredAt": "2026-11-29T13:48:42.217Z",
+            "reason": "Every supply-changing path in this exact admitted runtime model is closed under the cited state predicate. Selector absence, ownership labels and caller-supplied closed flags are not evidence. Model source SHA256 0c48060cdc3cd0d09eef6cfe5c9f93560ccb571d7e52e3c9bf07e4d37ac63488; program runtime SHA256 c76586dc6dc0c4d7a1918b5ae7e27e1f37f32b993d4b5d88f011cc456c554e28; analysis SHA256 066bed4419138b62ca23945f04cbf4a80f86bed4e1a6cb64d6ca3d52a015770e.",
+            "basis": "reviewed_source_runtime",
+            "method": "evm.reviewed_mint_closure.v1",
+            "scope": "As-of block 125786932 hash 0xaee7956e59397343a157b25df02881764b4b8ba9356ceff7181266e1ce7617ad, token 0x20429af7ca3b0ce4d99edbaa0693f26c5df05195, exact fixed implementation 0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; qsimple-v1-initialized, token-context totalSupply 1000000000000000000000000000 > 0 disables initialize permanently. Reviewed source/runtime model only, not formal verification or all-RH coverage.",
+            "proven": false
+          },
+          "verifiedSource": {
+            "state": "known",
+            "value": true,
+            "source": "Blockscout native first-party source endpoint",
+            "evidence": [
+              0,
+              1,
+              4,
+              9
+            ],
+            "acquiredAt": "2026-11-29T13:48:41.182Z",
+            "reason": "Source verified. Native first-party address endpoint reports this exact contract address as source-verified; source text was not returned here. Queried token address only; chain4663 address 0x20429af7ca3b0ce4d99edbaa0693f26c5df05195; exact/reported verifier match; current runtime SHA256 cf8656a528f41592902d552173a80e4330c0aee7a178a9fbe62d51cbf890b0de observed at block 125786932 hash 0xaee7956e59397343a157b25df02881764b4b8ba9356ceff7181266e1ce7617ad. Verifier response supplies no runtime-byte equality proof; independent recompilation is not established.",
+            "basis": "native_firstparty_address_verification",
+            "method": "evm.native_blockscout_address_source.v1",
+            "scope": "Source verified; target=token; token=[REDACTED]; tokenStatus=verified; implementation=0xdb3b3544d95cf445e869bf3bb9a2d1dfb1d7007f; implementationStatus=verified; codeKind=eip1167",
+            "proven": false
+          },
+          "lpLockedPct": {
+            "state": "known",
+            "value": 100,
+            "source": "QHooks launch factory 0x023623568f41c032ec2f4bba368dbafc123160cc holds the launch position of pool 0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+            "evidence": [
+              15
+            ],
+            "acquiredAt": "2026-11-29T13:48:53.024Z",
+            "reason": "Launch position: the launch liquidity of pool 0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe is held by QHooks' launch factory 0x023623568f41c032ec2f4bba368dbafc123160cc, whose code has no way to remove it.",
+            "basis": "onchain",
+            "scope": "launch_position",
+            "proven": false
+          },
+          "ownerRenounced": {
+            "state": "known",
+            "value": true,
+            "source": "Native owner/admin reads and implementation selector scan",
+            "evidence": [
+              1,
+              2,
+              4,
+              5
+            ],
+            "acquiredAt": "2026-11-29T13:48:42.217Z",
+            "reason": "owner() and getOwner() answer without an address, admin() returns no live address, the EIP-1967/ZeppelinOS admin slots are zero, and no owner, role, admin or minter function exists in the scanned implementation code (code hash 0x2ccee759cd0fddb402f7f992176d65ce8fd28bececbcccea497d97dd81801812, block 125786932). Unlisted custom controls are not ruled out. Numeric-block read associated with the original header; execution was not pinned by EIP-1898.",
+            "basis": "onchain",
+            "method": "evm.native_no_owner_interface.v1",
+            "scope": "no_owner_or_admin_interface",
+            "proven": false
+          },
+          "holderCount": {
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "evidence": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "acquiredAt": "2026-11-29T13:48:57.856Z",
+            "reason": "A candidate prefix or incompletely verified history does not prove an exact holder count.",
+            "method": "evm.native_holders.v2",
+            "scope": "native_holder_count_at_pin; bounds low=117 high=null"
+          },
+          "top10Pct": {
+            "state": "known",
+            "value": 21.36022283,
+            "source": "Native canonical holder balances with original Transfer-log provenance",
+            "evidence": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "acquiredAt": "2026-11-29T13:48:57.856Z",
+            "reason": "Native holder balances at the canonical pin.",
+            "basis": "onchain",
+            "method": "evm.native_holders.v2",
+            "scope": "top10_after_pools_locks_staking_burn; Token 0x20429af7ca3b0ce4d99edbaa0693f26c5df05195, block 125786932 hash 0xaee7956e59397343a157b25df02881764b4b8ba9356ceff7181266e1ce7617ad; raw address balances, not people. Original source dates retained.",
+            "proven": false
+          },
+          "sellable": {
+            "state": "known",
+            "value": true,
+            "source": "Native fixed-probe buy-and-sell simulation",
+            "evidence": [
+              1,
+              14
+            ],
+            "acquiredAt": "2026-11-29T13:48:42.217Z",
+            "reason": "The fixed probe bought and immediately sold this amount on this route at this block. This is not all-wallet/all-pool sellability. Numeric-block read associated with the original header; execution was not pinned by EIP-1898.",
+            "basis": "onchain",
+            "method": "evm.native_probe_sellability.v1",
+            "scope": "Fixed probe 0xaa0b0c061df8ff489690b7d9722aec83e7f8a922; pool 0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe; block 125786932; quote input 21038765959233017; token sold 62779778368205265381460; state override supplies probe code/funds; no transaction sent.",
+            "proven": false
+          },
+          "buyTaxPct": {
+            "state": "known",
+            "value": 0,
+            "source": "Native fixed-probe buy transfer delta",
+            "evidence": [
+              1,
+              14
+            ],
+            "acquiredAt": "2026-11-29T13:48:42.217Z",
+            "reason": "Measured quote/received token shortfall for this route execution, not an isolated global ERC20 tax or a pool/hook fee/price-impact inference. Numeric-block read associated with the original header; execution was not pinned by EIP-1898.",
+            "basis": "onchain",
+            "method": "evm.native_probe_buy_delta.v1",
+            "scope": "Fixed probe 0xaa0b0c061df8ff489690b7d9722aec83e7f8a922; pool 0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe; block 125786932; quote input 21038765959233017; token sold 62779778368205265381460; state override supplies probe code/funds; no transaction sent. Measurement: swap-owed token output versus probe token balance increase.",
+            "proven": false
+          },
+          "sellTaxPct": {
+            "state": "known",
+            "value": 0,
+            "source": "Native fixed-probe sell transfer delta",
+            "evidence": [
+              1,
+              14
+            ],
+            "acquiredAt": "2026-11-29T13:48:42.217Z",
+            "reason": "Measured sold/credited token shortfall for this route execution, not a global all-wallet/all-pool tax. A V3 short-transfer rejection is measured inside the reverted simulated attempt. Numeric-block read associated with the original header; execution was not pinned by EIP-1898.",
+            "basis": "onchain",
+            "method": "evm.native_probe_sell_delta.v1",
+            "scope": "Fixed probe 0xaa0b0c061df8ff489690b7d9722aec83e7f8a922; pool 0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe; block 125786932; quote input 21038765959233017; token sold 62779778368205265381460; state override supplies probe code/funds; no transaction sent. Measurement: token amount sold versus pool/manager credited amount.",
+            "proven": false
+          }
+        }
+      },
+      "id": "f0b418ab-223c-4c33-9ccf-485c859a595b",
+      "url": "https://qhooks.com/qproof/f0b418ab-223c-4c33-9ccf-485c859a595b",
+      "source": "QProof",
+      "rhExtras": {
+        "version": 1,
+        "subject": {
+          "family": "evm",
+          "chain": "robinhood",
+          "address": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195"
+        },
+        "support": {
+          "receiptCount": 28,
+          "receiptListSha256": "edf1884216b0dabca27b2190434ffc0dcb6623e7d7114262321510a2f59a1290"
+        },
+        "fields": {
+          "v4Hooks": {
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "evidence": [],
+            "acquiredAt": null,
+            "reason": "Required original RH-extra evidence was not acquired."
+          },
+          "lockStakeLabelsAndDates": {
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "evidence": [],
+            "acquiredAt": null,
+            "reason": "No original runtime-verified, block-pinned custody evidence. "
+          },
+          "creatorRhHistory": {
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "evidence": [],
+            "acquiredAt": null,
+            "reason": "creator_identity_unresolved: factory/contract deployment actor is not a launch creator or human; owner/payout/first-funder labels do not resolve it",
+            "proven": false
+          },
+          "officialStockIdentity": {
+            "state": "unknown",
+            "value": null,
+            "source": null,
+            "evidence": [],
+            "acquiredAt": null,
+            "reason": "No complete, schema-valid, exact-origin Robinhood /rhj/assets catalog with a real report receipt index. Ticker, logo, static pair admission, copied runtime and matching beacon are not issuer authority."
+          }
+        }
+      },
+      "presentationVersion": 2,
+      "policyVersion": "qproof-presentation-v2",
+      "engineVerdict": {
+        "level": "clear",
+        "headline": "No red flags found",
+        "counts": {
+          "danger": 0,
+          "caution": 0,
+          "clear": 23,
+          "unknown": 6,
+          "info": 8
+        }
+      },
+      "level": "clear",
+      "headline": "No red flags in the checks that were read \u00b7 6 optional checks were not read.",
+      "notChecked": [
+        {
+          "id": "holders-insiders",
+          "required": false,
+          "reason": "This check was not completed in this report."
+        },
+        {
+          "id": "holders-bundles",
+          "required": false,
+          "reason": "This check was not completed in this report."
+        },
+        {
+          "id": "holders-funded",
+          "required": false,
+          "reason": "This check was not completed in this report."
+        },
+        {
+          "id": "holders-snipers",
+          "required": false,
+          "reason": "This check was not completed in this report."
+        },
+        {
+          "id": "holders-fresh",
+          "required": false,
+          "reason": "This check was not completed in this report."
+        },
+        {
+          "id": "native-transfer-tax",
+          "required": false,
+          "reason": "This check was not completed in this report."
+        }
+      ],
+      "freshness": {
+        "checkedAt": "2026-11-29T13:48:40.021Z",
+        "ageSec": 6846,
+        "block": 125786932,
+        "slot": null,
+        "stale": true,
+        "factOldestAcquiredAt": "2026-11-29T13:48:41.182Z",
+        "factAgeSec": 6845,
+        "refreshQueued": false,
+        "refreshEtaSec": null,
+        "nextRefreshAt": null,
+        "refreshWindowDeferred": false
+      },
+      "keyNumbers": {
+        "buyTaxPct": 0,
+        "sellTaxPct": 0,
+        "buyChargePct": 2,
+        "sellChargePct": 2,
+        "poolFeePct": 1,
+        "sellable": true,
+        "roundTripReturnPct": 93.5677,
+        "lpLockedPct": 100,
+        "lpBurnedPct": null,
+        "lpUnlockAt": null,
+        "top10Pct": 21.36022283,
+        "creatorPct": null,
+        "holders": null,
+        "sellableBasis": "sell_test",
+        "taxBasis": "sell_test",
+        "reportedSellable": null,
+        "reportedBuyTaxPct": null,
+        "reportedSellTaxPct": null,
+        "lpLockedScope": "launch pool only",
+        "mintable": false,
+        "verifiedSource": true,
+        "ownerRenounced": true,
+        "quoteRoundTripAvailable": null
+      },
+      "keyEvidence": {
+        "buyTaxPct": [
+          {
+            "kind": "simulation",
+            "label": "Sell test at block 125,786,932",
+            "block": 125786932,
+            "receipt": 14,
+            "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932"
+          }
+        ],
+        "sellTaxPct": [
+          {
+            "kind": "simulation",
+            "label": "Sell test at block 125,786,932",
+            "block": 125786932,
+            "receipt": 14,
+            "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932"
+          }
+        ],
+        "buyChargePct": [
+          {
+            "kind": "simulation",
+            "label": "Sell test at block 125,786,932",
+            "block": 125786932,
+            "receipt": 14,
+            "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932"
+          }
+        ],
+        "sellChargePct": [
+          {
+            "kind": "simulation",
+            "label": "Sell test at block 125,786,932",
+            "block": 125786932,
+            "receipt": 14,
+            "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932"
+          }
+        ],
+        "poolFeePct": [
+          {
+            "kind": "simulation",
+            "label": "Sell test at block 125,786,932",
+            "block": 125786932,
+            "receipt": 14,
+            "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932"
+          }
+        ],
+        "sellable": [
+          {
+            "kind": "simulation",
+            "label": "Sell test at block 125,786,932",
+            "block": 125786932,
+            "receipt": 14,
+            "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932"
+          }
+        ],
+        "roundTripReturnPct": [
+          {
+            "kind": "simulation",
+            "label": "Sell test at block 125,786,932",
+            "block": 125786932,
+            "receipt": 14,
+            "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932"
+          }
+        ],
+        "lpLockedPct": [
+          {
+            "kind": "contract_read",
+            "label": "Read at block 125,786,932",
+            "block": 125786932,
+            "receipt": 15,
+            "receiptSha256": "f32aa7a3a65216025dd8652d47e693033c10ef90aa4b8a2fac7107ef2277f536",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932",
+            "basis": "onchain"
+          }
+        ],
+        "top10Pct": [
+          {
+            "kind": "holder_snapshot",
+            "label": "Holder list at block 125,786,932",
+            "block": 125786932,
+            "receipt": 22,
+            "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932",
+            "basis": "onchain"
+          }
+        ],
+        "mintable": [
+          {
+            "kind": "contract_read",
+            "label": "Read at block 125,786,932",
+            "block": 125786932,
+            "receipt": 1,
+            "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932",
+            "basis": "reviewed_source_runtime"
+          }
+        ],
+        "verifiedSource": [
+          {
+            "kind": "source_verification",
+            "label": "Read at block 125,786,932",
+            "block": 125786932,
+            "receipt": 0,
+            "receiptSha256": "ee75893e3965635f1f81cdfab3704fd64bb1a58ad1a9fb800aed75d1e2dac2a2",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932",
+            "basis": "native_firstparty_address_verification"
+          }
+        ],
+        "ownerRenounced": [
+          {
+            "kind": "contract_read",
+            "label": "Read at block 125,786,932",
+            "block": 125786932,
+            "receipt": 1,
+            "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932",
+            "basis": "onchain"
+          }
+        ]
+      },
+      "holders": [],
+      "links": {
+        "report": "https://qhooks.com/proof/robinhood/0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+        "reportVersion": "https://qhooks.com/proof/robinhood/0x20429af7ca3b0ce4d99edbaa0693f26c5df05195/f0b418ab-223c-4c33-9ccf-485c859a595b"
+      },
+      "holderRanking": {
+        "state": "unknown",
+        "complete": false,
+        "reason": "A candidate prefix or incompletely verified history does not prove an exact holder count.",
+        "pinBlock": 125786932,
+        "pinUrl": "https://robinhoodchain.blockscout.com/block/125786932",
+        "holderCount": null,
+        "holderCountAtLeast": 117,
+        "rawTop10Pct": null,
+        "rawTop10Bounds": null,
+        "labeledTop10Pct": null,
+        "labeledTop10Bounds": null,
+        "excluded": [
+          {
+            "label": "Locked",
+            "pct": 28.975
+          },
+          {
+            "label": "Staking",
+            "pct": 15.786441
+          },
+          {
+            "label": "Pool",
+            "pct": 5.484183
+          },
+          {
+            "label": "Burn",
+            "pct": 1.938834
+          }
+        ],
+        "excludedPct": 52.18445845,
+        "rankingProven": false,
+        "rowCount": 100,
+        "addressUrl": "https://robinhoodchain.blockscout.com/address/",
+        "lines": {
+          "pin": "Holders at block 125,786,932",
+          "holders": "At least 117 holders",
+          "rawTop10": "Top 10 wallets: Not checked: A candidate prefix or incompletely verified history does not prove an exact holder count.",
+          "labeledTop10": "Top 10 after pools, locks, staking and burn: Not checked: A candidate prefix or incompletely verified history does not prove an exact holder count.",
+          "excluded": "Left out of the second figure: Locked 28.98%, Staking 15.79%, Pool 5.48%, Burn 1.94%",
+          "rows": "Largest balances found; the order is not proven"
+        },
+        "evidence": [
+          {
+            "kind": "holder_snapshot",
+            "label": "Holders at block 125,786,932",
+            "block": 125786932,
+            "receipt": 22,
+            "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+            "url": "https://robinhoodchain.blockscout.com/block/125786932"
+          }
+        ],
+        "top100": [
+          {
+            "rank": 1,
+            "address": "0xd921e59e25f6bc283d60ec92799dc35fc40ce02a",
+            "pctLabel": "28.98%",
+            "label": "Locked until 2027-11-03",
+            "detail": "5 locks; the last unlocks 2029-02-04",
+            "unlockAt": "2027-11-03",
+            "excluded": true
+          },
+          {
+            "rank": 2,
+            "address": "0x6248098bfa019b9035a21722a86bdee3f6e9b934",
+            "pctLabel": "15.69%",
+            "label": "Staking",
+            "detail": "Staking custody",
+            "excluded": true
+          },
+          {
+            "rank": 3,
+            "address": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+            "pctLabel": "5.48%",
+            "label": "Pool",
+            "detail": "Uniswap v4 PoolManager",
+            "excluded": true
+          },
+          {
+            "rank": 4,
+            "address": "0xe64785f0611ed19e9567f38f9ae076385b76a7dd",
+            "pctLabel": "3.22%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 5,
+            "address": "0xd280988d4f729acef09e75b0114190b03994909a",
+            "pctLabel": "3%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 6,
+            "address": "0x7036c000edf426c195d49f12806cabd2ecd4181e",
+            "pctLabel": "2.3%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 7,
+            "address": "0x67312a62aab218f6d863c1d909f4abfab184e9a6",
+            "pctLabel": "2.02%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 8,
+            "address": "0xaeef28825cf207f1392764d1823b5476ba3f4641",
+            "pctLabel": "2.01%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 9,
+            "address": "0xe641b2e326b0e1cdce3f85c91315cec629ecf749",
+            "pctLabel": "2.01%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 10,
+            "address": "0xf102ac8d5f62aa421711f24aa0c0d55c6f879484",
+            "pctLabel": "1.95%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 11,
+            "address": "0x000000000000000000000000000000000000dead",
+            "pctLabel": "1.94%",
+            "label": "Burn",
+            "excluded": true
+          },
+          {
+            "rank": 12,
+            "address": "0xbb365cba66fd644671f41e8c1943f7ed48066567",
+            "pctLabel": "1.88%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 13,
+            "address": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+            "pctLabel": "1.52%",
+            "label": "Multisig",
+            "detail": "QHooks Safe"
+          },
+          {
+            "rank": 14,
+            "address": "0xec662f7c8480978a2f7f4d3c9106e8a3363344a1",
+            "pctLabel": "1.44%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 15,
+            "address": "0xf65d7e8ec4bb33aa0fa90ec4ba580f9709ed2f1b",
+            "pctLabel": "1.38%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 16,
+            "address": "0x274c554ca81da51804eacdf0b9adad461d12825e",
+            "pctLabel": "1.25%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 17,
+            "address": "0x15f319f663601e44f3b0c413bd80ca95b19b1632",
+            "pctLabel": "1.08%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 18,
+            "address": "0x383fa6d9069e2d1cce8a33ca9bf26b1a670fed8b",
+            "pctLabel": "1.05%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 19,
+            "address": "0xaad49ff2a1ed42cec10fcebb9717ca78a99ef43b",
+            "pctLabel": "1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 20,
+            "address": "0x74b83ef68282655592aa0a0c5fb829393c7fdd13",
+            "pctLabel": "0.99%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 21,
+            "address": "0xd929fce80152e986088af291b582890a6c6bc619",
+            "pctLabel": "0.98%",
+            "label": "Contract"
+          },
+          {
+            "rank": 22,
+            "address": "0x3385d903d20a625958b28f3d67fa4ecbfbafa859",
+            "pctLabel": "0.95%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 23,
+            "address": "0xc15729d9fc7f9b07a07dc7c3ba97406430adc5a1",
+            "pctLabel": "0.85%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 24,
+            "address": "0x03383ffb119732c35a7a8d51775dae48aa78a5e0",
+            "pctLabel": "0.66%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 25,
+            "address": "0x84d5ccc5e589b54d8ef5d5ebce1603965f0530a4",
+            "pctLabel": "0.64%",
+            "label": "Contract"
+          },
+          {
+            "rank": 26,
+            "address": "0xf78cfd40bc52c51d1e8d0c28623125513d11afde",
+            "pctLabel": "0.62%",
+            "label": "Contract"
+          },
+          {
+            "rank": 27,
+            "address": "0xb40cdb3d6396485ffc9fae9e6b0e03ee537a6ba4",
+            "pctLabel": "0.59%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 28,
+            "address": "0xf4a37c563a7f22d18f5b3df8eb80499b4699417e",
+            "pctLabel": "0.54%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 29,
+            "address": "0xf079f73c15ab85227645f1a0922ac9d12fce1c07",
+            "pctLabel": "0.51%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 30,
+            "address": "0xb150c003a824ab1bbbd43f35f217eb973cd28c55",
+            "pctLabel": "0.5%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 31,
+            "address": "0xa393e27ddf15d08d5f719a43c0a5c2a92dba2ae5",
+            "pctLabel": "0.5%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 32,
+            "address": "0x22f1d8e414ef3c8eb426489498eeaef2488a44f9",
+            "pctLabel": "0.5%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 33,
+            "address": "0xc913d477203cfabb16e710a71502b7d46dce24f9",
+            "pctLabel": "0.5%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 34,
+            "address": "0xf4568cf9e5ef513617bd690822cba40e18d0842f",
+            "pctLabel": "0.47%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 35,
+            "address": "0x61d6169bd4d34c81ae32dad37095c642c9378f69",
+            "pctLabel": "0.47%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 36,
+            "address": "0xf273063c65dca3b11f99e604e949b38a86918266",
+            "pctLabel": "0.46%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 37,
+            "address": "0x02f5e5749afe751c828a7317f9d5f58b128fef0e",
+            "pctLabel": "0.43%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 38,
+            "address": "0x950067b78f91b584c767ebcdf54f4797fcf82656",
+            "pctLabel": "0.4%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 39,
+            "address": "0x7c3a6c65e78eef599af1677f3b89e022e0238519",
+            "pctLabel": "0.39%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 40,
+            "address": "0x3d186b818e6897229cfee292cbabd950dac85b3a",
+            "pctLabel": "0.39%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 41,
+            "address": "0x5b1262b77eb80595a9463f69fbf041ffc66e534b",
+            "pctLabel": "0.37%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 42,
+            "address": "0xb85e67cf7728572033a9d36aee3218dadf85baa2",
+            "pctLabel": "0.34%",
+            "label": "Treasury",
+            "detail": "QFlywheel fee wallet"
+          },
+          {
+            "rank": 43,
+            "address": "0x4123ffc81579e38dfff74b75d8bdf21c41e62237",
+            "pctLabel": "0.33%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 44,
+            "address": "0xaf203bb78405648032f574a40c04bda226f8bd3f",
+            "pctLabel": "0.33%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 45,
+            "address": "0xac5ec245b4bb913348396516c9b5b776c9f9c802",
+            "pctLabel": "0.32%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 46,
+            "address": "0xa5d05948645e30a53e096e3ef9edc6a778c6302a",
+            "pctLabel": "0.31%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 47,
+            "address": "0x00000000cf1cd5867be5d90b99a6ebd683bc031c",
+            "pctLabel": "0.25%",
+            "label": "Contract"
+          },
+          {
+            "rank": 48,
+            "address": "0x4020cd6298385c5cc5c8a56ee0b1381acbd0ce9c",
+            "pctLabel": "0.23%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 49,
+            "address": "0x385dd5be23961511f9d762988f194998c3ca0308",
+            "pctLabel": "0.21%",
+            "label": "Contract"
+          },
+          {
+            "rank": 50,
+            "address": "0x79642a8457b3bee964de057c76a9302c027af8d7",
+            "pctLabel": "0.19%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 51,
+            "address": "0x2a966ba481765b012d0b976df45bd9b067a4507f",
+            "pctLabel": "0.19%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 52,
+            "address": "0x5a7a61face3c7bf578098ad80fe7e7c471b4277c",
+            "pctLabel": "0.18%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 53,
+            "address": "0x5d081e65f6b400e7bfcce60e275823e1b191d3b5",
+            "pctLabel": "0.17%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 54,
+            "address": "0x4218da6505633692d19073fc6a1f565a403b9265",
+            "pctLabel": "0.16%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 55,
+            "address": "0x97ed8cc6e5840aad9a21648182280014b84ebb93",
+            "pctLabel": "0.16%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 56,
+            "address": "0xa9ef9dad1afd3d5ccd573916bcab8be62bf3ad95",
+            "pctLabel": "0.16%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 57,
+            "address": "0x5b7e4dbddc57195db06b852d5bc874b5305a39d1",
+            "pctLabel": "0.15%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 58,
+            "address": "0x2e27296db73efa090c33823b0b637f031d1a1f97",
+            "pctLabel": "0.15%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 59,
+            "address": "0xe2cd1c8287a36496936083f1c175c5144ec52006",
+            "pctLabel": "0.14%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 60,
+            "address": "0xdb538460fcbe9c7991a58a5ab29239e4876eb178",
+            "pctLabel": "0.13%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 61,
+            "address": "0x2f015bbdb7fc7342eb71e86d3d4fffeb94949adc",
+            "pctLabel": "0.12%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 62,
+            "address": "0x8b70d0595f8dd15869174fbd1eb2cb87466beebe",
+            "pctLabel": "0.12%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 63,
+            "address": "0x3348aad716d66dbc784247894eb249b5345ffc06",
+            "pctLabel": "0.12%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 64,
+            "address": "0x37d61ca9c65fc5e302f0880868c43195c07820ef",
+            "pctLabel": "0.12%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 65,
+            "address": "0xb2469c8e92cd312dc4d79db9c993cc6fbbf9ca59",
+            "pctLabel": "0.11%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 66,
+            "address": "0xbd34d22083b10650adfebef3f6c7037820b13234",
+            "pctLabel": "0.11%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 67,
+            "address": "0x0d22c906f8dcee726bcbab7bc347b3675f76cdd2",
+            "pctLabel": "0.1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 68,
+            "address": "0x13d64c4063785695733f9c04a5cb0c03789ca5e6",
+            "pctLabel": "0.1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 69,
+            "address": "0x9de5b3a40611dd93c1cb2cef825e0700c56fb757",
+            "pctLabel": "0.1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 70,
+            "address": "0xbb297b0fb9a6dc9759ec6ae2b388fba125fa13c2",
+            "pctLabel": "0.1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 71,
+            "address": "0x89eb481a2ea221e62647c113c88de67e7b9a5a70",
+            "pctLabel": "0.1%",
+            "label": "Treasury",
+            "detail": "QDrops distributor"
+          },
+          {
+            "rank": 72,
+            "address": "0x3ac5592b1348b48bfc7099c431f76cf8f2b1310d",
+            "pctLabel": "0.1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 73,
+            "address": "0xeaa97f95e987f3e25f8d417dc28471984f342196",
+            "pctLabel": "0.1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 74,
+            "address": "0x50a97bc5957e19079de9d641095bfd2a97c039b7",
+            "pctLabel": "0.1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 75,
+            "address": "0xbe184b04f1ace3e69ed978cc7a55805903ff35e3",
+            "pctLabel": "0.1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 76,
+            "address": "0x807390f11e52e8508636bac3c54b47b17a66dae3",
+            "pctLabel": "0.1%",
+            "label": "Staking",
+            "detail": "Timed staking custody",
+            "excluded": true
+          },
+          {
+            "rank": 77,
+            "address": "0x114f1c64e68dc578ab02bbe7468c311ee981ce7a",
+            "pctLabel": "0.1%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 78,
+            "address": "0x21063207ee918919f243ae110c29dda1f64b0912",
+            "pctLabel": "0.09%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 79,
+            "address": "0x271a1721605e75507400d0ea221502fa3828f9fb",
+            "pctLabel": "0.09%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 80,
+            "address": "0x96f64c823330022b6daa72d21fe471498c6f146e",
+            "pctLabel": "0.08%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 81,
+            "address": "0x4d257952b61b757f69438278dcdb0c1d70fbb371",
+            "pctLabel": "0.08%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 82,
+            "address": "0x2977b96b4235330075165ca5e3b0ef563745c354",
+            "pctLabel": "0.08%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 83,
+            "address": "0xf0cf3a18c2adef9fdeee9959c4fd1b028b00f8fb",
+            "pctLabel": "0.08%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 84,
+            "address": "0xae36cdbdad0cc68d9192abe6383854c39eca0ae0",
+            "pctLabel": "0.07%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 85,
+            "address": "0x81a2cbc2051ca81e833b977ad220fbe959a2b891",
+            "pctLabel": "0.07%",
+            "label": "Contract"
+          },
+          {
+            "rank": 86,
+            "address": "0x8dd2bf57b61c731d68190b41fdffe8859743d8e3",
+            "pctLabel": "0.07%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 87,
+            "address": "0xd784cf200108a0e95d762c4b44a4f089686031eb",
+            "pctLabel": "0.06%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 88,
+            "address": "0xc1d1ebd2ac0494f5c107743bacd9a75ac2ccf582",
+            "pctLabel": "0.06%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 89,
+            "address": "0x42ee0c578375ab49d50c2ecd432fb72b74ead46e",
+            "pctLabel": "0.06%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 90,
+            "address": "0x6d0b2181d3b753d7fde03f70d68e90adab727d77",
+            "pctLabel": "0.06%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 91,
+            "address": "0xeecb6ae4994180665dc3d1ebaad3e80a9d70403e",
+            "pctLabel": "0.06%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 92,
+            "address": "0xa101ed80cf15d330b335a485481f8431561ef8ba",
+            "pctLabel": "0.05%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 93,
+            "address": "0x9301ddadc410ce890b9df659311fb33856cea228",
+            "pctLabel": "0.05%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 94,
+            "address": "0x5c87dad1b08315c88f7687510f5a4b7534342ae7",
+            "pctLabel": "0.05%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 95,
+            "address": "0xffa36b6e515b030a46cbb916c0bc941b491af246",
+            "pctLabel": "0.05%",
+            "label": "Contract"
+          },
+          {
+            "rank": 96,
+            "address": "0x553e6d692e8ad11cb13e3581e33ebb85e9eacbf1",
+            "pctLabel": "0.05%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 97,
+            "address": "0x2e16ea34673dc7fb4ddcabb65b09cadc9dbe01d9",
+            "pctLabel": "0.05%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 98,
+            "address": "0xdd96a739399ffc2e5f99ca477ebd33048d6b6453",
+            "pctLabel": "0.04%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 99,
+            "address": "0x6c742cc09cdfb037e70894c989d03cde4bc303cf",
+            "pctLabel": "0.04%",
+            "label": "Wallet"
+          },
+          {
+            "rank": 100,
+            "address": "0x8100752a9459f56e535bd0f45f9efbca6f5008ca",
+            "pctLabel": "0.04%",
+            "label": "Wallet"
+          }
+        ]
+      },
+      "poolHooks": {
+        "state": "incomplete",
+        "poolCount": 1,
+        "allTokenPoolsKnown": false,
+        "coverageNote": "Only the pools listed here were tested; other pools for this token may use other hooks.",
+        "pools": [
+          {
+            "poolId": null,
+            "hook": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+            "hookUrl": "https://robinhoodchain.blockscout.com/address/0x023623568f41c032ec2f4bba368dbafc123160cc",
+            "block": null,
+            "blockUrl": null,
+            "level": "incomplete",
+            "levelLabel": "Partly checked",
+            "identity": {
+              "name": null,
+              "verified": null,
+              "qhooksPin": null,
+              "proxy": null,
+              "line": null
+            },
+            "answers": [
+              {
+                "key": "sells",
+                "label": "Sells",
+                "known": false,
+                "value": null,
+                "headline": "Not checked: This report does not include a hook check for this pool.",
+                "detail": null,
+                "notCheckedReason": "This report does not include a hook check for this pool.",
+                "evidence": []
+              },
+              {
+                "key": "cut",
+                "label": "Cut",
+                "known": false,
+                "value": null,
+                "headline": "Not checked: This report does not include a hook check for this pool.",
+                "detail": null,
+                "notCheckedReason": "This report does not include a hook check for this pool.",
+                "evidence": []
+              },
+              {
+                "key": "fees",
+                "label": "Fees",
+                "known": false,
+                "value": null,
+                "headline": "Not checked: This report does not include a hook check for this pool.",
+                "detail": null,
+                "notCheckedReason": "This report does not include a hook check for this pool.",
+                "evidence": []
+              },
+              {
+                "key": "upgrade",
+                "label": "Upgrade",
+                "known": false,
+                "value": null,
+                "headline": "Not checked: This report does not include a hook check for this pool.",
+                "detail": null,
+                "notCheckedReason": "This report does not include a hook check for this pool.",
+                "evidence": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sourceCache": "engine",
+    "watched": false,
+    "queued": false,
+    "refreshAdmission": null,
+    "retryAfter": null,
+    "refreshMs": null,
+    "refreshEtaSec": null,
+    "tradingActivity": {
+      "level": "ok",
+      "title": "Volume comes from separate trades",
+      "detail": "Same-transaction round trips were under 10% of the last 24h volume.",
+      "checkedAt": "2026-11-29T15:42:46.656Z"
+    },
+    "presentationVersion": 2,
+    "policyVersion": "qproof-presentation-v2",
+    "verdict": {
+      "level": "clear",
+      "label": "Clear",
+      "reason": "No red flags in the checks that were read \u00b7 6 optional checks were not read.",
+      "headline": "No red flags in the checks that were read \u00b7 6 optional checks were not read.",
+      "flags": [],
+      "counts": {
+        "danger": 0,
+        "watch": 0,
+        "clear": 23,
+        "incomplete": 6,
+        "info": 8,
+        "requiredMissing": 0,
+        "optionalMissing": 6,
+        "total": 37
+      },
+      "evidence": [
+        {
+          "kind": "contract_read",
+          "label": "Report read at block 125,786,932",
+          "block": 125786932,
+          "receipt": 1,
+          "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932"
+        },
+        {
+          "kind": "source_verification",
+          "label": "Source check captured 2026-11-29 13:48 UTC",
+          "receipt": 16,
+          "receiptSha256": "c39a6b1ec6c9f0fa9b96d19157e8d06c6fbc0c7f8a5f2c47a9eb0754e473b9e6"
+        }
+      ]
+    },
+    "freshness": {
+      "checkedAt": "2026-11-29T13:48:40.021Z",
+      "ageSec": 6846,
+      "block": 125786932,
+      "slot": null,
+      "stale": true,
+      "factOldestAcquiredAt": "2026-11-29T13:48:41.182Z",
+      "factAgeSec": 6845,
+      "refreshQueued": false,
+      "refreshEtaSec": null,
+      "nextRefreshAt": null,
+      "refreshWindowDeferred": false
+    },
+    "keyNumbers": {
+      "buyTaxPct": 0,
+      "sellTaxPct": 0,
+      "buyChargePct": 2,
+      "sellChargePct": 2,
+      "poolFeePct": 1,
+      "sellable": true,
+      "roundTripReturnPct": 93.5677,
+      "lpLockedPct": 100,
+      "lpBurnedPct": null,
+      "lpUnlockAt": null,
+      "top10Pct": 21.36022283,
+      "creatorPct": null,
+      "holders": null,
+      "sellableBasis": "sell_test",
+      "taxBasis": "sell_test",
+      "reportedSellable": null,
+      "reportedBuyTaxPct": null,
+      "reportedSellTaxPct": null,
+      "lpLockedScope": "launch pool only",
+      "mintable": false,
+      "verifiedSource": true,
+      "ownerRenounced": true,
+      "quoteRoundTripAvailable": null
+    },
+    "keyEvidence": {
+      "buyTaxPct": [
+        {
+          "kind": "simulation",
+          "label": "Sell test at block 125,786,932",
+          "block": 125786932,
+          "receipt": 14,
+          "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932"
+        }
+      ],
+      "sellTaxPct": [
+        {
+          "kind": "simulation",
+          "label": "Sell test at block 125,786,932",
+          "block": 125786932,
+          "receipt": 14,
+          "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932"
+        }
+      ],
+      "buyChargePct": [
+        {
+          "kind": "simulation",
+          "label": "Sell test at block 125,786,932",
+          "block": 125786932,
+          "receipt": 14,
+          "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932"
+        }
+      ],
+      "sellChargePct": [
+        {
+          "kind": "simulation",
+          "label": "Sell test at block 125,786,932",
+          "block": 125786932,
+          "receipt": 14,
+          "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932"
+        }
+      ],
+      "poolFeePct": [
+        {
+          "kind": "simulation",
+          "label": "Sell test at block 125,786,932",
+          "block": 125786932,
+          "receipt": 14,
+          "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932"
+        }
+      ],
+      "sellable": [
+        {
+          "kind": "simulation",
+          "label": "Sell test at block 125,786,932",
+          "block": 125786932,
+          "receipt": 14,
+          "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932"
+        }
+      ],
+      "roundTripReturnPct": [
+        {
+          "kind": "simulation",
+          "label": "Sell test at block 125,786,932",
+          "block": 125786932,
+          "receipt": 14,
+          "receiptSha256": "70c9cfed0de5fd32be9fdd4c69ebbaebe27cd3dcc64a24797a2971dbbd2994a4",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932"
+        }
+      ],
+      "lpLockedPct": [
+        {
+          "kind": "contract_read",
+          "label": "Read at block 125,786,932",
+          "block": 125786932,
+          "receipt": 15,
+          "receiptSha256": "f32aa7a3a65216025dd8652d47e693033c10ef90aa4b8a2fac7107ef2277f536",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932",
+          "basis": "onchain"
+        }
+      ],
+      "top10Pct": [
+        {
+          "kind": "holder_snapshot",
+          "label": "Holder list at block 125,786,932",
+          "block": 125786932,
+          "receipt": 22,
+          "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932",
+          "basis": "onchain"
+        }
+      ],
+      "mintable": [
+        {
+          "kind": "contract_read",
+          "label": "Read at block 125,786,932",
+          "block": 125786932,
+          "receipt": 1,
+          "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932",
+          "basis": "reviewed_source_runtime"
+        }
+      ],
+      "verifiedSource": [
+        {
+          "kind": "source_verification",
+          "label": "Read at block 125,786,932",
+          "block": 125786932,
+          "receipt": 0,
+          "receiptSha256": "ee75893e3965635f1f81cdfab3704fd64bb1a58ad1a9fb800aed75d1e2dac2a2",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932",
+          "basis": "native_firstparty_address_verification"
+        }
+      ],
+      "ownerRenounced": [
+        {
+          "kind": "contract_read",
+          "label": "Read at block 125,786,932",
+          "block": 125786932,
+          "receipt": 1,
+          "receiptSha256": "aadcf82ead01303261be123bf7599d1761f06a076b460de30199103f8149fe12",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932",
+          "basis": "onchain"
+        }
+      ]
+    },
+    "notChecked": [
+      {
+        "id": "holders-insiders",
+        "required": false,
+        "reason": "This check was not completed in this report."
+      },
+      {
+        "id": "holders-bundles",
+        "required": false,
+        "reason": "This check was not completed in this report."
+      },
+      {
+        "id": "holders-funded",
+        "required": false,
+        "reason": "This check was not completed in this report."
+      },
+      {
+        "id": "holders-snipers",
+        "required": false,
+        "reason": "This check was not completed in this report."
+      },
+      {
+        "id": "holders-fresh",
+        "required": false,
+        "reason": "This check was not completed in this report."
+      },
+      {
+        "id": "native-transfer-tax",
+        "required": false,
+        "reason": "This check was not completed in this report."
+      }
+    ],
+    "links": {
+      "report": "https://qhooks.com/proof/robinhood/0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+      "reportVersion": "https://qhooks.com/proof/robinhood/0x20429af7ca3b0ce4d99edbaa0693f26c5df05195/f0b418ab-223c-4c33-9ccf-485c859a595b"
+    },
+    "checkedAt": "2026-11-29T13:48:40.021Z",
+    "stale": true,
+    "holderRanking": {
+      "state": "unknown",
+      "complete": false,
+      "reason": "A candidate prefix or incompletely verified history does not prove an exact holder count.",
+      "pinBlock": 125786932,
+      "pinUrl": "https://robinhoodchain.blockscout.com/block/125786932",
+      "holderCount": null,
+      "holderCountAtLeast": 117,
+      "rawTop10Pct": null,
+      "rawTop10Bounds": null,
+      "labeledTop10Pct": null,
+      "labeledTop10Bounds": null,
+      "excluded": [
+        {
+          "label": "Locked",
+          "pct": 28.975
+        },
+        {
+          "label": "Staking",
+          "pct": 15.786441
+        },
+        {
+          "label": "Pool",
+          "pct": 5.484183
+        },
+        {
+          "label": "Burn",
+          "pct": 1.938834
+        }
+      ],
+      "excludedPct": 52.18445845,
+      "rankingProven": false,
+      "rowCount": 100,
+      "addressUrl": "https://robinhoodchain.blockscout.com/address/",
+      "lines": {
+        "pin": "Holders at block 125,786,932",
+        "holders": "At least 117 holders",
+        "rawTop10": "Top 10 wallets: Not checked: A candidate prefix or incompletely verified history does not prove an exact holder count.",
+        "labeledTop10": "Top 10 after pools, locks, staking and burn: Not checked: A candidate prefix or incompletely verified history does not prove an exact holder count.",
+        "excluded": "Left out of the second figure: Locked 28.98%, Staking 15.79%, Pool 5.48%, Burn 1.94%",
+        "rows": "Largest balances found; the order is not proven"
+      },
+      "evidence": [
+        {
+          "kind": "holder_snapshot",
+          "label": "Holders at block 125,786,932",
+          "block": 125786932,
+          "receipt": 22,
+          "receiptSha256": "24a18cf581f3ae289fcd1bc964af8030e0f01595a704a790d839ee70d6c0bd2e",
+          "url": "https://robinhoodchain.blockscout.com/block/125786932"
+        }
+      ],
+      "top10": [
+        {
+          "rank": 1,
+          "address": "0xd921e59e25f6bc283d60ec92799dc35fc40ce02a",
+          "pctLabel": "28.98%",
+          "label": "Locked until 2027-11-03",
+          "detail": "5 locks; the last unlocks 2029-02-04",
+          "unlockAt": "2027-11-03",
+          "excluded": true
+        },
+        {
+          "rank": 2,
+          "address": "0x6248098bfa019b9035a21722a86bdee3f6e9b934",
+          "pctLabel": "15.69%",
+          "label": "Staking",
+          "detail": "Staking custody",
+          "excluded": true
+        },
+        {
+          "rank": 3,
+          "address": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+          "pctLabel": "5.48%",
+          "label": "Pool",
+          "detail": "Uniswap v4 PoolManager",
+          "excluded": true
+        },
+        {
+          "rank": 4,
+          "address": "0xe64785f0611ed19e9567f38f9ae076385b76a7dd",
+          "pctLabel": "3.22%",
+          "label": "Wallet"
+        },
+        {
+          "rank": 5,
+          "address": "0xd280988d4f729acef09e75b0114190b03994909a",
+          "pctLabel": "3%",
+          "label": "Wallet"
+        },
+        {
+          "rank": 6,
+          "address": "0x7036c000edf426c195d49f12806cabd2ecd4181e",
+          "pctLabel": "2.3%",
+          "label": "Wallet"
+        },
+        {
+          "rank": 7,
+          "address": "0x67312a62aab218f6d863c1d909f4abfab184e9a6",
+          "pctLabel": "2.02%",
+          "label": "Wallet"
+        },
+        {
+          "rank": 8,
+          "address": "0xaeef28825cf207f1392764d1823b5476ba3f4641",
+          "pctLabel": "2.01%",
+          "label": "Wallet"
+        },
+        {
+          "rank": 9,
+          "address": "0xe641b2e326b0e1cdce3f85c91315cec629ecf749",
+          "pctLabel": "2.01%",
+          "label": "Wallet"
+        },
+        {
+          "rank": 10,
+          "address": "0xf102ac8d5f62aa421711f24aa0c0d55c6f879484",
+          "pctLabel": "1.95%",
+          "label": "Wallet"
+        }
+      ]
+    },
+    "poolHooks": {
+      "state": "incomplete",
+      "poolCount": 1,
+      "allTokenPoolsKnown": false,
+      "coverageNote": "Only the pools listed here were tested; other pools for this token may use other hooks.",
+      "pools": [
+        {
+          "poolId": null,
+          "hook": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+          "hookUrl": "https://robinhoodchain.blockscout.com/address/0x023623568f41c032ec2f4bba368dbafc123160cc",
+          "block": null,
+          "blockUrl": null,
+          "level": "incomplete",
+          "levelLabel": "Partly checked",
+          "identity": {
+            "name": null,
+            "verified": null,
+            "qhooksPin": null,
+            "proxy": null,
+            "line": null
+          },
+          "answers": [
+            {
+              "key": "sells",
+              "label": "Sells",
+              "known": false,
+              "value": null,
+              "headline": "Not checked: This report does not include a hook check for this pool.",
+              "notCheckedReason": "This report does not include a hook check for this pool."
+            },
+            {
+              "key": "cut",
+              "label": "Cut",
+              "known": false,
+              "value": null,
+              "headline": "Not checked: This report does not include a hook check for this pool.",
+              "notCheckedReason": "This report does not include a hook check for this pool."
+            },
+            {
+              "key": "fees",
+              "label": "Fees",
+              "known": false,
+              "value": null,
+              "headline": "Not checked: This report does not include a hook check for this pool.",
+              "notCheckedReason": "This report does not include a hook check for this pool."
+            },
+            {
+              "key": "upgrade",
+              "label": "Upgrade",
+              "known": false,
+              "value": null,
+              "headline": "Not checked: This report does not include a hook check for this pool.",
+              "notCheckedReason": "This report does not include a hook check for this pool."
+            }
+          ]
+        }
+      ]
+    },
+    "autonomoOpen": true,
+    "cachedOnly": true
+  }
+}

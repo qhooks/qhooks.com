@@ -24,7 +24,9 @@
   const calls=Array.isArray(body)?body:[body];
   if((init.method||input?.method||'GET').toUpperCase()!=='POST'||!calls.length||calls.some(c=>!c||!READ.has(c.method)))return base(input,init); // signing/broadcast paths keep their existing owner
   const headers=new Headers(input instanceof Request?input.headers:init.headers);headers.set('content-type','application/json');
-  headers.set('x-qhooks-read-purpose',headers.get('x-qhooks-read-purpose')||init.qhooksReadPurpose||'transaction');
+  // Exact ERC20 identity reads do not prepare a transaction. Explicit purposes always win.
+  const metadata=calls.every(c=>c.method==='eth_call'&&/^0x(?:95d89b41|313ce567|06fdde03)$/i.test(c.params?.[0]?.data||'')&&c.params?.[1]!=='pending');
+  headers.set('x-qhooks-read-purpose',headers.get('x-qhooks-read-purpose')||init.qhooksReadPurpose||(metadata?'display':'transaction'));
   return base('/api/rpc/'+chain,{method:'POST',headers,body:text,signal:init.signal||(input instanceof Request?input.signal:undefined),credentials:'same-origin',cache:'no-store'});
  };
 })();

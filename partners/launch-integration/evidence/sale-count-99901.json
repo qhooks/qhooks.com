@@ -1,0 +1,25 @@
+{
+  "retrievedAt": "2026-11-29T15:46:56.296041+00:00",
+  "url": "https://qhooks.com/api/rpc/99901",
+  "request": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+          "data": "0xa1e89aec"
+        },
+        "latest"
+      ]
+    }
+  ],
+  "response": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: qhooks
-version: 9.9.1
+version: 9.9.2
 updated: 2026-11-28
 description: Launch, trade & QProof token safety on Robinhood Chain + more; perps, OTC escrow and agreements.
 ---
@@ -567,6 +567,8 @@ Uses the agreement chains listed above, subject to a live deployment. See tools/
 ### qproof_check
 
 Read saved QProof evidence for an EVM token or Solana mint, with verdict and evidence age. Omitted `request` also queues a scheduled check for unchecked or older-than-15-minute evidence; `request:true` asks explicitly; `request:false` is cached-only. Queued results give `retryAfter` seconds. Free; no inline or paid scan.
+
+Works with: [rh-preflight](https://github.com/quotumorg/rh-preflight) reads QProof's free saved check before Hermes Agent buys or signs (no key, read only): `qproof_check` with `request:false`, equivalent to `/api/qproof/latest` with `cached_only=1`.
 
 ### qproof_scan
 

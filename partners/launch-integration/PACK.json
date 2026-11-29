@@ -1,0 +1,1510 @@
+{
+  "version": 1,
+  "preparedAt": "2026-11-29T15:58:27.529143+00:00",
+  "status": "DRAFT FOR REVIEW; NO SEND; compact feed candidate is NOT LIVE",
+  "launchFeed": {
+    "live": "https://qhooks.com/api/v1/launches?chain=4663&limit=200",
+    "scope": "EVM simple/clean/next/pairs/multi launches and settled sales in the simple-launch index. Legacy all-chain response also merges Solana DBC rows.",
+    "cadenceSeconds": 300,
+    "liveLimit": 200,
+    "liveIssues": [
+      "No since filter or cursor in live source; those inputs are currently ignored.",
+      "Inline image data can be large.",
+      "Base counter=1 is the deliberately excluded CLEAN test token, not missing index history."
+    ],
+    "candidate": "https://qhooks.com/api/v1/launches?chain=4663&since=0&limit=100",
+    "candidateFormat": "Supplying since or cursor selects compact format. format=partner also selects it. Existing requests are unchanged.",
+    "cursor": "nextCursor; repeat chain and since; URL-encode cursor; order ts DESC, chain_id DESC, token DESC; since is inclusive Unix seconds.",
+    "candidateScope": "Only the seven live EVM chains; no Solana merge; only primary token rows from configured factories; no inline images/metadata.",
+    "notMinuteOne": "Factory logs are the low-latency path. Five-minute HTTP indexing cannot promise minute-one pages.",
+    "publicListExclusions": {
+      "notListed": [
+        "8453:0xe319336506857ed9293eb06014d79026c9aedf13",
+        "4663:0xc8d3d74eeec942d1a11d8f6e19de5e75e0c12951",
+        "4663:0xb844df3293222fb1460be1c7ce753eede2d1fcf5"
+      ],
+      "superseded": [
+        "4663:0xea3702b2e6b13dc7f7211a5567137d93e7e16b1c"
+      ]
+    },
+    "dedup": "chainId + token for token page; chainId + poolId for pools; tx hash + logIndex for event ingestion; overlap backfill to catch delayed indexing."
+  },
+  "factories": [
+    {
+      "chainId": "8453",
+      "name": "Base",
+      "explorer": "https://basescan.org",
+      "head": "0x3cec3d5",
+      "factories": [
+        {
+          "kind": "simpleLaunchNext",
+          "address": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+          "fromBlock": 55185578,
+          "codeBytes": 19429,
+          "codeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/26eb89c89a8c-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchClean",
+          "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+          "fromBlock": 55351284,
+          "codeBytes": 21816,
+          "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "clean-sourcify.json#response.abi",
+          "launchCount": 1,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchMulti",
+          "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+          "fromBlock": 55793671,
+          "codeBytes": 24532,
+          "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/b322d81e7705-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "saleLaunch",
+          "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+          "fromBlock": 0,
+          "codeBytes": 21281,
+          "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/168b5fd3d87a-QSaleLaunch.json",
+          "launchCount": 0,
+          "counter": "saleCount()"
+        }
+      ],
+      "poolManager": "0x498581ff718922c3f8e6a244956af099b2652b2b"
+    },
+    {
+      "chainId": "4663",
+      "name": "Robinhood Chain",
+      "explorer": "https://robinhoodchain.blockscout.com",
+      "head": "0x78048dc",
+      "factories": [
+        {
+          "kind": "simpleLaunch",
+          "address": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+          "fromBlock": 108170556,
+          "codeBytes": 24078,
+          "codeSha256": "dd99d9599c14f1e8035c6b64fa63e356fe10061bbfa63b8f9a6f5f6d537e0ae8",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "hook-sourcify.json#abi",
+          "launchCount": 2,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchNext",
+          "address": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+          "fromBlock": 110156527,
+          "codeBytes": 19429,
+          "codeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/26eb89c89a8c-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchClean",
+          "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+          "fromBlock": 110390517,
+          "codeBytes": 21816,
+          "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "clean-sourcify.json#response.abi",
+          "launchCount": 8,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchPairs",
+          "address": "0xefe39a5632212911fe8e3ddcb07f08e5e220e0cc",
+          "fromBlock": 110831000,
+          "codeBytes": 22767,
+          "codeSha256": "bbde4b1acbe477baaadaf8b4cc079ca5e2b24cd79b8594ecf3a8acc3e258daf2",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/bbde4b1acbe4-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchMulti",
+          "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+          "fromBlock": 111223856,
+          "codeBytes": 24532,
+          "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/b322d81e7705-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "saleLaunch",
+          "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+          "fromBlock": 0,
+          "codeBytes": 21281,
+          "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/168b5fd3d87a-QSaleLaunch.json",
+          "launchCount": 0,
+          "counter": "saleCount()"
+        }
+      ],
+      "poolManager": "0x8366a39cc670b4001a1121b8f6a443a643e40951"
+    },
+    {
+      "chainId": "1",
+      "name": "Ethereum",
+      "explorer": "https://etherscan.io",
+      "head": "0x194b10e",
+      "factories": [
+        {
+          "kind": "simpleLaunchClean",
+          "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+          "fromBlock": 26380174,
+          "codeBytes": 21816,
+          "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "clean-sourcify.json#response.abi",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchMulti",
+          "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+          "fromBlock": 26387450,
+          "codeBytes": 24532,
+          "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/b322d81e7705-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "saleLaunch",
+          "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+          "fromBlock": 0,
+          "codeBytes": 21281,
+          "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/168b5fd3d87a-QSaleLaunch.json",
+          "launchCount": 0,
+          "counter": "saleCount()"
+        }
+      ],
+      "poolManager": "0x000000000004444c5dc75cb358380d2e3de08a90"
+    },
+    {
+      "chainId": "42161",
+      "name": "Arbitrum One",
+      "explorer": "https://arbiscan.io",
+      "head": "0x1f81b52c",
+      "factories": [
+        {
+          "kind": "simpleLaunchNext",
+          "address": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+          "fromBlock": 522677810,
+          "codeBytes": 19429,
+          "codeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/26eb89c89a8c-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchClean",
+          "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+          "fromBlock": 522799540,
+          "codeBytes": 21816,
+          "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "clean-sourcify.json#response.abi",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchMulti",
+          "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+          "fromBlock": 523106870,
+          "codeBytes": 24532,
+          "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/b322d81e7705-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "saleLaunch",
+          "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+          "fromBlock": 0,
+          "codeBytes": 21281,
+          "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/168b5fd3d87a-QSaleLaunch.json",
+          "launchCount": 0,
+          "counter": "saleCount()"
+        }
+      ],
+      "poolManager": "0x360e68faccca8ca495c1b759fd9eee466db9fb32"
+    },
+    {
+      "chainId": "56",
+      "name": "BNB Chain",
+      "explorer": "https://bscscan.com",
+      "head": "0x8220830",
+      "factories": [
+        {
+          "kind": "simpleLaunchNext",
+          "address": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+          "fromBlock": 132585433,
+          "codeBytes": 19429,
+          "codeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/26eb89c89a8c-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchClean",
+          "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+          "fromBlock": 132660352,
+          "codeBytes": 21816,
+          "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "clean-sourcify.json#response.abi",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchMulti",
+          "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+          "fromBlock": 132855010,
+          "codeBytes": 24532,
+          "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/b322d81e7705-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "saleLaunch",
+          "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+          "fromBlock": 0,
+          "codeBytes": 21281,
+          "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/168b5fd3d87a-QSaleLaunch.json",
+          "launchCount": 0,
+          "counter": "saleCount()"
+        }
+      ],
+      "poolManager": "0x28e2ea090877bf75740558f6bfb36a5ffee9e9df"
+    },
+    {
+      "chainId": "99901",
+      "name": "Elysium",
+      "explorer": "https://elysium.kinetiq.xyz",
+      "head": "0xc64f0c",
+      "factories": [
+        {
+          "kind": "simpleLaunchNext",
+          "address": "0x8223f9ce8998fb436fc32bdf541cc34d668420cc",
+          "fromBlock": 3239822,
+          "codeBytes": 19574,
+          "codeSha256": "9f1fa4a6cabb24d5db05ec30d5f0e12acf2d978abfef95a4478ad832adf865c5",
+          "error": null,
+          "sourceStatus": "UNCONFIRMED source/runtime match",
+          "abiEvidence": null,
+          "launchCount": 1,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchClean",
+          "address": "0xc7faaf2e1b01e5e2cae4f967a020b49b290ca0cc",
+          "fromBlock": 3539046,
+          "codeBytes": 21961,
+          "codeSha256": "b285500ced0f50015f0bb479ba4fee9cb2462d1dccdc650fa1759237c33f70df",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/b285500ced0f-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "simpleLaunchMulti",
+          "address": "0x9a9d37bca2e9874a1da1a1bab51f242a9d1ca0cc",
+          "fromBlock": 4331176,
+          "codeBytes": 24533,
+          "codeSha256": "735c16ef42f5aca87af4693111fa4f053b6fa334e13b5d73d841ac615d47eb49",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/735c16ef42f5-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        },
+        {
+          "kind": "saleLaunch",
+          "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+          "fromBlock": 0,
+          "codeBytes": 21281,
+          "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/168b5fd3d87a-QSaleLaunch.json",
+          "launchCount": 0,
+          "counter": "saleCount()"
+        }
+      ],
+      "poolManager": "0xe2e105d3f7209a9da11f83ccf3e7398a753823f1"
+    },
+    {
+      "chainId": "143",
+      "name": "Monad",
+      "explorer": "https://monadvision.com",
+      "head": "0x789ceae",
+      "factories": [
+        {
+          "kind": "simpleLaunchMulti",
+          "address": "0x0f73962ed759b0abdb92cbecbc3ef2bf462a20cc",
+          "fromBlock": 121245205,
+          "codeBytes": 24529,
+          "codeSha256": "69f2a061959f39a44ab82faa95e24c240c12c6c0cfd34c0fa6585d905a7f5d17",
+          "error": null,
+          "sourceStatus": "runtime matched to verified source or local compiler artifact",
+          "abiEvidence": "abi/69f2a061959f-QSimpleLaunch.json",
+          "launchCount": 0,
+          "counter": "launches()"
+        }
+      ],
+      "poolManager": "0x188d586ddcf52439676ca21a244753fa19f9ea8e"
+    }
+  ],
+  "events": [
+    {
+      "name": "Bonded",
+      "signature": "Bonded(bytes32,int24)",
+      "topic0": "0x8814d8f4c97a690057e2c84624feae7f39849be91a28e77744ab81c0bc910031",
+      "indexed": [
+        {
+          "name": "poolId",
+          "type": "bytes32"
+        }
+      ],
+      "fields": [
+        {
+          "name": "poolId",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "tick",
+          "type": "int24",
+          "indexed": false,
+          "internalType": "int24"
+        }
+      ]
+    },
+    {
+      "name": "CreatorChanged",
+      "signature": "CreatorChanged(bytes32,address,address)",
+      "topic0": "0x15c12465ed09896c44e555e84c1b8e5ea0a8e024bfa148e55ca5c4d4673ddbf6",
+      "indexed": [
+        {
+          "name": "poolId",
+          "type": "bytes32"
+        }
+      ],
+      "fields": [
+        {
+          "name": "poolId",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "name": "FirstBuy",
+      "signature": "FirstBuy(bytes32,address,uint256,uint256)",
+      "topic0": "0x9084196d11644113cabccb0f6870ae0b492643f10b08cfc2adee6a96e2b94ea2",
+      "indexed": [
+        {
+          "name": "poolId",
+          "type": "bytes32"
+        },
+        {
+          "name": "buyer",
+          "type": "address"
+        }
+      ],
+      "fields": [
+        {
+          "name": "poolId",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "buyer",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "quoteIn",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "tokensOut",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ]
+    },
+    {
+      "name": "Launched",
+      "signature": "Launched(bytes32,address,address,address,string,string,string,uint8,address,int24,int24,uint256,uint24)",
+      "topic0": "0xb3dfc406bd21f3b0e4aec3411c79b38d392ec20d80835e456b24f42bc0ec245f",
+      "indexed": [
+        {
+          "name": "poolId",
+          "type": "bytes32"
+        },
+        {
+          "name": "token",
+          "type": "address"
+        },
+        {
+          "name": "creator",
+          "type": "address"
+        }
+      ],
+      "fields": [
+        {
+          "name": "poolId",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "token",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "creator",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "quote",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "indexed": false,
+          "internalType": "string"
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "indexed": false,
+          "internalType": "string"
+        },
+        {
+          "name": "meta",
+          "type": "string",
+          "indexed": false,
+          "internalType": "string"
+        },
+        {
+          "name": "style",
+          "type": "uint8",
+          "indexed": false,
+          "internalType": "uint8"
+        },
+        {
+          "name": "blocks",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "startTick",
+          "type": "int24",
+          "indexed": false,
+          "internalType": "int24"
+        },
+        {
+          "name": "targetTick",
+          "type": "int24",
+          "indexed": false,
+          "internalType": "int24"
+        },
+        {
+          "name": "supply",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "fee",
+          "type": "uint24",
+          "indexed": false,
+          "internalType": "uint24"
+        }
+      ]
+    },
+    {
+      "name": "PayoutChanged",
+      "signature": "PayoutChanged(bytes32,address,address)",
+      "topic0": "0x06899467775f2139822301911c37ce7bc5157003220109c91a3e678412353979",
+      "indexed": [
+        {
+          "name": "poolId",
+          "type": "bytes32"
+        }
+      ],
+      "fields": [
+        {
+          "name": "poolId",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "name": "CreatorChanged",
+      "signature": "CreatorChanged(uint256,address,address)",
+      "topic0": "0x8cd29a07104aeb56321ba0252c5201b28d3dc57bb098695e355a2ff9510135f1",
+      "indexed": [
+        {
+          "name": "saleId",
+          "type": "uint256"
+        }
+      ],
+      "fields": [
+        {
+          "name": "saleId",
+          "type": "uint256",
+          "indexed": true,
+          "internalType": "uint256"
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "name": "PayoutChanged",
+      "signature": "PayoutChanged(uint256,address,address)",
+      "topic0": "0x03422c178e943f9f1082d13e3d3968d62167a2e11257011f9a8ea79b5dd1c895",
+      "indexed": [
+        {
+          "name": "saleId",
+          "type": "uint256"
+        }
+      ],
+      "fields": [
+        {
+          "name": "saleId",
+          "type": "uint256",
+          "indexed": true,
+          "internalType": "uint256"
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        }
+      ]
+    },
+    {
+      "name": "SaleCreated",
+      "signature": "SaleCreated(uint256,address,address,string,string,string,uint8,uint24,uint128,uint128,uint128,uint128,uint128,uint64,uint64)",
+      "topic0": "0xf538fc66249e249d104113236b7f508dee45f1443866227691a17b566d2a56d4",
+      "indexed": [
+        {
+          "name": "saleId",
+          "type": "uint256"
+        },
+        {
+          "name": "creator",
+          "type": "address"
+        },
+        {
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "fields": [
+        {
+          "name": "saleId",
+          "type": "uint256",
+          "indexed": true,
+          "internalType": "uint256"
+        },
+        {
+          "name": "creator",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "token",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "indexed": false,
+          "internalType": "string"
+        },
+        {
+          "name": "symbol",
+          "type": "string",
+          "indexed": false,
+          "internalType": "string"
+        },
+        {
+          "name": "meta",
+          "type": "string",
+          "indexed": false,
+          "internalType": "string"
+        },
+        {
+          "name": "mode",
+          "type": "uint8",
+          "indexed": false,
+          "internalType": "uint8"
+        },
+        {
+          "name": "fee",
+          "type": "uint24",
+          "indexed": false,
+          "internalType": "uint24"
+        },
+        {
+          "name": "price",
+          "type": "uint128",
+          "indexed": false,
+          "internalType": "uint128"
+        },
+        {
+          "name": "floorPrice",
+          "type": "uint128",
+          "indexed": false,
+          "internalType": "uint128"
+        },
+        {
+          "name": "softCap",
+          "type": "uint128",
+          "indexed": false,
+          "internalType": "uint128"
+        },
+        {
+          "name": "hardCap",
+          "type": "uint128",
+          "indexed": false,
+          "internalType": "uint128"
+        },
+        {
+          "name": "walletCap",
+          "type": "uint128",
+          "indexed": false,
+          "internalType": "uint128"
+        },
+        {
+          "name": "start",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        },
+        {
+          "name": "end",
+          "type": "uint64",
+          "indexed": false,
+          "internalType": "uint64"
+        }
+      ]
+    },
+    {
+      "name": "Settled",
+      "signature": "Settled(uint256,address,bytes32,uint256,uint256,uint256,uint256)",
+      "topic0": "0x59ea80c86908e44e1707bea86d9e39027e5e667f934912115a702ff4219ea7d7",
+      "indexed": [
+        {
+          "name": "saleId",
+          "type": "uint256"
+        },
+        {
+          "name": "token",
+          "type": "address"
+        },
+        {
+          "name": "poolId",
+          "type": "bytes32"
+        }
+      ],
+      "fields": [
+        {
+          "name": "saleId",
+          "type": "uint256",
+          "indexed": true,
+          "internalType": "uint256"
+        },
+        {
+          "name": "token",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "poolId",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "clearPrice",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "raised",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "sold",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "poolTokens",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "chainId": "4663",
+      "factory": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+      "transactionHash": "0x54f6e7f44efbaad6a5abe8247719dee9598c515f415a3490a43ec089c104969e",
+      "blockNumber": 108872832,
+      "logIndex": 14,
+      "topics": [
+        "0xb3dfc406bd21f3b0e4aec3411c79b38d392ec20d80835e456b24f42bc0ec245f",
+        "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+        "0x00000000000000000000000020429af7ca3b0ce4d99edbaa0693f26c5df05195",
+        "0x000000000000000000000000af48a5ab32ef96ee7a72ed6ed4534be1bc928c73"
+      ],
+      "data": "0x0000000000000000000000000bd7d308f8e1639fab988df18a8011f41eacad730000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000006000000000000000000000000f14965a00bb489b8cddfb31bf7687cc7babc560600000000000000000000000000000000000000000000000000000000000315d8000000000000000000000000000000000000000000000000000000000002981a0000000000000000000000000000000000000000033b2e3c9fd0803ce80000000000000000000000000000000000000000000000000000000000000000002710000000000000000000000000000000000000000000000000000000000000000651484f4f4b530000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000651484f4f4b530000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004d7b22696d616765223a2268747470733a2f2f71686f6f6b732e636f6d2f71686f6f6b732d6c6f676f2e6a7067222c2277656273697465223a2268747470733a2f2f71686f6f6b732e636f6d227d00000000000000000000000000000000000000",
+      "poolId": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+      "token": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+      "creator": "0xaf48a5ab32ef96ee7a72ed6ed4534be1bc928c73"
+    },
+    {
+      "chainId": "8453",
+      "factory": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+      "transactionHash": "0x98f49b34041c650ac501f9d94940446208d7176e86cf4acaedf037d56a471f26",
+      "blockNumber": 55351364,
+      "logIndex": 18,
+      "topics": [
+        "0xb3dfc406bd21f3b0e4aec3411c79b38d392ec20d80835e456b24f42bc0ec245f",
+        "0xa46bccf74008ec99d82feb3fc05bc6c19aa86cf506403dfe047804314f091aa2",
+        "0x000000000000000000000000e319336506857ed9293eb06014d79026c9aedf13",
+        "0x000000000000000000000000af48a5ab32ef96ee7a72ed6ed4534be1bc928c73"
+      ],
+      "data": "0x000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006144000000000000000000000000000000000000000000000000000000000000596820000000000000000000000000000000000000000033b2e3c9fd0803ce80000000000000000000000000000000000000000000000000000000000000000002710000000000000000000000000000000000000000000000000000000000000000a436c65616e2054657374000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005434c45414e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000367b226465736372697074696f6e223a225465737420746f6b656e20666f7220746f6b656e2d7363616e6e657220636865636b732e227d00000000000000000000",
+      "poolId": "0xa46bccf74008ec99d82feb3fc05bc6c19aa86cf506403dfe047804314f091aa2",
+      "token": "0xe319336506857ed9293eb06014d79026c9aedf13",
+      "creator": "0xaf48a5ab32ef96ee7a72ed6ed4534be1bc928c73"
+    },
+    {
+      "chainId": "99901",
+      "factory": "0x8223f9ce8998fb436fc32bdf541cc34d668420cc",
+      "transactionHash": "0x4dda2af358de2cd767de98ce81da8722b6bdaddcb43aef7edd6d56325d082e92",
+      "blockNumber": 3297756,
+      "logIndex": 16,
+      "topics": [
+        "0xb3dfc406bd21f3b0e4aec3411c79b38d392ec20d80835e456b24f42bc0ec245f",
+        "0x6846172a042aecbed1dfd4bb619527fc208fcad7068de46716e9210fcefecbab",
+        "0x0000000000000000000000006d082feb98559525f3999751c3289f398b33cbc7",
+        "0x000000000000000000000000af48a5ab32ef96ee7a72ed6ed4534be1bc928c73"
+      ],
+      "data": "0x000000000000000000000000ba876237b0f021a6c6d852d6c26e107997cc5e810000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000000030000000000000000000000008f5511ecc6ba27bab6e4ab1e7a02dd8183305d25fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdb098fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe2e560000000000000000000000000000000000000000033b2e3c9fd0803ce80000000000000000000000000000000000000000000000000000000000000000002710000000000000000000000000000000000000000000000000000000000000000671416e67656c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000651414e47454c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000cfd7b22696d616765223a22646174613a696d6167652f6a7065673b6261736536342c2f396a2f34414151536b5a4a5267414241514141415141424141442f3467485953554e445831425354305a4a544555414151454141414849414141414141517741414274626e5279556b64434946685a576941483441414241414541414141414141426859334e77414141414141414141414141414141414141414141414141414141414141414141414141415141413974594141514141414144544c5141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141416c6b5a584e6a41414141384141414143527957466c6141414142464141414142526e57466c61414141424b4141414142526957466c614141414250414141414252336448423041414142554141414142527956464a44414141425a4141414143686e56464a44414141425a4141414143686956464a44414141425a4141414143686a63484a30414141426a414141414478746248566a4141414141414141414145414141414d5a57355655774141414167414141416341484d415567424841454a5957566f6741414141414141416236494141446a31414141446b46685a5769414141414141414142696d5141417434554141426a6157466c6149414141414141414143536741414150684141417473395957566f6741414141414141413974594141514141414144544c584268636d45414141414141415141414141435a6d594141504b6e4141414e5751414145394141414170624141414141414141414142746248566a4141414141414141414145414141414d5a5735565577414141434141414141634145634162774276414763416241426c414341415351427541474d414c674167414449414d4141784144622f3277424441416346425159464241634742675949427763494378494c43776f4b43785950454130534768596247686b5747526763494367694842346d4868675a497a416b4a696f724c533474477949794e5445734e5367734c537a2f32774244415163494341734a4378554c4378557348526b644c4377734c4377734c4377734c4377734c4377734c4377734c4377734c4377734c4377734c4377734c4377734c4377734c4377734c4377734c4377734c4377734c437a2f7741415243414251414641444153494141684542417845422f3851414841414141515144415141414141414141414141414141414277494442415941415167462f3851414e5241414167454441674d484177494642514541414141414151494441415152425249474954454845794a4255574678464947526f62455649304c42384259795131505263762f454142674241414d424151414141414141414141414141414141414543417751412f3851414942454141674943417741444151414141414141414141414141454345524968417a46424579497955662f61414177444151414345514d524144384141567070397a6646317462655763786f5a4845614674716a71787830413961624d57504b6942325557782f314c766b697a615370394e4a497738436c6a6c51332f77424663664a4877582b305073396e346476354c757a684a30795676415163393078366f66317837652b614b65364a4e3072427474724e74536e674b6e6d4b53492f616d436e5978743971337439716b69456e79724443773871466a4558614b7a5a6d6e7a4766536c4a43575049555257364934694e4f33656e334e6c33517562655744766b457366654b563349656a445055484235316565436541727258726c4c7165426870364e67736558654d5036522b6d66616d2b302b467a784170454a573374342f70556b42797273684a62475051746a3765755142653646545051374a4e6469307a5735724f35514e61333059527977384b6b486b5739427a497a355a46484b3876495a4c5365787562597a4a4d6f6a6b5758446878372b2f4c722f35584e4842757333656a3637444a615269567078334452482f6b444563766e4942487542522f3032346b76744f69334b4d416545506c47512b6d664c2f4d564f5566745a506c6b73565a544e65374842504639526f5634736b6b6e6953796d384c344a4177726e6b78382b654f5872517976644275394d7633746279336b74356f3232736b6934494e64484f584f6d54754c5a5273323562634d3965655049395054412f46522b4c4e4973754d2b48586b754950703953302b46336a6d364352514364687a3563736a5054376d70726b66556930556e2b51623658326561632b6d77334d6a366866373056324f6e326f6d524d67486157334444446f51525374543750744e58544a626d4e3951734e694d366e554c54755566414a326874787978786744465574376d5733637172734150657443366c6e59497a735166656c2b4f64335a623549313052624c5172725537394c537974354c69615274714a477553782b4b4a2f44665933454949376e5862775250753856724552755565595a7649394f51422b31584c6844526250672f6857473653504f70366a414765346248386c534d6851506a382f70546c75786b736555617650336e6979447a4742676b394d3963307a35483069456b765430343572574c5434624378746f346845757841696e45512b33552f616748326e363148714772525764756f2b6e73314956386637324f4e7848747978386730596452463542703869516f3533444777446337456e4850372b65514b415047476f58642f726b2f316b66637957354d41692f7743734b546b664f632f63315350596b453148667034317049306371756a465755354242775161364b37503433317251494c7536314f32765a475864496b524350487a4977777a31366338443739547a644732445675344f34696a3061395a704c524c68704146566d6b4b643266584f44793961704a57644b2f446f71353771784863713654393568436a7942686735794f76726a39363170656e472f747269322b734165574b534f465762415849774d45632b5239423050576d4c473074376d785353497063535267686d6863544b57355a77656e512f745330753167314933524b70497a594a555936595054487238316c6b7655446a64504639674434693061383066564a725338686147614e74724b77785365483948753959315747307334576d6d6c594b71676635696944327836776d706677774d696d5656664d7972674d4f584c31794d4838306e73653169505332314970436875475264736a726b4b4f59497a31356b6a70364774475831794265364350714f6b4e5a32734544536f67696a6a694c5a384a594442786b35782f6e6c55714d323838766469534b4d716643566261435054493656435738443377757043486b666f47424b37543541644438343961647572474743796c6d75704c65316c596545534f7358727941382b682f465a6f722b3948636a336a46375046342f6154514e41754c75323153437764597930537a4465386a5a4741674a2f586152386461356c765a576d6d6552324c73784a4c45354a5072566e347a346b2f6a6d6f42786270435967554c4b2b38763735774f587079716e794e6b317068484570626c566a616d704d456856676169437045505556514c444a32523861586b477051614c63725063366556594a464371356a5a694d735365653372797a35305539527362573952444754337a454649314849726a4a50352f61684c325536646357384d313968464e7a2f4b516e473441645437442f7a34712f3841466572326d68384a7a546d525263624369444a334e754247546a6f4d676a4e526c74306a504b472b67536366616c48643854537852424248616a75564b4849626d53546e354a70665a35664e447858426235416a7577596e7a3544726e374541315462693561615a6e5a7373787954373175327558686d5352474b73684242486b61706a716836394f706250543765306c5a5a4a467a44346a7a7743683567657658306f5964726e486c2f5066543648624c4c626163555150484b716b75774a4f51777964756363732f30316475443951736462345430343934706675396858635379374141514d382b57507851393757394c6d64307656514d6c762f4c64736377436371666a6e2b3154687030796134326e64416e6d6b4c4535714b787032586b6159505772476c43513150524e67696f774e4c563855426d6779634a6359615661324574784f30646e5a32536f715734664d3068787a326a7a352f774279534b6f66455845317a72327054584d7a6255647979526a6f677741422b46412b315673536e794e5a336c4c47435473357531524a4d6c62575842714c76724f38393663576932384938585866432b75576c2f626e654c655553474a6a34573559492f426f6763626363364e663255656f577a783338576f42306e7443327953452b57522f636532436143596c783531686d4a485770533430355a444a744b6855725a4a70676d735a38306b6b565535492f396b3d222c226c61756e6368656446726f6d223a226372656174652d717569636b227d000000",
+      "poolId": "0x6846172a042aecbed1dfd4bb619527fc208fcad7068de46716e9210fcefecbab",
+      "token": "0x6d082feb98559525f3999751c3289f398b33cbc7",
+      "creator": "0xaf48a5ab32ef96ee7a72ed6ed4534be1bc928c73"
+    }
+  ],
+  "rules": [
+    {
+      "id": "openDelay",
+      "bit": 0,
+      "mask": 1,
+      "enforces": "Trading reverts until the opening delay ends.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 1 != 0; config().openDelay, launchTime()",
+      "execution": "beforeSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "antiSnipe",
+      "bit": 1,
+      "mask": 2,
+      "enforces": "Early buys pay a decaying charge and share a per-block quote cap.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 2 != 0; config().guardSeconds, snipeBps, snipeFloorBps, snipeDecay, maxBuyPerBlock; blockBuys(), lastBlockBuys()",
+      "execution": "beforeSwap, afterSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": true,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "walletCap",
+      "bit": 2,
+      "mask": 4,
+      "enforces": "Cumulative buys by tx.origin cannot exceed the configured supply share during the guard.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 4 != 0; config().guardSeconds, walletCapBps; bought(address), supply()",
+      "execution": "afterSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": true,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "maxTrade",
+      "bit": 3,
+      "mask": 8,
+      "enforces": "A buy or sell larger than the configured supply share reverts during its window.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 8 != 0; config().maxTradeBps, maxTradeSeconds; supply()",
+      "execution": "afterSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "cooldown",
+      "bit": 4,
+      "mask": 16,
+      "enforces": "A buyer must wait between buys while the guard is active.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 16 != 0; config().guardSeconds, cooldownSeconds; lastBuy(address)",
+      "execution": "beforeSwap, afterSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": true,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "holderGate",
+      "bit": 5,
+      "mask": 32,
+      "enforces": "Early buyers must hold the named token or NFT balance; sells are not gated.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 32 != 0; config().gateToken, gateMin, gateSeconds",
+      "execution": "beforeSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "exitClock",
+      "bit": 6,
+      "mask": 64,
+      "enforces": "The sell charge falls with time since the wallet last bought.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 64 != 0; config().exitTopBps, exitFloorBps, exitHorizon; lastBuy(address), previewRate(bool,address,uint256)",
+      "execution": "beforeSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "sandwich",
+      "bit": 7,
+      "mask": 128,
+      "enforces": "A swap reversing the block price move pays a bounded extra charge.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 128 != 0; config().sandwichMaxBps; poolKey(), manager()",
+      "execution": "beforeSwap, afterSwap; internal _postRate",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": true,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "impactFee",
+      "bit": 8,
+      "mask": 256,
+      "enforces": "A swap increasing the block price deviation pays a bounded impact charge.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 256 != 0; config().impactCeilBps, impactSlope",
+      "execution": "afterSwap; internal _postRate",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "stormFee",
+      "bit": 9,
+      "mask": 512,
+      "enforces": "A volatility charge rises and decays within the configured bounds.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 512 != 0; config().stormFloorBps, stormCeilBps, stormInterval, stormDecay, stormMult; stormRate()",
+      "execution": "beforeSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "sessionFee",
+      "bit": 10,
+      "mask": 1024,
+      "enforces": "The trade pays the configured US market-session charge.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 1024 != 0; config().regularBps, extendedBps, overnightBps, closedBps; session(uint256), previewRate(bool,address,uint256)",
+      "execution": "beforeSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "tax",
+      "bit": 11,
+      "mask": 2048,
+      "enforces": "Buys and sells pay configured pool-hook charges; ERC20 transfers are separate.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 2048 != 0; config().buyTaxBps, sellTaxBps, launchTaxBps, taxDecay; previewRate(bool,address,uint256)",
+      "execution": "beforeSwap, afterSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": true,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "sizeTiers",
+      "bit": 12,
+      "mask": 4096,
+      "enforces": "The quote amount selects the configured extra charge tier.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 4096 != 0; config().tier1, tier2, tier1Bps, tier2Bps; previewRate(bool,address,uint256)",
+      "execution": "beforeSwap, afterSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "autoBurn",
+      "bit": 13,
+      "mask": 8192,
+      "enforces": "A configured part of tokens bought is sent to the dead address.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 8192 != 0; config().burnBps; token Transfer event to 0x000000000000000000000000000000000000dEaD",
+      "execution": "afterSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "king",
+      "bit": 14,
+      "mask": 16384,
+      "enforces": "The largest qualifying buy wins the funded round pot after settlement.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 16384 != 0; config().kingShareBps, kingRound; kingPot(uint256), kingOf(uint256), kingBest(uint256); KingCrowned(uint256,address,uint256)",
+      "execution": "afterSwap; settleKing(uint256)",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "clockPot",
+      "bit": 15,
+      "mask": 32768,
+      "enforces": "The last qualifying buyer can receive the funded pot after its timer ends.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 32768 != 0; config().clockShareBps, clockTimer, clockMinBuy; clockPot(), clockLeader(), clockDeadline(); ClockWon(address,uint256)",
+      "execution": "afterSwap; settleClock()",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": false,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "buyback",
+      "bit": 16,
+      "mask": 65536,
+      "enforces": "A fixed charge share funds permissionless buy-and-burns subject to cooldown, size and price limits.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 65536 != 0; config().buybackShareBps, buybackCooldown, buybackSlipBps, buybackMax; buybackPot(), lastBuyback(); BuybackBurned(uint256,uint256)",
+      "execution": "afterSwap; buyback()",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": true,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "referrals",
+      "bit": 17,
+      "mask": 131072,
+      "enforces": "A valid hookData referrer receives the configured share of block charges as claimable credit.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 131072 != 0; config().referralShareBps; owed(address), totalOwed(); Claimed(address,uint256)",
+      "execution": "afterSwap; claim()",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": true,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    },
+    {
+      "id": "points",
+      "bit": 18,
+      "mask": 262144,
+      "enforces": "Each trader accumulates quote-volume points; points alone promise no payout.",
+      "where": "PoolKey.hooks -> launchOf(poolId).blocks -> rules clone",
+      "proof": "config().mask & 262144 != 0; config().points(address), totalPoints()",
+      "execution": "afterSwap",
+      "mutable": "Config is set once; no config setter in the matched QSimpleBlocks implementation. Running counters/time/price still change.",
+      "qhooksEnabled": true,
+      "status": "VERIFIED mechanism against bytecode-matched QHOOKS rules implementation; activate only after reading each pool config"
+    }
+  ],
+  "otherModules": [
+    {
+      "id": "payees",
+      "where": "rules clone",
+      "enforces": "The remaining creator bucket is split among the fixed payees and shares.",
+      "proof": "config() returns address[8] payees and uint16[8] shares; configHash(); Released(address,uint256); release()",
+      "mutable": "No payee/share setter in the matched rules implementation.",
+      "status": "VERIFIED for the QHOOKS example"
+    },
+    {
+      "id": "cashback",
+      "where": "fee router, not pool rules",
+      "enforces": "Trades through the fee router accrue cashback from that router fee.",
+      "proof": "QFeeRouterV2.CASHBACK_PCT(), HOLDER_BONUS_PCT(), cashback(address,address); router ABI and matched runtime",
+      "mutable": "Router constants are fixed. Eligibility reads external holder state. This is not enforced for trades bypassing that router.",
+      "status": "VERIFIED router; NOT an automatic pool-hook promise"
+    },
+    {
+      "id": "routerReferrals",
+      "where": "fee router, separate from rules bit 17",
+      "enforces": "Referred router trades accrue a router-fee reward.",
+      "proof": "QFeeRouterV2.REFERRAL_PCT(), referrerOf(address), cashback(address,address)",
+      "mutable": "Fixed router logic. The first referred-trade relationship is stored; holder/referral reads may consult the previous router.",
+      "status": "VERIFIED router; distinguish from hook referrals"
+    },
+    {
+      "id": "revshare",
+      "where": "fixed rules payee -> token/quote staking vault",
+      "enforces": "A named vault payee receives its split, then streams receipts to people staking the launch token.",
+      "proof": "config() payee/share; vault token(), quote(), DURATION(), totalStaked(), staked(address), stream(uint256), earned(address); Streamed(address,uint256,uint256,uint64)",
+      "mutable": "Payee split is fixed in the example. Stake balances and reward streams change. Payout/release/sync need transactions.",
+      "status": "VERIFIED QHOOKS payee plus vault runtime outside constructor immutables and token/quote reads"
+    },
+    {
+      "id": "lock",
+      "where": "QLocks custody contract, not a rules bit",
+      "enforces": "Only the beneficiary can withdraw vested tokens after the configured notice process.",
+      "proof": "locksOf(address), get(uint256), vested(uint256), summary(address); Locked/Announced/Withdrawn events from the published ABI",
+      "mutable": "Beneficiary can transfer its beneficiary role and extend the cliff; withdrawal and notice change state. Do not call every lock permanent.",
+      "status": "VERIFIED QHOOKS locks and registry runtime hash; inspect each lock"
+    },
+    {
+      "id": "openingAuction",
+      "where": "separate opening-auction contract plus holderGate composition",
+      "enforces": "The auction contract handles deposits, settlement and refunds; the configured holder gate restricts direct early buys.",
+      "proof": "config().gateToken == 0xf58ba3c363a3d067fb05f404e3ecbee44e48b2f4 plus gate window; sale(address), depositOf(address,address), auction events",
+      "mutable": "Auction deposits/settlement/refunds change state. No attachment should be inferred from the app preset name.",
+      "status": "UNCONFIRMED attachment/runtime for an arbitrary launch; not active on QHOOKS"
+    },
+    {
+      "id": "floor",
+      "where": "separate reserve/bid-liquidity contract",
+      "enforces": "A funded reserve can bid below the market; it cannot guarantee a price.",
+      "proof": "No floor bit or floor getter exists in QSimpleBlocks. A specific floor address, verified ABI, reserve balances and position reads are required.",
+      "mutable": "Depends on the selected floor implementation, its funding and admin/keeper powers.",
+      "status": "UNCONFIRMED per-launch attachment and setter powers; never badge from the legacy catalogue"
+    },
+    {
+      "id": "dynfee",
+      "where": "alias to stormFee or a separately selected dynamic-fee hook",
+      "enforces": "The matched storm-fee implementation bounds a volatility charge.",
+      "proof": "Use stormFee bit 9 and its config fields for this implementation. For a different hook, match its own bytecode and fee bounds.",
+      "mutable": "QSimpleBlocks bounds are fixed; the computed rate changes with market state.",
+      "status": "VERIFIED storm-fee mechanism, QHOOKS bit off; generic legacy dynfee attachment UNCONFIRMED"
+    },
+    {
+      "id": "sale",
+      "where": "QSaleLaunch, separate factory/hook",
+      "enforces": "The sale contract records commitments, settlement or failure, allocations and refunds.",
+      "proof": "SaleCreated, Committed, Settled, Failed; saleOf(uint256), stateOf(uint256), allocation(uint256,address), keyOf(uint256)",
+      "mutable": "Sale state changes by its published conditions; creator/payout roles can change under that ABI. It is not a QSimpleBlocks flag.",
+      "status": "VERIFIED deployed runtime matches local QSaleLaunch artifact; all configured sale counters are zero"
+    },
+    {
+      "id": "limits",
+      "where": "separate limit/trigger order contracts",
+      "enforces": "Only a separately funded and authorized order can execute under its conditions.",
+      "proof": "QLimitOrders 0xac64e8395555a09a3d79b20f62ee2b5f2206ebc9: get(uint256), ordersOf(bytes32), ordersBy(address), and order events",
+      "mutable": "Order owners can create/cancel orders under that contract. An app catalogue entry does not attach orders to every launch.",
+      "status": "UNCONFIRMED per-launch attachment/runtime in this pack"
+    },
+    {
+      "id": "arb",
+      "where": "separate recapture executor and keeper",
+      "enforces": "A specific executor constrains its own arbitrage/buyback calls.",
+      "proof": "Match chains.mjs arbRecapture executor and its full ABI/runtime, execution events and balances. There is no arb flag in QSimpleBlocks.",
+      "mutable": "Executor/keeper permissions must be checked for that deployment; execution is not guaranteed.",
+      "status": "UNCONFIRMED enforcement/attachment for an arbitrary launch; no automatic promise"
+    },
+    {
+      "id": "liquidityLock",
+      "where": "simple factory-owned PoolManager position or a separate Studio escrow",
+      "enforces": "The matched simple factory has no path to withdraw its starting principal.",
+      "proof": "StateView.getPositionInfo(bytes32,address,int24,int24,bytes32), factory launchOf(bytes32), and matched liquidity/unlock callback source",
+      "mutable": "LP fees can be collected; payout/creator role can change. Studio escrow/migration uses a different contract.",
+      "status": "VERIFIED original QHOOKS position; do not generalize to unrelated LPs"
+    },
+    {
+      "id": "graduation",
+      "where": "simple hook or separate Studio controller",
+      "enforces": "Simple launches mark Bonded at their target; a Studio controller can move liquidity under its policy.",
+      "proof": "Simple: launchOf(bytes32).bonded, Bonded(bytes32,int24). Studio: phase(), policyState(), bindingHash(), Graduated event.",
+      "mutable": "The matched simple factory does not migrate its permanent position. Studio policy/admin powers need separate verification.",
+      "status": "VERIFIED QHOOKS Bonded; generic Studio policy enforcement UNCONFIRMED"
+    },
+    {
+      "id": "pqClaims",
+      "where": "optional creator-role authorization contract",
+      "enforces": "A configured two-key creator role can require a wallet plus the configured second key.",
+      "proof": "Read launchOf(bytes32).creator; match that role contract and its key binding/authorization ABI. Zero creator role means role changes are disabled, not two-key enabled.",
+      "mutable": "Depends on the actual role/key binding. Do not infer it from a newer factory address or an app badge.",
+      "status": "UNCONFIRMED per-launch two-key attachment in this pack"
+    },
+    {
+      "id": "noticePeriod",
+      "where": "Studio graduation controller, not QSimpleBlocks",
+      "enforces": "A configured controller delays policy changes until the published notice expires.",
+      "proof": "noticeSeconds(), policyState(); PolicyAnnounced(bytes32,bytes32,uint256,uint64), PolicyCancelled(bytes32,uint64), PolicyApplied(bytes32,bytes32,uint256)",
+      "mutable": "Policy can change through the authorized notice process; it is not immutable.",
+      "status": "UNCONFIRMED controller attachment/runtime for an arbitrary launch; absent from the simple QHOOKS rules"
+    },
+    {
+      "id": "creatorLpFee",
+      "where": "PoolKey fee and factory launch record",
+      "enforces": "The pool charges the fee recorded in its key under the matched hook logic.",
+      "proof": "PoolManager Initialize event, real PoolKey, launchOf(bytes32).fee, LaunchFeePolicy source; fee units are ppm",
+      "mutable": "In the matched simple implementation this launch fee is fixed; payout and role can change separately.",
+      "status": "VERIFIED QHOOKS 10000 ppm; read each different hook before generalizing"
+    }
+  ],
+  "qhooksExample": {
+    "chainId": "4663",
+    "token": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+    "poolId": "0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe",
+    "hook": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+    "rules": "0xf14965a00bb489b8cddfb31bf7687cc7babc5606",
+    "implementation": "0x0fe8d8fb871f6d949ffe4c3f13d351e1b1ab2e94",
+    "owner": "0xaf48a5ab32ef96ee7a72ed6ed4534be1bc928c73",
+    "manager": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+    "launchTime": 1794103407,
+    "configHash": "0x73d2741029b7496ab86ad08f5152f8672014e287790b6246e391715220ebeb37",
+    "config": {
+      "config": {
+        "token": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+        "mask": 460950,
+        "openDelay": 0,
+        "guardSeconds": 600,
+        "quote": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+        "snipeBps": 5000,
+        "snipeFloorBps": 0,
+        "snipeDecay": 15,
+        "walletCapBps": 100,
+        "maxTradeBps": 0,
+        "maxBuyPerBlock": 16666666666666667,
+        "maxTradeSeconds": 0,
+        "cooldownSeconds": 30,
+        "exitTopBps": 0,
+        "exitFloorBps": 0,
+        "exitHorizon": 0,
+        "gateToken": "0x0000000000000000000000000000000000000000",
+        "gateSeconds": 0,
+        "sandwichMaxBps": 800,
+        "impactCeilBps": 0,
+        "impactSlope": 0,
+        "gateMin": 0,
+        "stormFloorBps": 0,
+        "stormCeilBps": 0,
+        "stormInterval": 0,
+        "stormDecay": 0,
+        "stormMult": 0,
+        "regularBps": 0,
+        "extendedBps": 0,
+        "overnightBps": 0,
+        "closedBps": 0,
+        "buyTaxBps": 200,
+        "sellTaxBps": 200,
+        "launchTaxBps": 0,
+        "taxDecay": 1800,
+        "tier1Bps": 0,
+        "tier2Bps": 0,
+        "burnBps": 0,
+        "tier1": 0,
+        "tier2": 0,
+        "kingShareBps": 0,
+        "kingRound": 0,
+        "clockShareBps": 0,
+        "clockTimer": 0,
+        "buybackShareBps": 3750,
+        "buybackCooldown": 900,
+        "buybackSlipBps": 100,
+        "referralShareBps": 1250,
+        "clockMinBuy": 0,
+        "buybackMax": 16666666666666667
+      },
+      "payees": [
+        "0xaf48a5ab32ef96ee7a72ed6ed4534be1bc928c73",
+        "0x6248098bfa019b9035a21722a86bdee3f6e9b934",
+        "0x0000000000000000000000000000000000000000",
+        "0x0000000000000000000000000000000000000000",
+        "0x0000000000000000000000000000000000000000",
+        "0x0000000000000000000000000000000000000000",
+        "0x0000000000000000000000000000000000000000",
+        "0x0000000000000000000000000000000000000000"
+      ],
+      "shares": [
+        7500,
+        2500,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "previewBuyBps": 200,
+    "previewSellBps": 200,
+    "currentCreator": "0x9b1559adc9b9c2dce8a32957f3024f3393ae5bf3",
+    "currentPayout": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+    "bonded": true,
+    "poolFeePpm": 10000,
+    "hookRuntimeSha256": "dd99d9599c14f1e8035c6b64fa63e356fe10061bbfa63b8f9a6f5f6d537e0ae8",
+    "rulesImplementationRuntimeSha256": "e76e15393b4e69ee4e7ae4b86239608c040d221c82e49e08a303ae2f04861f3a",
+    "positionLiquidity": "28483958818067390103502",
+    "locks": [
+      {
+        "id": 0,
+        "token": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+        "start": 1794103509,
+        "cliff": 2592000,
+        "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+        "duration": 60480000,
+        "notice": 604800,
+        "total": "120000000000000000000000000",
+        "claimed": "0",
+        "announced": "0",
+        "readyAt": 0,
+        "cliffAt": 1796695509,
+        "endAt": 1857175509
+      },
+      {
+        "id": 1,
+        "token": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+        "start": 1794103522,
+        "cliff": 0,
+        "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+        "duration": 62208000,
+        "notice": 604800,
+        "total": "50000000000000000000000000",
+        "claimed": "0",
+        "announced": "0",
+        "readyAt": 0,
+        "cliffAt": 1794103522,
+        "endAt": 1856311522
+      },
+      {
+        "id": 2,
+        "token": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+        "start": 1794103528,
+        "cliff": 8553600,
+        "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+        "duration": 62208000,
+        "notice": 604800,
+        "total": "50000000000000000000000000",
+        "claimed": "0",
+        "announced": "0",
+        "readyAt": 0,
+        "cliffAt": 1802657128,
+        "endAt": 1864865128
+      },
+      {
+        "id": 3,
+        "token": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+        "start": 1794103545,
+        "cliff": 0,
+        "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+        "duration": 31104000,
+        "notice": 604800,
+        "total": "40000000000000000000000000",
+        "claimed": "0",
+        "announced": "0",
+        "readyAt": 0,
+        "cliffAt": 1794103545,
+        "endAt": 1825207545
+      },
+      {
+        "id": 4,
+        "token": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+        "start": 1794103554,
+        "cliff": 0,
+        "beneficiary": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+        "duration": 62208000,
+        "notice": 604800,
+        "total": "30000000000000000000000000",
+        "claimed": "250000000000000000000000",
+        "announced": "0",
+        "readyAt": 0,
+        "cliffAt": 1794103554,
+        "endAt": 1856311554
+      }
+    ],
+    "stakingRuntimeMatchedOutsideImmutables": true,
+    "stakingAddress": "0x6248098bfa019b9035a21722a86bdee3f6e9b934",
+    "stakingToken": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+    "stakingQuote": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+    "verificationBlock": 125853023,
+    "verificationBlockHash": "0x8990af946c3d6551541def9b39f22d7bcff8dd3ec704c5c91c4992c9a0151c2c",
+    "verificationTimestamp": 1795967412,
+    "verificationAt": "2026-11-29T15:50:12+00:00",
+    "pinnedCoreUnchanged": true
+  },
+  "qproof": {
+    "endpoint": "https://qhooks.com/api/qproof/latest?chain=robinhood&address=0x20429af7ca3b0ce4d99edbaa0693f26c5df05195&cached_only=1",
+    "chainParameter": "Use robinhood, not numeric 4663. Numeric 4663 returned 400 in this check.",
+    "fields": [
+      "version",
+      "state",
+      "subject",
+      "report",
+      "verdict",
+      "freshness",
+      "keyNumbers",
+      "keyEvidence",
+      "notChecked",
+      "holderRanking",
+      "poolHooks",
+      "links",
+      "checkedAt",
+      "stale",
+      "watched",
+      "queued",
+      "refreshAdmission",
+      "retryAfter",
+      "refreshMs",
+      "refreshEtaSec",
+      "cachedOnly"
+    ],
+    "notRead": "A not-read check has no completed result in this stored report. It is not a pass. state=not_checked with report=null means no saved report.",
+    "cachedOnly": "Public no-key stored read; cachedOnly=true and queued=false on both observed saved/missing responses. Never starts a scan.",
+    "snapshot": {
+      "checkedAt": "2026-11-29T13:48:40.021Z",
+      "stale": true,
+      "verdict": "Clear",
+      "notChecked": 6
+    },
+    "partnerLine": "QProof provides a saved token-risk report with check evidence, timestamps and explicit gaps; a missing or unread check stays unknown."
+  },
+  "unknowns": [
+    "Elysium original/next 0x8223...20cc has code and a real Launched receipt, but its source/runtime match is UNCONFIRMED in this pack.",
+    "Ethereum, Arbitrum, BNB and Monad have no example launch receipt: all their configured simple-family counters are zero; sale counters are zero where configured.",
+    "The compact HTTP feed remains a local candidate until it is published.",
+    "No universal claim that every legacy catalogue module is attached to every token."
+  ]
+}

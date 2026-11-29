@@ -74,7 +74,7 @@ export function mountProofPopover({document:doc=globalThis.document,window:win=d
  function autonomoOnce(snap){
   try{
    const sub=snap?.subject??snap?.report?.subject,chain=sub?.chain,address=String(sub?.address||'').toLowerCase();
-   if(snap?.autonomoOpen!==true||snap?.autonomo||!['robinhood','base'].includes(chain)||!/^0x[0-9a-f]{40}$/.test(address))return;
+   if(snap?.autonomoOpen!==true||(snap?.autonomo&&snap?.autonomoReRead!==true)||!['robinhood','base'].includes(chain)||!/^0x[0-9a-f]{40}$/.test(address))return;
    const key=chain+':'+address;if(askedAutonomo.has(key))return;askedAutonomo.add(key);
    void win.fetch?.('/api/qproof/autonomo/open',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chain,address}),credentials:'same-origin'}).catch(()=>{});
   }catch{}

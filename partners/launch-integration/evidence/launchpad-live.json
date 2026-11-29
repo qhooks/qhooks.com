@@ -1,0 +1,19 @@
+{
+  "retrievedAt": "2026-11-29T15:54:02.030877+00:00",
+  "url": "https://qhooks.com/api/launchpad",
+  "response": {
+    "launchpad": "QHooks",
+    "format": "https://qhooks.com/api/launchpad/chain/{chain_id}/{token_address}",
+    "list": "https://qhooks.com/api/launchpad/chain/{chain_id}",
+    "chains": [
+      8453,
+      4663,
+      1,
+      42161,
+      56,
+      99901,
+      143,
+      "solana"
+    ]
+  }
+}

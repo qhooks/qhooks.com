@@ -27,7 +27,7 @@ function place(r, launch) {
   mountCollect(box, launch, io(r.chainId));
 }
 async function check() {
-  const r = route(); if (!r || !supported(r.chainId)) { document.getElementById('qsc-token')?.remove(); return; }
+  const r = route(); if (!wallet()?.address || !r || !supported(r.chainId)) { document.getElementById('qsc-token')?.remove(); return; }
   const k = r.chainId + ':' + r.token; current = k;
   if (found.has(k)) { const L = found.get(k); if (L && canCollect(L, wallet()?.address)) place(r, L); else document.getElementById('qsc-token')?.remove(); return; }
   if (busy) return; busy = true;

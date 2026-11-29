@@ -1,0 +1,273 @@
+[
+  {
+    "chainId": "8453",
+    "name": "Base",
+    "explorer": "https://basescan.org",
+    "head": "0x3cec3d5",
+    "factories": [
+      {
+        "kind": "simpleLaunchNext",
+        "address": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+        "fromBlock": 55185578,
+        "codeBytes": 19429,
+        "codeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchClean",
+        "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "fromBlock": 55351284,
+        "codeBytes": 21816,
+        "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchMulti",
+        "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "fromBlock": 55793671,
+        "codeBytes": 24532,
+        "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+        "error": null
+      },
+      {
+        "kind": "saleLaunch",
+        "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+        "fromBlock": 0,
+        "codeBytes": 21281,
+        "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+        "error": null
+      }
+    ],
+    "poolManager": "0x498581ff718922c3f8e6a244956af099b2652b2b"
+  },
+  {
+    "chainId": "4663",
+    "name": "Robinhood Chain",
+    "explorer": "https://robinhoodchain.blockscout.com",
+    "head": "0x78048dc",
+    "factories": [
+      {
+        "kind": "simpleLaunch",
+        "address": "0x023623568f41c032ec2f4bba368dbafc123160cc",
+        "fromBlock": 108170556,
+        "codeBytes": 24078,
+        "codeSha256": "dd99d9599c14f1e8035c6b64fa63e356fe10061bbfa63b8f9a6f5f6d537e0ae8",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchNext",
+        "address": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+        "fromBlock": 110156527,
+        "codeBytes": 19429,
+        "codeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchClean",
+        "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "fromBlock": 110390517,
+        "codeBytes": 21816,
+        "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchPairs",
+        "address": "0xefe39a5632212911fe8e3ddcb07f08e5e220e0cc",
+        "fromBlock": 110831000,
+        "codeBytes": 22767,
+        "codeSha256": "bbde4b1acbe477baaadaf8b4cc079ca5e2b24cd79b8594ecf3a8acc3e258daf2",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchMulti",
+        "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "fromBlock": 111223856,
+        "codeBytes": 24532,
+        "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+        "error": null
+      },
+      {
+        "kind": "saleLaunch",
+        "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+        "fromBlock": 0,
+        "codeBytes": 21281,
+        "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+        "error": null
+      }
+    ],
+    "poolManager": "0x8366a39cc670b4001a1121b8f6a443a643e40951"
+  },
+  {
+    "chainId": "1",
+    "name": "Ethereum",
+    "explorer": "https://etherscan.io",
+    "head": "0x194b10e",
+    "factories": [
+      {
+        "kind": "simpleLaunchClean",
+        "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "fromBlock": 26380174,
+        "codeBytes": 21816,
+        "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchMulti",
+        "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "fromBlock": 26387450,
+        "codeBytes": 24532,
+        "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+        "error": null
+      },
+      {
+        "kind": "saleLaunch",
+        "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+        "fromBlock": 0,
+        "codeBytes": 21281,
+        "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+        "error": null
+      }
+    ],
+    "poolManager": "0x000000000004444c5dc75cb358380d2e3de08a90"
+  },
+  {
+    "chainId": "42161",
+    "name": "Arbitrum One",
+    "explorer": "https://arbiscan.io",
+    "head": "0x1f81b52c",
+    "factories": [
+      {
+        "kind": "simpleLaunchNext",
+        "address": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+        "fromBlock": 522677810,
+        "codeBytes": 19429,
+        "codeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchClean",
+        "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "fromBlock": 522799540,
+        "codeBytes": 21816,
+        "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchMulti",
+        "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "fromBlock": 523106870,
+        "codeBytes": 24532,
+        "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+        "error": null
+      },
+      {
+        "kind": "saleLaunch",
+        "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+        "fromBlock": 0,
+        "codeBytes": 21281,
+        "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+        "error": null
+      }
+    ],
+    "poolManager": "0x360e68faccca8ca495c1b759fd9eee466db9fb32"
+  },
+  {
+    "chainId": "56",
+    "name": "BNB Chain",
+    "explorer": "https://bscscan.com",
+    "head": "0x8220830",
+    "factories": [
+      {
+        "kind": "simpleLaunchNext",
+        "address": "0xfb5a559886fccba6400cc52905ba3aa4658ba0cc",
+        "fromBlock": 132585433,
+        "codeBytes": 19429,
+        "codeSha256": "26eb89c89a8c4f719cb36d4c5a6f846f5d593e0a9e205188d4d1bddad031373b",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchClean",
+        "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+        "fromBlock": 132660352,
+        "codeBytes": 21816,
+        "codeSha256": "44902aeab06c697b11add4f5fbf59c3dc074cd9b815bb9f547ed38805ae3028a",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchMulti",
+        "address": "0x3fcf7693f799da31134970787f9f35578d0f60cc",
+        "fromBlock": 132855010,
+        "codeBytes": 24532,
+        "codeSha256": "b322d81e7705dd739f5fb415df70184c9c178b58c1f4a8f1d9e81785f80e8be6",
+        "error": null
+      },
+      {
+        "kind": "saleLaunch",
+        "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+        "fromBlock": 0,
+        "codeBytes": 21281,
+        "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+        "error": null
+      }
+    ],
+    "poolManager": "0x28e2ea090877bf75740558f6bfb36a5ffee9e9df"
+  },
+  {
+    "chainId": "99901",
+    "name": "Elysium",
+    "explorer": "https://elysium.kinetiq.xyz",
+    "head": "0xc64f0c",
+    "factories": [
+      {
+        "kind": "simpleLaunchNext",
+        "address": "0x8223f9ce8998fb436fc32bdf541cc34d668420cc",
+        "fromBlock": 3239822,
+        "codeBytes": 19574,
+        "codeSha256": "9f1fa4a6cabb24d5db05ec30d5f0e12acf2d978abfef95a4478ad832adf865c5",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchClean",
+        "address": "0xc7faaf2e1b01e5e2cae4f967a020b49b290ca0cc",
+        "fromBlock": 3539046,
+        "codeBytes": 21961,
+        "codeSha256": "b285500ced0f50015f0bb479ba4fee9cb2462d1dccdc650fa1759237c33f70df",
+        "error": null
+      },
+      {
+        "kind": "simpleLaunchMulti",
+        "address": "0x9a9d37bca2e9874a1da1a1bab51f242a9d1ca0cc",
+        "fromBlock": 4331176,
+        "codeBytes": 24533,
+        "codeSha256": "735c16ef42f5aca87af4693111fa4f053b6fa334e13b5d73d841ac615d47eb49",
+        "error": null
+      },
+      {
+        "kind": "saleLaunch",
+        "address": "0x707d79c32bea8f9773a81569fbacc64ab0502044",
+        "fromBlock": 0,
+        "codeBytes": 21281,
+        "codeSha256": "168b5fd3d87ac5d0b67cac6edee80b70d318b2120a8ba839c5912f49e9f6da82",
+        "error": null
+      }
+    ],
+    "poolManager": "0xe2e105d3f7209a9da11f83ccf3e7398a753823f1"
+  },
+  {
+    "chainId": "143",
+    "name": "Monad",
+    "explorer": "https://monadvision.com",
+    "head": "0x789ceae",
+    "factories": [
+      {
+        "kind": "simpleLaunchMulti",
+        "address": "0x0f73962ed759b0abdb92cbecbc3ef2bf462a20cc",
+        "fromBlock": 121245205,
+        "codeBytes": 24529,
+        "codeSha256": "69f2a061959f39a44ab82faa95e24c240c12c6c0cfd34c0fa6585d905a7f5d17",
+        "error": null
+      }
+    ],
+    "poolManager": "0x188d586ddcf52439676ca21a244753fa19f9ea8e"
+  }
+]
