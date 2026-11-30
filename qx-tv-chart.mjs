@@ -7,6 +7,7 @@
 // widget reports ready. It gives up (and removes itself) when the library does not load and draw within LOAD_TIMEOUT_MS,
 // when the datafeed reports an error, or when the browser lacks what the library needs.
 import {createDatafeed, symbolFor, parseSymbol, TF_TO_RES} from './qx-tv-datafeed.mjs';
+import {foldLiveTick, LIVE_TICK_MS} from './qx-live-candle.mjs';
 
 export const LIB_PATH = '/charting_library/';
 export const LIB_SCRIPT = LIB_PATH + 'charting_library.standalone.js';
@@ -90,6 +91,31 @@ export function createTvLayer({host, doc = globalThis.document, win = globalThis
   phone = () => !!win.matchMedia?.('(max-width:760px)').matches, colors = () => readColors(doc.body, win), onFallback = () => {}, onReady = () => {}, onMarkClick = () => {}} = {}) {
   let state = 'idle', widget = null, el = null, timer = null, current = null, pending = null, reason = null, shapes = [], overlayKey = '', visible = false, lastView = null;
   let entryShape = null, entryText = null, lineKey = '', entryTurn = 0;
+  // CHARTLIVE (2026-11-30, Randall: "Has to be live when people are looking at it"): a page that does not fold live ticks
+  // itself (the main app passes overlay.layers === undefined and live !== false) gets the forming candle from the same
+  // live pool tick the terminal uses: GET /api/terminal/live-tick every 5 s, only while the tab is visible and the chart on
+  // screen. History stays the page's own bars; a tick only moves the last candle or opens the next one.
+  let tick = null, tickBusy = false, onScreen = true, seen = null;
+  const tickToken = (sel) => String(sel?.token || sel?.controller || '').toLowerCase();
+  const wantsTick = (view) => !!view?.sel && !view.overlay?.layers && view.live !== false && /^\d+$/.test(String(view.sel.chainId)) && /^0x[0-9a-f]{40}$/.test(tickToken(view.sel)) && view.priceUnit === 'USD';
+  function liveView(view) {
+    if (!wantsTick(view) || !tick || tick.key !== view.sel.chainId + ':' + tickToken(view.sel)) return view;
+    const r = foldLiveTick(view.bars || [], {price: tick.priceUsd, at: tick.at, tf: view.tf});
+    return r.at ? {...view, bars: r.bars} : view;
+  }
+  async function readTick() {
+    const view = lastView;
+    if (tickBusy || doc.hidden || !onScreen || !wantsTick(view) || state === 'failed') return;
+    const key = view.sel.chainId + ':' + tickToken(view.sel); tickBusy = true;
+    try {
+      const r = await win.fetch(`/api/terminal/live-tick/${view.sel.chainId}/${tickToken(view.sel)}`); if (!r.ok) return;
+      const t = await r.json(); if (!(t?.priceUsd > 0) || !Number.isSafeInteger(t.priceAt) || lastView !== view) return;
+      if (tick?.key === key && tick.at >= t.priceAt) return;
+      tick = {key, priceUsd: t.priceUsd, at: t.priceAt}; api.update(view);
+    } catch {} finally { tickBusy = false; }
+  }
+  const tickTimer = win.setInterval?.(() => { void readTick(); }, LIVE_TICK_MS);
+  if (typeof win.IntersectionObserver === 'function' && host) { seen = new win.IntersectionObserver((es) => { const was = onScreen; onScreen = es.some((e) => e.isIntersecting); if (onScreen && !was) void readTick(); }); seen.observe(host); }
   // chart-intel: a page that passes no overlay.layers (the main app) gets the same layers through qx-tv-intel.mjs.
   let intel = null, intelLoad = null;
   function withIntel(view) {
@@ -207,10 +233,12 @@ export function createTvLayer({host, doc = globalThis.document, win = globalThis
   const onModeClick = (e) => { if (e.target?.closest?.('.ta-mode')) Promise.resolve().then(chartType); };
   doc.addEventListener('click', onModeClick);
 
-  return {
-    update(view) {
-      if (state === 'failed' || !view?.sel) return false;
-      lastView = view;
+  const api = {
+    update(raw) {
+      if (state === 'failed' || !raw?.sel) return false;
+      const first = !lastView || symbolFor(lastView.sel) !== symbolFor(raw.sel);
+      lastView = raw; if (first) void readTick();
+      const view = liveView(raw);
       feed.push(symbolFor(view.sel), {tf: view.tf, bars: view.bars || [], k: view.k, label: view.label, unit: view.priceUnit, format: view.format});
       if (!view.bars?.length) { show(false); pending = view; return false; } // the native chart says "No trades yet"
       if (state === 'idle') { pending = view; start(view); return false; }
@@ -219,7 +247,8 @@ export function createTvLayer({host, doc = globalThis.document, win = globalThis
       return visible;
     },
     hide() { pending = null; show(false); },
-    destroy() { try { intel?.destroy(); } catch {} intel = null; themeWatch?.disconnect(); doc.removeEventListener('click', onModeClick); clearTimeout(timer); try { widget?.remove(); } catch {} widget = null; el?.remove(); el = null; state = 'failed'; reason = 'destroyed'; mark(false); },
+    destroy() { win.clearInterval?.(tickTimer); seen?.disconnect(); try { intel?.destroy(); } catch {} intel = null; themeWatch?.disconnect(); doc.removeEventListener('click', onModeClick); clearTimeout(timer); try { widget?.remove(); } catch {} widget = null; el?.remove(); el = null; state = 'failed'; reason = 'destroyed'; mark(false); },
     get state() { return state; }, get reason() { return reason; }, get visible() { return visible; }, get widget() { return widget; }, feed,
   };
+  return api;
 }

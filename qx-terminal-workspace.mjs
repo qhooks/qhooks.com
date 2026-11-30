@@ -191,9 +191,10 @@ export function marketHealth({market,loading=false,error=null,receivedAt=null,pa
  for(const [field,label] of [['price','price'],['liquidity','liquidity'],['volume24','24h volume']])if(nonnegative(summary[field])===null)missing.push(label);
  for(const [field,label] of [['candles','chart'],['trades','trades']])if(parts[field]&&parts[field]!=='available'&&parts[field]!=='provider')missing.push(label); // 'provider': the provider chart is shown on purpose
  const source=text(market.token?.source||market.source,100)||(!market.ext?'QHooks launch index':null);
- const fresh=freshnessState(market.token||market,now,{fresh:'Live · '});
+ // CHARTLIVE (Randall 2026-11-30): no "Live · Ns ago"; only a market the server marks stale says Refreshing.
+ const fresh={observedAt:freshnessState(market.token||market,now).observedAt,stale:!!(market.token||market)?.stale,label:''};if(fresh.stale)fresh.label='Refreshing';
  return {status:error?'error':fresh.stale?'stale':loading?'refreshing':missing.length?'partial':fresh.observedAt?'received':'unknown',
-  headline:error?'Refresh failed; last data remains visible':loading?'Refreshing selected market':fresh.label,
+  headline:error?'Refresh failed; last data remains visible':loading?'Refreshing selected market':fresh.label||'Market data',
   missing,receivedAt:Number.isSafeInteger(receivedAt)?receivedAt:null,source,observedAt:fresh.observedAt,stale:fresh.stale,freshnessLabel:fresh.label};
 }
 export function createMarketWorkspace({getSelection,isBusy=()=>false,now=Date.now,onChange=()=>{},onRetry=()=>{},onBlocked=()=>{}}) {

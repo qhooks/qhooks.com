@@ -69,6 +69,10 @@ export function createDatafeed({fetcher = globalThis.fetch, maxBars = MAX_BARS, 
       // Supply changed under a market-cap chart: the library re-reads history instead of mixing two multipliers.
       if (s.unit === 'mcap' && prev && prev.k !== next.k) { try { s.reset?.(); } catch {} continue; }
       if (!(k > 0)) continue;
+      // CHARTLIVE: a live candle can be served ahead of the index; when the index then backfills bars behind it (times
+      // the library was never given), the library re-reads history instead of skipping them.
+      const had = new Set((prev?.bars || []).map((b) => b.time)), from = prev?.bars?.[0]?.time ?? Infinity;
+      if (s.last && prev && bars.some((b) => b.time > from && b.time < s.last && !had.has(b.time))) { try { s.reset?.(); } catch {} continue; }
       for (const b of s.last ? bars : bars.slice(-1)) { // never replay history as ticks
         if (b.time < s.last) continue;
         s.last = b.time; served.set(s.key, b.time);

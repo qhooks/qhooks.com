@@ -9,7 +9,8 @@ export function chartHistoryState(data,{now=Date.now(),formatPrice=dollars}={}){
  const status=historyState('candles',{...details,...(bars.length?{loading:false,available:true}:{}),lastEventAt},now),stale=!!bars.length&&status.stale;
  const minutes=lastEventAt?Math.max(0,Math.floor((now-lastEventAt)/60000)):null;
  const age=minutes==null?'':minutes<1?'just now':minutes<60?minutes+'m ago':minutes<1440?Math.floor(minutes/60)+'h ago':Math.floor(minutes/1440)+'d ago';
- return {stale,bars,message:stale?'Refreshing'+(lastEventAt?' · last candle '+age:''):''};
+ // CHARTLIVE (Randall 2026-11-30): no timestamps near the chart; the forming candle follows the live price.
+ return {stale,bars,message:stale?'Refreshing':''};
 }
 // Retained history keeps its source clocks while the next header/history pair is read.
 export function retainHistoryFreshness(details={}) {
