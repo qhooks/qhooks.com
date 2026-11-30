@@ -5,10 +5,12 @@ const time=v=>typeof v==='number'&&Number.isSafeInteger(v)&&v>0?v:null;
 const utc=at=>new Date(at).toISOString().slice(11,16)+' UTC';
 const age=(at,now)=>{const s=Math.max(0,Math.floor((now-at)/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d';};
 export const plainMarketError=()=> 'Refreshing market data…';
-export function freshnessState(data={},now=Date.now(),{fresh='Live · '}={}){
+// CHARTLIVE r3 (Randall 2026-11-30: "Just drop the live label altogether"): no default "Live · Ns ago"; a caller that
+// still wants an age passes its own prefix.
+export function freshnessState(data={},now=Date.now(),{fresh=''}={}){
  const stamp=time(data?.observedAt),observedAt=stamp&&stamp<=now+5000?stamp:null;
  const stale=!!data?.stale||!!observedAt&&now-observedAt>120000;
- return {observedAt,stale,label:observedAt&&!stale?fresh+age(observedAt,now)+' ago':stale?'Refreshing…':''};
+ return {observedAt,stale,label:observedAt&&!stale?(fresh?fresh+age(observedAt,now)+' ago':''):stale?'Refreshing…':''};
 }
 export function historyState(kind,{available,loading=false,observedAt=null,stale=false,lastEventAt=null}={},now=Date.now()){
  const panel=kind==='candles'?'Chart':'Trades',event=kind==='candles'?'candle':'trade';

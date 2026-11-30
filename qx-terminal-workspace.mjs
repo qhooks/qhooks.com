@@ -172,7 +172,7 @@ export function nativeMarketView(market,{now=Date.now()}={}) {
   status==='syncing'?'Refreshing':
   status==='partial'?'Refreshing…':
   status==='stale'?'Refreshing…':
-  'Live · updated just now.';
+  ''; // CHARTLIVE r3: no live label (Randall 2026-11-30)
  const noTradesYet=status==='ready'&&!hasTraded&&!trades.length&&!candles.length&&summary.trades24===0;
  const emptyText=noTradesYet?'No swaps yet. The chart starts with the first trade.':status==='ready'?'No trades in this window yet.':
   status==='pending'?'Reading this launch’s market history…':status==='syncing'?'Reading market history… Activity may still be arriving.':
@@ -184,7 +184,7 @@ export function marketHealth({market,loading=false,error=null,receivedAt=null,pa
  if(!market.ext){
   const native=nativeMarketView(market,{now});
   return {status:error?'error':loading?'refreshing':native.status==='ready'?'received':native.status,
-   headline:error?'Refresh failed; last received data remains visible':loading?'Refreshing selected market':native.note,
+   headline:error?'Refresh failed; last received data remains visible':loading?'Refreshing selected market':native.note||'Market data',
    missing:native.missing,receivedAt:Number.isSafeInteger(receivedAt)?receivedAt:null,source:'QHooks launch index',indexedAt:native.indexedAt,nativeStatus:native.status};
  }
  const summary=market.summary||{},missing=[];
