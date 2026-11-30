@@ -1,3 +1,4 @@
+import {poolFeeRows} from './qx-pool-fee-warning.mjs';
 import {cashbackShare} from './qx-trade-fee-policy.mjs';
 import {amountText,costIsCurrent,walletSpend,totalTicketFees} from './qx-ticket-cost-core.mjs';
 export function mountTicketCosts({h,now=Date.now}) {
@@ -5,13 +6,15 @@ export function mountTicketCosts({h,now=Date.now}) {
   const element=h('section',{class:'qxt-costs',hidden:true,ariaLabel:'Trade costs'});
   const heading=h('strong',{class:'qxt-cost-heading'},'Trade costs'),list=h('dl',{class:'qxt-cost-summary'}),note=h('p',{class:'qxt-cost-note'});
   const full=h('dl',{}),detailNote=h('p',{class:'qxt-cost-note'}),details=h('details',{class:'qxt-cost-details'},h('summary',{},'Fee breakdown'),full,detailNote);
-  element.append(heading,list,note,details);let record=null,network=null,context=null,rebate=null;
+  const poolWarning=h('div',{class:'qxt-pool-fee-warning',hidden:true});
+  element.append(heading,poolWarning,list,note,details);let record=null,network=null,context=null,rebate=null;
   const pair=(target,name,value,title='')=>target.append(h('dt',{},name),h('dd',{title},value));
   function paint(){
-    element.hidden=!record;if(!record)return;
+    element.hidden=!record;poolWarning.replaceChildren();poolWarning.hidden=true;if(!record)return;
     list.replaceChildren();full.replaceChildren();
     const valid=costIsCurrent(record,context,now());details.hidden=!valid;heading.hidden=valid;
     if(!valid){heading.textContent='Refresh costs';note.textContent='Quote changed or is over 30s old. Refresh quote for current costs.';return;}
+    const disclosed=poolFeeRows(record);poolWarning.hidden=!disclosed.length;for(const row of disclosed)poolWarning.append(h('p',{'data-pool-fee-ppm':String(row.feePpm),...(row.poolId?{title:row.poolId}:{})},row.text));
     heading.textContent='Trade costs';const c=record.context,p=record.platform,n=network||record.network,total=totalTicketFees(record,n);
     pair(list,'Minimum received',amountText(record.minimum,c.output),amountText(record.minimum,c.output,true));
     // The original ticket already shows known impact immediately above this card.

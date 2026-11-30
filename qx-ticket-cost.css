@@ -9,3 +9,5 @@
 .qxt-cost-details{margin-top:7px;border-top:1px solid #ffffff13;padding-top:3px}.qxt-cost-details>summary{font-size:12px;min-height:28px;display:list-item;cursor:pointer;color:#d2ad72;line-height:28px}.qxt-cost-details>dl{margin-top:8px}.qxt-cost-details[hidden]{display:none!important}
 
 .qxt-cost-heading[hidden]{display:none!important}
+
+.qxt-pool-fee-warning{padding:8px 10px;margin:0 0 10px;border-left:2px solid #d2ad72;background:#d2ad720b;color:#e4c795;font-weight:600;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.qxt-pool-fee-warning[hidden]{display:none!important}.qxt-pool-fee-warning p{margin:0}.qxt-pool-fee-warning p+p{margin-top:4px}

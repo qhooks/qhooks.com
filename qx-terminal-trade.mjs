@@ -1,3 +1,4 @@
+import {chosenPoolFees} from './qx-pool-fee-warning.mjs';
 import{quickBuyPaymentOptions,resolveQuickBuyPayment,sameQuickPayment}from'./qx-quick-buy-plan.mjs';
 import {costContext,tradeCosts} from './qx-ticket-cost-core.mjs';
 import {createTicketCostReader,ticketCostEnvelope} from './qx-ticket-cost-read.mjs';
@@ -130,7 +131,7 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
   function presentCosts(c,{grossOutput=null,impactPct=null,provider=null}={}){
     const state=st,assets=costAssets(c),context=costContext(c,assets,state.sol?'solana':'evm');
     const route=state.sol?(provider?.route==='dbc'?'Meteora DBC':provider?.router?'Jupiter · '+provider.router:'Jupiter'):state.ext?(provider?.direct?'Direct curve':provider?.sources?.join(' → ')||'0x'):c.route?.label||'QHooks pool';
-    const record=Object.freeze({...tradeCosts({context,received:c.got,minimum:c.minOut,grossOutput,impactPct,route,solOrder:provider}),...(!state.sol&&!state.ext?{hookReferral:hookReferralFor(c.route?.pool?.key||state.key,state.chainId)}:{})});
+    const record=Object.freeze({...tradeCosts({context,received:c.got,minimum:c.minOut,grossOutput,impactPct,route,solOrder:provider}),poolFees:state.sol?[]:state.ext?(provider?.poolFees??[]):chosenPoolFees(c.route,state.key),...(!state.sol&&!state.ext?{hookReferral:hookReferralFor(c.route?.pool?.key||state.key,state.chainId)}:{})});
     shownCost={record,trade:c};costs.set(record);if(costRates.has(c))costs.cashback(costRates.get(c),record);
     const alive=()=>shownCost?.record===record&&card.isConnected!==false&&st===state&&quoteMatches(c)&&sameOwner(c.owner,quoteOwner(),!!state.sol)&&now()-c.readAt<=30000;
     if(state.sol)return;
