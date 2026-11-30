@@ -33,8 +33,8 @@ export async function browserHeader({chainId,address,fetcher=globalThis.fetch,de
  return {chainId,address:low(address),symbol:String(best.baseToken.symbol||''),name:String(best.baseToken.name||''),logo:best.info?.imageUrl||null,decimals:null,...patch,live:false,
   pools:mine.map(p=>({address:low(p.pairAddress),dex:p.dexId||null,quoteAddress:low(p.quoteToken?.address),quoteSymbol:p.quoteToken?.symbol||null,liquidityUsd:Number(p.liquidity?.usd)||null,volume24Usd:Number(p.volume?.h24)||null}))};
 }
-// The server's outside-token routes have no Elysium (400 invalid_chain): don't ask, so the page logs no errors.
-const SERVER_SKIP=new Set(['99901']);
+// The Elysium own-index alias is live; keep browser metadata as recovery, not the first source.
+const SERVER_SKIP=new Set();
 async function serverHeader(chainId,address,signal,fetcher){
  if(SERVER_SKIP.has(String(chainId)))return {status:-1};
  try{const r=await fetcher(`/api/terminal/x/token/${chainId}/${address}`,{cache:'no-store',signal});return r.ok?{t:await r.json()}:{status:r.status};}
@@ -64,7 +64,7 @@ const curveHeaderData=(t,tf,chainId)=>headerData(t,tf,t.address,String(chainId))
 function headerData(t,tf,token,chainId){
  return {ext:true,tf,token:t,receivedAt:Date.now(),safety:null,
   meta:{symbol:t.symbol,name:t.name,token,chainId,quoteSymbol:'USD',owner:null},
-  summary:{price:t.priceUsd,priceUsd:t.priceUsd,priceAt:t.priceAt??t.observedAt,priceSource:t.priceSource,pricePoolId:t.pricePoolId,pricesRefreshing:t.pricesRefreshing??t.stale,change24:t.change24,mcap:t.mcapUsd??t.fdvUsd,supply:t.supply??null,fdv:t.fdvUsd,liquidity:t.liquidityUsd,volume24:t.volume24Usd,buys24:t.buys24,sells24:t.sells24,trades24:t.buys24!=null&&t.sells24!=null?t.buys24+t.sells24:null},
+  summary:{price:t.priceUsd,priceUsd:t.priceUsd,priceAt:t.priceAt??t.observedAt,priceSource:t.priceSource,pricePoolId:t.pricePoolId,pricesRefreshing:t.pricesRefreshing??t.stale,change24:t.change24,mcap:t.mcapUsd??t.fdvUsd,supply:t.supply??null,fdv:t.fdvUsd,liquidity:t.poolFeeWarning?null:t.liquidityUsd,liquidityKind:t.liquidityKind||null,poolFeeWarning:t.poolFeeWarning||null,liquidityPoolId:t.liquidityPoolId||t.pricePoolId||null,volume24:t.volume24Usd,buys24:t.buys24,sells24:t.sells24,trades24:t.buys24!=null&&t.sells24!=null?t.buys24+t.sells24:null},
   candles:[],trades:[],holders:[],traders:[],synced:{behind:0,at:0,block:0},
   marketCoverage:{candles:'loading',trades:'loading'},historyFreshness:{candles:{loading:true},trades:{loading:true}}};
 }
