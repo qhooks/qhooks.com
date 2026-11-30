@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "52d60ab3-15a5-4987-90e8-b17897a930e7",
+  "releaseId": "af06d406-5134-46ec-93a3-33d4ab3811e4",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -79217,7 +79217,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "59f65b455a22875259ee4286cbae2f841473106e066049c5eac67c25353e15fb",
+      "sha256": "a650fe6b189204ba654bf1d5bcc178b97847c9e2ec3c5f053b1e43cdc9c6f1c1",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -80900,6 +80900,10 @@
       "sha256": "8b0342e940440c0d2e6f553bbc1d4cc7ea79bc36067c17ad850b660dc6db3fa5",
       "bytes": 686718
     },
+    "new/app.ef94c03e4e.css": {
+      "sha256": "ef94c03e4ebbd9205d79b06a0ac06bd43447c1b1a4198a48847f1046281dc226",
+      "bytes": 123768
+    },
     "new/app.effc290090.js": {
       "sha256": "33db204a5ff2fd5658745e65fd4754b140ac0338ddc7d802df274de4906bbc74",
       "bytes": 748968
@@ -81148,6 +81152,10 @@
       "sha256": "b6eea484146599d41f9d6e34ab4d22a29f673a5f6ac83962cf47d3e8e55e4ad2",
       "bytes": 92109
     },
+    "new/feature-portfolio.c542995522.js": {
+      "sha256": "88c5dc2ca4916729d6f6365771b763c2c1f2e8744611d52c7b5c19a071811bad",
+      "bytes": 101542
+    },
     "new/feature-pulseColumns.3af285da71.js": {
       "sha256": "3af285da716559479fab49cf655e30d767671d8748643689bd1c848553afae19",
       "bytes": 21742
@@ -81158,6 +81166,10 @@
     },
     "new/features.52c39f5776.js": {
       "sha256": "52c39f57760369408c093e7472047c758e35e84f077b5a1bd857f2ed1dd820e5",
+      "bytes": 5277
+    },
+    "new/features.5d785420ed.js": {
+      "sha256": "5d785420eddaad8588f0503cc111e04dab5b2e91bc8b59e1390d4c622b6da34b",
       "bytes": 5277
     },
     "new/features.69933f5bea.js": {
@@ -81189,7 +81201,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "0713e6f95913e719f5d61641bd6029335aacf9bf842d276f73e685ba24e43d29",
+      "sha256": "5b73ad69c36a29bcdb6364f7baa9e6af01d5d5affc21b7d2d8342eb378933e96",
       "bytes": 1395
     },
     "new/js/orbio-chip.js": {
@@ -81227,6 +81239,30 @@
     "new/js/perps-tape.js": {
       "sha256": "696e8859b0876643c6f8a7cc7cb41a0cbadfc0fc36409f86969f68d63cbbf890",
       "bytes": 1278
+    },
+    "new/js/pf-layout.js": {
+      "sha256": "1477712011abfe409fd708d6f3a88115a2d9198e14442732c909710b98044ca8",
+      "bytes": 2218
+    },
+    "new/js/pf-panels.js": {
+      "sha256": "b75dd13f52258ce88ac7ca27212bd700f9a593b9585d1bc12edbc57adfcb8931",
+      "bytes": 3610
+    },
+    "new/js/pf-rows.js": {
+      "sha256": "26d6e5a84cdbeaca29ec7af55a98a698d443ea161810a4edd2728e491ad41e1a",
+      "bytes": 3193
+    },
+    "new/js/pf-suggestions.js": {
+      "sha256": "62a52e31fa0995965d9b1eaed48eb56d0ab11cf4bffb3b926b8e7b13709bd404",
+      "bytes": 565
+    },
+    "new/js/pf-totals.js": {
+      "sha256": "5b7dd30b6555bf6175f33e8546a2eca1c1a84195c39c56314dc0509a1dc354b1",
+      "bytes": 2084
+    },
+    "new/js/pf-view-model.js": {
+      "sha256": "aa8618dc280b6e34fab2e8382fc6060a0065d36f59532da8ce0fee55216b3e52",
+      "bytes": 1328
     },
     "new/js/simple-collect.mjs": {
       "sha256": "0225a79fabcee384f5f3c029479bfe36612159c77f407aea2035e244602f051c",
@@ -92393,5 +92429,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "ac38a7af8bdf57a60c35b6cac91e79b0cc55caf96e714bec337971203c9d6f65"
+  "contentDigest": "41cac00f325269124ae4106416f39624862928b7c0ce7d0fb7b9f9583aade644"
 }
