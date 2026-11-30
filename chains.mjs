@@ -223,6 +223,11 @@ const rows = [
     native: 'HYPE', rpc: 'https://rpc.elysium.kinetiq.xyz', logsRpc: 'https://rpc.elysium.kinetiq.xyz', logStep: 2000, blockTime: 0.13, explorer: 'https://elysium.kinetiq.xyz',
     contracts: { manager: '0xe2e105d3f7209a9da11f83ccf3e7398a753823f1', stateView: '0x27ed73ae0652fdcf71d6793412a7525f32be9dfe', quoter: '0x379f556c5a748bd7cc9baf0f7a344094ac1814f5', router: '0xa13f7611115752deb2b13813bdde16a5073e4b45', permit2: '0x000000000022d473030f116ddee9f6b43ac78ba3', extended: false },
     quote: { address: '0xba876237b0f021a6c6d852d6c26e107997cc5e81', symbol: 'WHYPE', decimals: 18, wrapNative: true }, wrappedNative: '0xba876237b0f021a6c6d852d6c26e107997cc5e81', usdc: null,
+    // Reviewed native/KNTQ Initialize:565194. Valuation only; not a new trade route.
+    priceBridges: { '0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0': {
+      decimals: 18, manager: '0xe2e105d3f7209a9da11f83ccf3e7398a753823f1', poolId: '0xf9b8a9101438145d62c9f03156b203c6c573931167e2d36f9061a32575706c8a',
+      key: {currency0: '0x0000000000000000000000000000000000000000', currency1: '0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0', fee: 3000, tickSpacing: 60, hooks: '0x0000000000000000000000000000000000000000'}
+    } },
     launchFee: '0.006', launchFeeWei: '6000000000000000', router: true, lab: false,
     simpleLaunch: null, simpleLaunchFrom: null,
     // Next-generation QSimpleLaunch, Elysium's own build (start cap + optional PQ creator key; pays Elysium's own fee Safe

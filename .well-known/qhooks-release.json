@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "19740ca3-5bb9-45df-b824-8f64c45bc60f",
+  "releaseId": "061e26fc-5db7-42a3-b765-175878a2dc32",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -77297,8 +77297,8 @@
       "bytes": 5124
     },
     "chains.mjs": {
-      "sha256": "486cb6d712a6b05ae7d7dff81ab2264898830053d9c56b74439764a2e75cfb7e",
-      "bytes": 31966
+      "sha256": "21bfa921884d123852f9e23745b1f5a15cbb2bb54a990b582a3de793f0442df7",
+      "bytes": 32489
     },
     "changelog.html": {
       "sha256": "87ad58d82d1c77a8437db3f15c6f2cfefa78a6df104b992cf26fc041a34384b0",
@@ -78753,7 +78753,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "19a7137fe156dec71f1501216fa4bab80772e41b1c0fad93fb116d5039155ae5",
+      "sha256": "7a1f998827d0da9d7bbee17d2000c94f0b139bfdf5de2a16cd370d6df6a5f17a",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -80256,6 +80256,10 @@
       "sha256": "802863526b5c86b2d587bb5c6273f20c408f3ec0e024618952bfdbc2cef93748",
       "bytes": 99825
     },
+    "new/app.82ee3c6bc8.js": {
+      "sha256": "c2a0a4c95c9a3a003654fac97df00ee99130033a6a39530678583c0f5aba3968",
+      "bytes": 671965
+    },
     "new/app.8f13f3fc1b.js": {
       "sha256": "979cdcfcb44543564e1d05716eb7a48b92b68553d0605d1f2146fe8e98da112c",
       "bytes": 670039
@@ -80307,6 +80311,10 @@
     "new/app.c47efd6c87.js": {
       "sha256": "d7d6e0521c8b018c92c7fee91dbca7315f2d0113caadd050c4a4279180baf1ee",
       "bytes": 571690
+    },
+    "new/app.c4e44782e6.js": {
+      "sha256": "5272aa28157f3c0bdaf5e3543b3235d937fc971fa212ae86e0d2ea3976a87042",
+      "bytes": 672350
     },
     "new/app.cd6209ee41.js": {
       "sha256": "c938c46825e6cba0f4515189c91ff3ca060a0c32a70fd0445257435797a5690b",
@@ -80560,9 +80568,17 @@
       "sha256": "1db9d6f7c67bd277b569e88cb70a616caf1111c6b1864545c6901d438b7657b7",
       "bytes": 89156
     },
+    "new/feature-portfolio.811e77e0d1.js": {
+      "sha256": "811e77e0d1c5c3f81ee9475a068ab7539661246b595b2ee93367eb83452d3faf",
+      "bytes": 89435
+    },
     "new/feature-pulseColumns.3af285da71.js": {
       "sha256": "3af285da716559479fab49cf655e30d767671d8748643689bd1c848553afae19",
       "bytes": 21742
+    },
+    "new/features.69933f5bea.js": {
+      "sha256": "69933f5beaf13d3bbaec30f4ea2da8a5306a157663988ad4df50cae377f8b709",
+      "bytes": 5277
     },
     "new/features.78b01e5e5b.js": {
       "sha256": "78b01e5e5b9932ac4b4df75193313c1a36287d77ef6592e5e3ff190e58e5fab3",
@@ -80585,7 +80601,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "dc7cedf3af0206cb5dee43186cca4a05b07c889f3d023262199054579c364dda",
+      "sha256": "fc74527b0bfe26391a92bdaefccebe5a2f98f4c178cf57f346f41f8d7f294982",
       "bytes": 1395
     },
     "new/js/orbio-chip.js": {
@@ -91765,5 +91781,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "e77e12c68c95ece39bbdacd77591eee0c2747e2a83bf11cf33c2c6fdc1a24e67"
+  "contentDigest": "1fda909e38032e286f9506875836a782609292db0bac1da93b0c6379bee26971"
 }
