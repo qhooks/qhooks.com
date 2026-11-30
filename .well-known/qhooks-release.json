@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "bb0d53ae-7aee-4850-8197-a383ae94098d",
+  "releaseId": "e459c0ed-b57b-4fa0-bc91-5a733112ed4c",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -78757,7 +78757,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "cbc1182b5246e6f9a8ba135c5340c1928fa75c7647be377171a5047515b4fe65",
+      "sha256": "8731a0086cd6111a3214c74571b7cbf9cfaf14c25dc125a552d0a8728ae4ea45",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -80292,6 +80292,10 @@
       "sha256": "c2a0a4c95c9a3a003654fac97df00ee99130033a6a39530678583c0f5aba3968",
       "bytes": 671965
     },
+    "new/app.885c4d3e3a.js": {
+      "sha256": "81393e5363b14283b5ca41597d449945ff0ba695ee660f2439fb35abf2d55b5b",
+      "bytes": 709243
+    },
     "new/app.8f13f3fc1b.js": {
       "sha256": "979cdcfcb44543564e1d05716eb7a48b92b68553d0605d1f2146fe8e98da112c",
       "bytes": 670039
@@ -80669,7 +80673,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "322cc46a7b968dfb1b4614b1def5083666f86f3b7b0841d06ff7ce9234611e30",
+      "sha256": "c93e436b55e28a1b0e453390a06847695a343186b5c9711b181d79ab71198680",
       "bytes": 1395
     },
     "new/js/orbio-chip.js": {
@@ -89281,8 +89285,8 @@
       "bytes": 11015
     },
     "qx-home-engine.mjs": {
-      "sha256": "2835c7f521fa39bf6a1d0bf92a232f760f9dafdcf991d8ca53a8a8fdcee695c1",
-      "bytes": 6917
+      "sha256": "da53eed2cac0b0a83111a88dc4a00d38543250b37ab566193ed6f9d7fbf79258",
+      "bytes": 7149
     },
     "qx-home-intro.css": {
       "sha256": "2272db6a01924877659576290e66bcc3947fc8bf068868c1710f8844f33d2260",
@@ -91849,5 +91853,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "aedd870cbff5004aba20e407600dfc86c779c9b5396ede1e9563732aed8d8339"
+  "contentDigest": "f72378caf7190e26eb753a9352230456f7dd7873e6c26a6b5414e8180700f203"
 }

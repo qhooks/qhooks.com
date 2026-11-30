@@ -59,7 +59,9 @@ export async function settleHome({owner, pref, chainId, asset, amount, slippageB
     const params = {homeCurrency: true, user: owner, recipient: owner, refundTo: owner, originChainId: Number(chainId), destinationChainId: pref.chainId, originCurrency: asset.address, destinationCurrency: destination.address, amount: String(amount), tradeType: 'EXACT_INPUT', slippageTolerance: String(homeSlippage(slippageBps))};
     const q = getQuote ? await getQuote(params) : await (await homeFetch(owner, '/api/relay/quote', {method: 'POST', body: JSON.stringify(params)}, fetchImpl)).json();
     assertSelfQuote(q, owner, {from: {...asset, chainId: Number(chainId)}, to: destination, amount});
-    const result = await executeRelay(q, wallet, {fetchImpl}); rememberHomeTransfer(owner, result); return result;
+    const result = await executeRelay(q, wallet, {fetchImpl}); rememberHomeTransfer(owner, result);
+    // What arrives Home, for the sell result line ("Moved to your Home: 0.32 ETH on Robinhood Chain").
+    return {...result, amountOutText: q?.details?.currencyOut?.amountFormatted ?? null, coinOut: destination.symbol, toChainId: pref.chainId};
   }, {fetchImpl}); }
   catch (e) {
     rememberHomeTransfer(owner, {requestId: e.requestId, status: e.code === 'relay_refunded' ? 'refunded' : 'pending', landed: !e.requestId && !e.mayHaveSubmitted, completed: false, chainId, amountText: formatAmount(amount, asset.decimals), symbol: asset.symbol, address: asset.address});
