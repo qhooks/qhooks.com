@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "4dcfd5e4-2c94-4d78-bf56-73e2a2f5d627",
+  "releaseId": "bb0d53ae-7aee-4850-8197-a383ae94098d",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -78757,7 +78757,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "54d821ed416167f4cc32ec8b795fba6a0e415b497fb6d7f8783c0022e984476a",
+      "sha256": "cbc1182b5246e6f9a8ba135c5340c1928fa75c7647be377171a5047515b4fe65",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -80404,6 +80404,10 @@
       "sha256": "f3bb844faeb52e9aac928331c307860ce298267254b0f86dd99652f0b71f4192",
       "bytes": 87525
     },
+    "new/app.f6126d7e1a.js": {
+      "sha256": "19ce4a47c02c20b39bc940a4475b72a5d63fd66b6307afed831a38478060a614",
+      "bytes": 708832
+    },
     "new/app.f78c79398d.js": {
       "sha256": "0634f74acf8395e47067b8a800574f7a3a3d6bab3e359cfed0097349d3ce1242",
       "bytes": 819043
@@ -80665,7 +80669,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "ce66d2740e14eeaa1e02fea80a2927f18a780619cc906e1acefecf634398d7b3",
+      "sha256": "322cc46a7b968dfb1b4614b1def5083666f86f3b7b0841d06ff7ce9234611e30",
       "bytes": 1395
     },
     "new/js/orbio-chip.js": {
@@ -91845,5 +91849,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "2eb27953a6bab7d361d169deb9a2de1aa1ae153523179422d82940ac55c37e9f"
+  "contentDigest": "aedd870cbff5004aba20e407600dfc86c779c9b5396ede1e9563732aed8d8339"
 }
