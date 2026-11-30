@@ -10,6 +10,8 @@ const hasCode = (e, code) => causes(e).some(n => Number(n.code) === code);
 
 export function tradeError(error) {
   if(error?.pending)return 'Confirming… Your transaction is still pending.';
+  if(error?.code==='price_moved')return 'Price moved past your slippage. Retry or raise slippage.';
+  if(error?.code==='network_busy')return 'Elysium network is busy. Retry in a few seconds.';
   const home = {
     home_off: 'Home currency is switched off.',
     home_sign_in: 'Sign in with the wallet you chose for home.',

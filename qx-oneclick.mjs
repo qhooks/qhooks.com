@@ -23,7 +23,7 @@ async function api(path, { method = 'GET', body, wallet } = {}) {
   const auth = session ? authHeaders() : init ? { authorization: 'tma ' + init } : {};
   const r = await fetch(path + q, { method, cache: 'no-store', headers: { ...auth, ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify({ ...body, ...(init ? { initData: init, wallet } : {}) }) : undefined });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = Error(data.error || 'failed'); e.code = data.error || 'failed'; e.status = r.status; throw e; }
+  if (!r.ok) { const e = Error(data.message || data.error || 'failed'); e.code = data.error || 'failed'; e.status = r.status; e.body = data; throw e; }
   return data;
 }
 let cache = { wallet: null, at: 0, value: null };
@@ -83,15 +83,21 @@ export async function disableOneClick() {
   cache = { wallet, at: Date.now(), value: { ...status, embedded: !!controlsFor(wallet) } }; emit(); return status;
 }
 export async function setOneClickLimits(perTradeUsd, dailyUsd) {
-  const v = x => x === '' || x == null ? null : Number(x);
+  const v = x => {
+    if (x == null || String(x).trim() === '') return null;
+    const n = Number(x); if (!Number.isFinite(n) || n < 1) { const e = Error('Use amounts of at least $1, or leave blank for no limit.'); e.code = 'invalid_limits'; throw e; }
+    return n;
+  };
   const wallet = owner(); const status = await api('/api/oneclick', { method: 'POST', wallet, body: { action: 'limits', perTradeUsd: v(perTradeUsd), dailyUsd: v(dailyUsd) } });
   cache = { wallet, at: Date.now(), value: { ...status, embedded: !!controlsFor(wallet) } }; emit(); return status;
 }
 const MESSAGES = {
   over_trade_limit: 'Over your one-click limit per trade. Lower the amount or raise your limit.',
-  over_daily_limit: 'Over your one-click limit for today.', over_limit: 'Over the one-click limit for this chain.',
+  over_daily_limit: 'Over your one-click limit for today.', over_limit: 'One-click could not place this trade.',
   paused: 'One-click is paused. Your wallet will ask to confirm.', not_permitted: 'Turn one-click on again: the wallet permission is missing.',
   insufficient_balance: 'Not enough balance.', refreshing: 'Refreshing prices. Try again in a moment.',
+  price_moved: 'Price moved past your slippage. Retry or raise slippage.',
+  network_busy: 'Elysium network is busy. Retry in a few seconds.',
   sell_check_failed: 'This token failed the sell check, so one-click won’t buy it.', no_route: 'No route for this trade right now.'
 };
 /// Over the saved limits for a trade worth `usd` (null when the value or the limits are unknown: the server checks).
@@ -102,20 +108,29 @@ export function overOneClickLimit(s, usd) {
   return null;
 }
 const OVER = ['over_trade_limit', 'over_daily_limit', 'over_limit'];
+function limitFallback(code, saved, body) {
+  const per = code === 'over_trade_limit', daily = code === 'over_daily_limit';
+  if (!per && !daily) return 'One-click could not place this trade. Confirm in your wallet.';
+  const limit = body?.limit, kind = per ? 'per_trade' : 'daily';
+  const value = limit?.kind === kind && limit.currency === 'USD' ? limit.amount : saved?.[per ? 'perTradeUsd' : 'dailyUsd'];
+  const amount = Number(value), dollars = value != null && Number.isFinite(amount) && amount > 0 ? ' of $' + amount.toFixed(2).replace(/\.00$/, '') : '';
+  return 'Over your one-click setting' + dollars + (per ? ' per trade.' : ' per day.') + ' Confirm in your wallet.';
+}
 /// Sends one trade with no popup. Returns {hashes, explorer} or null when the wallet should sign instead (use_wallet / off /
 /// paused, or over a one-click limit: the trade is not refused, the wallet asks to confirm it as usual; onFallback(text) says why).
 export async function oneClickTrade({ chainId, token, side, amountWei, pct, slippageBps, referrer, quoteToken, usd = null, onFallback = null }) {
   if(quoteToken!=null&&!/^0x[0-9a-f]{40}$/i.test(quoteToken))throw Error('Choose a receive token.');
   const wallet = owner(), say = t => { try { onFallback?.(t); } catch {} };
   const over = cache.wallet === wallet ? overOneClickLimit(cache.value, usd) : null;
-  if (over) { say(MESSAGES[over].split('.')[0] + '. Confirm in your wallet.'); return null; }
+  if (over) { say(limitFallback(over, cache.value)); return null; }
   const key = 'oc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   try {
     return await api('/api/oneclick/trade', { method: 'POST', wallet, body: { chainId: String(chainId), token, side, amountWei: amountWei != null ? String(amountWei) : undefined, pct, slippageBps, referrer, ...(quoteToken?{quoteToken}:{}), idempotencyKey: key } });
   } catch (e) {
     if (['use_wallet', 'off', 'sign_in', 'link_wallet', 'paused'].includes(e.code)) { cache.at = 0; return null; }
-    if (OVER.includes(e.code)) { cache.at = 0; say(MESSAGES[e.code].split('.')[0] + '. Confirm in your wallet.'); return null; }
-    throw Error(MESSAGES[e.code] || 'One-click trade failed. Nothing was spent if no transaction is shown.');
+    if (OVER.includes(e.code)) { cache.at = 0; say(limitFallback(e.code, cache.wallet === wallet ? cache.value : null, e.body)); return null; }
+    e.message = (e.code === 'price_moved' || e.code === 'network_busy' ? MESSAGES[e.code] : e.body?.message || MESSAGES[e.code]) || 'One-click trade failed. Nothing was spent if no transaction is shown.';
+    throw e;
   }
 }
 /// The ticket toggle: one switch, one line of disclosure, limits folded underneath.
@@ -131,8 +146,8 @@ export function mountOneClickToggle(host, { doc = document, before = null } = {}
   const act = el('button', { type: 'button', class: 'qxt-mini qx-oneclick-check', style: 'min-height:36px;white-space:nowrap' }); act.hidden = true;
   const head = el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap' }, label, act);
   const line = el('p', { class:'qx-oneclick-disclosure', style:'margin:0;opacity:.75;line-height:1.4;overflow-wrap:anywhere' }, DISCLOSURE), status = el('span', { role: 'status', 'aria-live': 'polite' });
-  const per = el('input', { type: 'number', min: '1', step: '1', inputmode: 'decimal', placeholder: 'No limit', 'aria-label': 'Per trade, USD', style: 'width:6.5em;min-height:36px' });
-  const day = el('input', { type: 'number', min: '1', step: '1', inputmode: 'decimal', placeholder: 'No limit', 'aria-label': 'Per day, USD', style: 'width:6.5em;min-height:36px' });
+  const per = el('input', { type: 'number', min: '1', step: '0.01', inputmode: 'decimal', placeholder: 'No limit', 'aria-label': 'Per trade, USD', style: 'width:6.5em;min-height:36px' });
+  const day = el('input', { type: 'number', min: '1', step: '0.01', inputmode: 'decimal', placeholder: 'No limit', 'aria-label': 'Per day, USD', style: 'width:6.5em;min-height:36px' });
   const save = el('button', { type: 'button', class: 'qxt-mini', style: 'min-height:36px' }, 'Save');
   const limits = el('details', {}, el('summary', { style: 'cursor:pointer;min-height:32px' }, 'Modify'), el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:6px' }, 'Per trade $', per, 'Per day $', day, save));
   box.append(head, line, status, limits); box.hidden = true;if(before?.parentNode===host)host.insertBefore(box,before);else host.append(box);
@@ -162,7 +177,7 @@ export function mountOneClickToggle(host, { doc = document, before = null } = {}
     catch (e) { status.textContent = /reject|cancel|denied/i.test(e?.message || '') || e?.code === 4001 ? 'Cancelled. Nothing changed.' : tradeError(e); }
     finally { busy = false; act.disabled = false; }
   });
-  save.addEventListener('click', async () => { try { await setOneClickLimits(per.value, day.value); await render(true); } catch (e) { status.textContent = e.code === 'invalid_limits' ? 'Use whole dollars, and a day at least as large as one trade.' : 'Could not save limits.'; } });
+  save.addEventListener('click', async () => { try { await setOneClickLimits(per.value, day.value); await render(true); } catch (e) { status.textContent = e.code === 'invalid_limits' ? 'Use amounts of at least $1, and a day at least as large as one trade.' : 'Could not save limits.'; } });
   let unsub = () => {};
   try { unsub = hub().subscribe(() => render(true)); } catch {}
   const onReady = () => render(true), onChange = () => render(false);

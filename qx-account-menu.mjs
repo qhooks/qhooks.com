@@ -1,3 +1,4 @@
+import {createWalletKeyExport} from './qx-wallet-key-export.mjs';
 import {profileUrl} from './qx-profile-address.mjs';
 import {bindFirstRunWallet,openFirstRun,firstRunReturnFocus} from './qx-first-run-boot.mjs';
 import {homePicker} from './qx-home-currency.mjs';
@@ -76,6 +77,10 @@ if (dialog) {
     + '<button type="button" role="radio" data-mode="oneclick">One-click</button><button type="button" role="radio" data-mode="popup">Ask in a pop-up</button></div>'
     + '<label class="qwm-cap">Confirm in the ticket above $<input type="number" inputmode="numeric" min="1" max="10000" step="1"></label><p class="qwm-note"></p>';
   const foot = el('div', 'qwm-foot');
+  const exportButton=el('button','qhc-secondary qwm-export-key','Export wallet key');exportButton.type='button';exportButton.hidden=true;
+  const keyExport=createWalletKeyExport({hub,target:window,onChange:()=>{exportButton.hidden=!keyExport.canExport();}});
+  exportButton.addEventListener('click',()=>keyExport.open({beforeExport:()=>dialog.close()}));foot.append(exportButton);
+  window.addEventListener('pagehide',()=>keyExport.dispose(),{once:true});
   const account = $('qhc-account');
   if (account) { account.before(card); account.after(links); links.after(trades); trades.after(foot); }
   for (const b of trades.querySelectorAll('[data-mode]')) b.addEventListener('click', () => { if (cur && instantCapable(cur.entry)) { setTradePrefs(cur.owner, { mode: b.dataset.mode }); renderTrades(); } });
@@ -226,6 +231,7 @@ if (dialog) {
   render = function () {
     const mode = cur ? 'account' : 'connect';
     dialog.dataset.qwm = mode;
+    exportButton.hidden=!keyExport.canExport();
     const title = $('qhc-title'); if (title) title.textContent = cur ? 'Account' : 'Connect a wallet';
     if (!cur) { moveBackForConnect(); return; }
     moveIntoFoot();
