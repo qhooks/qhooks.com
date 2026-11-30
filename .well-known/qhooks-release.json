@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "837ca973-1f53-4309-bb09-c454c6f4bf64",
+  "releaseId": "4dcfd5e4-2c94-4d78-bf56-73e2a2f5d627",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -77748,6 +77748,10 @@
       "sha256": "70d87367a33960f0b7465f200fa4de6d5b605af726b78cbc5560488cfd97b5a0",
       "bytes": 645446
     },
+    "full-launch/chain-setup-onetaprh-v1.json": {
+      "sha256": "74b38d3f251c32f79aa845e99430d02d030eeab7bb8aeb007fe7ad7b218a119e",
+      "bytes": 47521
+    },
     "full-launch/chain-setup-orders2-v1.json": {
       "sha256": "dd8ce0560a947e5539979d449613d95bcba616b04b02e655c7e80ddd27858ca9",
       "bytes": 69177
@@ -88549,8 +88553,8 @@
       "bytes": 33987
     },
     "qx-chain-setup.mjs": {
-      "sha256": "18999ea55e995849eabf2f277fa9a0b5e8e749d170050bd3ca0becb3d5b6d522",
-      "bytes": 24626
+      "sha256": "20f792c149faccc83a50075d5d4e946b1a0b0f8c1c06d21b5174395ee1564889",
+      "bytes": 24680
     },
     "qx-chain.mjs": {
       "sha256": "3a577e4a87dfc7292fd2d8bd20751e1969b04175a69d62f3e27e52816e8d30d8",
@@ -91841,5 +91845,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "5edb0be1f913a917a57e5178cd073be01ae99646b72031d4e2822573d816ae69"
+  "contentDigest": "2eb27953a6bab7d361d169deb9a2de1aa1ae153523179422d82940ac55c37e9f"
 }

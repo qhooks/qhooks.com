@@ -200,8 +200,8 @@ function chainIds(){
 function chainList(){
  const ids=Object.keys(M.chains).filter(id=>net(id));
  return el('div',{},el('h2',{},'Choose a chain'),el('ul',{},
-  el('li',{},el('a',{href:'?chains='+ids.join(',')},'All chains on one page')),
-  ...ids.map(id=>el('li',{},el('a',{href:'?chain='+id},net(id).name+' ('+id+')')))));
+  el('li',{},el('a',{href:'?'+(SET?'set='+SET+'&':'')+'chains='+ids.join(',')},'All chains on one page')),
+  ...ids.map(id=>el('li',{},el('a',{href:'?'+(SET?'set='+SET+'&':'')+'chain='+id},net(id).name+' ('+id+')')))));
 }
 function section(chainId,many){
  const ch=net(chainId),C=M.chains[chainId],S=state[chainId],conn=hub.snapshot().current,cleared=go.has(chainId),rows=[];
