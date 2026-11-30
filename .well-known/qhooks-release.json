@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "4ab1e79c-c742-4962-af9f-a505bed7d1bd",
+  "releaseId": "775fd725-f1b7-471c-abdb-0542673d78fa",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -79217,7 +79217,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "b801c3ab706f4dd220e4562e825d6e13c03c5c900ee08ef22fcfdbb0919baf72",
+      "sha256": "ca878db38c2d515a1b3b585b5da552fe8553ed03a7089e4dd8a688106a16ff67",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -80636,6 +80636,10 @@
       "sha256": "af38c1613162a37fbf5cef3ca66a9b75ef8d35ac4c31285f820127d3780d9f69",
       "bytes": 668062
     },
+    "new/app.2f164d7cd0.css": {
+      "sha256": "2f164d7cd0f7238df9c421aba7a2c1d476c0a575c2fb7703e25310da9465429e",
+      "bytes": 114493
+    },
     "new/app.2f42f681fd.js": {
       "sha256": "e841f6abc93595ec291ed6d083de729aaffd06c416d9db32fda7bb51844cbe5c",
       "bytes": 665793
@@ -80855,6 +80859,10 @@
     "new/app.c602884926.js": {
       "sha256": "6f79a27803facabeaa2a2115482f890f1649773269b18259c6313b4f3d1b8eb1",
       "bytes": 708672
+    },
+    "new/app.c7189f623f.js": {
+      "sha256": "549aed07404f8aec40cac65ca0b442d105fb5773584ee92b5aee77da39a44c94",
+      "bytes": 751180
     },
     "new/app.cd6209ee41.js": {
       "sha256": "c938c46825e6cba0f4515189c91ff3ca060a0c32a70fd0445257435797a5690b",
@@ -81124,6 +81132,10 @@
       "sha256": "1db9d6f7c67bd277b569e88cb70a616caf1111c6b1864545c6901d438b7657b7",
       "bytes": 89156
     },
+    "new/feature-portfolio.6b832fb246.js": {
+      "sha256": "6b832fb2469bdb0cafa86c1b4f7537302f29664c81df4ef3f0bb91f530adbcb1",
+      "bytes": 97438
+    },
     "new/feature-portfolio.811e77e0d1.js": {
       "sha256": "811e77e0d1c5c3f81ee9475a068ab7539661246b595b2ee93367eb83452d3faf",
       "bytes": 89435
@@ -81135,6 +81147,14 @@
     "new/feature-pulseColumns.3af285da71.js": {
       "sha256": "3af285da716559479fab49cf655e30d767671d8748643689bd1c848553afae19",
       "bytes": 21742
+    },
+    "new/feature-pulseColumns.f498c98341.js": {
+      "sha256": "f498c983412dc58974a5760c4e63cdf936938d106eab64a8155a855c790ddb1d",
+      "bytes": 21716
+    },
+    "new/features.52c39f5776.js": {
+      "sha256": "52c39f57760369408c093e7472047c758e35e84f077b5a1bd857f2ed1dd820e5",
+      "bytes": 5277
     },
     "new/features.69933f5bea.js": {
       "sha256": "69933f5beaf13d3bbaec30f4ea2da8a5306a157663988ad4df50cae377f8b709",
@@ -81165,7 +81185,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "fbe7e9ec2f3e2468190731be40a600c16f11160ae0091aaec767b8f5b2350d0b",
+      "sha256": "a05e4fe62e7e2ad5895abd03e580897e4931a27fecbc55de1ed4d9a612112e29",
       "bytes": 1395
     },
     "new/js/orbio-chip.js": {
@@ -81212,13 +81232,33 @@
       "sha256": "eaa581821c6b7bfa58e1c02985cd702a19702b6059dcb8bf1ab6d3635715e7a9",
       "bytes": 14983
     },
+    "new/js/token-chart-controls.js": {
+      "sha256": "5fea626e4ec5124d3cc37fc334c30245cb5b8d26edebd5ef08ae2b974a729808",
+      "bytes": 2290
+    },
     "new/js/token-chart.js": {
       "sha256": "47ec5697ae9bc63498bcebea549d5232ed5f26f50f4e277a37484564b6bc50ca",
       "bytes": 1815
     },
+    "new/js/token-declutter.js": {
+      "sha256": "fdafcd23baffc1d7e80a689867e649e5b8f2acb2426f70f25a8a661be922b7ef",
+      "bytes": 5647
+    },
+    "new/js/token-detail-layout.js": {
+      "sha256": "5523516cdb03927d0a087dd75660b9f169465ff438c971084c7ba5f989a8543c",
+      "bytes": 2205
+    },
     "new/js/token-header.js": {
       "sha256": "429a84bab53fe142ba4f50f22ff76d937dd4ec408cb521d24fc1daa5b76b5d7c",
       "bytes": 1729
+    },
+    "new/js/token-layout-geometry.js": {
+      "sha256": "eb8589fd356c24c2db6d12fe284af008ae6478527d89a0fd37706197ec5bc5b3",
+      "bytes": 605
+    },
+    "new/js/token-overview-header.js": {
+      "sha256": "89c695b5dd6c675b0e67a0e38eac11feaba62c420a01f4bdda698745523593dd",
+      "bytes": 1290
     },
     "new/js/token-qproof.js": {
       "sha256": "91c76120f3a24c3da52d4ab9a0ec7c7b2278090ce472801a0786bf5b8360bafb",
@@ -92349,5 +92389,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "e41cd3bb51246191472428026c0567bb2f738027c334f7f51b953eaf10f94160"
+  "contentDigest": "da908f29cf613b7105b0adf8f2f6f355462c06edfb59a04ee0f4a42c89d53765"
 }
