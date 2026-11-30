@@ -11,8 +11,8 @@ export function feeRouterOf(chainId) {
 }
 /// [current, ...previous] for this chain, lowercase, no duplicates.
 export function feeRoutersOf(chainId) {
-  const prev = chainById(String(chainId))?.extras?.feeRoutersPrev;
-  return [...new Set([feeRouterOf(chainId), ...(Array.isArray(prev) ? prev : []).filter(a => typeof a === 'string' && A.test(a)).map(a => a.toLowerCase())])];
+  const x = chainById(String(chainId))?.extras, prev = x?.feeRoutersPrev, oneTap = x?.feeRoutersOneTap; // one-tap: QFeeRouterV2For (cashback credited to the buyer there)
+  return [...new Set([feeRouterOf(chainId), ...[...(Array.isArray(prev) ? prev : []), ...(Array.isArray(oneTap) ? oneTap : [])].filter(a => typeof a === 'string' && A.test(a)).map(a => a.toLowerCase())])];
 }
 /// Is `a` any fee router of this chain (current or previous)?
 export const isFeeRouterOf = (chainId, a) => typeof a === 'string' && feeRoutersOf(chainId).includes(a.toLowerCase());
