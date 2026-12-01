@@ -20,7 +20,7 @@ import {isQhooksPriceAsset,priceState} from './qx-price-state.mjs';
 // its cursor (at most once a minute per token) plus one batched price read.
 import {keccak_256} from './full-launch/prototypes/qpools/client/vendor/hashes/sha3.js';
 import {inventoryBasis} from './qx-position-basis.mjs';
-import {feeRoutersOf} from './qx-fee-routers.mjs';
+import {feeRoutersOf,normalizedSwapLog,SWAPPED_TOPIC} from './qx-fee-routers.mjs';
 
 // walletchains (2026-11-13): every EVM chain QHooks supports. Each row is that chain's free public endpoint (the page CSP
 // lists them, chains.mjs) and what it serves, probed 2026-11-13 with an address+topic eth_getLogs filter:
@@ -58,7 +58,7 @@ export const TOPIC = Object.freeze({
   transfer: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef',
   // QHooks router: (address indexed user, address indexed tokenIn, address indexed tokenOut, amountIn, amountOut, ref, fee).
   // amountIn is what the user paid (fee included), amountOut what the user got.
-  routed: '0x245fac6408e23570093e5026dd349414cea3ea645cc618c1d7c70d234be90c21',
+  routed: SWAPPED_TOPIC,
   curveBuy: '0xec36bf571f136799e8dc0b0b8bea4b04d8bd3d43de838aab0d5fc21d4cbfc455', // CurveBuy(buyer, recipient, quoteIn, tokensOut, fee, tax)
   curveSell: '0x8113d738abdcb6b38357e9d53a54a7157861a09031b453651f0fe7fe151f59df', // CurveSell(seller, recipient, tokensIn, quoteOut, fee, tax)
   v4Swap: '0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f', // Swap(id, sender, amount0, amount1, …)
@@ -81,7 +81,9 @@ export function classifyTx({tx, receipt, wallet, token, cfg, unitsIn = 0n, units
   const logs = Array.isArray(receipt.logs) ? receipt.logs : [], W = wallet, stable = cfg.stable?.address || null;
   const native = cfg.quoteSymbol || 'ETH', quoteOf = a => a === ZERO || a === cfg.wrapped ? native : stable && a === stable ? cfg.stable.symbol : null;
   let paid = 0n, got = 0n, how = null, quote = null;
-  for (const l of logs) {
+  for (const raw of logs) {
+    const l = normalizedSwapLog(raw);
+    if (!l) continue;
     const at = String(l.address).toLowerCase();
     if (!(cfg.routers ? cfg.routers.includes(at) : at === cfg.router) || l.topics?.[0] !== TOPIC.routed || addrOf(l.topics[1]) !== W) continue;
     const tokenIn = addrOf(l.topics[2]), tokenOut = addrOf(l.topics[3]), [amountIn = 0n, amountOut = 0n] = words(l.data);

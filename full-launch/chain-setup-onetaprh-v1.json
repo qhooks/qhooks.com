@@ -79,6 +79,14 @@
      "runtimeSha256": "a7baf939895695cb2058410307ec4ada43cded405f05a9f350caf0f6783f9e9a",
      "gas": "1041976",
      "estimate": "801520"
+    },
+    {
+     "id": "note-stake-locks",
+     "group": "One-tap",
+     "name": "List new stake locks on the router (so their owners get the holder cashback)",
+     "kind": "note-locks",
+     "router": "0xCe5B7B79FB066FC76e25b64c75CFe0EA7f22905d",
+     "stakeLock": "0x807390F11E52e8508636bAC3C54b47b17A66dAE3"
     }
    ]
   }

@@ -6,6 +6,7 @@ import { silentActive } from '/qx-instant-bridge.mjs';
 import { stockPair } from '/full-launch/packages/multichain-launch/stock-pairs.mjs';
 import {bestPool,bestSellPool,sellPoolCandidates,directPoolPlan,poolQuoteInfo,sellQuoteUsd,nativePoolPlans,poolQuoteArgs} from './qx-best-pool.mjs';
 import {chainById} from './chains.mjs';
+import {feeRouterOf} from './qx-fee-routers.mjs';
 import { chainMap } from '/chains.mjs';
 import {extraAddress} from './qx-extras.mjs';
 import {keccakHex} from './qdrops-core.mjs';
@@ -256,7 +257,7 @@ const signUnsupported = e => [4200, -32601, -32602].includes(Number(e?.code));
 /// swap; permitSwapTx(deadline, {nonce, signature}) the Permit2 one (omit it where the route cannot use Permit2);
 /// deadline() is read when each swap is built. Returns { mode, receipt }.
 export async function sellThroughRouter({ chainId, token, router, owner, amountIn, deadline, swapTx, permitSwapTx, onStatus = () => {}, assertContext = () => {} }, deps = {}) {
-  const d = { ethCall, sendCallsAtomic, signTypedData, send, ensureAllowance, nonce: permit2Nonce, silent: silentActive, ...deps };
+  const d = { ethCall, sendCallsAtomic, signTypedData, send, ensureAllowance, nonce: permit2Nonce, silent: silentActive, walletApproveOnce: () => globalThis.__QH_WALLET_APPROVE_ONCE?.enabled === true && globalThis.__QH_WALLET_APPROVE_ONCE.expiresAt > Date.now(), ...deps };
   const allowance = spender => d.ethCall(chainId, token, calldata('0xdd62ed3e', ['address', 'address'], [owner, spender])).then(BigInt);
   assertContext();
   const routerAllowance = await allowance(router); assertContext();
@@ -273,11 +274,15 @@ export async function sellThroughRouter({ chainId, token, router, owner, amountI
     assertContext();
     if (signature) return { mode: 'permit', receipt: await d.send(chainId, await permitSwapTx(when, { nonce, signature }), onStatus, assertContext) };
   }
-  const approve = { to: token, data: calldata('0x095ea7b3', ['address', 'uint256'], [router, amountIn]) };
+  // Config is supplied by the ticket's existing Home capability read; never fetch on the sell path.
+  let approveOnce = false;
+  try { approveOnce = d.walletApproveOnce() === true; } catch { /* Missing/failed config keeps exact approvals. */ }
+  const approvalAmount = approveOnce && chainById(chainId) && String(router).toLowerCase() === feeRouterOf(chainId) ? (1n << 128n) - 1n : amountIn;
+  const approve = { to: token, data: calldata('0x095ea7b3', ['address', 'uint256'], [router, approvalAmount]) };
   const batch = await d.sendCallsAtomic(chainId, [approve, await swapTx(await deadline())], onStatus, assertContext);
   if (batch) return { mode: 'batch', receipt: batch.at(-1) || null };
   assertContext();
-  await d.ensureAllowance(chainId, token, router, amountIn, onStatus, assertContext); assertContext();
+  await d.ensureAllowance(chainId, token, router, approvalAmount, onStatus, assertContext); assertContext();
   return { mode: 'approve', receipt: await d.send(chainId, await swapTx(await deadline()), onStatus, assertContext) };
 }
 export const cashbackOf =(chainId, router, who, currency) => ethCall(chainId, router, calldata('0x4f123156', ['address', 'address'], [who, currency])).then(BigInt);

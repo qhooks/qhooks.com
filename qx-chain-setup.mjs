@@ -12,6 +12,46 @@ import {getWalletHub} from '/wallet-hub-fresh.mjs';
 import {chainById} from '/chains.mjs';
 import {readCreateNativeUSD} from '/qx-create-prices.mjs';
 
+// Live lock listing uses the router's current per-owner list, including stale entries.
+const noteWord=v=>BigInt(v).toString(16).padStart(64,'0');
+export const encodeNoteLocks=ids=>'0x27fe4197'+noteWord(32)+noteWord(ids.length)+ids.map(noteWord).join('');
+const noteWords=h=>{if(!/^0x(?:[0-9a-f]{64})+$/i.test(h))throw Error('Incomplete lock read');return h.slice(2).match(/.{64}/g);};
+const noteLock=h=>{const w=noteWords(h);if(w.length<6)throw Error('Incomplete lock read');return {owner:'0x'+w[0].slice(24).toLowerCase(),amount:BigInt('0x'+w[5])};};
+const noteArray=h=>{const w=noteWords(h),offset=Number(BigInt('0x'+w[0]))/32;if(!Number.isSafeInteger(offset)||offset<1||offset>=w.length)throw Error('Incomplete router list');const n=Number(BigInt('0x'+w[offset]));if(!Number.isSafeInteger(n)||n<0||offset+1+n!==w.length)throw Error('Incomplete router list');return w.slice(offset+1).map(x=>BigInt('0x'+x));};
+export function planNoteLocks({nextId,locks,listed,max=8}){
+ const ids=[],owners=new Set(),get=id=>locks[String(id)],zero='0x'+'0'.repeat(40);
+ for(let id=1n;id<BigInt(nextId);id++){
+  const l=get(id);if(!l)throw Error('Missing lock '+id);
+  const owner=l.owner.toLowerCase();if(owner===zero||BigInt(l.amount)===0n)continue;
+  const have=(listed[owner]||[]).map(BigInt);
+  if(have.includes(id))continue;
+  if(have.length<max||have.some(old=>{const row=get(old);if(!row)throw Error('Missing listed lock '+old);return row.owner.toLowerCase()!==owner||BigInt(row.amount)===0n||BigInt(row.amount)<BigInt(l.amount);})){ids.push(id);owners.add(owner);}
+ }
+ return {ids,owners:owners.size,message:ids.length?'Ready':'Nothing to list'};
+}
+// Dependencies injected for offline fixtures; the page passes its existing RPC helper and code check.
+export async function readNoteLocks({step,rpc,codeAt,from}){
+ if(await codeAt(step.router)==='0x')return {status:'locked',message:'After the steps above',tx:null};
+ const call=(to,data)=>['eth_call',[{to,data},'latest']];
+ const nextId=BigInt(await rpc('eth_call',[{to:step.stakeLock,data:'0x61b8ce8c'},'latest']));
+ if(nextId<1n)throw Error('Incomplete lock count');
+ const locks={},listed={},owners=new Set();
+ // Bound each JSON-RPC array; requests use the same endpoint as the existing setup reads.
+ for(let first=1n;first<nextId;first+=20n){ // the read proxy takes batches of up to 20
+  const ids=[];for(let id=first;id<nextId&&id<first+20n;id++)ids.push(id);
+  const rows=await rpc(ids.map(id=>call(step.stakeLock,'0xf4dadc61'+noteWord(id))));
+  rows.forEach((row,i)=>{const l=locks[String(ids[i])]=noteLock(row);if(BigInt(l.owner)!==0n&&l.amount>0n)owners.add(l.owner);});
+ }
+ const ownerList=[...owners];
+ for(let i=0;i<ownerList.length;i+=20){const part=ownerList.slice(i,i+20),rows=await rpc(part.map(owner=>call(step.router,'0xe3762cde'+owner.slice(2).padStart(64,'0'))));rows.forEach((row,j)=>{listed[part[j]]=noteArray(row);});}
+ const plan=planNoteLocks({nextId,locks,listed,max:8});
+ if(!plan.ids.length)return {...plan,status:'ok',tx:null};
+ const tx={to:step.router,data:encodeNoteLocks(plan.ids),value:'0x0'};
+ const gas=BigInt(await rpc('eth_estimateGas',[{...tx,...(from?{from}:{})}]))*13n/10n;
+ return {...plan,status:'none',tx,gas};
+}
+
+if(typeof document!=='undefined'){
 const root=document.getElementById('qcs-root'),hub=getWalletHub(window),q=new URLSearchParams(location.search);
 const list=k=>new Set((q.get(k)||'').split(',').map(x=>x.trim()).filter(Boolean));
 const go=list('go'),factoryGo=list('factory');
@@ -29,9 +69,16 @@ const el=(tag,attrs={},...kids)=>{const n=document.createElement(tag);for(const[
 let M,busy=false,status={chain:null,text:'',tone:''};
 // Per chain: {steps:{id:'none'|'ok'|'wrong'|null}, gasPrice, balance:{owner,wei}, read:boolean}
 const state={};
+// 19c (2026-12-01): Robinhood, Elysium and Monad reads go through the site's own read proxy (/api/rpc/<chain>, read
+// methods only, batches of up to 20): their public RPCs refuse the qhooks.com origin (CORS). Sends stay in the wallet.
+const PROXIED=new Set(['4663','99901','143']);
+const rpcUrl=chainId=>PROXIED.has(String(chainId))?'/api/rpc/'+chainId:net(chainId).rpc;
 async function rpc(chainId,method,params){
- const r=await fetch(net(chainId).rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
- const j=await r.json();if(j.error)throw Error(revertText(j.error));return j.result;
+ const batch=Array.isArray(method),payload=batch?method.map(([method,params],id)=>({jsonrpc:'2.0',id,method,params})):{jsonrpc:'2.0',id:1,method,params};
+ const r=await fetch(rpcUrl(chainId),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+ const j=await r.json();
+ if(batch){if(!Array.isArray(j)||j.length!==payload.length)throw Error('Incomplete network read');return payload.map(({id})=>{const row=j.find(x=>x.id===id);if(!row||row.error||row.result===undefined)throw Error(revertText(row?.error));return row.result;});}
+ if(j.error)throw Error(revertText(j.error));return j.result;
 }
 // A JSON-RPC error as a sentence: the revert reason when the node returns Error(string) data, else its message.
 function revertText(err){
@@ -65,6 +112,11 @@ async function target(chainId,s){
 }
 // What is at a step's address: 'none', 'ok' (code matches the step), or 'wrong' (some other code: stop).
 async function check(chainId,s){
+ if(s.kind==='note-locks'){
+  s.note=null;s.gas=null;
+  const note=await readNoteLocks({step:s,rpc:(m,p)=>rpc(chainId,m,p),codeAt:addr=>codeAt(chainId,addr),from:hub.snapshot().current?.owner});
+  s.note=note;s.gas=note.gas?.toString();return note.status;
+ }
  const addr=await target(chainId,s);if(!addr)return 'none';
  const key=chainId+':'+s.id+':'+addr.toLowerCase();if(seen.has(key))return 'ok';
  const code=await codeAt(chainId,addr);
@@ -91,8 +143,10 @@ const native=(chainId,w)=>{const n=Number(w)/1e18;return (n===0?'0':n.toPrecisio
 async function refresh(chainId){
  const C=M.chains[chainId],S=state[chainId]||={steps:{},gasPrice:null,balance:null,read:false};
  const owner=hub.snapshot().current?.owner||null;
+ for(const s of C.steps)if(s.kind==='note-locks'){S.steps[s.id]=null;s.note=null;s.gas=null;}
+ draw();
  await Promise.all([
-  ...C.steps.map(async s=>{try{S.steps[s.id]=await check(chainId,s);}catch{S.steps[s.id]=null;}}),
+  ...C.steps.map(async s=>{try{S.steps[s.id]=await check(chainId,s);}catch{S.steps[s.id]=s.kind==='note-locks'?'error':null;}}),
   rpc(chainId,'eth_gasPrice',[]).then(v=>{S.gasPrice=BigInt(v);}).catch(()=>{}),
   (async()=>{const sym=net(chainId)?.native||'ETH';if(usdOf[sym]===undefined){usdOf[sym]=null;usdOf[sym]=await readCreateNativeUSD(sym).catch(()=>null);}})(),
   owner?rpc(chainId,'eth_getBalance',[owner,'latest']).then(v=>{S.balance={owner,wei:BigInt(v)};}).catch(()=>{S.balance=null;}):Promise.resolve(S.balance=null)
@@ -122,20 +176,21 @@ async function send(chainId,s){
  busy=true;say(chainId,'');
  try{
   const now=await check(chainId,s);
+  if(now==='locked')throw Error('After the steps above');
   if(s.predict&&!s.address)throw Error('Connect your wallet and send the step above first.');
-  if(now==='ok'){state[chainId].steps[s.id]='ok';say(chainId,'Already set up at '+s.address+'. Nothing to send.','ok');return;}
+  if(now==='ok'){state[chainId].steps[s.id]='ok';say(chainId,s.kind==='note-locks'?'Nothing to list':'Already set up at '+s.address+'. Nothing to send.','ok');return;}
   if(now==='wrong')throw Error('Something else is at '+s.address+'. Stop and check before going on.');
   if(conn.chainId!==chainId){const n=net(chainId);say(chainId,'Switching your wallet to '+n.name+'…');conn=chainById(chainId)?await hub.switchChain(chainId):await switchManifest(conn,chainId,n);if(conn?.chainId!==chainId)throw Error('Switch your wallet to '+n.name+', then try again.');}
   if(BigInt(await rpc(chainId,'eth_chainId',[]))!==BigInt(chainId))throw Error('The network read is not '+net(chainId).name+'. Nothing was sent.');
-  if((await rpc(chainId,'eth_getCode',[M.deployer,'latest']))==='0x')throw Error('The standard deployer is not on this chain. Nothing was sent.');
-  const from=conn.owner,provider=conn.entry.provider,tx={from,to:s.to,data:s.data,value:s.value||'0x0'};
+  if(s.kind!=='note-locks'&&(await rpc(chainId,'eth_getCode',[M.deployer,'latest']))==='0x')throw Error('The standard deployer is not on this chain. Nothing was sent.');
+  const from=conn.owner,provider=conn.entry.provider,tx={from,...(s.kind==='note-locks'?s.note.tx:{to:s.to,data:s.data,value:s.value||'0x0'})};
   try{const est=BigInt(await rpc(chainId,'eth_estimateGas',[{from,to:tx.to,data:tx.data,value:tx.value}]));tx.gas='0x'+(est*13n/10n).toString(16);}
   catch(e){throw Error('This step would fail right now (often: not enough gas in the wallet on this chain, or it is already set up). '+(/^Reverted: /.test(e?.message||'')?e.message+'. ':'')+'Nothing was sent.');}
   // Same call through the site's own read (another node): a lagging endpoint must not let a send through.
   try{const r2=await fetch('/api/rpc/'+chainId,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{from,to:tx.to,data:tx.data,value:tx.value},'latest']})});
    // Only a JSON-RPC answer counts (a revert from the node); the proxy refusing the method is not a verdict.
    const j2=await r2.json();if(j2?.jsonrpc==='2.0'&&j2.error&&typeof j2.error==='object')throw Error('This step would fail right now: '+revertText(j2.error)+'. Nothing was sent.');}catch(e){if(/Nothing was sent/.test(e?.message||''))throw e;}
-  if((await check(chainId,s))==='ok'){state[chainId].steps[s.id]='ok';say(chainId,'Already set up at '+s.address+'. Nothing to send.','ok');return;}
+  if((s.kind==='note-locks'?await checkNoteBeforeSend(chainId,s,tx):await check(chainId,s))==='ok'){state[chainId].steps[s.id]='ok';say(chainId,s.kind==='note-locks'?'Nothing to list':'Already set up at '+s.address+'. Nothing to send.','ok');return;}
   try{const b=await rpc(chainId,'eth_getBlockByNumber',['latest',false]),tip=BigInt(await provider.request({method:'eth_maxPriorityFeePerGas'}).catch(()=>'0x0'));
    if(b?.baseFeePerGas){tx.maxPriorityFeePerGas='0x'+tip.toString(16);tx.maxFeePerGas='0x'+(BigInt(b.baseFeePerGas)*2n+tip).toString(16);}}catch{}
   if(hub.snapshot().current?.owner!==from)throw Error('Your wallet changed. Try again.');
@@ -147,20 +202,27 @@ async function send(chainId,s){
   if(r.status!=='0x1'){
    // Already there (a send raced a deploy, or a read lagged)? Then this step is done.
    let again='none';for(let i=0;i<6&&again==='none';i++){again=await check(chainId,s).catch(()=>'none');if(again==='none')await new Promise(res=>setTimeout(res,3000));}
-   if(again==='ok'){state[chainId].steps[s.id]='ok';say(chainId,'Set up at '+s.address+'. This send was refused because the contract was already there; only its gas was spent.','ok');return;}
+   if(again==='ok'){state[chainId].steps[s.id]='ok';say(chainId,s.kind==='note-locks'?'Nothing to list. This send was refused; only its gas was spent.':'Set up at '+s.address+'. This send was refused because the contract was already there; only its gas was spent.','ok');return;}
    let why='';try{await rpc(chainId,'eth_call',[{from,to:tx.to,data:tx.data,value:tx.value,gas:tx.gas},r.blockNumber]);}catch(e){why=e?.message||'';}
    const used=BigInt(r.gasUsed||'0x0'),lim=BigInt(tx.gas||'0x0'),most=lim>0n&&used*100n>=lim*97n;
    throw Error('The network refused it'+(why?' ('+why+')':'')+'. Gas used '+used.toLocaleString('en-US')+' of '+lim.toLocaleString('en-US')+(most?': nearly all of it, which means it ran out of gas or something is already at that address':'')+'. Only gas was spent.');
   }
   let after=await check(chainId,s).catch(()=>'none');
   // Some networks' reads lag the receipt by a few blocks (Robinhood Chain: minutes). Re-read before saying anything.
-  for(let i=0;i<24&&after==='none';i++){say(chainId,'Confirmed. Waiting for the network to show the contract…');await new Promise(res=>setTimeout(res,5000));after=await check(chainId,s).catch(()=>'none');}
+  for(let i=0;i<24&&after==='none'&&s.kind!=='note-locks';i++){say(chainId,'Confirmed. Waiting for the network to show the contract…');await new Promise(res=>setTimeout(res,5000));after=await check(chainId,s).catch(()=>'none');}
   state[chainId].steps[s.id]=after;
+  if(s.kind==='note-locks'){say(chainId,after==='ok'?'Nothing to list':'Confirmed. Refresh to check for remaining locks.',after==='ok'?'ok':'');return;}
   if(after==='ok')say(chainId,'Set up at '+s.address+'.','ok');
   else if(after==='none'){say(chainId,'Confirmed. The network is still catching up. This page switches to Done on its own.');watchCode(chainId,s);}
   else say(chainId,'Confirmed, but the code at '+s.address+' is not what this step expects. Stop and check.','bad');
  }catch(e){say(chainId,/reject|denied|cancel/i.test(e?.message||'')?'Cancelled in your wallet. Nothing was sent.':(e?.message||'That did not go through.'),'bad');}
  finally{busy=false;draw();refresh(chainId);}
+}
+async function checkNoteBeforeSend(chainId,s,tx){
+ const st=await check(chainId,s);
+ if(st==='ok')return st;
+ if(st!=='none'||s.note.tx.data!==tx.data)throw Error('The lock list changed. Refresh and try again. Nothing was sent.');
+ return st;
 }
 // Keeps re-reading a confirmed step in the background (every 15 s, up to 20 min) and flips it to Done when the code shows.
 async function watchCode(chainId,s){
@@ -203,6 +265,10 @@ function chainList(){
   el('li',{},el('a',{href:'?'+(SET?'set='+SET+'&':'')+'chains='+ids.join(',')},'All chains on one page')),
   ...ids.map(id=>el('li',{},el('a',{href:'?'+(SET?'set='+SET+'&':'')+'chain='+id},net(id).name+' ('+id+')')))));
 }
+function refreshNoteButton(chainId,st){
+ const b=el('button',{type:'button',class:'qtx-mini',disabled:busy||st===null},st===null?'Refreshing':'Refresh');
+ b.addEventListener('click',()=>refresh(chainId));return b;
+}
 function section(chainId,many){
  const ch=net(chainId),C=M.chains[chainId],S=state[chainId],conn=hub.snapshot().current,cleared=go.has(chainId),rows=[];
  if(many)rows.push(el('h2',{class:'qcs-chain'},ch.name+' ('+chainId+')'));
@@ -221,7 +287,7 @@ function section(chainId,many){
   el('dt',{},'Go'),el('dd',{},(cleared?'Cleared for this chain':'Waiting for a go (go='+chainId+')')+(!C.steps.some(needsFactoryGo)?'':factoryGo.has(chainId)?' · launch contract cleared':' · launch contract needs factory='+chainId)),
   ...(C.optional?[el('dt',{},'Optional'),el('dd',{},C.optional)]:[]),
   el('dt',{},'Progress'),el('dd',{},done+' of '+C.steps.length+' set up'),
-  el('dt',{},'Still to send'),el('dd',{},left===0n&&leftValue===0n?'Nothing. This chain is set up.':'About '+Number(left).toLocaleString('en-US')+' gas'+(leftValue?' + '+native(chainId,leftValue):'')+(cost!=null?', '+native(chainId,cost)+usdText(chainId,cost)+' in all at today’s '+gwei(S.gasPrice)+'. Keep at least twice that in the wallet.':'.')),
+  el('dt',{},'Still to send'),el('dd',{},left===0n&&leftValue===0n?(done===C.steps.length?'Nothing. This chain is set up.':C.steps.some(s=>s.kind==='note-locks'&&S.steps[s.id]!=='ok')?'Refresh after the steps above to check the stake locks.':'Nothing. This chain is set up.'):'About '+Number(left).toLocaleString('en-US')+' gas'+(leftValue?' + '+native(chainId,leftValue):'')+(cost!=null?', '+native(chainId,cost)+usdText(chainId,cost)+' in all at today’s '+gwei(S.gasPrice)+'. Keep at least twice that in the wallet.':'.')),
   el('dt',{},'Your wallet here'),el('dd',{},!conn?'Connect your wallet to see its balance.':bal==null?'Refreshing…':native(chainId,bal)+(cost!=null&&left>0n?(bal>=cost*2n?' · enough':bal>=cost?' · enough, but under twice the cost':' · not enough yet'):''))));
  // Wallet on another network: one tap to switch (the hub switches; Elysium is added from the manifest).
  if(conn&&conn.chainId!==chainId&&left>0n&&cleared){
@@ -232,18 +298,18 @@ function section(chainId,many){
  const early=firstOf(C.steps),baseOk=C.steps.filter(x=>BASE_GROUPS.has(x.group)).every(x=>S.steps[x.id]==='ok');
  for(const s of [...early,...C.steps.filter(x=>!early.includes(x))]){
   const st=S.steps[s.id],isEarly=early.includes(s);
-  const ready=isEarly?baseOk:prev==='ok',ok=cleared&&(!needsFactoryGo(s)||factoryGo.has(chainId));
+  const ready=(isEarly?baseOk:prev==='ok')&&st!=='locked',ok=cleared&&(!needsFactoryGo(s)||factoryGo.has(chainId));
   if(s.group!==group){group=s.group;rows.push(el(many?'h3':'h2',{class:'qcs-group'},group));}
   const btn=el('button',{type:'button',class:'qtx-mini qas-go',disabled:busy||st!=='none'||!ok||!ready},
-   st==='ok'?'Set up':st==='wrong'?'Stopped':!conn?'Connect wallet':'Send');
+   st==='ok'?(s.kind==='note-locks'?'Nothing to list':'Set up'):st==='wrong'?'Stopped':!conn?'Connect wallet':'Send');
   btn.addEventListener('click',()=>send(chainId,s));
   rows.push(el('div',{class:'qcs-step'},el(many?'h4':'h3',{},s.name),
-   el('dl',{},el('dt',{},'Creates'),el('dd',{},s.address||(s.predict?'Its address shows once your wallet is connected and the step above is set up':'')),el('dt',{},'Sends to'),el('dd',{},s.to),
+   el('dl',{},...(s.kind==='note-locks'?[el('dt',{},'Lock ids'),el('dd',{},s.note?.ids?.map(String).join(', ')|| (st==='ok'?'Nothing to list':st==='locked'?'After the steps above':st==='error'?'Could not read the locks. Refresh to try again.':'Refreshing')),el('dt',{},'Owners'),el('dd',{},String(s.note?.owners??0))]:[el('dt',{},'Creates'),el('dd',{},s.address||(s.predict?'Its address shows once your wallet is connected and the step above is set up':''))]),el('dt',{},'Sends to'),el('dd',{},s.router||s.to),
     ...(s.value&&BigInt(s.value)>0n?[el('dt',{},'Sends'),el('dd',{},native(chainId,BigInt(s.value)))]:[]),
     ...(s.scan&&st==='ok'&&s.address?[el('dt',{},'Scanner'),el('dd',{},el('a',{href:s.scan+s.address,target:'_blank',rel:'noopener'},'Open the GoPlus check'))]:[]),
     ...(s.gas?[el('dt',{},'Gas'),el('dd',{},Number(s.gas).toLocaleString('en-US'))]:[]),
-    el('dt',{},'Status'),el('dd',{},st===null?'Refreshing…':st==='ok'?'Set up':st==='wrong'?'Other code at this address: stop':!ready?'After the step above':ok?'Ready':needsFactoryGo(s)&&cleared?'Waiting for Randall’s go for this chain’s launch contract (factory='+chainId+')':'Waiting for a go')),
-   btn));
+    el('dt',{},'Status'),el('dd',{},st===null?(s.kind==='note-locks'?'Refreshing':'Refreshing…'):st==='ok'?(s.kind==='note-locks'?'Nothing to list':'Set up'):st==='wrong'?'Other code at this address: stop':st==='error'?'Could not read the locks. Refresh to try again.':!ready?(s.kind==='note-locks'?'After the steps above':'After the step above'):ok?'Ready':needsFactoryGo(s)&&cleared?'Waiting for Randall’s go for this chain’s launch contract (factory='+chainId+')':'Waiting for a go')),
+   btn,...(s.kind==='note-locks'?[refreshNoteButton(chainId,st)]:[])));
   if(!isEarly)prev=st;
  }
  rows.push(el('p',{class:'qas-status',role:'status','aria-live':'polite','data-tone':status.chain===chainId&&status.tone||false},status.chain===chainId?status.text:''));
@@ -296,3 +362,5 @@ let lastOwner=null;
 hub.subscribe(c=>{if(!M)return;const o=c.current?.owner||null;draw();if(o!==lastOwner){lastOwner=o;refreshBalances();
  // A predicted step (test launch) depends on the wallet: read it again for the new one.
  for(const id of chainIds())if(M.chains[id].steps.some(s=>s.predict))refresh(id);}});
+
+}
