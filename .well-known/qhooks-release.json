@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "525d44d0-0a6b-440a-8378-db4727a9f642",
+  "releaseId": "568cf331-285d-499b-a40d-bbf9e46b6b5b",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -83485,7 +83485,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "b9426ace6e11e4343014071116bc2cd7c5373d66ddc49d6f4331da101f55a92f",
+      "sha256": "1bc07d2bcb2b28cbc9c027a661105c196fd508516cb171ca0a64cf5842e43330",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -84900,6 +84900,10 @@
       "sha256": "75d62ffef8c8f81b274084ac71b5ca227b3269bfdbeb61baea25e13023a19442",
       "bytes": 599760
     },
+    "new/app.2670fc7066.js": {
+      "sha256": "c7aba4e206f9bd497afecf82fb2fd68474cf2aa9688f0f22c7f16f1cdaa65630",
+      "bytes": 757599
+    },
     "new/app.2830b00850.css": {
       "sha256": "2830b00850de5efe293e22043bc55a79774142e01df3a6584c103e066f778d11",
       "bytes": 131802
@@ -85099,6 +85103,10 @@
     "new/app.a91de4827a.js": {
       "sha256": "8b3a6993b79f79b7ee7e79bea101b830128321d2801d40c730784942881ebef6",
       "bytes": 710572
+    },
+    "new/app.ab50b1cb21.css": {
+      "sha256": "ab50b1cb218e53370302cbded50e786dbe2aaff3a04c5375b15314dfb2a63684",
+      "bytes": 136897
     },
     "new/app.b03387012c.js": {
       "sha256": "a8af4132f0989b7f4a973cc8cc3a9c117f2fc1e1c8a9de0a0c0b8a940516c055",
@@ -85509,7 +85517,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "f22a071fb4f2dc54a7a77fb3a5470a58814367376a47e66dc3cf821ea7cb111b",
+      "sha256": "9f49b82b91c59ef4e49385655e78692fdae8801904823c42035c571b7578ba9c",
       "bytes": 1395
     },
     "new/js/hd-common.js": {
@@ -96745,5 +96753,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "93f6b531b83b1adc5c30d409fb9dc4835f5215ecce91278f2d3d54d82236fc31"
+  "contentDigest": "a15b3c8194313d37d76ce22aea2915a6f2cb59ed49f85d17adfbb915aedb0ce5"
 }
