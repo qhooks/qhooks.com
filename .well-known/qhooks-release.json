@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "190e3829-3be9-4e4f-a753-e561e5435c66",
+  "releaseId": "2186c3a5-4d73-4726-9bab-133e9789f142",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -83485,7 +83485,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "24afc222dc507e92e44556bd0fe08aa886f26da0463452858c43e71c1d3c5e45",
+      "sha256": "860a815e2635420fa2b20990cf29c367feb5fb4646f810ea9f3b15632b94b086",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -85116,6 +85116,10 @@
       "sha256": "ab50b1cb218e53370302cbded50e786dbe2aaff3a04c5375b15314dfb2a63684",
       "bytes": 136897
     },
+    "new/app.adca23af08.js": {
+      "sha256": "d7e7aee1abe440051f791aebb5c543bb9b951e1cc314f6036a5e0c1f4dc73bf6",
+      "bytes": 775490
+    },
     "new/app.b03387012c.js": {
       "sha256": "a8af4132f0989b7f4a973cc8cc3a9c117f2fc1e1c8a9de0a0c0b8a940516c055",
       "bytes": 672880
@@ -85484,6 +85488,10 @@
       "sha256": "01d40c158031843539a17a562712b063c6a3d81f74ded4aa36e7367b76888626",
       "bytes": 102576
     },
+    "new/feature-portfolio.df4a7e4469.js": {
+      "sha256": "775b8208edf03002af52d4b6d62f4a4a071aa6b7fc6e608ea6ca3709f7e4f1db",
+      "bytes": 102589
+    },
     "new/feature-pulseColumns.3af285da71.js": {
       "sha256": "3af285da716559479fab49cf655e30d767671d8748643689bd1c848553afae19",
       "bytes": 21742
@@ -85495,6 +85503,10 @@
     "new/feature-pulseColumns.f498c98341.js": {
       "sha256": "f498c983412dc58974a5760c4e63cdf936938d106eab64a8155a855c790ddb1d",
       "bytes": 21716
+    },
+    "new/features.0e1d3d3ec0.js": {
+      "sha256": "0e1d3d3ec0d3d83e325c625f974765de984cd4c9a09872cc8848b38e4deee8ea",
+      "bytes": 5277
     },
     "new/features.28d0a5da91.js": {
       "sha256": "28d0a5da917b0220ba1e4dc520290131af360680928ef2b6e0243dd5c3c46f62",
@@ -85557,7 +85569,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "ffa09e8a0d91792a6e515f129f027bd7e9e7a68bed777f527abdf1c36fcb1246",
+      "sha256": "da58077a3103c8fedd50de32274e5198a7545a823ec9a1afe1922ca64289b5f7",
       "bytes": 1395
     },
     "new/js/hd-common.js": {
@@ -96793,5 +96805,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "7ea79b5db1ee9621a6736877505da1d414f521ba5a43fd82d4152f3dede0f82a"
+  "contentDigest": "b6be0542e85ec36b97f4d7a44caec6b2b66c264095b286081e161c721b84eff6"
 }
