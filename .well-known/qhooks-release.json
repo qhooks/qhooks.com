@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "888ae17e-9741-4bd6-b80a-d61357164fcd",
+  "releaseId": "5530752d-0064-47b5-8dbf-9edb15ad285a",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -84500,6 +84500,18 @@
       "sha256": "1129f081ea3621f3a79b1837a549a93455a4ae657c96f3885aed4bcd3fa6d3f3",
       "bytes": 313712
     },
+    "gas-float/index.html": {
+      "sha256": "18ff23edc58a994305f3b284c6ad799ee8e42056ec76e128a3c33f6bbe191751",
+      "bytes": 2882
+    },
+    "gas-float/qr.mjs": {
+      "sha256": "e32d96342c0421d9bc858582d3629d6a53d5b0148a8d3a0d459c77db791b86e3",
+      "bytes": 4813
+    },
+    "gas-float/qx-gas-float.mjs": {
+      "sha256": "811547ab0e1dd2dc3f0477acb0906c7e69bbc9125800d57414b97b0a77a7f0ee",
+      "bytes": 3264
+    },
     "gas-usd.mjs": {
       "sha256": "bd91f81d69605d1af8ec0573f598baafad1897af95879708c9c8ddebfab57222",
       "bytes": 717
@@ -98225,5 +98237,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "a8835205fcb6d33e43247a9a37d0603d0f8f8273e0fa6c27e63830cc43bdbfe7"
+  "contentDigest": "909bd66d486350456ff4fe8be394b05c76b5e44bb4709daf9686819d1b4dfad9"
 }
