@@ -1,7 +1,7 @@
 ---
 name: qhooks
-version: 9.9.2
-updated: 2026-11-28
+version: 9.9.4
+updated: 2026-11-30
 description: Launch, trade & QProof token safety on Robinhood Chain + more; perps, OTC escrow and agreements.
 ---
 
@@ -20,6 +20,8 @@ These spot-fee rewards follow the existing referral/cashback rules; see Earn and
 ## Connect → quote → trade
 
 Connect to **https://qhooks.com/mcp**: stateless HTTP POST, JSON responses, MCP `2025-06-18`, no API key or sign-in. Save as `qhooks/SKILL.md` and refresh from https://qhooks.com/skill.md before use.
+
+Initialize MCP with your real `clientInfo.name` and `clientInfo.version`, then send the returned `MCP-Session-Id` on subsequent requests. Calls without a session still work, but have no initialized client identity. Optional `X-QHooks-Client` and `Agent-Id` identify your app; these are declarations, not wallet verification. See [request diagnostics and retention](https://qhooks.com/privacy#mcp-api).
 
 MCP read/prepare tools never sign, deploy or broadcast transactions. Never send keys or seed phrases to QHooks. Prepared for the signing wallet: the agent's own wallet or yours. No custody. We never hold keys. Examples are not recommendations. Use the intended public signing wallet and reviewed token, amount, price and parties. Never guess receipt IDs or terms hashes.
 
@@ -62,6 +64,22 @@ console.log(await rpc('prepare_trade', {...{chain:setting('QHOOKS_CHAIN'),token:
 ```
 
 5. Apply the checklist. Show `quote.netAmountOut`, `minOut`, `deadline` and each `{to,data,value}`. The wallet signs in order; approval must confirm before swap. Re-prepare after any input change or the 600-second deadline.
+
+## Correcting a refused call
+
+Use the chain id from the chain table, such as `4663` for Robinhood Chain or `99901` for Elysium. `token_info` needs an EVM token contract address, not its ticker, a pool id or a wallet address. A token outside the QHooks launch list can still have a market header and an available route; a missing price or route is not a safety verdict.
+
+`prepare_trade` requires `chain`, `token`, `side` (`buy` or `sell`), `amountIn` and `trader`. `trader` is the public wallet that will sign, including an agent-owned wallet; never send its key. `amountIn` is a positive integer string in raw input-currency units: `"1000000000000000"`, not `"0.001"` or a JSON number. For a listed pool, check its quote currency; outside EVM buy routes spend the chain's native currency. Sells use raw token units. Review the returned input currency before signing.
+
+`slippageBps` uses basis points (`100` = 1%). Listed EVM preparations accept 0–9999; outside EVM routes accept 10–3000. Keep the default or the user's chosen value; a refusal never authorizes raising slippage automatically.
+
+An unpriced `token_info` header can return known metadata and pool ids with `marketStatus: "unpriced"` and a null price. This does not mean the token is tradable or safe. Quote and preparation check execution separately.
+
+Spot read → quote → prepare chains: Robinhood Chain `4663`, Base `8453`, Ethereum `1`, Arbitrum `42161`, BNB `56`, Elysium `99901`, and `solana`. Monad token metadata can be read, but spot preparation has no configured router and returns `unsupported_chain`; do not run a retry loop.
+
+For Solana, use the same full base58 mint for `token_info`, `quote` and `prepare_trade`. Both trade calls need `trader` (public base58 signing wallet), `side` and a positive raw integer `amountIn` (u64). Optional `quoteMint` is `SOL` (default, lamports) or `USDC` (6 decimals); sells use the token's decimals. `slippageBps` is 10–5000. `quote` returns amounts and fees only; request `prepare_trade` separately for the unsigned Jupiter transaction. Metadata starts with the QHooks Solana index and retains missing price/decimals as unknown.
+
+A failed MCP call has `result.isError: true` and a structured `code` and `error`. Correct invalid arguments before retrying. For a burst limit, wait the returned `retryAfter` / `Retry-After`; cached reads have no hourly or daily quota. A 503 means the read or route is temporarily unavailable: wait and retry instead of changing the token, amount or signing wallet. A `no_route` response means no executable path was returned; stop the preparation loop and wait for new market data before retrying. Never sign an incomplete or refused plan.
 
 ## Unsigned-transaction checklist
 
@@ -305,7 +323,7 @@ The public quote implementation can supply `quote_reverted` with a dynamic contr
 - One JSON-RPC request per POST; no batches/event stream. Body ceiling 65536 bytes (64KiB).
 - `list_launches.limit`:1–100; use small limits (images may be inline). No timer polling.
 - Preparation's batched chain reads time out after 15s; other upstream paths have no promised global response-time ceiling.
-- Cached/D1 reads: no hourly or daily quota; abuse burst 60/min/IP. Cold upstream reads: 20/min/IP; public-only portfolio fills: 5/min/IP. Cache hits skip that guard. REST 429/MCP errors include Retry-After + retryAfter. Feedback, signed writes and paid attempts keep 10/hour, 30/day.
+- Cached/D1 reads: no hourly or daily quota; anonymous read burst 60/min/IP. Cold upstream reads: 20/min/IP; public-only portfolio fills: 5/min/IP. Cache hits skip that guard. Quote and unsigned trade-preparation paths bypass the IP buckets and use bounded shared trade capacity; a trader argument is not proof of wallet control. Verified x402 payments bypass IP buckets, retain 60 verified attempts/hour per payer and the existing settlement/day/CU budgets, and have reserved Worker capacity. Identified MCP sessions have a separate reservation ahead of anonymous reads. Capacity is per isolate: 4 active jobs (1 paid-only, 1 paid/identified, 2 shared), bounded queues and at most 1.5 seconds waiting. `X-QHooks-Priority` and `X-QHooks-Limits` expose the applied policy; a capacity refusal is 503 `network_busy` with Retry-After. Feedback and signed writes retain their existing 10/hour, 30/day limits.
 
 ## Perps: read → prepare → signing wallet signs
 
