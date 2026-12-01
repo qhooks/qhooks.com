@@ -33,6 +33,7 @@ import {pqFactory,primeCleanFactory} from './qx-quick-launch-core.mjs';
 import {multiFactory,multiQuotes,primeMultiFactory,multiLive,alignTick,poolWeights} from './qx-quick-launch-core.mjs';
 import {pairsFactory,pairQuotes,primePairsFactory,pairsLive,pairStartAtCall,readPairStartAt,usdFromSqrt} from './qx-quick-launch-core.mjs';
 import {mountAccountQuantum} from './qx-account-quantum-control.mjs';
+import {dividendsFlagOn,DIVIDEND_LAUNCHER,DIVIDEND_COPY,SHARE_OPTIONS,DEFAULT_SHARE,MAX_ASSETS,DIVIDEND_EXTRA_GAS,dividendAssets,quoteSupported,equalWeights,encodeDividendLaunch,checkDividendTx} from './qx-dividends.mjs';
 import {rangeKitReady,planRange,makeCall,pointCall,pointCallPq,checkPqMessage,payoutOf,sendBatch,RANGE_SHARES,DEFAULT_RANGE_BPS,RANGE_GAS} from './qx-range-kit.mjs';
 import {ideaCards,ideaCard,visibleGroups,quickFactory,encodeQuickLaunch,validateQuick,launchFeeWei,quickCost,ethText,launchedToken,randomSalt,PLANNING_GAS,QUICK_PRESET} from './qx-quick-launch-core.mjs';
 import {mountTeamBuy} from './qx-team-buy-ui.mjs';
@@ -291,18 +292,20 @@ let advAuto=false;
 function renderAdv(){
  const adv=$('adv');if(!adv)return;
  const pair=$('pair'),pools=$('pools'),pq=$('pq'),poolsOn=!!pools&&!pools.hidden;
- adv.hidden=!pick||!(pair||poolsOn||pq);if(adv.hidden)return;
+ renderDividends();const divBox=$('div');
+ adv.hidden=!pick||!(pair||poolsOn||pq||divBox);if(adv.hidden)return;
  const sym=q=>String(q?.symbol||'').replace(/^W(ETH|BNB|MON|HYPE)$/,'$1'),lines=[];
  if(pair||poolsOn){const list=allPoolQuotes(),main=sym(mainQuote());
   if(multiOn()){const w=poolWeights(extraPools.length);lines.push([main,...extraPools.map(i=>sym(list.find(q=>q.index===i)))].map((s,i)=>s+' '+w[i]/100+'%').join(' · '));}
   else lines.push('One '+main+' pool');}
+ if(divOnNow()&&divPick.length){const as=divAssetsNow();lines.push(DIVIDEND_COPY.summary(divShare,divPick.map(x=>as.find(a=>a.address===x)?.symbol).filter(Boolean)));}
  if(pq)lines.push(pqOn?'Post-quantum key on: changing where your fees go needs a second key.':'Post-quantum key off.');
  const sum=$('adv-sum');sum.replaceChildren(...lines.map(t=>el('span',{},t)));
 }
 function renderPools(){
  const box=$('pools');if(!box)return;
- const show=!!pick&&pick.style!=='flywheel'&&!isRangeKit()&&multiLive(chainId)&&multiQuotes(chainId).length>0;box.hidden=!show;
- if(!show){if(pick?.style==='flywheel'||isRangeKit())extraPools=[];return;}
+ const show=!!pick&&!divOnNow()&&pick.style!=='flywheel'&&!isRangeKit()&&multiLive(chainId)&&multiQuotes(chainId).length>0;box.hidden=!show;
+ if(!show){if(pick?.style==='flywheel'||isRangeKit()||divOnNow())extraPools=[];return;}
  const list=allPoolQuotes().filter(q=>q.address.toLowerCase()!==mainQuote().address.toLowerCase()),choice=poolChoice();
  if(!poolDefaults.has(choice)){poolDefaults.set(choice,pick.id==='plain'?[]:[pairIdx===0?multiQuotes(chainId)[0].index:0]);costRun++;cost=null;}
  extraPools=poolDefaults.get(choice).filter(i=>list.some(q=>q.index===i));
@@ -353,12 +356,54 @@ function renderStart(){
 // ---- Optional post-quantum key (next-generation factory only, chains.mjs simpleLaunchNext.abi 'pq') ----
 // On by default for new launches (2026-11-09, Randall); one tap opts out. On: the launch's creator role (where its LP fees go, handing the role on) is held by the shared
 // QPQCreator, so changing it needs the creator's wallet AND this account quantum key. Fees keep flowing either way.
+// ---- Dividends at launch (2026-12-01, qx-dividends.mjs; OFF until the flag, the launcher and Randall's copy yes) ----
+// The launch goes through QDividendLaunch wrapping this exact factory call; the launch's vault holds its fee role for good,
+// so the block needs one pool, no post-quantum key, no Stakers' share idea and no adaptive liquidity.
+let divOn=false,divShare=DEFAULT_SHARE,divPick=[],divRenderKey='';const divLive=new Map();
+const divQuote=()=>curPair()?.address||chainById(chainId)?.quote?.address||null;
+const divAssetsNow=()=>dividendAssets(chainId,divQuote(),{stocksOk:stocksOk()});
+const divAvail=()=>!!pick&&chainId!=='solana'&&dividendsFlagOn()&&divLive.get(String(chainId))===true&&pick.style!=='flywheel'&&!isRangeKit()&&!roundCreate.on&&
+ (!!curPair()||pqFactory(chainId))&&quoteSupported(chainId,divQuote())&&divAssetsNow().length>0;
+const divOnNow=()=>divOn&&divAvail();
+const divConfig=()=>divOnNow()&&divPick.length?{shareBps:divShare,assets:[...divPick],weights:equalWeights(divPick.length)}:null;
+const divKey=()=>divOnNow()?[divShare,divPick.join()]:null;
+// The launcher must have code on the chain (fail closed: any read error keeps the block hidden).
+function primeDividends(){
+ const id=String(chainId);if(!dividendsFlagOn()||divLive.has(id)||id==='solana')return;divLive.set(id,false);
+ getCodeOn(id)(DIVIDEND_LAUNCHER).then(c=>{if(typeof c==='string'&&c.length>2){divLive.set(id,true);renderQuick();}}).catch(()=>{});
+}
+function afterDividends(){if(divOnNow())extraPools=[];divRenderKey='';renderDividends();renderPools();renderPq();renderQuick();costSoon();}
+function renderDividends(){
+ primeDividends();let box=$('div');
+ if(!divAvail()){box?.remove();divRenderKey='';return;}
+ const assets=divAssetsNow();divPick=divPick.filter(a=>assets.some(x=>x.address===a));
+ const key=JSON.stringify([chainId,divQuote(),divOn,divShare,divPick,assets.map(a=>a.address),busy]);
+ if(box&&key===divRenderKey)return;divRenderKey=key;
+ if(!box){box=el('div',{id:'qq-div',class:'qq-startcap qq-div'});$('adv-body').append(box);}
+ const check=el('input',{type:'checkbox',id:'qq-div-on',checked:divOn,disabled:busy});
+ check.addEventListener('change',()=>{if(busy)return;divOn=check.checked;if(divOn&&!divPick.length)divPick=[assets[0].address];afterDividends();});
+ const kids=[el('label',{class:'qxc-check qq-pq-toggle'},check,el('strong',{},DIVIDEND_COPY.toggle))];
+ if(divOn){
+  const shares=SHARE_OPTIONS.map(bps=>{const b=el('button',{type:'button',class:'qq-start-opt','aria-pressed':String(bps===divShare),disabled:busy,'data-div-share':String(bps)},bps/100+'%');
+   b.addEventListener('click',()=>{if(busy)return;divShare=bps;afterDividends();});return b;});
+  const chips=assets.map(a=>{const on=divPick.includes(a.address),full=!on&&divPick.length>=MAX_ASSETS;
+   const b=el('button',{type:'button',class:'qq-start-opt','aria-pressed':String(on),disabled:busy||full,'data-div-asset':a.address},a.symbol);
+   b.addEventListener('click',()=>{if(busy||full)return;divPick=on?divPick.filter(x=>x!==a.address):[...divPick,a.address];afterDividends();});return b;});
+  const syms=divPick.map(x=>assets.find(a=>a.address===x)?.symbol).filter(Boolean);
+  kids.push(el('p',{class:'qq-start-k'},DIVIDEND_COPY.shareLabel),el('div',{class:'qq-start-opts',role:'group','aria-label':DIVIDEND_COPY.shareLabel},...shares),
+   el('p',{class:'qq-start-k'},DIVIDEND_COPY.assetsLabel),el('div',{class:'qq-start-opts',role:'group','aria-label':DIVIDEND_COPY.assetsLabel},...chips),
+   el('p',{class:'qq-start-note',id:'qq-div-line'},syms.length?DIVIDEND_COPY.line(divShare,syms):DIVIDEND_COPY.pickNote),
+   el('p',{class:'qq-start-note'},DIVIDEND_COPY.lockedNote+(multiLive(chainId)?' '+DIVIDEND_COPY.poolsNote:'')));
+ }
+ box.replaceChildren(...kids);
+}
 let pqOn=false,pqOptOut=false,pqSigner=null,pqReady=false,pqControl=null,pqPanel=null;
 const pqKeyHex=()=>pqOn&&pqReady&&pqSigner&&!pqSigner.locked&&pqSigner.backupVerified&&/^0x[0-9a-f]{64}$/i.test(pqSigner.publicKeyHex||'')?pqSigner.publicKeyHex.toLowerCase():null;
 const pqBlocked=()=>pqOn&&!pqKeyHex();
 function renderPq(){
  let box=$('pq');
  if(!pqOnChain()){box?.remove();pqOn=false;return;}
+ if(divOnNow()){if(!box){box=el('div',{id:'qq-pq',class:'qq-pq'});$('adv-body').append(box);}pqOn=false;box.replaceChildren(el('p',{class:'qq-start-note'},DIVIDEND_COPY.pqNote));return;}
  pqOn=!pqOptOut;
  if(!box){box=el('div',{id:'qq-pq',class:'qq-pq'});$('adv-body').append(box);}
  const check=el('input',{type:'checkbox',id:'qq-pq-on',checked:pqOn});
@@ -409,7 +454,7 @@ function renderQuick(){
  let validationError='';try{validateQuick(fields());}catch(e){validationError=e.message;}
  const box=$('cost');
  const keyReady=!validationError&&!priceBlocked()&&!poolsBlocked()&&!pqBlocked();
- const reviewKey=keyReady?costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,launchFactory(),curPair()?.index||0,multiFields()]):null;
+ const reviewKey=keyReady?costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()]):null;
  feeKey=costKey([chainId,pick.id,startSteps,pairIdx,extraPools,fields()]);
  const expired=!!cost?.live&&Number(cost.quote?.expiresAt)<=Date.now(),bound=!!cost?.live&&cost.owner===conn?.owner&&cost.key===reviewKey&&!expired;
  const displayCost=cost&&(!cost.live||bound)?cost:null;
@@ -476,10 +521,10 @@ async function refreshCost(){
  try{
   const conn=hub.snapshot().current,fee=await readFee();let next=null;
   if(conn&&conn.chainId===chainId&&!pqBlocked()){let f=null;try{f=fields();validateQuick(f);}catch{f=null;}
-   if(f){const salt=randomSalt(),data=encodeQuickLaunch({...f,style,snipe,salt,steps,startCap:startCapOn(),pq:pqOnChain(),pqKey,quoteIndex,...multiFields()}),call={to:launchFactory(),data,value:'0x'+(fee+BigInt(f.buyQuote||0)).toString(16)};
+   if(f){const salt=randomSalt(),data=encodeQuickLaunch({...f,style,snipe,salt,steps,startCap:startCapOn(),pq:pqOnChain(),pqKey,quoteIndex,...multiFields()}),dc=divConfig(),call=dc?{to:DIVIDEND_LAUNCHER,data:encodeDividendLaunch(launchFactory(),data,dc),value:'0x'+(fee+BigInt(f.buyQuote||0)).toString(16)}:{to:launchFactory(),data,value:'0x'+(fee+BigInt(f.buyQuote||0)).toString(16)};
     const quote=await quoteCall({chainId,request:walletRequest(conn),owner:conn.owner,call});
-    next={...withBuy(quickCost({feeWei:fee,gas:quote.gas,gasPriceWei:BigInt(quote.transaction.maxFeePerGas),dataFeeWei:quote.dataFeeWei||0}),BigInt(f.buyQuote||0)),live:true,quote,owner:conn.owner,key:costKey([f,style,snipe,steps,pqKey,call.to,quoteIndex,multiFields()])};}}
-  if(!next){const price=await rpc('eth_gasPrice',[]),buy=firstBuyWei();next={...withBuy(quickCost({feeWei:fee,gas:Math.ceil(PLANNING_GAS[style]*1.25),gasPriceWei:2n*BigInt(price)}),buy>0n?buy:0n),live:false};}
+    next={...withBuy(quickCost({feeWei:fee,gas:quote.gas,gasPriceWei:BigInt(quote.transaction.maxFeePerGas),dataFeeWei:quote.dataFeeWei||0}),BigInt(f.buyQuote||0)),live:true,quote,owner:conn.owner,key:costKey([f,style,snipe,steps,pqKey,call.to,quoteIndex,multiFields(),divKey()])};}}
+  if(!next){const price=await rpc('eth_gasPrice',[]),buy=firstBuyWei();next={...withBuy(quickCost({feeWei:fee,gas:Math.ceil((PLANNING_GAS[style]+(divOnNow()?DIVIDEND_EXTRA_GAS:0))*1.25),gasPriceWei:2n*BigInt(price)}),buy>0n?buy:0n),live:false};}
   if(run!==costRun)return cost;cost=next;
  }catch(e){if(run===costRun){cost=null;costError=/insufficient|exceeds balance/i.test(String(e?.message))?launchError(e):/review limit/i.test(String(e?.message))?launchError(e):'Reading network fees. Trying again in a few seconds.';clearTimeout(costTimer);costTimer=setTimeout(()=>void refreshCost(),10000);}}
  if(run===costRun){if(cost)costError='';renderQuick();}return cost;
@@ -575,15 +620,18 @@ async function launch(){
   if(pqBlocked()){busy=false;note('Unlock your quantum key, or turn the post-quantum key off, then launch.',true);return;}
   if(priceBlocked()||poolsBlocked()){if(poolsBlocked())void readPoolPrices();busy=false;note('Refreshing price… The starting market cap needs a live price. Try again in a moment, or choose Standard.',true);return;}
   const startReviewKey=JSON.stringify([startTier,startSteps,customUsd,startBase]);
-  const key=costKey([f,pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,launchFactory(),curPair()?.index||0,multiFields()]);
+  if(divOnNow()&&!divPick.length){busy=false;note(DIVIDEND_COPY.pickNote,true);return;}
+  const key=costKey([f,pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()]);
   // The person must have seen the price of this exact transaction before the wallet opens.
   if(!cost?.live||cost.key!==key||cost.owner!==conn.owner){busy=false;await refreshCost();note('Check the cost, then launch.');return;}
   const tx=await recheckCall(chainId,{request:walletRequest(conn),quote:cost.quote}).catch(async e=>{busy=false;await refreshCost();throw e;});
-  const factory=String(tx.to).toLowerCase(),sent={from:conn.owner,to:tx.to,data:tx.data,value:tx.value,gas:tx.gas,maxFeePerGas:tx.maxFeePerGas,maxPriorityFeePerGas:tx.maxPriorityFeePerGas};
+  // Dividends: the wallet signs the launcher call; the start price and the Launched read use the factory call inside it.
+  const inner=divOnNow()?checkDividendTx(tx,{launcher:DIVIDEND_LAUNCHER,factory:launchFactory(),dividends:divConfig()}):{to:tx.to,data:tx.data};
+  const factory=String(inner.to).toLowerCase(),sent={from:conn.owner,to:tx.to,data:tx.data,value:tx.value,gas:tx.gas,maxFeePerGas:tx.maxFeePerGas,maxPriorityFeePerGas:tx.maxPriorityFeePerGas};
   const shownCapUsd=capAtSteps(startBase?.usd,startSteps);
   const selectedCapUsd=selectedStart({tier:startTier,steps:startSteps,customUsd,standardUsd:startBase?.usd}).selectedCapUsd;
-  await assertQuickStart({chainId,transaction:sent,expectedFactory:launchFactory(),expectedSteps:startSteps,expectedQuoteIndex:curPair()?.index||0,shownCapUsd,selectedCapUsd,quoteUsd:startBase?.quoteUsd,request:walletRequest(conn)});
-  if(startReviewKey!==JSON.stringify([startTier,startSteps,customUsd,startBase])||priceBlocked()||poolsBlocked()||key!==costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,launchFactory(),curPair()?.index||0,multiFields()])||hub.snapshot().current!==conn)throw Error(START_PRICE_HOLD);
+  await assertQuickStart({chainId,transaction:{...sent,to:inner.to,data:inner.data},expectedFactory:launchFactory(),expectedSteps:startSteps,expectedQuoteIndex:curPair()?.index||0,shownCapUsd,selectedCapUsd,quoteUsd:startBase?.quoteUsd,request:walletRequest(conn)});
+  if(startReviewKey!==JSON.stringify([startTier,startSteps,customUsd,startBase])||priceBlocked()||poolsBlocked()||key!==costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()])||hub.snapshot().current!==conn)throw Error(START_PRICE_HOLD);
   if(await uploadTokenBanner(bannerData)!==f.banner||hub.snapshot().current!==conn)throw Error('Your banner changed. Review your launch again.');
   if(isRangeKit()){await launchWithRange(conn,sent,factory,f);return;}
   note('Confirm '+ethText(cost.totalWei)+' '+chainById(chainId).native+' or less in your wallet: the launch fee'+(BigInt(cost.buyWei||0)>0n?', your first buy':'')+' plus network gas.');
