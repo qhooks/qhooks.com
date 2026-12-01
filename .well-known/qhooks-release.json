@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "ec91ab14-3bfe-4c48-b374-8064f76b9baa",
+  "releaseId": "e18585e3-dda6-409d-bc06-538f1c3b5870",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -83485,7 +83485,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "4f8e56b8ac3dd9d2b1c12d6f528726d0810a4c3a9b82a0eb6b3d4cb41783178b",
+      "sha256": "09fa2fdc593249bfa39c4a51180a5dc30dc6f95a4dd5773fad2b4181a196d575",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -85228,6 +85228,10 @@
       "sha256": "a924be7a7c97f370e6eae13327786b75bfa1e3d1d43cb4e8a81c998a9de99a21",
       "bytes": 866534
     },
+    "new/app.ffd0cd0c5a.js": {
+      "sha256": "522053a837348b2db4a9dc87ac54233f645aa04744ee9fdd1b742468cecabc21",
+      "bytes": 771144
+    },
     "new/brand/archivo.woff2": {
       "sha256": "4c98b9d490d1698ec95f2ff17a6c7d0e72691864c0c5d7bc2a2c161b45afe5ad",
       "bytes": 90096
@@ -85448,6 +85452,10 @@
       "sha256": "1db9d6f7c67bd277b569e88cb70a616caf1111c6b1864545c6901d438b7657b7",
       "bytes": 89156
     },
+    "new/feature-portfolio.47ed80759d.js": {
+      "sha256": "96a024406123364be7f4d49102468e0d36c03539d73e74ada6a3107486372252",
+      "bytes": 102506
+    },
     "new/feature-portfolio.50cac82300.js": {
       "sha256": "ce8a0032eb0662c5edc154ad813484b4593fcc7191b004d3cf3b3ab46b1932d6",
       "bytes": 101914
@@ -85504,6 +85512,10 @@
       "sha256": "876ee3d825f70efff18f3ef412b4b759f5fcf270930e411dcf0ee727bdc18d77",
       "bytes": 5277
     },
+    "new/features.a24463747c.js": {
+      "sha256": "a24463747c6b90b0690f1f1510f7df2f57acee4a7882c8a5722bf26e15d2d8dc",
+      "bytes": 5277
+    },
     "new/features.d9c05fbfa0.js": {
       "sha256": "d9c05fbfa0132df7300ae3f37942b3643806f73e0d162f00b859abb31c726771",
       "bytes": 5277
@@ -85533,7 +85545,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "2f0feacfd4c7cfcc6ed4574f0fd770e5a947944a63d4ab681c04ec76de7ee7ec",
+      "sha256": "cdc7afdff4e899bb11a03244330d4af427fae0383b3e4c5753b5497599ee6661",
       "bytes": 1395
     },
     "new/js/hd-common.js": {
@@ -96769,5 +96781,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "08560e28b5c75ae4c3e06110ea77d60a1ded522aa8da031c9a70facfc601609c"
+  "contentDigest": "954a83c8421acab4d364a43138e3fc90b29342e70f1b45c3249126fc22266434"
 }
