@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "1cd9c50a",
+  "releaseId": "49b6eec1",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -100737,7 +100737,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "65d2f39baf393eb2dc54750b5a711e126c27e9909a5ae0867bcd997fbd61cc2f",
+      "sha256": "e54cdf0b60baec0ba34d14f5c96acf2bc147ad7e215ace24866fc05470097661",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -102132,6 +102132,10 @@
       "sha256": "34f569c293ed3e4b1dc6ecd3ea5b892b3d5ab7210f88f8d80f9e73ed2512b423",
       "bytes": 866043
     },
+    "new/app.124464a517.js": {
+      "sha256": "d1764bd99f4d30046d859b60cb14d74ba0af93423c058188dc5f990842c774d3",
+      "bytes": 848838
+    },
     "new/app.15e2dae0cd.js": {
       "sha256": "dfaf558b227f9322585080216a2f96d1a410fa938564f1589ccec62ebc52a4fd",
       "bytes": 674779
@@ -102749,12 +102753,16 @@
       "bytes": 4137
     },
     "new/engine-manifest.json": {
-      "sha256": "c68d69ffeb976834916c31c517fb524f93e2a5e5effa316c96a9b5abbcf9e7fd",
+      "sha256": "a46b463fbf78b556f14a8490ef52f1371eafb2fedf2ed6bc13aeebee846b170f",
       "bytes": 2625
     },
     "new/engine.137dd85d69.js": {
       "sha256": "137dd85d69443b1eb4f9b8dfbc56ef61ac0a81a19d643fff473d0a6aebf766da",
       "bytes": 1504182
+    },
+    "new/engine.196dcac0a1.js": {
+      "sha256": "196dcac0a15ef73efad6920be5532d3bb1eac7f2d9d1b30a127c4283f97c6d3f",
+      "bytes": 1504708
     },
     "new/engine.4b0a167200.js": {
       "sha256": "4b0a16720049ef48dea211ddb2d4ba9efc810323dcd760f322eeb51b16cd2785",
@@ -102985,7 +102993,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "16a731694dff9b06014a0a1939e9ad25112dd973575b370c6768e27dc30a1149",
+      "sha256": "0a80bb408dcea9bab7f72161c5f2a82ec831ee823a665f385de166c6c2837705",
       "bytes": 1395
     },
     "new/js/amount-convert.mjs": {
@@ -114329,5 +114337,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "9d5cd4ff4393b81b5003bb2fba1e50a4a467c239c7b02b7e421ea090b87034e9"
+  "contentDigest": "bbc4ae269a892e2db9280405669c129faeff33d4611738c8d6303455b1baf592"
 }
