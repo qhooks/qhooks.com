@@ -1,0 +1,1 @@
+let e;const o=new Set;function t(n){e={...n},o.forEach(a=>a())}function s(){e=void 0,o.forEach(n=>n())}const c=()=>e;function r(n){return o.add(n),()=>{o.delete(n)}}export{r as a,s as c,t as o,c as p};
