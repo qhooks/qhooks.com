@@ -121,39 +121,43 @@ export function createWalletHub(target,{discover=discoverWallets,settle=()=>new 
  target.addEventListener('storage',storageChanged);
  function resumeView(){if(busy||!current||!session)return;const selected=session,revision=epoch;void selected.refresh(selected.current).then(()=>{if(revision===epoch)publish();}).catch(()=>{if(session===selected)rejoin();});}
  target.addEventListener('focus',resumeView);target.addEventListener('pageshow',resumeView);
- async function switchChain(chainId){
+ async function switchChain(chainId,{timeoutMs=60000}={}){
   const chain=chainById(chainId),before=current;
   if(!chain)throw Error('Choose a supported launch network.');
-  if(dead||busy||!before)throw Error('Connect your wallet before switching networks.');
+  if(dead||!before)throw Error('Connect your wallet before switching networks.');
+  if(busy)throw Error('A wallet request is still open. Switch networks in your wallet app, then try again.');
   if(before.chainId===chain.id)return before;
   const revision=epoch,p=before.entry.provider;
   requestedSwitch={provider:p,id:chain.id,until:Date.now()+120000};busy=true;publish();
   if(typeof target.CustomEvent==='function')target.dispatchEvent(new target.CustomEvent('qhooks:chain-switch',{detail:{chainId:chain.id}}));
-  let next;
+  let next,timeout,active=true;
+  const ensureActive=()=>{if(!active||epoch!==revision)throw Error('The network switch ended. Try again.');};
   try{
+   return await Promise.race([(async()=>{
    try{await p.request({method:'wallet_switchEthereumChain',params:[{chainId:chain.hex}]});}
    // MetaMask Mobile and WalletConnect peers answer an unknown chain with -32603 / "Unrecognized chain ID", not 4902 (Monad, 2026-11-11).
-   catch(e){if(Number(e?.code)!==4902&&!/unrecognized|not added|unknown chain|not been added|no chain with/i.test(e?.message||''))throw e;
+   catch(e){ensureActive();if(Number(e?.code)!==4902&&!/unrecognized|not added|unknown chain|not been added|no chain with/i.test(e?.message||''))throw e;
     await p.request({method:'wallet_addEthereumChain',params:[{chainId:chain.hex,chainName:chain.name,nativeCurrency:{name:chain.native,symbol:chain.native,decimals:18},rpcUrls:[chain.rpc],...(chain.explorer?{blockExplorerUrls:[chain.explorer]}:{})}]});
-    await p.request({method:'wallet_switchEthereumChain',params:[{chainId:chain.hex}]});
+    ensureActive();await p.request({method:'wallet_switchEthereumChain',params:[{chainId:chain.hex}]});
    }
    // Embedded SDKs re-issue their handle after returning from the switch. Let
    // that handoff finish before any workspace opens its own guarded session.
-   await settle();
+   ensureActive();await settle();ensureActive();
    if(dead||epoch!==revision||current!==before)throw Error('Wallet changed. Connect it again.');
    next=createWalletSession(sessionProvider(p),()=>{if(current&&session===next)rejoin();});
-   const c=await next.connect();await next.refresh(c);
+   const c=await next.connect();ensureActive();await next.refresh(c);ensureActive();
    if(dead||epoch!==revision||current!==before||c.owner!==before.owner||c.chainId!==chain.id)throw Error('Your wallet is still on the wrong network. Try switching again.');
    const old=session;session=next;old?.dispose();
    current=Object.freeze({...before,chainId:c.chainId});save(before.entry,c);
    requestedSwitch.until=Date.now()+2000;return current;
+   })(),new Promise((_,reject)=>{timeout=setTimeout(()=>{active=false;reject(Object.assign(Error('Your wallet did not switch to '+chain.name+'. Open your wallet app, switch to '+chain.name+' there, then tap again.'),{timeout:true}));},timeoutMs);})]);
   }catch(e){next?.dispose();
    // A declined switch must retain the connection. Any actual unexpected network
    // change remains subject to the original reset behaviour.
    if(epoch===revision&&Number(e?.code)===4001){requestedSwitch=null;throw Object.assign(Error('Network switch was cancelled in your wallet. Try again when ready.'),{code:4001});}
-   if(epoch===revision&&current===before){try{await session?.refresh(session.current);}catch{/* refresh resets stale connections */}}
+   if(!e?.timeout&&epoch===revision&&current===before){try{await session?.refresh(session.current);}catch{/* refresh resets stale connections */}}
    throw e;
-  }finally{if(epoch===revision){busy=false;if(requestedSwitch)requestedSwitch.until=Math.min(requestedSwitch.until,Date.now()+2000);publish();}}
+  }finally{active=false;clearTimeout(timeout);if(epoch===revision){busy=false;if(requestedSwitch)requestedSwitch.until=Math.min(requestedSwitch.until,Date.now()+2000);publish();}}
  }
  return Object.freeze({
   snapshot,preference:stored,restore,switchChain,scan:()=>discovery.scan(),
