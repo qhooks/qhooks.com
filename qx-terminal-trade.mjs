@@ -1,3 +1,4 @@
+import {curveDirectSellLine} from './qx-rh-curve-policy.mjs';
 import {chosenPoolFees} from './qx-pool-fee-warning.mjs';
 import{quickBuyPaymentOptions,resolveQuickBuyPayment,sameQuickPayment}from'./qx-quick-buy-plan.mjs';
 import {costContext,tradeCosts} from './qx-ticket-cost-core.mjs';
@@ -130,8 +131,8 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
   }
   function presentCosts(c,{grossOutput=null,impactPct=null,provider=null}={}){
     const state=st,assets=costAssets(c),context=costContext(c,assets,state.sol?'solana':'evm');
-    const route=state.sol?(provider?.route==='dbc'?'Meteora DBC':provider?.router?'Jupiter · '+provider.router:'Jupiter'):state.ext?(provider?.direct?'Direct curve':provider?.sources?.join(' → ')||'0x'):c.route?.label||'QHooks pool';
-    const record=Object.freeze({...tradeCosts({context,received:c.got,minimum:c.minOut,grossOutput,impactPct,route,solOrder:provider}),poolFees:state.sol?[]:state.ext?(provider?.poolFees??[]):chosenPoolFees(c.route,state.key),...(!state.sol&&!state.ext?{hookReferral:hookReferralFor(c.route?.pool?.key||state.key,state.chainId)}:{})});
+    const route=provider?.route==='curve-wallet'?'curve-wallet':state.sol?(provider?.route==='dbc'?'Meteora DBC':provider?.router?'Jupiter · '+provider.router:'Jupiter'):state.ext?(provider?.direct?'Direct curve':provider?.sources?.join(' → ')||'0x'):c.route?.label||'QHooks pool';
+    const record=Object.freeze({...tradeCosts({context,received:c.got,minimum:c.minOut,grossOutput,impactPct,route,solOrder:provider,routerFeeBps:provider?.routerFeeBps}),poolFees:state.sol?[]:state.ext?(provider?.poolFees??[]):chosenPoolFees(c.route,state.key),...(!state.sol&&!state.ext?{hookReferral:hookReferralFor(c.route?.pool?.key||state.key,state.chainId)}:{})});
     shownCost={record,trade:c};costs.set(record);if(costRates.has(c))costs.cashback(costRates.get(c),record);
     const alive=()=>shownCost?.record===record&&card.isConnected!==false&&st===state&&quoteMatches(c)&&sameOwner(c.owner,quoteOwner(),!!state.sol)&&now()-c.readAt<=30000;
     if(state.sol)return;
@@ -335,6 +336,7 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
     const hasAmount=hasQuoteAmount();
     quoteTools.hidden=!hasAmount;
     refreshQuote.disabled=!hasAmount||busy||!!recovery;
+    if(st?.chainId==='4663'&&onCurve()&&current&&now()-current.readAt>=15000){current=null;out.textContent='Refreshing';clearCosts();go.disabled=true;}
     const c=current;if(copyReview.active&&c){try{copyReview.assert(c,{owner:quoteOwner(),silent:silentActive()});}catch{go.disabled=true;}}
     const valid=!quoteLoading&&quoteMatches(c)&&sameOwner(c.owner,quoteOwner(),st.sol)&&Number.isFinite(c.readAt);
     quoteTime.textContent='';quoteTime.setAttribute('datetime','');quoteTime.title='';
@@ -537,7 +539,7 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
     const direct=onCurve()&&state.curve.venue?.buy==='direct'&&tradeSide==='buy'&&tradePay==='native'&&state.curve.quote?.native;
     const q=new URLSearchParams({chain:state.chainId,sell,buy,amount:xSpend(a).toString(),taker:me,side:tradeSide,slippageBps:String(tolerance),via:'router'});
     try{return await routeReads.run(async signal=>{
-      if(direct){
+      if(direct && state.chainId!=='4663'){
         const router=await extraAddress('feeRouter',state.chainId);
         return curveBuyQuote({c:state.curve,amountIn:a,slippageBps:tolerance,router,feeBps:FEE_BPS,rpc,formatUnits});
       }
@@ -550,6 +552,8 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
         throw Object.assign(new Error(quoteReason(message).slice(0,220)+(status?' (HTTP '+status+')':'')),{routeQuote:true,status});
       }
       if(!body||typeof body!=='object'||Array.isArray(body)||typeof body.buyAmount!=='string'||typeof body.minBuyAmount!=='string'||!/^\d{1,78}$/.test(body.buyAmount)||!/^\d{1,78}$/.test(body.minBuyAmount))throw new Error('The route response was incomplete. Retry the quote.');
+      if(state.chainId==='4663'&&body.phase===2&&state.curve)state.curve={...state.curve,phase:'pool'};
+      if(state.chainId==='4663'&&onCurve()&&(!body.curveQuote||Date.now()-body.curveQuote.at>=15000))throw new Error('Refreshing');
       const problem=curveQuoteProblem(state.curve,body,tradeSide);if(problem)throw new Error(problem);
       return body;
     },{timeoutMs});}catch(error){throw routeFailure(error);}
@@ -561,14 +565,14 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
       // Impact: the same route for a hundredth of the amount (fees are proportional, so they cancel out of the ratio).
       const [q, rq] = await Promise.all([fetchXQuote(a,read.toleranceBps), small ? fetchXQuote(small,read.toleranceBps,4000).catch(() => null) : null]);
       if (!quoteReadIsCurrent(read)) return;
-      const { outDec, outSym } = xTokens(), cut = v => side === 'sell' ? v - v * FEE_BPS / 10000n : v;
+      const { outDec, outSym } = xTokens(), cut = v => side === 'sell' && q.route!=='curve-wallet' ? v - v * FEE_BPS / 10000n : v;
       const got = cut(BigInt(q.buyAmount)), minOut = cut(BigInt(q.minBuyAmount));
       const impactPct = rq?.buyAmount ? impactFromQuotes(BigInt(q.buyAmount), a, BigInt(rq.buyAmount), small) : null;
-      current = bindQuote({ side, pay, a, got, minOut, x: true },mine,read.owner,read.toleranceBps);const costQuote=current;
+      current = bindQuote({ side, pay, a, got, minOut, x: true },mine,read.owner,read.toleranceBps);if(q.curveQuote)current.readAt=q.curveQuote.at;const costQuote=current;
       presentQuote(h('b', {}, '≈ ' + formatUnits(got, outDec, 4) + ' ' + outSym),
         h('span', {}, 'at least ' + formatUnits(minOut, outDec, 4) + (q.sources?.length ? ' · via ' + q.sources.map(s => s.replace(/_/g, ' ')).join(', ') : '')),
         ...impactNodes(impactPct),
-        feeLine(st.chainId, q.direct ? ' · straight to the curve' : ' · routed by 0x',rate=>costRebate(costQuote,rate)), ...(st.curve ? [h('span', {class: 'qxt-fee qxt-curve-fee'}, curveFeeText(st.curve))] : []));
+        ...(q.route==='curve-wallet'?[]:[feeLine(st.chainId, q.direct ? ' · straight to the curve' : ' · routed by 0x',rate=>costRebate(costQuote,rate))]),...(curveDirectSellLine(q)?[h('span',{},curveDirectSellLine(q))]:[]),...(q.creatorTaxDetails?[h('span',{class:'qxt-fee'},q.creatorTaxDetails)]:[]), ...(st.curve ? [h('span', {class: 'qxt-fee qxt-curve-fee'}, curveFeeText(st.curve))] : []));
       await offerFunding(mine);
       if(quoteMatches(current))presentCosts(current,{grossOutput:BigInt(q.buyAmount),impactPct,provider:q});
     } catch (e) { if (mine === qseq) {current=null;go.disabled=true;showRouteFailure(e);} }
@@ -582,9 +586,19 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
       const q = await fetchXQuote(c.a,c.toleranceBps); // Keep the reviewed tolerance while refreshing the route.
       const { sell, buy } = xTokens(), router = await extraAddress('feeRouter', chainId);
       assertTradeOwner(c);
-      const cut = v => c.side === 'sell' ? v - v * FEE_BPS / 10000n : v, quotedMin = cut(BigInt(q.minBuyAmount));
+      const cut = v => c.side === 'sell' && q.route!=='curve-wallet' ? v - v * FEE_BPS / 10000n : v, quotedMin = cut(BigInt(q.minBuyAmount));
       const minOut = c.minOut > quotedMin ? c.minOut : quotedMin;
       if(cut(BigInt(q.buyAmount))<minOut)throw new Error('Price moved below the reviewed minimum. Refresh the quote.');
+      if(q.route==='curve-wallet'){
+        if(!(await tryOneClick(c,s))){
+          const response=await fetch('/api/v1/agent/prepare-trade',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chain:chainId,token,side:'sell',amountIn:c.a.toString(),slippageBps:c.toleranceBps,trader:me})});
+          const plan=await response.json();if(!response.ok)throw Error(plan.message||plan.error||'Refreshing');
+          if(plan.route!=='curve-wallet'||plan.transactions?.length!==2||plan.transactions.some(tx=>tx.simulation?.ok!==true)||BigInt(plan.minOut)<c.minOut)throw Error('Review the simulated curve sell again.');
+          assertContext();s('Review token approval and sell: 2 wallet confirmations.');
+          await send(chainId,plan.transactions[0],s,assertContext);await sendRecorded(c,plan.transactions[1],s,assertContext);
+        }
+        setAmount('');document.dispatchEvent(new CustomEvent('qhooks:traded'));return;
+      }
       const live = await isLive(chainId, 'feeRouter');
       assertContext();
       if (!live) { s('One-time setup of trading on ' + CHAIN_NAME[chainId] + '…'); await setUp(chainId, 'feeRouter', s, assertContext); }

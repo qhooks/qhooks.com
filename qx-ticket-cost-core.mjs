@@ -30,18 +30,19 @@ export function costIsCurrent(record, context, now = Date.now()) {
   const a = record.context, b = context;
   return ['revision','selection','owner','family','chainId','token','side','pay','amount','toleranceBps'].every(k => a[k] === b[k]) && sameAsset(a.input,b.input) && sameAsset(a.output,b.output);
 }
-export function tradeCosts({context, received, minimum, grossOutput, impactPct, route, solOrder = null}) {
+export function tradeCosts({context, received, minimum, grossOutput, impactPct, route, solOrder = null, routerFeeBps = 100}) {
   const a = atomic(context.amount), gross = atomic(grossOutput);
   const evm = context.family === 'evm';
   // Sell fees are captured before the existing cut. Never reconstruct gross from rounded net proceeds.
   const base = context.side === 'buy' ? a : gross;
-  const fee = evm && base !== null ? tradeFee(base) : null;
+  const directCurve=route==='curve-wallet'&&routerFeeBps===0;
+  const fee = evm && base !== null ? directCurve?0n:tradeFee(base) : null;
   const feeAsset = context.side === 'buy' ? context.input : context.output;
-  const platform = evm ? {amount:fee,asset:feeAsset,bps:Number(FEE_BPS),included:context.side === 'buy'?'input':'output'} : solPlatform(solOrder,context);
+  const platform = evm ? {amount:fee,asset:feeAsset,bps:directCurve?0:Number(FEE_BPS),included:context.side === 'buy'?'input':'output'} : solPlatform(solOrder,context);
   return Object.freeze({context,received:atomic(received),minimum:atomic(minimum),
     impactPct:Number.isFinite(impactPct) ? Math.abs(impactPct) : null,
     route:String(route || 'Pool route').slice(0,160),platform,
-    cashback:evm && fee !== null ? {amount:cashbackShare(fee),asset:feeAsset,share:30,kind:'claimable'} : null,
+    cashback:evm && !directCurve && fee !== null ? {amount:cashbackShare(fee),asset:feeAsset,share:30,kind:'claimable'} : null,
     network:context.family === 'solana' ? solNetwork(solOrder,context.owner) : {state:'loading'},
     pool:'Included in quote · separate amount unavailable',
     mev:'Private orderflow protection not confirmed'});

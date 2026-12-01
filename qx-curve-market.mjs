@@ -2,6 +2,7 @@
 // "No I wanna buy it here"). Read-only here: the server route /api/curve/<chain>/<token> (server/curve-market.mjs) says
 // where the token trades and the curve's state; this module turns that into the page's header, chart, trades and the
 // bonding-progress cell, and gives the ticket a fresh on-chain read for its curve buy quote.
+import {curveSellGate} from './qx-rh-curve-policy.mjs';
 import {hasCurveVenue, curveVenuesFor, ALLOWANCE_HOLDER} from './qx-curve-venues.mjs';
 import {SEL, pad, word, big, aggregate3, decodeAggregate3, directBuyQuote} from './qx-curve-core.mjs';
 
@@ -145,6 +146,7 @@ export const curveFeeText = c => {
 /// before graduation (the curve would fill part of it and hand the rest back to 0x). Returns a plain sentence or null.
 export function curveQuoteProblem(c, q, side) {
   if (!c || c.phase !== 'curve') return null;
+  if(String(c.chainId)==='4663'&&side==='sell'){const gate=curveSellGate(q?.curveQuote,q);return gate.error?gate.message:null;}
   const src = new RegExp(c.venue?.source || '^$', 'i');
   if (!(q?.sources || []).some(x => src.test(String(x)))) return 'No route through the curve for this trade right now.';
   if (side === 'buy' && c.tokensLeft != null && BigInt(q.buyAmount || 0) * 1000n > BigInt(c.tokensLeft) * 999n)

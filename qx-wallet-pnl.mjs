@@ -1,3 +1,4 @@
+import {receivedOrderFills} from './qx-order-receipts.mjs';
 import {isQhooksPriceAsset,priceState} from './qx-price-state.mjs';
 // walletpnl (2026-11-12, Randall: "My balances don't load quickly - I'm in profit on this rooq trade").
 // /api/portfolio/evm/<w> gives cost:null to every token bought outside QHooks, so the wallet showed "PnL unknown" for all
@@ -81,6 +82,16 @@ export function classifyTx({tx, receipt, wallet, token, cfg, unitsIn = 0n, units
   const logs = Array.isArray(receipt.logs) ? receipt.logs : [], W = wallet, stable = cfg.stable?.address || null;
   const native = cfg.quoteSymbol || 'ETH', quoteOf = a => a === ZERO || a === cfg.wrapped ? native : stable && a === stable ? cfg.stable.symbol : null;
   let paid = 0n, got = 0n, how = null, quote = null;
+  const chainId=Object.entries(PNL_CHAINS).find(([,c])=>c===cfg)?.[0];
+  const fills=receivedOrderFills(receipt,{chainId,trader:W}).filter(f=>f.tokenIn===token||f.tokenOut===token);
+  if(fills.length) {
+    let receivedUnits=0n,spentUnits=0n;
+    for(const f of fills){const buy=f.tokenOut===token,q=quoteOf(buy?f.tokenIn:f.tokenOut);if(!q||quote&&quote!==q)return null;quote=q;
+      if(buy){paid+=f.amountIn;receivedUnits+=f.amountOut;}else{got+=f.amountOut;spentUnits+=f.amountIn;}
+    }
+    const at=parseInt(tx.blockTimestamp??receipt.blockTimestamp??'',16);
+    return {paid,got,how:'order',quote,receivedUnits,spentUnits,at:Number.isSafeInteger(at)&&at>0?at:null,pool:null};
+  }
   for (const raw of logs) {
     const l = normalizedSwapLog(raw);
     if (!l) continue;
@@ -369,11 +380,12 @@ export async function advance({cfg, wallet, tokens, state, rpc, now = Date.now, 
     try { res = await rpc(work.flatMap(({p}) => [['eth_getTransactionByHash', [p.tx]], ['eth_getTransactionReceipt', [p.tx]]])); }
     catch (e) { if (changed) return changed; throw e; }
     work.forEach(({t, s, p}, i) => {
-      const unitsIn = big(p.i), unitsOut = big(p.o);
+      let unitsIn = big(p.i), unitsOut = big(p.o);
       const c = classifyTx({tx: res[2 * i], receipt: res[2 * i + 1], wallet, token: t.address, cfg, unitsIn, unitsOut});
       s.pending = s.pending.filter(x => x.tx !== p.tx);
       // one quote per position: a buy in ETH and a sell for the stable (or the reverse) can't share one average
       if (!c || (s.quote && c.quote !== s.quote)) { s.bad = true; s.at = now(); changed = true; return; }
+      if(c.how==='order'){unitsIn=c.receivedUnits;unitsOut=c.spentUnits;}
       s.quote = c.quote; s.qd = quoteDecimals(cfg, c.quote);
       s.bought = (big(s.bought) + unitsIn).toString(); s.sold = (big(s.sold) + unitsOut).toString();
       s.spent = (big(s.spent) + c.paid).toString(); s.received = (big(s.received) + c.got).toString();
