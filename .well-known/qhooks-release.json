@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "568cf331-285d-499b-a40d-bbf9e46b6b5b",
+  "releaseId": "ec91ab14-3bfe-4c48-b374-8064f76b9baa",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -83485,7 +83485,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "1bc07d2bcb2b28cbc9c027a661105c196fd508516cb171ca0a64cf5842e43330",
+      "sha256": "4f8e56b8ac3dd9d2b1c12d6f528726d0810a4c3a9b82a0eb6b3d4cb41783178b",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -84948,6 +84948,10 @@
       "sha256": "a77729d0b0d0eba91b736f9498fa07a19d06c2f8766ee13f850cf519c297fe19",
       "bytes": 756324
     },
+    "new/app.432e252e0e.js": {
+      "sha256": "8f74c9fede616917956fe88345821d16abf9515978f7e160aad4567e3d794dbc",
+      "bytes": 761662
+    },
     "new/app.43a5acb5dd.js": {
       "sha256": "43a5acb5dd52d204a313dffc3ede4ae02bd95fe388add96850623c605821045f",
       "bytes": 575485
@@ -85192,6 +85196,10 @@
       "sha256": "8b0342e940440c0d2e6f553bbc1d4cc7ea79bc36067c17ad850b660dc6db3fa5",
       "bytes": 686718
     },
+    "new/app.ef28e57806.css": {
+      "sha256": "ef28e57806f4d6c5288de123ffc43d9af599d1942db1fa9e1c0052f6e9a116d0",
+      "bytes": 141122
+    },
     "new/app.ef94c03e4e.css": {
       "sha256": "ef94c03e4ebbd9205d79b06a0ac06bd43447c1b1a4198a48847f1046281dc226",
       "bytes": 123768
@@ -85412,6 +85420,10 @@
       "sha256": "18320190de976242bd4147b30d53ee8b8a3d6dd1323f39aeba486b5045e9825e",
       "bytes": 6117
     },
+    "new/feature-drops.9c9c708295.js": {
+      "sha256": "9c9c7082953933a6e1c54ba2ed305e63b53a57d568065675790d3a99a04b5a4c",
+      "bytes": 6424
+    },
     "new/feature-escrowOrders.4cdeba5075.js": {
       "sha256": "4cdeba50759eb9bb0d4195910cae3f391fe162659cb196c46734cc07817a8573",
       "bytes": 20813
@@ -85500,6 +85512,10 @@
       "sha256": "e8f5fef6289b0ccc7c3d1c6542e1b85a5406fedaa6bfe71dd41000b295120210",
       "bytes": 5277
     },
+    "new/features.ea83eb7d4e.js": {
+      "sha256": "ea83eb7d4e6235201e13e6b813103cc9ad3a32c9a24ceaaae019fc3e906ba3a6",
+      "bytes": 5277
+    },
     "new/img/partners/Autonomo.png": {
       "sha256": "683e7dd4b6f85d016cbc3f6acc7db6928f607ba6e6fe26a08c50d9b2f94399e2",
       "bytes": 2960
@@ -85517,7 +85533,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "9f49b82b91c59ef4e49385655e78692fdae8801904823c42035c571b7578ba9c",
+      "sha256": "2f0feacfd4c7cfcc6ed4574f0fd770e5a947944a63d4ab681c04ec76de7ee7ec",
       "bytes": 1395
     },
     "new/js/hd-common.js": {
@@ -96753,5 +96769,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "a15b3c8194313d37d76ce22aea2915a6f2cb59ed49f85d17adfbb915aedb0ce5"
+  "contentDigest": "08560e28b5c75ae4c3e06110ea77d60a1ded522aa8da031c9a70facfc601609c"
 }
