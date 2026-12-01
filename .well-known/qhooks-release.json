@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "66cfea47",
+  "releaseId": "1cd9c50a",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -100737,7 +100737,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "13dc05010bba71587635330b87c4136db8ed6b01d313ebc4c3b4db55653ed03c",
+      "sha256": "65d2f39baf393eb2dc54750b5a711e126c27e9909a5ae0867bcd997fbd61cc2f",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -102552,6 +102552,10 @@
       "sha256": "f3bb844faeb52e9aac928331c307860ce298267254b0f86dd99652f0b71f4192",
       "bytes": 87525
     },
+    "new/app.f47b4ff920.js": {
+      "sha256": "8e0bc0024165073834a032823e27345f075a1acd3472c5ff4e99853d79c001c2",
+      "bytes": 848672
+    },
     "new/app.f4f654e45c.js": {
       "sha256": "fc9600a7bc1ed86e10d2ef8bff6b9bba47a7b159b4f61cbe9145789b17a8e486",
       "bytes": 797376
@@ -102745,16 +102749,24 @@
       "bytes": 4137
     },
     "new/engine-manifest.json": {
-      "sha256": "f747bd165774a557f68b653997d40516c2fbda48b05b2c69446ec27b2cb76e66",
+      "sha256": "c68d69ffeb976834916c31c517fb524f93e2a5e5effa316c96a9b5abbcf9e7fd",
       "bytes": 2625
     },
     "new/engine.137dd85d69.js": {
       "sha256": "137dd85d69443b1eb4f9b8dfbc56ef61ac0a81a19d643fff473d0a6aebf766da",
       "bytes": 1504182
     },
+    "new/engine.4b0a167200.js": {
+      "sha256": "4b0a16720049ef48dea211ddb2d4ba9efc810323dcd760f322eeb51b16cd2785",
+      "bytes": 1504368
+    },
     "new/engine.cb1c56ec2d.js": {
       "sha256": "cb1c56ec2db1a17dbc883bd375efb7a57f5656ff7b4c3d7502c69fc33c2a7897",
       "bytes": 1504029
+    },
+    "new/engine.ffd6d7e724.js": {
+      "sha256": "ffd6d7e7241892db7bdd9d1d77eed87bd460d2ab87ef82daf5db5c2fd7bdc6b3",
+      "bytes": 1504540
     },
     "new/feature-advancedOrders.42022c7ed9.js": {
       "sha256": "42022c7ed93e5c84034b1902ceb934adca86222d25b52b3ba63017c7b39d08c5",
@@ -102973,7 +102985,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "ca2416fcb005ff75fdf740b0b74d69f9dc6a3fce2b1bf7e42c1be5d538c32634",
+      "sha256": "16a731694dff9b06014a0a1939e9ad25112dd973575b370c6768e27dc30a1149",
       "bytes": 1395
     },
     "new/js/amount-convert.mjs": {
@@ -114317,5 +114329,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "15fec62847c78a38155f5094c33238a44fc1fd9924c90a4c77dc2e8c6f1467f7"
+  "contentDigest": "9d5cd4ff4393b81b5003bb2fba1e50a4a467c239c7b02b7e421ea090b87034e9"
 }
