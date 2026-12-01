@@ -66,7 +66,7 @@ const needsFactoryGo=s=>s.group==='Launch contract'||s.group==='Terminal trading
 // A chain that is not built in chains.mjs yet (Elysium mainnet before its site release) carries its network in the manifest.
 const net=id=>chainById(id)||M?.chains?.[id]?.network||null;
 const el=(tag,attrs={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs))if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v);n.append(...kids.filter(k=>k!=null&&k!==false));return n;};
-let M,busy=false,status={chain:null,text:'',tone:''};
+let M,busy=false,status={chain:null,text:'',tone:'',step:null},currentStep=null;
 // Per chain: {steps:{id:'none'|'ok'|'wrong'|null}, gasPrice, balance:{owner,wei}, read:boolean}
 const state={};
 // 19c (2026-12-01): Robinhood, Elysium and Monad reads go through the site's own read proxy (/api/rpc/<chain>, read
@@ -133,7 +133,10 @@ async function check(chainId,s){
  seen.add(key);
  return 'ok';
 }
-const say=(chain,text,tone='')=>{status={chain,text,tone};draw();};
+// 2026-12-01 (taps on iPhone): every message also shows right under the step it is about, and is scrolled into view.
+const say=(chain,text,tone='')=>{status={chain,text,tone,step:currentStep};draw();if(text&&typeof document!=='undefined')requestAnimationFrame(()=>document.querySelector('.qcs-step-status:not([hidden]), .qas-status[data-tone]')?.scrollIntoView({block:'nearest',behavior:'smooth'}));};
+// A wallet that never answers (a WalletConnect peer asleep, an unknown chain) must not leave every button dead.
+const inTime=(promise,ms,message)=>{let t;return Promise.race([promise,new Promise((_,no)=>{t=setTimeout(()=>no(Object.assign(Error(message),{timeout:true})),ms);})]).finally(()=>clearTimeout(t));};
 const gwei=w=>(Number(w)/1e9).toPrecision(3)+' gwei';
 // USD per native coin (2026-11-12): the cost line also shows dollars at today's gas, so a costly chain can be skipped.
 const usdOf={};
@@ -173,14 +176,14 @@ async function switchTo(chainId){
 async function send(chainId,s){
  if(busy)return;
  let conn=hub.snapshot().current;if(!conn){hub.open();return;}
- busy=true;say(chainId,'');
+ busy=true;currentStep=s.id;say(chainId,'');
  try{
   const now=await check(chainId,s);
   if(now==='locked')throw Error('After the steps above');
   if(s.predict&&!s.address)throw Error('Connect your wallet and send the step above first.');
   if(now==='ok'){state[chainId].steps[s.id]='ok';say(chainId,s.kind==='note-locks'?'Nothing to list':'Already set up at '+s.address+'. Nothing to send.','ok');return;}
   if(now==='wrong')throw Error('Something else is at '+s.address+'. Stop and check before going on.');
-  if(conn.chainId!==chainId){const n=net(chainId);say(chainId,'Switching your wallet to '+n.name+'…');conn=chainById(chainId)?await hub.switchChain(chainId):await switchManifest(conn,chainId,n);if(conn?.chainId!==chainId)throw Error('Switch your wallet to '+n.name+', then try again.');}
+  if(conn.chainId!==chainId){const n=net(chainId);say(chainId,'Switching your wallet to '+n.name+'…');conn=await inTime(chainById(chainId)?hub.switchChain(chainId):switchManifest(conn,chainId,n),60000,'Your wallet did not switch to '+n.name+'. Open your wallet app, switch to '+n.name+' there, then tap again.');if(conn?.chainId!==chainId)throw Error('Switch your wallet to '+n.name+', then try again.');}
   if(BigInt(await rpc(chainId,'eth_chainId',[]))!==BigInt(chainId))throw Error('The network read is not '+net(chainId).name+'. Nothing was sent.');
   if(s.kind!=='note-locks'&&(await rpc(chainId,'eth_getCode',[M.deployer,'latest']))==='0x')throw Error('The standard deployer is not on this chain. Nothing was sent.');
   const from=conn.owner,provider=conn.entry.provider,tx={from,...(s.kind==='note-locks'?s.note.tx:{to:s.to,data:s.data,value:s.value||'0x0'})};
@@ -195,7 +198,8 @@ async function send(chainId,s){
    if(b?.baseFeePerGas){tx.maxPriorityFeePerGas='0x'+tip.toString(16);tx.maxFeePerGas='0x'+(BigInt(b.baseFeePerGas)*2n+tip).toString(16);}}catch{}
   if(hub.snapshot().current?.owner!==from)throw Error('Your wallet changed. Try again.');
   say(chainId,'Confirm in your wallet…');
-  const hash=await provider.request({method:'eth_sendTransaction',params:[tx]});
+  say(chainId,'Confirm in your wallet app…');
+  const hash=await inTime(provider.request({method:'eth_sendTransaction',params:[tx]}),180000,'Your wallet did not answer. Open your wallet app; if it shows the request, confirm it, then tap again. Nothing was sent from this page.');
   say(chainId,'Sent. Waiting for the network…');
   let r=null;for(let i=0;i<180&&!r;i++){r=await rpc(chainId,'eth_getTransactionReceipt',[hash]).catch(()=>null);if(!r)await new Promise(res=>setTimeout(res,2000));}
   if(!r)throw Error('Still pending. Check your wallet activity, then reload this page.');
@@ -309,7 +313,7 @@ function section(chainId,many){
     ...(s.scan&&st==='ok'&&s.address?[el('dt',{},'Scanner'),el('dd',{},el('a',{href:s.scan+s.address,target:'_blank',rel:'noopener'},'Open the GoPlus check'))]:[]),
     ...(s.gas?[el('dt',{},'Gas'),el('dd',{},Number(s.gas).toLocaleString('en-US'))]:[]),
     el('dt',{},'Status'),el('dd',{},st===null?(s.kind==='note-locks'?'Refreshing':'Refreshing…'):st==='ok'?(s.kind==='note-locks'?'Nothing to list':'Set up'):st==='wrong'?'Other code at this address: stop':st==='error'?'Could not read the locks. Refresh to try again.':!ready?(s.kind==='note-locks'?'After the steps above':'After the step above'):ok?'Ready':needsFactoryGo(s)&&cleared?'Waiting for Randall’s go for this chain’s launch contract (factory='+chainId+')':'Waiting for a go')),
-   btn,...(s.kind==='note-locks'?[refreshNoteButton(chainId,st)]:[])));
+   btn,...(s.kind==='note-locks'?[refreshNoteButton(chainId,st)]:[]),el('p',{class:'qcs-step-status',role:'status','aria-live':'polite',hidden:!(status.chain===chainId&&status.step===s.id&&status.text),'data-tone':status.chain===chainId&&status.step===s.id&&status.tone||false},status.chain===chainId&&status.step===s.id?status.text:'')));
   if(!isEarly)prev=st;
  }
  rows.push(el('p',{class:'qas-status',role:'status','aria-live':'polite','data-tone':status.chain===chainId&&status.tone||false},status.chain===chainId?status.text:''));

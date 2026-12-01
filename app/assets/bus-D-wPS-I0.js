@@ -1,0 +1,1 @@
+import{m as i,n as t,h as a}from"./index-BBCQCUu8.js";const n=new Set;function d(e){if(typeof location<"u"){if(e.copyReview&&!i())return location.assign(t(e.side,e.chain,e.address)+"&copy="+encodeURIComponent(e.copyReview.id)),!0;if(a(e.side,e.chain,e.address))return!0}return n.forEach(o=>o(e)),!1}function c(e){return n.add(e),()=>{n.delete(e)}}export{c as a,d as o};

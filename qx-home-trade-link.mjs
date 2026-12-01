@@ -9,8 +9,10 @@ export function homeTradeLink(m,{storage}={}){
  const native=chainById(chain)?.native,matchingNative=!!native&&['eth','bnb','hype'].includes(q.cls)&&q.unit===native&&!q.stock;
  // The existing legacy amt contract always selects native payment. A dollar quick
  // amount must never be reinterpreted as ETH/SOL. Other quotes open their own ticket.
- const route={[chain==='solana'?'t':'m']:chain+':'+token,...matchingNative?{side:'buy',amt:amount}:{}};
+ // New terminal route (2026-12-01): classic /terminal# links are retired. A native-coin amount maps to sheet=buy&native=<n>
+ // (read by the phone trade sheet; until it ships the page simply opens on buy). Nothing ever sends on load.
+ const query=matchingNative?'?'+new URLSearchParams({sheet:'buy',native:amount}).toString():'';
  // Batch G: one short verb on the button (the row already names the token); the accessible name keeps the token.
  const verb=listBuyLabel(m.symbol,{verb:matchingNative?'Buy':'Trade',fallback:'token'});
- return {href:'/terminal#'+new URLSearchParams(route).toString(),label:verb.text,ariaLabel:verb.ariaLabel,amount:matchingNative?amount:null,unit:q.unit};
+ return {href:'/#/token/'+chain+'/'+token+query,label:verb.text,ariaLabel:verb.ariaLabel,amount:matchingNative?amount:null,unit:q.unit};
 }
