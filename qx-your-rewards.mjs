@@ -89,7 +89,7 @@ export function renderRewards(root, d, now = Date.now()) {
     tile('Cashback earned', m.cashback, 'Trade in the terminal to earn cashback.', m.claimable ? 'Claim balances in the cashback card below.' : ''),
     tile('Referral earnings', m.referral, 'Share your link. You earn when wallets you bring trade.'),
     tile('Staking payouts', m.paidLines, 'Stake QHOOKS to receive a share of its income.', m.pendingLines.length ? 'Claimable now: ' + m.pendingLines.join('; ') : ''));
-  const live = el('p', 'qyr-live', 'Live · ' + Math.max(0, Math.round((now - (d?.observedAt || now)) / 1000)) + 's ago');
+  const live = el('p', 'qyr-live', '');
   root.append(grid);
   if (m.partial.length) grid.children[0].append(el('p', 'qyr-note', m.partial.join(', ') + ' rewards refreshing'));
   if (m.link) root.append(shareCard(m.link));

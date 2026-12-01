@@ -123,7 +123,7 @@ const verifyHref = pool => '/verify#m=' + pool.chainId + ':' + pool.controller;
 function verdictBlock(v) {
   const head = h('div', { class: 'qtr-row' }, h('b', {}, 'Market checks'), verdictChip(v));
   if (!v || !v.level) return h('div', { class: 'qtr-verdict' }, head,
-    h('p', { class: 'qtb-note' }, v?.unsupported ? 'QProof does not cover this chain yet.' : 'Refreshing… QProof is checking this launch. Contract observations below have separate source coverage.'),
+    h('p', { class: 'qtb-note' }, v?.unsupported ? 'QProof does not cover this chain yet.' : 'Checking this launch… Contract observations below have separate source coverage.'),
     h('p',{class:'qtr-evidence'},verdictMeta(v)),
     v?.url ? h('a', { class: 'qtr-link', href: v.url, target: '_blank', rel: 'noopener' }, 'Run the check on QProof ↗') : null);
   return h('div', { class: 'qtr-verdict ' + (v.level==='clear'?'unknown':v.level) }, head,

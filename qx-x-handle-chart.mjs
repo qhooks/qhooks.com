@@ -20,7 +20,7 @@ export function xHandleChartView(body,asset,now=Date.now()){
  }
  bars.sort((a,b)=>a.time-b.time);const observedAt=clock(body.observedAt,now),seconds=observedAt?Math.max(0,Math.floor((now-observedAt)/1000)):null,stale=body.stale===true||seconds===null||seconds>300;
  const age=seconds===null?'time unavailable':seconds<60?seconds+'s':seconds<3600?Math.floor(seconds/60)+'m':Math.floor(seconds/3600)+'h';
- const label=bars.length?(stale?'Refreshing · ':'Live · ')+age+(seconds===null?'':' ago'):(body.status==='disabled'?'Tracker data is not connected.':body.reason||'No indexed one-second history is available.');
+ const label=bars.length?(stale?'Refreshing':''):(body.status==='disabled'?'Tracker data is not connected.':body.reason||'No indexed one-second history is available.');
  return {status:bars.length?'available':body.status||'empty',bars,label,observedAt,stale,unit:typeof body.unit==='string'?body.unit.slice(0,24):'quote',partial:body.coverage?.partial===true};
 }
 export async function mountXHandleChart(host,input,{document:doc=host?.ownerDocument||globalThis.document,fetcher=(...a)=>fetch(...a),signal,isCurrent=()=>true,now=Date.now,loadChart=()=>import('./vendor/lightweight-charts/lightweight-charts.standalone.production.mjs')}={}){

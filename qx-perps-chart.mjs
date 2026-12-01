@@ -44,7 +44,7 @@ export function createPerpsChart({lib,container,color,onStatus,loadSnapshot=cand
     async load(coin,interval,{reset=true}={}) {
       const request=++sequence;
       if(reset){lastBar=0;latest=null;hoverTime=null;barsByTime.clear();coinUnit=coin;series.setData([]);if(legend)chart.clearCrosshairPosition();renderReadout();container.dataset.candleCount='0';}
-      onStatus('Refreshing');
+      onStatus('Loading candles…');
       try {
         const bars=await loadSnapshot(coin,interval);
         if(disposed||request!==sequence)return;
@@ -62,4 +62,4 @@ export function createPerpsChart({lib,container,color,onStatus,loadSnapshot=cand
   };
 }
 
-export function feedStatus(requests,socketStatus){return requests>0||socketStatus==='Refreshing'?'Refreshing':'Live';}
+export function feedStatus(requests,socketStatus){return socketStatus==='Refreshing'?'Refreshing':requests>0?'Loading…':'';}

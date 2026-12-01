@@ -436,7 +436,7 @@ function updateRow(node, vm, {refreshing=!!(state.loading||state.data?.stale||st
   setD(node.cells.price,'slickPrice','');setD(node.cells.price,'slickKey',vm.key);setD(node.cells.price,'slickValue',vm.numeric.price===null?'':String(vm.numeric.price));
   // Batch G: a refreshing/cached value is shown in the muted text token (AA on the row), never dimmed by opacity (2.79:1).
   if(node.cells.price.style.opacity)node.cells.price.style.opacity='';if(node.cells.mcap.style.opacity)node.cells.mcap.style.opacity='';setD(node.cells.price,'dim',String(!!(vm.priceRefreshing||vm.row.pricesCached)));setD(node.cells.mcap,'dim',String(!!(vm.capsRefreshing||vm.row.capsCached)));
-  setA(node.cells.holders,'title',vm.numeric.holders===null?'The source has not provided a global holder count.':('Global holder count'+(vm.holderAge?' · updated '+vm.holderAge+' ago':'')));
+  setA(node.cells.holders,'title',vm.numeric.holders===null?'The source has not provided a global holder count.':'Global holder count');
   for (const key of ['move']) {
     node.cells[key].classList.toggle('up', vm.numeric[key] > 0);
     node.cells[key].classList.toggle('down', vm.numeric[key] < 0);

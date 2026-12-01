@@ -1,6 +1,6 @@
 // Live burn ticker for QHOOKS (catalyst 7a, Randall: "we can start those now"): "N QHOOKS burned · next buyback in m:ss".
 // Data: /api/qhooks/buybacks (read on chain by the worker). Burned = everything at 0x…dEaD (rules buybacks and the platform
-// flywheel). The countdown runs on chain time, like the buybacks panel. Freshness: "Live · Ns ago" or "Refreshing".
+// flywheel). The countdown runs on chain time; only failed reads show a refresh notice.
 const API = '/api/qhooks/buybacks', REFRESH = 20000;
 export const bigQ = v => v >= 1e9 ? +(v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? +(v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? +(v / 1e3).toFixed(1) + 'K' : String(Math.round(v));
 const units = wei => Number(BigInt(wei || 0)) / 1e18;
@@ -13,8 +13,7 @@ export function burnTickerText(data, fetchedAt, now = Date.now()) {
   const next = !r.everRun ? (r.ready ? 'first buyback ready' : 'first buyback pending')
     : cd > 0 ? 'next buyback in ' + Math.floor(cd / 60) + ':' + String(cd % 60).padStart(2, '0')
     : 'next buyback due now';
-  const age = Math.max(0, Math.round((now - fetchedAt) / 1000));
-  return {main: bigQ(burned) + ' QHOOKS burned, all sources · ' + next, live: 'Live · ' + (age < 60 ? age + 's' : Math.floor(age / 60) + 'm') + ' ago'};
+  return {main: bigQ(burned) + ' QHOOKS burned, all sources · ' + next, live: ''};
 }
 let styled = false;
 function style() {
@@ -30,20 +29,20 @@ export function mountBurnTicker(el, {href = '/qhooks-token#qx-buybacks'} = {}) {
   if (!el) return () => {};
   style(); el.classList.add('qx-burn-ticker'); el.hidden = true;
   const main = document.createElement(href ? 'a' : 'span'); main.className = 'qbt-main'; if (href) main.href = href;
-  const live = document.createElement('span'); live.className = 'qbt-live'; live.textContent = 'Refreshing';
+  const live = document.createElement('span'); live.className = 'qbt-live'; live.textContent = '';
   el.replaceChildren(main, live);
-  let data = null, fetchedAt = 0, timer = 0, dead = false;
-  const paint = () => { const t = burnTickerText(data, fetchedAt); if (!t) return; main.textContent = t.main; live.textContent = t.live; el.hidden = false; };
+  let readFailed = false; let data = null, fetchedAt = 0, timer = 0, dead = false;
+  const paint = () => { const t = burnTickerText(data, fetchedAt); if (!t) return; main.textContent = t.main; live.textContent = readFailed ? 'Refreshing' : ''; live.hidden = !readFailed; el.hidden = false; };
   async function load() {
     // A hidden tab makes no request; the next visible tick reads again.
     if (typeof document !== 'undefined' && document.hidden) { if (!dead) timer = setTimeout(load, REFRESH); return; }
     try {
-      const r = await fetch(API, {cache: 'no-store'}); if (!r.ok) throw Error(); data = await r.json(); fetchedAt = Math.min(Date.now(), data.observedAt || Date.now());
+      const r = await fetch(API, {cache: 'no-store'}); if (!r.ok) throw Error(); data = await r.json(); readFailed = false; fetchedAt = Math.min(Date.now(), data.observedAt || Date.now());
       // System A home: the Holders act shows the same read (countdown, burns), so it is handed over instead of fetched twice.
       const detail = {data, fetchedAt}; globalThis.__qxBuybacks = detail;
       if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('qx:buybacks', {detail}));
     }
-    catch { live.textContent = 'Refreshing'; }
+    catch { readFailed = true; live.hidden = false; live.textContent = 'Refreshing'; }
     paint(); if (!dead) timer = setTimeout(load, REFRESH);
   }
   const tick = setInterval(paint, 1000); load();

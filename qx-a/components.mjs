@@ -245,10 +245,10 @@ export function toast({ kind = 'holder', title, body, ava, badge, tag: t, ms = 3
 /* ================= live label ================= */
 export function liveLabel() {
   const txt = h('span'), el = h('span', { class: 'qa-live' }, h('span', { class: 'qa-live__dot' }), txt);
-  let last = performance.now(), refreshing = false;
-  const paint = () => { if (refreshing) { txt.textContent = 'Refreshing'; return; } const s = (performance.now() - last) / 1000; txt.textContent = ''; if (s < 1.5) txt.append('Last trade ', h('b', null, 'just now')); else txt.append('Last trade ', h('b', null, fmt.age(s)), ' ago'); };
+  let last = performance.now(), refreshing = false, failed = false;
+  const paint = () => { if (refreshing) { txt.textContent = failed ? 'Refreshing' : 'Loading trades…'; return; } const s = (performance.now() - last) / 1000; txt.textContent = ''; if (s < 1.5) txt.append('Last trade ', h('b', null, 'just now')); else txt.append('Last trade ', h('b', null, fmt.age(s)), ' ago'); };
   setInterval(paint, 1000); paint();
-  return { el, hit() { last = performance.now(); refreshing = false; el.classList.remove('is-refreshing'); if (!RM) restart(el, 'is-hot'); paint(); }, refreshing(on = true) { refreshing = on; el.classList.toggle('is-refreshing', on); paint(); }, setLast(msAgo) { last = performance.now() - msAgo; paint(); } };
+  return { el, hit() { last = performance.now(); refreshing = false; el.classList.remove('is-refreshing'); if (!RM) restart(el, 'is-hot'); paint(); }, refreshing(on = true, options = {}) { refreshing = on; failed = !!options.failed; el.classList.toggle('is-refreshing', on); paint(); }, setLast(msAgo) { last = performance.now() - msAgo; paint(); } };
 }
 
 /* ================= tabs ================= */

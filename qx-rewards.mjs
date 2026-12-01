@@ -133,7 +133,7 @@ async function load(notice = '') {
       }
     } catch { if (current(me, generation, mine)) copy.textContent = 'Select the link'; }
   });
-  const status = h('p', { class: 'qxt-rewards-status', 'aria-live': 'polite' }, notice ? notice + ' Refreshing balances…' : 'Checking reward balances…');
+  const status = h('p', { class: 'qxt-rewards-status', 'aria-live': 'polite' }, notice ? notice + ' Reading balances…' : 'Checking reward balances…');
   const list = h('div', { class: 'qxt-rewards-list' });
   const refresh = h('button', { type: 'button', class: 'qxt-rewards-copy', disabled: true }, 'Refresh balances');
   refresh.addEventListener('click', () => {

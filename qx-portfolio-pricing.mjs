@@ -110,7 +110,7 @@ export function pricingCoverage(report,{now=Date.now(),pending=false}={}){
  const priceLive=settled&&!transportTimedOut&&pricedCount>0&&liquidUnpriced===0&&clocks.every(at=>now-at<30000);
  const age=observedAt===null?null:Math.max(0,Math.floor((now-observedAt)/1000));
  const ageText=age===null?null:age<60?age+'s':age<3600?Math.floor(age/60)+'m':age<86400?Math.floor(age/3600)+'h':Math.floor(age/86400)+'d';
- const priceLabel=liquidUnpriced?'Partial · prices for '+liquidUnpriced+' token'+(liquidUnpriced===1?'':'s'):pricedCount?(priceLive?'Live':'Read')+' · '+ageText+' ago':'Prices unavailable';
+ const priceLabel=liquidUnpriced?'Partial · prices for '+liquidUnpriced+' token'+(liquidUnpriced===1?'':'s'):pricedCount?'':'Prices unavailable';
  // A settled priced share is independent of blanket partial/price-refresh
  // flags. Actual balance gaps and transport failure stay explicit separately.
  const label=!settled?'Updating holdings…':transportTimedOut||balanceError?'Partial · holdings coverage':priceLabel;

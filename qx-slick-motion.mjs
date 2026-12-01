@@ -23,13 +23,7 @@ export function mountSlickMotion({ root, statusHost } = {}) {
     const d = event.detail;
     if (disposed || !statusHost || d?.network !== true || !FEED_PATHS.has(d.path)) return;
     if (root.hidden || root.isConnected === false || document.hidden || pageAway || !Number.isFinite(d.durationMs) || d.durationMs <= 0 || !Number.isInteger(d.status) || d.status < 200 || d.status >= 300) { clear(); return; }
-    const ms = d.durationMs < 1 ? d.durationMs : Math.round(d.durationMs);
-    statusHost.hidden = false;
-    statusHost.textContent = ms < 1 ? '<1ms' : ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`;
-    statusHost.title = `Feed API: ${ms} milliseconds to response headers`;
-    statusHost.setAttribute('aria-label', statusHost.title);
-    if (timer !== null) clearTimeout(timer);
-    timer = setTimeout(clear, SAMPLE_LIFETIME_MS);
+    clear();
   };
   const visibility = () => { if (document.hidden) clear(); };
   const hide = () => { pageAway = true; clear(); };

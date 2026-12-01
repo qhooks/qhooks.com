@@ -11,7 +11,7 @@ export function discoveryLiveness(row,{now=Date.now(),originalObservedAt=null,fa
  const live=age!==null&&age<=DISCOVERY_LIVE_MS&&!suppressed;
  // Exclusive deadline: a sample is still Live at exactly30s, then expires.
  const deadline=live?at+DISCOVERY_LIVE_MS+1:null;
- return {at,age,live,expiresAt:Number.isSafeInteger(deadline)?deadline:null,refreshing:!live,label:live?'Live · '+Math.floor(age/1000)+'s ago':'Refreshing',
+ return {at,age,live,expiresAt:Number.isSafeInteger(deadline)?deadline:null,refreshing:!live,label:suppressed?'Refreshing':'',
   reason:!knownNow?'unknown-now':future?'future-observation':at===null?'unknown-observation':suppressed?'refresh-suppressed':live?'recent-observation':'old-observation',
   source:own?'row':originalObservedAt!==null?'original-fallback':null};
 }

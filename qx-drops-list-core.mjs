@@ -1,5 +1,5 @@
 const ADDRESS=/^0x[0-9a-f]{40}$/i,UINT=/^(0|[1-9][0-9]{0,77})$/;
-export function claimedStatusText(claims,now=Date.now()){const at=claims?.observedAt;if(!Number.isSafeInteger(at)||at<=0||at>now)return 'Claimed status is updating. Your allocation is listed below.';const age=Math.max(0,Math.floor((now-at)/60000));return 'Claimed status updated '+age+' min ago'+(claims.refreshing||now-at>300000?' · Refreshing':'');}
+export function claimedStatusText(claims,now=Date.now()){const at=claims?.observedAt;return !Number.isSafeInteger(at)||at<=0||at>now||claims.refreshing||now-at>300000?'Claim status refreshing':'';}
 export const shortWallet=a=>a.slice(0,6)+'…'+a.slice(-4);
 export function amountText(raw,decimals=18,{exact=false}={}){
  const n=BigInt(raw),scale=10n**BigInt(decimals);if(exact){const s=n.toString().padStart(decimals+1,'0');return decimals?s.slice(0,-decimals)+'.'+s.slice(-decimals):s;}

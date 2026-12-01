@@ -495,8 +495,8 @@ function pickUpSearch() {
 export function makeRibbon({ speed = 38 } = {}) {
   const track = h('div', { class: 'qa-ribbon__track' });
   const newsEl = h('a', { class: 'qa-ribbon__news', role: 'status', 'aria-live': 'polite', href: '#', tabindex: '-1' });
-  const el = h('div', { class: 'qa-ribbon', role: 'region', 'aria-label': 'Live across QHooks' }, track, newsEl);
-  track.append(h('span', { class: 'qa-ribbon__item qa-ribbon__idle' }, h('span', { class: 'qa-ribbon__dot', 'aria-hidden': 'true' }), h('b', null, 'Live across QHooks'), h('span', null, 'Refreshing…')));
+  const el = h('div', { class: 'qa-ribbon', role: 'region', 'aria-label': 'Across QHooks' }, track, newsEl);
+  track.append(h('span', { class: 'qa-ribbon__item qa-ribbon__idle' }, h('span', { class: 'qa-ribbon__dot', 'aria-hidden': 'true' }), h('b', null, 'Across QHooks'), h('span', null, 'Loading…')));
   let x = 0, last = 0, paused = false, hover = false, recent = [], raf = 0, queue = [], newsTimer = 0;
   // ribbonwords (2026-11-12): each item reads as what happened ("0x3ce8… bought $121 QWERTY"), never a bare "$0.18"
   // next to a symbol, which reads as a price.

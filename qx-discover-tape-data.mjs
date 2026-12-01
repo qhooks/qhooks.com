@@ -6,7 +6,7 @@ export function tapeSuccessTime(text) {
 export function tapePublicState({status, successAt, detail = ''}, now = Date.now()) {
   // "Live" only for data under 30 s (copy rule). Last success is minute-truncated, so this is conservative.
   const fresh = status === 'healthy' && Number.isFinite(successAt) && successAt <= now && now-successAt < 30000;
-  return {text: fresh ? 'Live' : 'Refreshing', title: [status, detail].filter(Boolean).join(' · '), fresh};
+  return {text: status === 'healthy' ? '' : status === 'needs_attention' ? 'Refreshing' : 'Loading…', title: [status, detail].filter(Boolean).join(' · '), fresh};
 }
 export function simplifyTapeCard(card, {now = Date.now()} = {}) {
   const chip = card.querySelector('[data-tape-status]'); if (!chip) return null;

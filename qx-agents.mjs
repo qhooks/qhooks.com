@@ -320,9 +320,7 @@ if (page === "hub") {
       const referred = value.daily?.today?.confirmedReferredTrades;
       $("ag-referred").textContent = Number.isSafeInteger(referred) ? (value.daily.coverage.referredTradesStatus === "limited" ? "≥" : "") + number(referred) : "—";
       $("ag-usage-note").textContent =
-        "Updated " +
-        time(value.sampledAt) +
-        " · includes test traffic. Plans are not completed trades." + (referred == null ? " Referral trade count unavailable." : "");
+        "Includes test traffic. Plans are not completed trades." + (referred == null ? " Referral trade count unavailable." : "");
       $("ag-usage-retry").hidden = true;
       usageAt = Date.now();
     } catch {

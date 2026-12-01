@@ -25,10 +25,6 @@ function share(amount,supply){
  const n=amount.n*10n**BigInt(supply.scale)*10000n/(supply.n*10n**BigInt(amount.scale));
  if(!n&&amount.n>0n)return '<0.01%';return (n/100n).toString()+'.'+(n%100n).toString().padStart(2,'0')+'%';
 }
-function age(at,now){
- if(!Number.isSafeInteger(at)||at<=0||at>now+60000)return 'age not available';
- const s=Math.max(0,Math.floor((now-at)/1000));return(s<60?s+'s':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d')+' ago';
-}
 function labelsOf(market){
  const m=market.meta||{},labels={};
  const add=(value,label)=>{for(const a of Array.isArray(value)?value:[value])if(typeof a==='string')labels[address(a)]=label;};
@@ -74,7 +70,7 @@ export function holderView({market={},sample=null,snapshot=null,now=Date.now()}=
  const partial=!complete||count===null||new Set(rows.filter(r=>!r.excluded).map(r=>r.holder)).size<count;
  const shownCount=new Set(rows.map(r=>r.holder)).size;
  const scope=kind==='solana'?'Partial list from the largest token accounts':kind==='evm'&&sample?.label?sample.label+(partial&&count!==null?' · '+shownCount.toLocaleString('en-US')+' of '+count.toLocaleString('en-US')+' shown':''):partial?'Partial list: '+(block!=null?'holders seen at block '+block:'holder balances observed'):'Exact holder list'+(block!=null?' through block '+block:'');
- return {kind,rows,supply,count,partial,source,at,scope,summary:(count===null?'Holder count not available':'Holder wallets: '+count.toLocaleString('en-US'))+' · '+(providerTop10?'Top 10 holders: ':partial?'Top 10 non-labelled holders shown: ':'Top 10 (non-labelled): ')+top10+' of supply',detail:scope+' · '+age(at,now)+((snapshot?.stale||sample?.stale||coverage?.stale)?' · stale':''),next:kind==='evm'?sample?.next||null:null};
+ return {kind,rows,supply,count,partial,source,at,scope,summary:(count===null?'Holder count not available':'Holder wallets: '+count.toLocaleString('en-US'))+' · '+(providerTop10?'Top 10 holders: ':partial?'Top 10 non-labelled holders shown: ':'Top 10 (non-labelled): ')+top10+' of supply',detail:scope,next:kind==='evm'?sample?.next||null:null};
 }
 export function renderHolderView({h,who,link,short,chainId,view,onMore=null}){
  const sol=view.kind==='solana';

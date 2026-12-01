@@ -18,7 +18,7 @@
   <a class="mn-back" href="/qhooks-token">Back to QHOOKS</a>
  </header>
  <section class="qal-total-card mn-al__total" aria-labelledby="qal-total-title">
-  <h2 id="qal-total-title" class="mn-al__k">WETH added by contributors</h2><p id="qal-total" class="qal-total">—</p><p id="qal-count">Counting contributing transactions</p><p id="qal-total-status" role="status" aria-live="polite">Refreshing</p>
+  <h2 id="qal-total-title" class="mn-al__k">WETH added by contributors</h2><p id="qal-total" class="qal-total">—</p><p id="qal-count">Counting contributing transactions</p><p id="qal-total-status" role="status" aria-live="polite">Loading</p>
  </section>
  <section class="qal-terms mn-al__terms" aria-labelledby="qal-terms-title">
   <h2 id="qal-terms-title" class="mn-h3">Permanent liquidity</h2>
@@ -29,7 +29,7 @@
   <h2 id="qal-add-title" class="mn-h2">Your contribution</h2><p id="qal-wallet" class="qal-address">Connect your wallet to see your balances.</p><span id="ql-connection" hidden></span>
   <button type="button" id="qal-connect" class="qas-go">Connect wallet</button><button type="button" id="qal-switch" class="qas-go" hidden>Switch to Robinhood Chain</button>
   <form id="qal-form" hidden>
-   <dl class="qal-balances"><div><dt>Your ETH</dt><dd id="qal-eth">Refreshing</dd></div><div><dt>Your WETH</dt><dd id="qal-weth">Refreshing</dd></div></dl>
+   <dl class="qal-balances"><div><dt>Your ETH</dt><dd id="qal-eth">Loading</dd></div><div><dt>Your WETH</dt><dd id="qal-weth">Loading</dd></div></dl>
    <label for="qal-amount">Amount in ETH</label><div class="qal-input-row"><input id="qal-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.01" maxlength="100" aria-describedby="qal-amount-help qal-plan qal-reserve" required><button type="button" id="qal-max">Max</button></div>
    <p id="qal-amount-help" class="qal-note">Minimum 0.000001 ETH. 1 ETH wraps to 1 WETH. You pay network gas.</p>
    <p id="qal-plan">We use your WETH first and wrap only the ETH needed.</p><p id="qal-reserve" class="qal-note"></p>

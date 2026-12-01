@@ -34,7 +34,7 @@ if(root){
    el('p',{'class':'qlive-footnote'},'These five lock deposits exclude the 10M marketing allocation sent directly to the Safe at launch. The chart above shows the published schedule, separately from these block-pinned balances.'),details);
  }
  async function refresh(){
-  if(busy)return;busy=true;button.disabled=true;root.setAttribute('aria-busy','true');status.textContent=state?.model?'Refreshing the current block…':'Reading current lock balances…';
+  if(busy)return;busy=true;button.disabled=true;root.setAttribute('aria-busy','true');status.textContent=state?.model?'Reading the current block…':'Reading current lock balances…';
   try{state=acceptAccounting(state,{data:await reader.read()});}catch{state=acceptAccounting(state,{error:'read unavailable'});}
   render();
   if(state.model){const m=state.model;status.textContent=(state.stale?'Refresh failed. Last successful snapshot: ':'As of ')+utc(m.block.timestamp)+' · block '+m.block.number+(state.stale?'. Values have not advanced.':'.');}

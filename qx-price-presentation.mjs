@@ -4,9 +4,8 @@ export function observedAge(at,now=Date.now()){
  const seconds=Math.floor(state.age/1000);return seconds<60?seconds+'s':seconds<3600?Math.floor(seconds/60)+'m':Math.floor(seconds/3600)+'h';
 }
 export function priceLabel(at,{now=Date.now(),refreshing=false,cached=false}={}){
- const state=priceState(at,now),age=observedAge(at,now);
- if(!state.usable)return 'Price syncing';
- return (refreshing||state.refreshing?'Refreshing · ':cached?'Updated ':'Live · ')+age+' ago';
+ const state=priceState(at,now);
+ return refreshing?'Refreshing':'';
 }
 // Cache-only HTTP reads, at most six per selection. A new market read cannot
 // restart a completed burst; only selection/manual refresh explicitly resets it.

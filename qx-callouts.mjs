@@ -133,7 +133,7 @@ function mountBoard(after){
   try{
    const r=await call('/leaderboard?day='+dayString(days[active][1]));
    const settle=new Date(r.window.callsTo+86400000).toUTCString().slice(5,11);
-   const head=h('p',{class:'qco-day'},'Calls made '+r.day+(r.status==='final'?' · Final':' · Live · settles '+settle+', 00:00 UTC'));
+   const head=h('p',{class:'qco-day'},'Calls made '+r.day+(r.status==='final'?' · Final':' · Open · settles '+settle+', 00:00 UTC'));
    if(!r.callers.length){body.replaceChildren(head,h('p',{class:'qco-empty'},'No points yet for this day. Points appear once followers buy a called token.'));return;}
    const table=h('table',{class:'qco-table'},h('thead',{},h('tr',{},h('th',{},'#'),h('th',{},'Caller'),h('th',{class:'n'},'Points'),h('th',{class:'n'},'Share of the day’s pool'),h('th',{class:'n'},'Buyers counted'),h('th',{class:'n'},'Calls'))),
     h('tbody',{},...r.callers.map((c,i)=>{const who=memberIdentity(c.wallet);

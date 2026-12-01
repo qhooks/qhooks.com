@@ -123,7 +123,7 @@ export function createSmartBoard({ nameOf = short, isFollowing = () => false, to
   }
   function draw() {
     drawControls();
-    if (!S.rows) { tableBox.replaceChildren(el('p', { class: 'qsm-empty' }, S.err ? 'The board is refreshing. Try again in a moment.' : 'Refreshing…')); return; }
+    if (!S.rows) { tableBox.replaceChildren(el('p', { class: 'qsm-empty' }, S.err ? 'The board is refreshing. Try again in a moment.' : 'Loading…')); return; }
     // One plain line on what the period covers, and which chains have few sampled trades in it.
     const want = S.chain === 'all' ? Object.keys(NAME) : [S.chain], thin = want.filter(id => (S.coverage.find(c => c.chainId === id)?.trades || 0) < 30).map(id => NAME[id]);
     const head = S.fallback ? el('p', { class: 'qsm-period' }, el('b', {}, 'QHooks launches, 7 days'), ' · All-token smart money is filling in from each chain. Meanwhile, these are the top wallets on QHooks launches.') : el('p', { class: 'qsm-period' }, el('b', {}, TF_TEXT[S.tf]), ' · ' + plural(shown().length, 'wallet') + ' ranked · updates every 15 minutes' + (thin.length ? '. Few sampled trades on ' + thin.join(', ') + ' in this period, so ' + (thin.length === want.length ? 'this list is short' : 'they show less here') + '.' : '.'));
@@ -150,7 +150,7 @@ export function createSmartBoard({ nameOf = short, isFollowing = () => false, to
   function drawFeed() {
     const items = (S.feed || []).slice(0, 14);
     feedBox.replaceChildren(el('div', { class: 'qsm-feed-h' }, el('span', { class: 'qsm-live', 'aria-hidden': 'true' }), el('h2', {}, 'Smart money buys'), el('small', { class: 'qsm-feed-note' }, 'updates every 15 minutes')),
-      S.feed == null ? el('p', { class: 'qsm-empty' }, 'Refreshing…') : !items.length ? el('p', { class: 'qsm-empty' }, 'No buys by ranked wallets in the last day yet.')
+      S.feed == null ? el('p', { class: 'qsm-empty' }, 'Loading…') : !items.length ? el('p', { class: 'qsm-empty' }, 'No buys by ranked wallets in the last day yet.')
         : el('ul', {}, ...items.map(b => el('li', {}, el('a', { href: terminalHref(b.chainId, b.token), class: 'qsm-buy' },
           tokenIcon(b, 26), el('span', { class: 'qsm-buy-t' }, el('b', {}, b.symbol || short(b.token)), el('small', {}, '#' + b.rank + ' ' + nameOf(b.wallet) + ' · ' + (SHORT[b.chainId] || '')),memberIdentity(b.wallet,{supplement:true,linked:false,className:'qmi-inline'})),
           el('span', { class: 'qsm-buy-v' }, el('b', {}, money(b.usd)), el('small', {}, ago(b.ts))))))));
@@ -177,10 +177,9 @@ function pnlChart(series, w = 640, h = 140) {
 }
 /// The drawer's live strip: this wallet's trades on every chain in the last hour, read when the drawer opens (cached 60 s).
 export function liveSection(l) {
-  const sec = el('section', { class: 'qsm-live-sec', 'aria-label': 'Live' });
-  const stamp = l?.at ? 'Live · ' + ago(Math.floor(l.at / 1000)) + ' ago' : 'Live';
-  sec.append(el('div', { class: 'qsm-feed-h' }, el('span', { class: 'qsm-live', 'aria-hidden': 'true' }), el('h3', {}, stamp), el('small', { class: 'qsm-feed-note' }, 'last hour, every chain')));
-  if (!l?.trades?.length) { sec.append(el('p', { class: 'qsm-empty' }, l?.at ? 'No trades in the last hour.' : 'Refreshing…')); return sec; }
+  const sec = el('section', { class: 'qsm-live-sec', 'aria-label': 'Recent trades' });
+  sec.append(el('div', { class: 'qsm-feed-h' }, el('h3', {}, 'Recent trades'), el('small', { class: 'qsm-feed-note' }, 'last hour, every chain')));
+  if (!l?.trades?.length) { sec.append(el('p', { class: 'qsm-empty' }, l?.at ? 'No trades in the last hour.' : 'Loading…')); return sec; }
   sec.append(el('ul', { class: 'qsm-list' }, l.trades.slice(0, 8).map(x => el('li', {}, el('a', { href: EXPLORER[x.chainId] + '/tx/' + x.tx, target: '_blank', rel: 'noopener', class: 'qsm-line-row' },
     el('span', { class: 'qsm-side ' + (x.side === 'buy' ? 'up' : 'down') }, x.side === 'buy' ? 'Buy' : 'Sell'), tokenIcon(x, 20), el('b', {}, x.symbol || short(x.token)), el('span', { class: 'qsm-chain', 'data-chain': x.chainId }, SHORT[x.chainId]),
     el('span', { class: 'num' }, x.usd == null ? '—' : money(x.usd)), el('span', { class: 'num qsm-muted' }, ago(x.ts)))))));

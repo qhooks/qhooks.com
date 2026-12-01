@@ -207,7 +207,7 @@ async function render() {
     const claimBtn = h('button', { type: 'button', class: 'qtx-mini qtz-claim', disabled: !canClaim, 'aria-describedby': 'qtz-claim-note' }, 'Claim rewards');
     claimBtn.addEventListener('click', () => act(claimBtn, status, async s => { await confirmVault(); s('Confirm the claim in your wallet…'); await send(chainId, { to: vault, data: SEL.claim }, s, assertAction); s('Claimed.'); }));
     const refreshBtn = h('button', { type: 'button', class: 'qtx-mini' }, 'Refresh rewards');
-    refreshBtn.addEventListener('click', async () => { refreshBtn.disabled = true; refreshBtn.textContent = 'Refreshing…'; await refresh(); });
+    refreshBtn.addEventListener('click', async () => { refreshBtn.disabled = true; refreshBtn.textContent = 'Reading…'; await refresh(); });
     // Nonzero rewards must stay visibly nonzero even below the usual display precision.
     const reward = (n, meta, digits) => n > 0n && n < 10n ** BigInt(Math.max(0, meta.decimals - digits))
       ? '<' + (10 ** -Math.min(digits, meta.decimals)).toFixed(Math.min(digits, meta.decimals)) + ' ' + meta.symbol

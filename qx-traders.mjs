@@ -181,7 +181,7 @@ export function mountTraders(target,{client=createTradersClient(),auth,hub,solHu
    }else if(tab==='feed'){await follows();const value=await client.feed({filter});if(mine!==generation||disposed)return;body.replaceChildren(feedRows(value.trades||[]));}
    else if(tab==='leaderboard'){const value=await client.leaderboard(windowKey);pendingProjection=!!value.refreshing;computedAt=value.refreshedAt||value.computedAt;if(mine!==generation||disposed)return;body.replaceChildren(h('p',{class:'qt-help'},'PUBLIC TRADERS / RECORDED RESULTS'),h('p',{class:'qt-ranking-note'},'Ranked by real PnL, not followers.'),h('p',{class:'qt-help'},'Realized + unrealized PnL in USD. Trading fees included; network fees and rewards excluded. At least 5 trades in the selected window. A dash means a USD price is missing.'),value.refreshing&&!value.rows?.length?h('p',{class:'qa-empty'},'Refreshing leaderboard…'):standings(value.rows||[]));}
    else{const value=await client.competition();pendingProjection=!!value.refreshing;computedAt=value.refreshedAt||value.computedAt;if(mine!==generation||disposed)return;renderCompetition(value);}
-   status.textContent=pendingProjection?'Refreshing trading records…'+(computedAt?' Last completed '+new Date(computedAt).toLocaleTimeString()+'.':''):'Updated '+new Date(computedAt||now()).toLocaleTimeString();
+   status.textContent=pendingProjection?'Reading trading records…':'';
   }catch(error){if(mine===generation)status.textContent=error.message+' Your current view stays here. Use Refresh to retry.';}
   finally{if(mine===generation){busy=false;refresh.disabled=false;refresh.textContent='Refresh';body.setAttribute('aria-busy','false');schedule();}}
  }

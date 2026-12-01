@@ -168,15 +168,15 @@ export function nativeMarketView(market,{now=Date.now()}={}) {
  // An incomplete address/log scan cannot establish absence. Positive observed
  // values and valid rows are still useful; zero counts await complete coverage.
  if(!complete)for(const field of ['volume24','top10','burned','locked',...counts])if(summary[field]===0)summary[field]=null;
- const note=status==='pending'?'Refreshing':
-  status==='syncing'?'Refreshing':
-  status==='partial'?'Refreshing…':
-  status==='stale'?'Refreshing…':
+ const note=status==='pending'?'Loading':
+  status==='syncing'?'Loading':
+  status==='partial'?'Market data incomplete':
+  status==='stale'?'Waiting for market data…':
   ''; // CHARTLIVE r3: no live label (Randall 2026-11-30)
  const noTradesYet=status==='ready'&&!hasTraded&&!trades.length&&!candles.length&&summary.trades24===0;
  const emptyText=noTradesYet?'No swaps yet. The chart starts with the first trade.':status==='ready'?'No trades in this window yet.':
   status==='pending'?'Reading this launch’s market history…':status==='syncing'?'Reading market history… Activity may still be arriving.':
-  status==='stale'?'Refreshing trades…':'Refreshing trades…';
+  status==='stale'?'Waiting for trades…':'Trade history is incomplete.';
  return {status,note,summary,candles,trades,holders,traders,indexedAt,indexedBlock,head,behind,gaps,complete,stale,hasTraded,noTradesYet,emptyText,missing:[...new Set(missing)]};
 }
 export function marketHealth({market,loading=false,error=null,receivedAt=null,parts={},now=Date.now()}={}) {
@@ -184,7 +184,7 @@ export function marketHealth({market,loading=false,error=null,receivedAt=null,pa
  if(!market.ext){
   const native=nativeMarketView(market,{now});
   return {status:error?'error':loading?'refreshing':native.status==='ready'?'received':native.status,
-   headline:error?'Refresh failed; last received data remains visible':loading?'Refreshing selected market':native.note||'Market data',
+   headline:error?'Refresh failed; last received data remains visible':loading?'Reading selected market':native.note||'Market data',
    missing:native.missing,receivedAt:Number.isSafeInteger(receivedAt)?receivedAt:null,source:'QHooks launch index',indexedAt:native.indexedAt,nativeStatus:native.status};
  }
  const summary=market.summary||{},missing=[];
@@ -194,7 +194,7 @@ export function marketHealth({market,loading=false,error=null,receivedAt=null,pa
  // CHARTLIVE (Randall 2026-11-30): no "Live · Ns ago"; only a market the server marks stale says Refreshing.
  const fresh={observedAt:freshnessState(market.token||market,now).observedAt,stale:!!(market.token||market)?.stale,label:''};if(fresh.stale)fresh.label='Refreshing';
  return {status:error?'error':fresh.stale?'stale':loading?'refreshing':missing.length?'partial':fresh.observedAt?'received':'unknown',
-  headline:error?'Refresh failed; last data remains visible':loading?'Refreshing selected market':fresh.label||'Market data',
+  headline:error?'Refresh failed; last data remains visible':loading?'Reading selected market':fresh.label||'Market data',
   missing,receivedAt:Number.isSafeInteger(receivedAt)?receivedAt:null,source,observedAt:fresh.observedAt,stale:fresh.stale,freshnessLabel:fresh.label};
 }
 export function createMarketWorkspace({getSelection,isBusy=()=>false,now=Date.now,onChange=()=>{},onRetry=()=>{},onBlocked=()=>{}}) {
@@ -236,7 +236,7 @@ export function renderWorkspaceContext({h,selection,snapshot,chainName=id=>id,on
  const indexed=clock(health.indexedAt),data=h('div',{class:'qxt-data-health '+health.status,role:'status'},
   h('span',{class:'qxt-status-dot',ariaHidden:'true'}),h('span',{class:'qxt-data-health-copy'},h('b',{},health.headline),h('small',{},[indexed?'Indexed '+indexed:'',health.freshnessLabel&&health.freshnessLabel!==health.headline?health.freshnessLabel:''].filter(Boolean).join(' · '))),
   h('button',{type:'button',class:'qxt-context-action',disabled:!!snapshot.loading,onclick:onRetry},snapshot.loading?'Reading…':'Refresh data'));
- if(health.missing.length){const list=health.missing.length>1?health.missing.slice(0,-1).join(', ')+' and '+health.missing.at(-1):health.missing[0];data.append(h('span',{class:'qxt-coverage-gap'},'Refreshing '+list+'\u2026'));}
+ if(health.missing.length){const list=health.missing.length>1?health.missing.slice(0,-1).join(', ')+' and '+health.missing.at(-1):health.missing[0];data.append(h('span',{class:'qxt-coverage-gap'},'Missing '+list));}
  const details=h('details',{class:'qxt-market-checks '+checks.status},h('summary',{},h('span',{},'Market checks'),h('b',{},checks.headline)),
   h('div',{class:'qxt-checks-body'},h('dl',{},
    h('div',{},h('dt',{},'Source'),h('dd',{},workspaceSource(checks.source))),

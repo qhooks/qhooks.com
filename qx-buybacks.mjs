@@ -69,8 +69,8 @@ export function mountBuybacks(root, {compact = false, runButton = false} = {}) {
   if (!root || root.dataset.qxbMounted) return () => {};
   root.dataset.qxbMounted = '1'; style();
   root.classList.add('qxb'); if (compact) root.classList.add('compact');
-  let data = null, fetchedAt = 0, price = null, timer = null, tick = null, dead = false, busy = false;
-  const state = el('span', 'qxb-state'), live = el('span', 'qxb-live', 'Refreshing');
+  let readFailed = false; let data = null, fetchedAt = 0, price = null, timer = null, tick = null, dead = false, busy = false;
+  const state = el('span', 'qxb-state'), live = el('span', 'qxb-live', '');
   const top = el('div', 'qxb-top'); top.append(state, live);
   const grid = el('div', 'qxb-grid'), fly = el('div', 'qxb-row'), list = el('ul', 'qxb-list'), note = el('p', 'qxb-note'), status = el('p', 'qxb-note');
   const run = el('button', 'qxb-run', 'Run buyback'); run.type = 'button'; run.hidden = true;
@@ -90,7 +90,7 @@ export function mountBuybacks(root, {compact = false, runButton = false} = {}) {
     const ready = r.ready && (cd === 0 || !r.nextAt);
     state.dataset.ready = ready ? '1' : '0';
     state.replaceChildren(el('i', 'qxb-dot'), document.createTextNode(!r.everRun ? (ready ? 'First buyback pending · Ready' : 'First buyback pending') : ready ? 'Ready' : cd === 0 ? 'Next buyback due now' : 'Next buyback in ' + Math.floor(cd / 60) + 'm ' + String(cd % 60).padStart(2, '0') + 's'));
-    live.textContent = 'Live · ' + ago(Math.max(0, Math.round((Date.now() - fetchedAt) / 1000))) + ' ago';
+    live.textContent = readFailed ? 'Refreshing' : ''; live.hidden = !readFailed;
     const spent = units(b.wethSpentWei), burned = units(b.qhooksBurnedWei);
     grid.replaceChildren(
       cell('Pot waiting', fmt(pot) + ' WETH', price ? usd(pot * price) : ''),
@@ -114,9 +114,9 @@ export function mountBuybacks(root, {compact = false, runButton = false} = {}) {
   async function load() {
     try {
       const res = await fetch(API, {cache: 'no-store'}); if (!res.ok) throw Error();
-      data = await res.json(); fetchedAt = Math.min(Date.now(), data.observedAt || Date.now()); // the read's own time
+      data = await res.json(); readFailed = false; fetchedAt = Math.min(Date.now(), data.observedAt || Date.now()); // the read's own time
       ethUsd().then(p => { price = p?.usd || price; paint(); }).catch(() => {});
-    } catch { live.textContent = 'Refreshing'; }
+    } catch { readFailed = true; live.hidden = false; live.textContent = 'Refreshing'; }
     paint(); if (!dead) timer = setTimeout(load, REFRESH);
   }
   run.addEventListener('click', async () => {

@@ -18,10 +18,10 @@
   <details id="markets-disclosure" class="pp-picker">
    <summary class="pp-pick"><span class="pp-coin" id="pp-coin" aria-hidden="true">B</span><h1 class="pp-sym"><span id="coin">BTC</span><span class="pp-denom"> / USDC</span></h1><span class="pp-pick__chev" aria-hidden="true"></span><span class="qa-vh">Choose a perps market</span></summary>
    <div class="pp-menu qxp-markets">
-    <div class="pp-menu__top"><b>Perps markets</b><span id="feed-status" class="pp-feed qxp-feed">Refreshing</span></div>
+    <div class="pp-menu__top"><b>Perps markets</b><span id="feed-status" class="pp-feed qxp-feed">Loading</span></div>
     <label class="pp-search"><span class="qa-vh">Search perps markets</span><input id="market-search" type="search" placeholder="Search markets" autocomplete="off"></label>
     <p class="pp-menu__cols"><span>Market</span><span>Price / 24h</span></p>
-    <div id="markets" class="qxp-market-list" aria-label="Perps markets"><p class="qa-muted">Refreshing</p></div>
+    <div id="markets" class="qxp-market-list" aria-label="Perps markets"><p class="qa-muted">Loading</p></div>
    </div>
   </details>
   <p class="pp-meta"><span class="pp-venue"><i aria-hidden="true"></i>Hyperliquid</span><span>Perpetual</span><span id="pp-last" class="pp-last"></span></p>
@@ -40,12 +40,12 @@
 <div class="pp-board">
 <section class="pp-main qxp-workspace" aria-label="Selected market and account">
  <section class="pp-chart" aria-label="Price chart">
-  <div class="pp-chart__bar"><div id="timeframes" class="pp-tfs" role="group" aria-label="Candle timeframe"><button type="button" data-tf="1m">1m</button><button type="button" data-tf="5m">5m</button><button type="button" data-tf="15m">15m</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="4h">4h</button><button type="button" data-tf="1d">1d</button></div><span id="chart-status" class="pp-chart__status" role="status">Refreshing</span></div>
+  <div class="pp-chart__bar"><div id="timeframes" class="pp-tfs" role="group" aria-label="Candle timeframe"><button type="button" data-tf="1m">1m</button><button type="button" data-tf="5m">5m</button><button type="button" data-tf="15m">15m</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="4h">4h</button><button type="button" data-tf="1d">1d</button></div><span id="chart-status" class="pp-chart__status" role="status">Loading</span></div>
   <div id="chart" class="pp-chart__canvas qxp-chart" role="img" aria-label="BTC price candles"></div>
   <a class="pp-credit qxp-chart-credit" href="https://www.tradingview.com/" target="_blank" rel="noopener">Charts by TradingView</a>
  </section>
  <section class="pp-flow" id="pp-flow" aria-label="Order book and trades">
-  <div class="pp-flow__tabs" role="tablist" aria-label="Order book and trades"><button type="button" role="tab" id="pp-tab-book" aria-selected="true" aria-controls="pp-book">Book</button><button type="button" role="tab" id="pp-tab-trades" aria-selected="false" aria-controls="pp-trades">Trades</button><span class="pp-flow__note" id="pp-flow-note">Refreshing</span></div>
+  <div class="pp-flow__tabs" role="tablist" aria-label="Order book and trades"><button type="button" role="tab" id="pp-tab-book" aria-selected="true" aria-controls="pp-book">Book</button><button type="button" role="tab" id="pp-tab-trades" aria-selected="false" aria-controls="pp-trades">Trades</button><span class="pp-flow__note" id="pp-flow-note">Loading</span></div>
   <div class="pp-book" id="pp-book" role="tabpanel" aria-labelledby="pp-tab-book">
    <p class="pp-book__cols"><span>Price</span><span>Size</span><span>Total</span></p>
    <ol class="pp-book__asks" id="pp-asks" aria-label="Asks"></ol>

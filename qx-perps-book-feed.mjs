@@ -14,7 +14,7 @@
 // - Heartbeat {"method":"ping"} every 20 s (Hyperliquid drops sockets idle for 60 s); no message for 45 s = dead socket.
 // - Reconnect with backoff (1, 2, 4 ... 30 s). Two unplanned drops/failures inside 30 s = fall back to polling the
 //   public info endpoint until the socket proves itself again (a fresh book over the socket).
-// - Status is "Live" only while socket data is under 30 s old; otherwise "Refreshing".
+// - Status is "" only while socket data is under 30 s old; otherwise "Refreshing".
 export const WS_URL = 'wss://api.hyperliquid.xyz/ws';
 export const INFO_URL = 'https://api.hyperliquid.xyz/info';
 export const DEEP_REFRESH_MS = 2000, DEEP_GAP_MS = 1000, MIN_RENDER_MS = 250, LIVE_MS = 30e3, PING_MS = 20e3, DEAD_MS = 45e3, DROP_WINDOW_MS = 30e3, POLL_MS = 4e3, RETRY_FROM_POLL_MS = 60e3;
@@ -73,7 +73,7 @@ export function createBookFeed({ onRender, onStatus = () => {}, WebSocketImpl = 
   const stats = { deepFetches: 0, renders: 0, socketBooks: 0, polls: 0, drops: 0, connects: 0, fallbacks: 0 };
   const hidden = () => !!doc?.hidden;
   const coalesce = createCoalescer(() => { stats.renders++; const t = trades; trades = []; onRender({ coin, book, trades: t, source: mode }); }, { now: perfNow, raf, caf, setT, clearT });
-  const setStatus = () => { const s = mode === 'socket' && ws?.readyState === 1 && lastSocketData && now() - lastSocketData < LIVE_MS ? 'Live' : 'Refreshing'; if (s !== status) { status = s; onStatus(s); } };
+  const setStatus = () => { const s = mode === 'socket' && ws?.readyState === 1 && lastSocketData && now() - lastSocketData < LIVE_MS ? '' : 'Refreshing'; if (s !== status) { status = s; onStatus(s); } };
   const sendSubs = (method, c) => { if (ws?.readyState !== 1 || !c) return; for (const s of subs(c)) ws.send(JSON.stringify({ method, subscription: s })); };
   const post = (body) => fetchImpl(INFO_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(8e3) }).then((r) => (r.ok ? r.json() : null));
   const takeBook = (b) => {

@@ -83,7 +83,7 @@ async function poll(){
   if(feed.querySelector('.qa-state'))feed.replaceChildren();
   const els=add.reverse().map(c=>{const el=callPost(c,{enter:true});cards.set(c.id,el);feed.prepend(el);return el;});
   void hydrateReactions(els);
-  for(const c of add.slice(0,2))person(c.author).then(p=>toast({kind:'call',ava:face(c.author,'',{link:false}),title:'New call',body:(p.name||fmt.short(c.author))+' called '+(c.board?.symbol?'$'+c.board.symbol:'a token'),tag:'Live'}));
+  for(const c of add.slice(0,2))person(c.author).then(p=>toast({kind:'call',ava:face(c.author,'',{link:false}),title:'New call',body:(p.name||fmt.short(c.author))+' called '+(c.board?.symbol?'$'+c.board.symbol:'a token'),tag:''}));
   seen.save(key(),body.latestCursor);paintPeople();
 }
 
@@ -142,7 +142,7 @@ function boardRow(b){
   return h('a',{class:'qa-row cx-board-row',href:boardUrl(b)},tokenMark(b,b.logo,40),
     h('span',{class:'qa-row__main'},h('span',{class:'qa-row__t'},b.name||b.symbol,' ',h('span',{class:'cx-sym'},'$'+b.symbol)),
       h('span',{class:'qa-row__s'},[chainLabel(b.chainId),b.kind==='token'?'Token board':'QHooks launch',b.gate?'Holders post':null].filter(Boolean).join(' · '))),
-    h('span',{class:'qa-row__v'},fmt.tok(b.posts)+' '+(b.posts===1?'post':'posts'),h('small',{class:fresh?'qa-up':'qa-muted'},fresh?'Live now':age?['latest ',age]:'')));
+    h('span',{class:'qa-row__v'},fmt.tok(b.posts)+' '+(b.posts===1?'post':'posts'),h('small',{class:fresh?'qa-up':'qa-muted'},age?['latest ',age]:'')));
 }
 const chainLabel=id=>COMMUNITY_CHAINS.find(([c])=>c===String(id))?.[1]||(String(id)==='99901'?'Elysium':'Chain '+id);
 

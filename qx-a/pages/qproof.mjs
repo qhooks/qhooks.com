@@ -210,7 +210,7 @@ function marketSection(o, r) {
   const m = o.market; if (!m) return null;
   const cap = m.marketCap ?? m.capFromSupply, liq = m.liquidityTotalUsd ?? m.liquidityUsd, t = m.txns?.h24 || {};
   const kv = [['Market cap', money(cap)], ['Price', money(+m.priceUsd)], ['Liquidity', money(liq)], ['Volume 24h', money(m.volumeTotal24 ?? m.volume?.h24)], ['Pool age', m.pairCreatedAt ? ago(m.pairCreatedAt).replace(' ago', '') : '—'], ['Trades 24h', (t.buys ?? '—') + ' buys · ' + (t.sells ?? '—') + ' sells']];
-  return sec('Market', h('dl', { class: 'qa-kv qp-kv' }, kv.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))), h('p', { class: 'qp-detail' }, 'Listed market data from DexScreener · ' + (m.pairs || 0) + (m.pairs === 1 ? ' pair' : ' pairs') + (r.retrievedAt ? ' · read ' + ago(r.retrievedAt) : '')));
+  return sec('Market', h('dl', { class: 'qa-kv qp-kv' }, kv.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))), h('p', { class: 'qp-detail' }, 'Listed market data from DexScreener · ' + (m.pairs || 0) + (m.pairs === 1 ? ' pair' : ' pairs')));
 }
 function repoSection(s) {
   if (s.type !== 'repository') return null;

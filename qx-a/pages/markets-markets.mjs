@@ -32,12 +32,12 @@ function fillRows() {
   px.title=quote?String(quote.value)+' '+quote.unit+' · observed '+new Date(quote.quoteAt).toISOString():'No recent price observation is available.';
   const change=[direct,retained].filter(v=>Number.isFinite(v?.change24)).sort((a,b)=>(b.changeAt||0)-(a.changeAt||0))[0]?.change24??null,chg=card.querySelector('.mk-card__chg');chg.textContent=changeText(change);chg.className='mk-card__chg '+(change>0?'qa-up':change<0?'qa-down':'qa-muted');
   const cap=direct?.marketCapUsd??retained?.marketCapUsd??null;card.querySelector('.mk-card__mc').textContent='MC '+capText(cap);
-  const age=card.querySelector('.mk-card__age');age.removeAttribute('data-ts');age.textContent=quote?'Updated '+ageLabel(quote.age)+' ago':'Quote unavailable';
+  const age=card.querySelector('.mk-card__age');age.removeAttribute('data-ts');age.textContent=quote?.quoteReadFailed||feedFailed?'Refreshing':'';
   card.classList.toggle('has-live',!!quote);card.classList.toggle('has-quote-error',!!quote?.quoteReadFailed||feedFailed);
   if(!quote)missing++;
  }
  const readFailed=feedFailed||[...cache.values()].some(row=>row.quoteReadFailed);
- quoteStatus.textContent=readFailed?'Could not update quotes. Retained observations keep their original age.':missing?missing+' market'+(missing===1?'':'s')+' without a recent quote.':'Quotes show their original observation age.';
+ quoteStatus.textContent=readFailed?'Could not update quotes. Retained quotes remain visible.':missing?missing+' market'+(missing===1?'':'s')+' without a recent quote.':'';
 }
 async function readMissing({force=false}={}){
  if(dead||!feedSettled||document.hidden)return;const rows=descriptors().filter(row=>{const direct=marketQuoteState(feed.get(row.chainId+':'+row.controller.toLowerCase()));return feedFailed||!direct?.usable||direct.token!==row.token.toLowerCase();});

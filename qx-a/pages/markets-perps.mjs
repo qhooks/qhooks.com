@@ -58,7 +58,7 @@ const ROWS = 12, TRADES = 40;
 // One socket for the open market's book and trades (fast l2Book, coalesced to <= 4 paints a second, paused while the
 // tab is hidden, polling fallback after two drops in 30 s): /qx-perps-book-feed.mjs.
 const feed = createBookFeed({
-  onStatus: (s) => { note(s); if (s !== 'Live' && !gotTrades) last.refreshing(true); },
+  onStatus: (s) => { note(s); if (s !== '' && !gotTrades) last.refreshing(true, {failed: s === 'Refreshing'}); },
   onRender: ({ coin: c, book, trades }) => { if (c !== coin) return; if (book) paintBook(book); if (trades.length) onTrades(trades.filter((t) => t.coin === coin)); },
 });
 window.__qxPerpsBook = feed; // read-only handle for the browser gate (stats, mode)

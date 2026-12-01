@@ -50,7 +50,7 @@ export function render(root, data, now = Date.now()) {
   root.append(sec);
  }
  const age = data.at ? Math.max(0, Math.round((now - data.at) / 60000)) : null;
- return age == null || data.stale ? 'Refreshing…' : 'Live · ' + (age < 1 ? 'just now' : age + ' min ago');
+ return data.stale ? 'Refreshing…' : '';
 }
 async function load() {
  const k = key(), root = $('um-root');

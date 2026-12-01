@@ -12,7 +12,7 @@ const qty = (v) => v >= 1 ? fmt.tok(v) : v > 0 ? '<1' : '0';
 
 function burns(el) {
   const total = h('b', { class: 'mn-burn__n' }, '—');
-  const live = h('span', { class: 'mn-live' }, h('span', { class: 'mn-live__dot', 'aria-hidden': 'true' }), h('span', null, 'Refreshing'));
+  const live = h('span', { class: 'mn-live' }, h('span', { class: 'mn-live__dot', 'aria-hidden': 'true' }), h('span', null, ''));
   const cd = countdown({ label: 'until the next buyback', total: 900 });
   const facts = h('dl', { class: 'mn-burn__facts' });
   const list = h('ol', { class: 'mn-burn__tape', 'aria-label': 'Latest buybacks' });
@@ -23,7 +23,7 @@ function burns(el) {
         h('p', { class: 'mn-burn__sub' }, 'Buybacks send QHOOKS to the dead address.')),
       h('div', { class: 'mn-burn__clock' }, cd, facts)),
     h('div', { class: 'mn-burn__list' }, h('h3', { class: 'mn-burn__h' }, 'Latest buybacks'), list));
-  let data = null, fetchedAt = 0, shown = 0, seen = new Set(), first = true;
+  let readFailed = false; let data = null, fetchedAt = 0, shown = 0, seen = new Set(), first = true;
   const chainNow = () => (data?.blockTime || Math.floor(fetchedAt / 1000)) + Math.floor((Date.now() - fetchedAt) / 1000);
   const ageOf = (at) => fmt.age(chainNow() - at);
   function count(to) {
@@ -44,7 +44,7 @@ function burns(el) {
     const r = data.rules, left = r.nextAt ? Math.max(0, r.nextAt - chainNow()) : 0;
     cd.set(r.everRun ? left : 0);
     const s = Math.max(0, Math.round((Date.now() - fetchedAt) / 1000));
-    live.lastChild.textContent = 'Live · ' + (s < 60 ? s + 's' : Math.floor(s / 60) + 'm') + ' ago';
+    live.lastChild.textContent = readFailed ? 'Refreshing' : ''; live.hidden = !readFailed;
     for (const a of list.querySelectorAll('[data-at]')) a.textContent = ageOf(+a.dataset.at);
   }
   async function load() {
@@ -52,7 +52,7 @@ function burns(el) {
     try {
       const r = await fetch(API, { cache: 'no-store' }); if (!r.ok) throw Error('read');
       const d = await r.json(); if (!d?.rules) throw Error('shape');
-      data = d; fetchedAt = Date.now();
+      data = d; readFailed = false; fetchedAt = Date.now();
       const burned = units(d.dead?.balanceWei || d.burns?.qhooksBurnedWei);
       count(burned);
       facts.replaceChildren(
@@ -68,7 +68,7 @@ function burns(el) {
       }
       recent.forEach((b) => seen.add(b.tx)); first = false;
       el.classList.remove('is-refreshing'); paint();
-    } catch { el.classList.add('is-refreshing'); live.lastChild.textContent = 'Refreshing'; }
+    } catch { readFailed = true; el.classList.add('is-refreshing'); live.hidden = false; live.lastChild.textContent = 'Refreshing'; }
   }
   load(); setInterval(load, REFRESH); setInterval(paint, 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });

@@ -56,7 +56,7 @@ function render() {
   const cap = s.mode === 0 ? capAt(s, s.start) : capAt(s, t);
   const pct = cap ? Math.min(100, Number(BigInt(s.raised) * 10000n / cap) / 100) : 0;
   const minPct = cap ? Math.min(100, Number(BigInt(s.softCap) * 10000n / cap) / 100) : 0;
-  const label = {upcoming: 'Starts in ' + timeText(s.start - t), live: 'Live · ends in ' + timeText(s.end - t), closed: next === 'ready' ? 'Sale over · ready to settle' : 'Sale over · under the minimum',
+  const label = {upcoming: 'Starts in ' + timeText(s.start - t), live: 'Ends in ' + timeText(s.end - t), closed: next === 'ready' ? 'Sale over · ready to settle' : 'Sale over · under the minimum',
     failed: 'Failed · refunds open', settled: 'Settled · trading'}[st];
   const head = el('div', {class: 'qsa-head'}, el('h1', {}, s.name, ' ', el('span', {class: 'qsa-sym'}, '$' + s.symbol)),
     el('p', {class: 'qsa-meta'}, chain.name + ' · ' + (s.mode === 1 ? 'Falling price' : 'Fixed price') + ' · sale #' + saleId),

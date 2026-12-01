@@ -8,7 +8,7 @@ import { createPerpsChart, feedStatus } from "./qx-perps-chart.mjs";
 import { loadPerpsConfig, loadLivePerpsConfig } from "./qx-perps-config.mjs";
 const PERPS_INTENT=readPerpsMarketIntent(location.search);
 const $ = (id) => document.getElementById(id), hub = getWalletHub(window), wallet = createPerpsWallet({ hub }), confirm = createConfirmation();
-let config = null, country = null, markets = [], selected = PERPS_INTENT||"BTC", tf = "1h", buy = true, positions = [], orders = [], accountOwner = null, accountSeq = 0, chartView = null, marketRequests = 0, socketStatus = "Refreshing", busy = false, dead = false, feed, accountLoading = false;
+let config = null, country = null, markets = [], selected = PERPS_INTENT||"BTC", tf = "1h", buy = true, positions = [], orders = [], accountOwner = null, accountSeq = 0, chartView = null, marketRequests = 0, socketStatus = "Loading…", busy = false, dead = false, feed, accountLoading = false;
 const owner = () => hub.snapshot().current?.owner || null, market = () => markets.find((m) => m.name === selected);
 // System A (2026-11-11): the price hangs on changed digits, the band of markets scrolls, rows carry a coin mark. Data and flows unchanged.
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -136,7 +136,7 @@ function renderMarkets() {
     button.addEventListener("click", () => select(m.name));
     box.append(button);
   }
-  if (!box.childElementCount) box.append(el("p", markets.length ? "No matching markets." : "Refreshing", { class: "qa-muted" }));
+  if (!box.childElementCount) box.append(el("p", markets.length ? "No matching markets." : "Loading…", { class: "qa-muted" }));
 }
 function renderPrice() {
   const m = market();
@@ -184,7 +184,7 @@ function select(coin) {
   announce();
 }
 function renderFeedStatus() {
-  $("feed-status").textContent = feedStatus(marketRequests, socketStatus);
+  $("feed-status").textContent = socketStatus === "Refreshing" && marketRequests === 0 ? "Refreshing" : "";
 }
 async function refreshMarkets() {
   marketRequests++;
@@ -261,7 +261,7 @@ async function refreshAccount() {
     clearAccount();
     return;
   }
-  $("account-status").textContent = "Refreshing";
+  $("account-status").textContent = "Reading account…";
   accountLoading = true;
   try {
     const result = await account(address);
@@ -338,7 +338,7 @@ async function closePositions(rows) {
   if (owner() !== address) throw Error("Wallet changed. Review again.");
   note(setupNotice ? "Approve fast trading once to close." : "Sending closing orders\u2026");
   await wallet.order(action, { config, closing: true });
-  note("Closing orders submitted. Refreshing positions.");
+  note("Closing orders submitted. Reading positions.");
   await refreshAccount();
 }
 async function setTpsl(p) {
@@ -407,7 +407,7 @@ $("order-form").addEventListener("submit", (e) => {
     if (!wallet.ready(config)) await wallet.setup(config);
     if (owner() !== address || !canTrade(country)) throw Error("Wallet or region changed. Review again.");
     await wallet.order(action, { config, leverage });
-    note("Order submitted. Refreshing your account.");
+    note("Order submitted. Reading your account.");
     await refreshAccount();
   });
 });

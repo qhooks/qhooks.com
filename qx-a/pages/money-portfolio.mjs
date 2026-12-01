@@ -40,12 +40,12 @@ async function tick() {
     const r = await fetch('/api/terminal/feed?chain=all', { cache: 'no-store' });
     if (!r.ok) throw Error('feed');
     const data = await r.json();
-    if (Array.isArray(data.markets)) { paint(liveFeedRows(data.markets)); at = Date.now(); paintAge(); }
-  } catch { if (age) age.textContent = 'Refreshing'; }
+    if (Array.isArray(data.markets)) { paint(liveFeedRows(data.markets)); at = Date.now(); if (age) age.textContent = ''; paintAge(); }
+  } catch { if (age) { age.parentElement.hidden = false; age.textContent = 'Refreshing'; } }
 }
 // keep only rows the feed would also price (liveFeed drops malformed rows)
 function liveFeedRows(markets) { const ok = liveFeed(markets); return markets.filter((m) => m && ok.has(m.chainId + ':' + String(m.controller).toLowerCase())); }
-function paintAge() { if (!age || !at) return; const s = Math.max(0, Math.round((Date.now() - at) / 1000)); age.textContent = 'Live · ' + (s < 60 ? s + 's' : Math.floor(s / 60) + 'm') + ' ago'; }
+function paintAge() { if (age && age.textContent !== 'Refreshing') { age.textContent = ''; age.parentElement.hidden = true; } }
 if (box) {
   void tick();
   setInterval(() => void tick(), 15000);

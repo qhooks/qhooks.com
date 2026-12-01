@@ -48,12 +48,12 @@ export function directProviderChart(selection,now=Date.now(),reason=null){
  return Object.freeze({kind:'provider_embed',provider:'dexscreener',key:key(s),selection:Object.freeze(s),surface:Object.freeze(surface),observedAt:now,marketObservedAt:null,stale:false,source:'direct',reason,attribution:'Chart by DexScreener'});
 }
 export function providerChartStatus(view,now=Date.now()){
- if(view?.reason==='refreshing')return'Live chart · Refreshing';
- if(view?.source==='direct')return'Live chart for this pool · QHooks has no candles for it yet';
- const at=view?.observedAt;if(!Number.isSafeInteger(at)||at<=0)return'Live chart';
+ if(view?.reason==='refreshing')return'Chart · Refreshing';
+ if(view?.source==='direct')return'Chart for this pool · QHooks has no candles for it yet';
+ const at=view?.observedAt;if(!Number.isSafeInteger(at)||at<=0)return'Chart';
  const clock=value=>{const date=new Date(value).toISOString(),day=new Date(now).toISOString().slice(0,10)===date.slice(0,10)?'':date.slice(0,10)+' ';return day+date.slice(11,19)+' UTC';};
  const snapshot=view.marketObservedAt;
- return'Live chart'+(view.stale||now-at>120000||snapshot&&now-snapshot>120000?' · refreshing…':'');
+ return'Chart'+(view.stale||now-at>120000||snapshot&&now-snapshot>120000?' · refreshing…':'');
 }
 export function createProviderChartRenderer({document:doc=globalThis.document,nativeElement,now=Date.now}={}){
  if(!nativeElement||typeof now!=='function')throw TypeError('A native chart host is required.');

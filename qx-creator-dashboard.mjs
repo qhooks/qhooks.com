@@ -13,7 +13,7 @@ const status=(id,message)=>$(id)?.replaceChildren(h('p',{class:'qcd-muted',role:
 function metrics(data){
   const m=data.metrics,values=[['Holders',count(m.holders),'Holding this token'],['24h volume',known(m.volume24Usd)?money(m.volume24Usd):known(m.volume24)?count(m.volume24)+' '+(m.quoteSymbol||'quote'):'—','Recorded trading volume'],['Burned',count(m.burned),data.symbol],['Team locked',count(m.locked),data.symbol]];
   $('qc-stats')?.replaceChildren(...values.map(([label,value,note])=>h('div',{class:'qa-tile qcd-metric'},h('span',{},label),h('b',{},value),h('small',{},note))));
-  const stamp=$('qc-data-age');if(stamp){stamp.title=data.asOf?new Date(data.asOf).toLocaleString():'';stamp.textContent=(data.status==='ready'?'Updated ':'Refreshing · last record ')+(data.asOf?new Date(data.asOf).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'pending');}
+  const stamp=$('qc-data-age');if(stamp){stamp.title=data.asOf?new Date(data.asOf).toLocaleString():'';stamp.textContent=data.status==='ready'?'':'Refreshing';stamp.title='';}
 }
 function income(data){
   const me=String(connectedAddress()||'').toLowerCase(),box=$('qc-income-body');if(!box)return;

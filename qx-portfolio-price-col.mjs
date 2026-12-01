@@ -21,7 +21,7 @@ export function holdingPriceView(row, now = Date.now()) {
   const at = row.priceStatus === 'last-known' && finite(row.lastKnownPriceAt) ? row.lastKnownPriceAt : row.priceAt;
   const st = priceState(at, now), age = st.age == null ? '' : priceAge(st.age);
   const refreshing = !!row.pricesRefreshing || row.priceStatus === 'last-known' || (st.at != null && st.refreshing);
-  return {price: '$' + (priceDigits(p) ?? '—'), age, status: refreshing ? 'Refreshing' : age ? age + ' ago' : '', refreshing};
+  return {price: '$' + (priceDigits(p) ?? '—'), age: '', status: row.refreshFailed||row.quoteReadFailed ? 'Refreshing' : '', refreshing};
 }
 export function holdingPriceCell(h, row, now = Date.now()) {
   const v = holdingPriceView(row, now);

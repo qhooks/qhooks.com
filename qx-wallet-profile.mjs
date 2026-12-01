@@ -51,7 +51,7 @@ function render(p) {
   const head = h('header', { class: 'qwp-head' },
     h('div', { class: 'qwp-id' },
       h('h1', {}, short(p.wallet), h('small', {}, kind + ' · Robinhood Chain'), h('button', { type: 'button', class: 'qwp-copy', onclick: () => navigator.clipboard?.writeText(p.wallet) }, 'Copy')),
-      h('div', { class: 'qwp-meta' }, funded, h('span', {}, h('b', {}, String(p.coverage.txs)), ' transactions'), s.closedPositions ? h('span', {}, h('b', {}, String(s.tokensTraded)), ' tokens traded') : null, h('span', { class: 'dim' }, 'Read ' + ago(Date.parse(p.builtAt) / 1000) + ' ago · block ' + p.head))),
+      h('div', { class: 'qwp-meta' }, funded, h('span', {}, h('b', {}, String(p.coverage.txs)), ' transactions'), s.closedPositions ? h('span', {}, h('b', {}, String(s.tokensTraded)), ' tokens traded') : null, h('span', { class: 'dim' }, 'Block ' + p.head))),
     h('div', { class: 'qwp-acts' }, h('a', { class: 'qwp-btn qwp-btn--pri', href: '/mirror?w=' + p.wallet + '&chain=' + CHAIN }, 'Copy trades'), h('button', { type: 'button', class: 'qwp-btn', onclick: () => window.dispatchEvent(new CustomEvent('qhooks:wallet-open', { detail: { wallet: p.wallet, chainId: CHAIN } })) }, 'Follow'), h('a', { class: 'qwp-btn', href: EXPLORER + '/address/' + p.wallet, target: '_blank', rel: 'noopener' }, 'Explorer')),
     p.labels.length ? labels : null);
 

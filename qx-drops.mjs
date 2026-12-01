@@ -136,7 +136,7 @@ export function renderDrops(root, d, {now = Date.now(), wallet = null, onClaim =
     if (c.epoch) { const a = el('a', 'qdr-link', 'Check the public list'); a.href = '/drops/list/' + c.chainId + '/' + c.epoch; a.rel = 'noopener'; card.append(a); }
     root.append(card);
   }
-  root.append(el('p', 'qdr-live', 'Live · ' + Math.max(0, Math.round((now - (d.observedAt || now)) / 1000)) + 's ago'));
+
   return m;
 }
 

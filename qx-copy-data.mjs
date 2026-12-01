@@ -1,10 +1,10 @@
 export const MIN_CLOSED_TRADES = 5;
 export const copyWinRate = row => Number.isFinite(row?.closed) && row.closed >= MIN_CLOSED_TRADES && Number.isFinite(row.winRate) ? Math.round(row.winRate * 100) + '%' : '—';
 export function lastHourView(body, {now = Date.now(), failed = false} = {}) {
-  if (failed || !Number.isFinite(body?.at) || body.at <= 0 || body.at > now + 5000 || now - body.at > 120000 || body.refreshing || !Array.isArray(body?.trades)) return {status: 'Refreshing', message: 'Trades are refreshing. Try again in a moment.', trades: []};
+  if (failed || !Number.isFinite(body?.at) || body.at <= 0 || body.at > now + 5000 || now - body.at > 120000 || body.refreshing || !Array.isArray(body?.trades)) return {status: failed?'Refreshing':'Trades unavailable', message: 'Trades are unavailable. Try again in a moment.', trades: []};
   const end = Math.floor(now / 1000), start = end - 3600;
   const trades = body.trades.filter(t => Number.isFinite(t.ts) && t.ts >= start && t.ts <= end).slice(0,6);
-  return {status: 'Live', message: trades.length ? '' : 'No trades in the last hour', trades};
+  return {status: '', message: trades.length ? '' : 'No trades in the last hour', trades};
 }
 // Preserve each sale's actual time instead of imposing twelve identical time buckets.
 export function copySparkPoints(series, width = 72, height = 26) {

@@ -48,11 +48,8 @@ export function holdingRowView(row) {
   pnlDirection:known(pnl)?Math.sign(pnl):0,day:percent(row.change24),dayDirection:known(row.change24)?Math.sign(row.change24):0,
   value:money(row.valueUsd),cash:cashRow(row)};
 }
-export function portfolioReadLabel(at,now=Date.now()) {
- if(!known(at)||at<=0||at>now)return 'Time unavailable';
- const seconds=Math.max(0,Math.floor((now-at)/1000)),age=seconds<60?seconds+'s':seconds<3600?Math.floor(seconds/60)+'m':Math.floor(seconds/3600)+'h';
- return (now-at<30000?'Live · ':'Read · ')+age+' ago';
-}
+export function portfolioReadLabel(at,now=Date.now()) { return ''; }
+
 export function portfolioValuationLabel(state,now=Date.now()) {
  if(!state)return 'Time unavailable';
  return pricingCoverage(state,{now}).priceLabel;
@@ -266,7 +263,7 @@ function holdingRowNodes(rows,options={}) {
 export function renderHoldingRow(r,{h,natives={},owner=null,mine=false,readonly=false,chain='all',onSell}={}) {
  readonly = readonly || !!r.watch;
  const v=holdingRowView(r),split=T.rowCost(r,pnlNativeQuote(natives[r.chainId])),canSell=!readonly&&mine&&!v.cash&&rowCanSell(r,owner),pnlCls=v.pnlDirection>0?' qp-positive':v.pnlDirection<0?' qp-negative':'';
- const metadata=h('details',{class:'pf-holding__details'},h('summary',{},r.priceLabel==='on curve'?'on curve':r.chainName||names[r.chainId]||r.chainId),h('p',{},priceText(r.priceUsd)+' · '+percent(r.change24)+' 24h · '+(r.chainName||r.chainId)+(r.priceStatus==='last-known'?' · Cached · '+portfolioReadLabel(r.priceAt).replace(/^(Live|Read) · /,''):r.pricesRefreshing?' · Price update pending':'')));
+ const metadata=h('details',{class:'pf-holding__details'},h('summary',{},r.priceLabel==='on curve'?'on curve':r.chainName||names[r.chainId]||r.chainId),h('p',{},priceText(r.priceUsd)+' · '+percent(r.change24)+' 24h · '+(r.chainName||r.chainId)+(r.priceStatus==='last-known'?' · Refreshing':r.pricesRefreshing?' · Price update pending':'')));
  return h('article',{class:'pf6-row pf-holding'+(v.cash?' is-cash':'')+(r.spam?' is-spam':''),role:'listitem','data-key':marketKey(r.chainId,r.address)},holdingArt(h,r),
   h('div',{class:'pf-holding__name'},h('a',{href:tradeHref(r),'aria-label':'Open '+(r.symbol||'token')},h('b',{},r.symbol||'unknown')),h('span',{title:quantity(r.units)},units(r.units))),
   h('div',{class:'pf-holding__value'},known(r.valueUsd)?v.value:h('span',{class:'pf-holding__refreshing'},'Price unavailable'),h('small',{class:pnlCls,title:pnlText(r.cost,r)},v.cash?'':rowPnl(r,v)+(known(split.pnlPct)?' · '+rowPct(split.pnlPct):''))),
@@ -603,7 +600,7 @@ export async function startPortfolio({document = globalThis.document, fetchImpl 
   paintAge();
  }
  function ageText(at,now=Date.now()) { if(!known(at)||at<=0||at>now)return 'an unknown time'; const seconds=Math.max(0,Math.floor((now-at)/1000)); return seconds<60?seconds+'s':seconds<3600?Math.floor(seconds/60)+'m':seconds<86400?Math.floor(seconds/3600)+'h':Math.floor(seconds/86400)+'d'; }
- function paintReadAge() { const at=$('qp-at');if(lastReadFailure.length&&current){at.textContent="Couldn't refresh · showing holdings from "+ageText(current.at)+" ago";at.title='The latest holdings read failed. Retry to read the wallet again.';$('qp-refresh').textContent='Retry';at.parentElement?.classList.add('qp-read-failed');return;}at.parentElement?.classList.remove('qp-read-failed');at.textContent=portfolioReadLabel(current?.at);at.title='When the shown holdings were read. Individual prices keep their own observation times.';$('qp-refresh').textContent='Refresh'; }
+ function paintReadAge() { const at=$('qp-at');if(lastReadFailure.length&&current){at.textContent='Refreshing';at.title='The latest holdings read failed. Retry to read the wallet again.';$('qp-refresh').textContent='Retry';at.parentElement?.classList.add('qp-read-failed');return;}at.parentElement?.classList.remove('qp-read-failed');at.textContent=portfolioReadLabel(current?.at);at.title='';$('qp-refresh').textContent='Refresh'; }
 
  function paintAge() {
   if(current?.rows.some(r=>priceState(r.priceAt).refreshing&&!r.pricesRefreshing||known(r.priceUsd)&&(!known(r.priceAt)||r.priceAt>Date.now()||Date.now()-r.priceAt>PORTFOLIO_PRICE_MAX_MS))){

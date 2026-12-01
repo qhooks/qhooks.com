@@ -23,12 +23,12 @@ function liveFeed({ onMids, onCandle, onStatus, WebSocketImpl = WebSocket, setIn
   };
   const connect = () => {
     if (closed) return;
-    onStatus("Refreshing");
+    onStatus("Loading…");
     try {
       socket = new WebSocketImpl("wss://api.hyperliquid.xyz/ws");
       socket.onopen = () => {
         last = Date.now();
-        onStatus("Live");
+        onStatus("");
         send("subscribe", { type: "allMids" });
         if (selection) send("subscribe", { type: "candle", ...selection });
       };
@@ -38,7 +38,7 @@ function liveFeed({ onMids, onCandle, onStatus, WebSocketImpl = WebSocket, setIn
           last = Date.now();
           if (p.channel === "allMids") {
             onMids(p.data.mids);
-            onStatus("Live");
+            onStatus("");
           }
           if (p.channel === "candle" && p.data.s === selection?.coin && p.data.i === selection?.interval) {
             const b = candleBar(p.data);
