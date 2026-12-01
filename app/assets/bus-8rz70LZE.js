@@ -1,0 +1,1 @@
+import{h as t}from"./index-BAtxYuBb.js";const n=new Set;function a(e){typeof location<"u"&&t(e.side,e.chain,e.address)||n.forEach(o=>o(e))}function d(e){return n.add(e),()=>{n.delete(e)}}export{d as a,a as o};

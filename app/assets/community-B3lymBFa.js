@@ -1,0 +1,1 @@
+import{j as t}from"./index-BAtxYuBb.js";import{P as o}from"./Placeholder-CAQQeCpM.js";function r(){return t.jsx(o,{title:"Community",note:"Boards, calls, competitions and agents."})}export{r as default};
