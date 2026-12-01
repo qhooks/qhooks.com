@@ -11,6 +11,8 @@ export function homeCostLine(quote, {lpBps = null} = {}) {
 }
 export async function quoteHomeBuy({owner, pref, chainId, asset, amountNeeded, estimatedGasCost, slippageBps, instant = false, data}, {fetchImpl = globalThis.fetch, readBalance = readAssetBalance, request = requestFunding} = {}) {
   await assertHomeOn(fetchImpl);
+  // 47f: the EVM Home engine never pays from a Solana Home (Relay origin must be the EVM owner's chain here).
+  if (String(pref?.chainId) === 'solana') throw homeFailure('home_wallet');
   const from = homeToken(pref), slippageTolerance = String(homeSlippage(slippageBps));
   if (Number(chainId) === pref.chainId) return {path: 'native'};
   const path = homeBuyPath(instant && !!data);
@@ -53,6 +55,8 @@ export async function executeHomeBuy({quote, wallet, swap, market, onStep, curre
 }
 export async function settleHome({owner, pref, chainId, asset, amount, slippageBps, wallet}, {fetchImpl = globalThis.fetch, quote: getQuote, executeRelay = execute, swap} = {}) {
   if (!homeReturnNeeded(chainId, pref, true, asset)) return {skipped: true};
+  // 47f: sells to a Solana Home go through the app's Solana Home settle (proven recipient); here proceeds stay.
+  if (String(pref?.chainId) === 'solana') return {skipped: true, reason: 'home_wallet'};
   if (Number(chainId) === Number(pref.chainId)) {
     if (!sameWallet(owner, wallet.address)) throw homeFailure('home_sign_in');
     if (!swap) throw homeFailure('home_swap_unavailable');

@@ -146,7 +146,7 @@ if (dialog) {
       if (bar) bar.append(mv); else { const box = el('div', 'qwm-acts'), b = el('div', 'qwm-act-bar'); b.append(mv); box.append(b); li.append(box); }
     }
     const pref = loadLocalHome(cur?.owner);
-    if (moveFunds && Number(r.chainId) !== pref.chainId && !r.error && r.native.amount > 0) {
+    if (moveFunds && pref.chainId !== 'solana' && Number(r.chainId) !== pref.chainId && !r.error && r.native.amount > 0) { // 47f: no EVM Move to a Solana Home here
       // menufast (2026-11-12): the row already shows the amount and chain; the button just says what it does
       const back = el('button', 'qwm-act', 'Move home'); back.type = 'button'; back.setAttribute('aria-label', 'Move ' + fmtAmt(r.native.amount) + ' ' + r.native.symbol + ' on ' + r.name + ' home');
       back.addEventListener('click', async () => { try { const token = homeToken(pref); dialog.close(); await moveFunds.openMoveFunds({homeCurrency: true, from: {chainId: Number(r.chainId), token: moveFunds.NATIVE_TOKEN}, to: {chainId: pref.chainId, token: token.address}}); } catch { balStatus.textContent = 'Home asset is refreshing.'; } });

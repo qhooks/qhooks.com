@@ -1,12 +1,18 @@
 // Shared preference and routing rules for the terminal and Telegram.
 import {chainById} from './chains.mjs';
-export const HOME_CHAINS = Object.freeze([8453, 1, 42161, 56, 4663, 99901, 143]);
+export const HOME_CHAINS = Object.freeze([8453, 1, 42161, 56, 4663, 99901, 143, 'solana']);
 export const DEFAULT_HOME = Object.freeze({chainId: 8453, asset: 'USDC', sellsGoHome: true});
 export const ZERO = '0x' + '0'.repeat(40);
 export const homeFailure = code => Object.assign(new Error(code), {code});
-export const sameWallet = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
+export const homeChainKey = id => id === 'solana' || String(id) === '792703809' ? 'solana' : Number(id);
+export const SOLANA_RELAY_CHAIN = 792703809;
+export const sameWallet = (a, b) => typeof a === 'string' && typeof b === 'string' && (/^0x[0-9a-f]{40}$/i.test(a) && /^0x[0-9a-f]{40}$/i.test(b) ? a.toLowerCase() === b.toLowerCase() : a === b);
+export function solanaHomeMessage({owner, solanaWallet, issuedAt}) {
+  return `QHooks Home\nEVM wallet: ${owner.toLowerCase()}\nSolana wallet: ${solanaWallet}\nIssued: ${new Date(issuedAt).toISOString()}`;
+}
 export function homeAssets(chainId) {
-  const id = Number(chainId); if (!HOME_CHAINS.includes(id)) return [];
+  const id = homeChainKey(chainId); if (!HOME_CHAINS.includes(id)) return [];
+  if (id === 'solana') return [{chainId: id, address: 'So11111111111111111111111111111111111111112', symbol: 'SOL', decimals: 9, native: true, stable: false}, {chainId: id, address: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', symbol: 'USDC', decimals: 6, native: false, stable: true}];
   const c = chainById(id), usdc = c.homeAssets && !c.homeAssets.includes('USDC') ? null : c.usdc || (id === 56 ? '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d' : null);
   return [
     {chainId: id, address: ZERO, symbol: c.native, decimals: 18, native: true, stable: false},
@@ -14,12 +20,14 @@ export function homeAssets(chainId) {
   ];
 }
 export function homePref(value = DEFAULT_HOME) {
-  const chainId = Number(value.chainId), asset = value.asset;
+  const chainId = homeChainKey(value.chainId), asset = value.asset;
   if (!HOME_CHAINS.includes(chainId) || !homeAssets(chainId).some(token => token.symbol === asset) || (value.sellsGoHome !== undefined && typeof value.sellsGoHome !== 'boolean')) throw homeFailure('home_invalid_pref');
-  return {chainId, asset, sellsGoHome: value.sellsGoHome !== false};
+  return {chainId, asset, sellsGoHome: value.sellsGoHome !== false, ...(value.solanaWallet ? {solanaWallet: value.solanaWallet} : {})};
 }
 export function restoreHomePref(value) {try {return homePref(value);} catch {return {...DEFAULT_HOME};}}
-export const homeName = pref => chainById(homePref(pref).chainId).name + ' ' + pref.asset;
+// 47f: every Home chain has a display name; chainById('solana') is null, so never call chainById(id).name on a Home chain.
+export const homeChainName = id => homeChainKey(id) === 'solana' ? 'Solana' : chainById(homeChainKey(id))?.name || String(id);
+export const homeName = pref => homeChainName(homePref(pref).chainId) + ' ' + pref.asset;
 export const homeKey = owner => 'qhooks:home:v1:' + (/^0x[0-9a-f]{40}$/i.test(owner || '') ? owner.toLowerCase() : 'signed-out');
 const localStore = () => {try {return globalThis.localStorage;} catch {return null;}};
 export function loadLocalHome(owner, storage = localStore()) {
@@ -37,20 +45,24 @@ export function homeSlippage(value) {
   return Math.min(n, 1000);
 }
 export function homeTicketDefault(chainId, pref = DEFAULT_HOME, enabled = true) {
-  return enabled && HOME_CHAINS.includes(Number(chainId)) && Number(chainId) !== homePref(pref).chainId ? 'home' : 'native';
+  // 47f: EVM tickets can't pay from a Solana Home (that runs through quick-buy's Solana one-tap), so they default to native.
+  const p = homePref(pref);
+  return enabled && p.chainId !== 'solana' && HOME_CHAINS.includes(homeChainKey(chainId)) && homeChainKey(chainId) !== p.chainId ? 'home' : 'native';
 }
 export function homeBuyPath(instant) { return instant === true ? 'instant' : 'x1'; }
 export function homeReturnNeeded(chainId, pref, enabled = true, asset = homeAssets(chainId)[0]) {
   const p = homePref(pref);
-  return enabled && p.sellsGoHome && HOME_CHAINS.includes(Number(chainId)) && (Number(chainId) !== p.chainId || (!!asset && !sameWallet(asset.address, homeToken(p).address)));
+  return enabled && p.sellsGoHome && HOME_CHAINS.includes(homeChainKey(chainId)) && (homeChainKey(chainId) !== p.chainId || (!!asset && !sameWallet(asset.address, homeToken(p).address)));
 }
-export function validateHomeRelay(body, owner, enabled = true) {
+export function validateHomeRelay(body, owner, enabled = true, pref = null) {
   if (!enabled) throw homeFailure('home_off');
   if (!/^0x[0-9a-f]{40}$/i.test(owner || '') || sameWallet(owner, ZERO)) throw homeFailure('home_sign_in');
-  if (!sameWallet(body.user, owner) || !sameWallet(body.recipient, owner) || !sameWallet(body.refundTo, owner)) throw homeFailure('home_recipient');
-  if (!HOME_CHAINS.includes(Number(body.originChainId)) || !HOME_CHAINS.includes(Number(body.destinationChainId))) throw homeFailure('home_invalid_pref');
+  const solana = homeChainKey(body.destinationChainId) === 'solana';
+  const recipient = solana ? pref?.solanaWallet : owner;
+  if (!recipient || (solana && pref?.chainId !== 'solana') || !sameWallet(body.user, owner) || !sameWallet(body.recipient, recipient) || !sameWallet(body.refundTo, owner)) throw homeFailure('home_recipient');
+  if (!HOME_CHAINS.includes(homeChainKey(body.originChainId)) || !HOME_CHAINS.includes(homeChainKey(body.destinationChainId))) throw homeFailure('home_invalid_pref');
   if (body.slippageTolerance === undefined) throw homeFailure('home_invalid_slippage');
-  return {...body, user: owner, recipient: owner, refundTo: owner, slippageTolerance: String(homeSlippage(body.slippageTolerance))};
+  return {...body, user: owner, recipient, refundTo: owner, slippageTolerance: String(homeSlippage(body.slippageTolerance))};
 }
 export function homePanelLine(result) {
   if (result?.landed && !result.completed) return `${result.amountText} ${result.symbol} on ${chainById(result.chainId)?.name || 'the market chain'} · Move home`;
@@ -82,5 +94,5 @@ export function inferHome(rows = []) {
   for (const [asset, t] of totals) if (!best || t.usd > best.t.usd) best = {asset, t};
   if (!best) return {...DEFAULT_HOME, inferred: true};
   let chain = null, top = -1; for (const [c, v] of best.t.chains) if (v > top) { top = v; chain = c; }
-  return {chainId: chain === 'solana' ? 'solana' : Number(chain), asset: best.asset, sellsGoHome: true, inferred: true};
+  return {chainId: homeChainKey(chain), asset: best.asset, sellsGoHome: true, inferred: true};
 }

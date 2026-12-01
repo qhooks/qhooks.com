@@ -1,4 +1,4 @@
-import {HOME_CHAINS, DEFAULT_HOME, homeAssets, homePref, restoreHomePref, homeName, homeToken, loadLocalHome, saveLocalHome, homeFailure, sameWallet, homePanelLine, homeKey} from './qx-home-core.mjs';
+import {HOME_CHAINS, homeChainName, DEFAULT_HOME, homeAssets, homePref, restoreHomePref, homeName, homeToken, loadLocalHome, saveLocalHome, homeFailure, sameWallet, homePanelLine, homeKey} from './qx-home-core.mjs';
 import {chainById} from './chains.mjs';
 import {privyAccessToken} from './qx-privy-access-token.mjs';
 import {tradeError} from './qx-chain-guard.mjs';
@@ -94,7 +94,9 @@ export function homePicker({document: doc = globalThis.document, getOwner = () =
   const root = el('section'); root.className = 'qhome'; root.setAttribute('aria-label', 'Home currency');
   const line = el('b'), chain = el('select'), asset = el('select'), toggle = el('input'), note = el('p'), recovery = el('p');
   chain.setAttribute('aria-label', 'Home chain'); asset.setAttribute('aria-label', 'Home asset'); toggle.type = 'checkbox'; toggle.setAttribute('aria-label', 'Sells go home');
-  for (const id of HOME_CHAINS) { const o = el('option', chainById(id).name + ' · ' + homeAssets(id).map(t => t.symbol).join(' / ')); o.value = String(id); chain.append(o); }
+  // 47f: a Solana Home needs a Phantom-signed proof, which only the terminal's Home settings collect. Here it is shown
+  // (so a saved Solana Home displays) but not selectable.
+  for (const id of HOME_CHAINS) { const sol = id === 'solana', o = el('option', homeChainName(id) + ' · ' + homeAssets(id).map(t => t.symbol).join(' / ') + (sol ? ' (set in the terminal)' : '')); o.value = String(id); if (sol) o.disabled = true; chain.append(o); }
   function fillAssets(selected) {
     const options = homeAssets(chain.value).map(token => {const o = el('option', token.symbol); o.value = token.symbol; return o;});
     asset.replaceChildren(...options);
