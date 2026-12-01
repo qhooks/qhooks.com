@@ -244,7 +244,8 @@ function rpcClient(url, fetchImpl, deadline, gapMs = 0) {
       try {
         r = await fetchImpl(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(part), signal: AbortSignal.timeout(Math.min(left, LIMITS.CALL_MS)), qhooksPublicOnly: true});
         text = r.ok ? await r.text() : (await r.body?.cancel().catch(() => {}), '');
-        limited = r.status === 429 || /"code":\s*429/.test(text.slice(0, 200));
+        // 49: Elysium's public route answers a batch with -32017 "Rate Limit Exceeded" items inside an HTTP 200; that is a limit too
+        limited = r.status === 429 || /"code":\s*(?:429|-32017|-32005)\b/.test(text) || /rate limit exceeded|too many requests/i.test(text.slice(0, 65536));
       } catch (e) {
         // a blocked response (the endpoint's intermittent "Access-Control-Allow-Origin: *,*") or a timeout: retry like a 429
         if (e?.name === 'AbortError' && deadline - Date.now() < 150) throw e;
@@ -274,6 +275,7 @@ function rpcClient(url, fetchImpl, deadline, gapMs = 0) {
   };
 }
 // An endpoint that won't serve this range at all ("archive requests require a personal token", "block range too large"…)
+export const RATE_LIMITED = /rate limit|too many requests|-32017|-32005/i; // 49: a limit is never the end of history
 export const HISTORY_WALL = /archive|personal token|historical state|pruned|block range too large|exceed maximum block range|only \d+ are allowed/i;
 
 const fresh = () => ({lo: null, hi: null, prior: null, bought: '0', sold: '0', spent: '0', received: '0', pending: [], bad: false, at: 0});
@@ -327,7 +329,8 @@ export async function advance({cfg, wallet, tokens, state, rpc, now = Date.now, 
       if (stop.has(key)) continue;
       const a = res[p.at], b = res[p.at + 1], bal = p.kind === 'first' ? res[p.at + 2] : null;
       if (bad(a) || bad(b) || bad(bal)) {
-        if (p.kind === 'back' && HISTORY_WALL.test([a, b].filter(bad).map(r => r.error).join(' '))) { s.wall = p.hi; s.at = now(); changed = true; } // the endpoint's history stops here
+        const why = [a, b].filter(bad).map(r => r.error).join(' ');
+        if (p.kind === 'back' && HISTORY_WALL.test(why) && !RATE_LIMITED.test(why)) { s.wall = p.hi; s.at = now(); changed = true; } // the endpoint's history stops here
         stop.add(key); continue;
       }
       if (p.kind === 'back' && (s.prior === '0' || p.hi !== s.lo - 1)) { stop.add(key); continue; } // explained, or windows don't join
