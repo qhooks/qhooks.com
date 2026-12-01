@@ -1,5 +1,5 @@
 import {requireLaunchTicker} from './qx-launch-ticker.mjs';
-import {teamMeta} from './qx-team-buy-core.mjs';
+import {LAUNCH_BUY_QUOTE,LAUNCH_BUY_QUOTE_CHAINS,TEAM_NATIVE_CHAINS,TEAM_BUY_LIVE,teamMeta} from './qx-team-buy-core.mjs';
 import {socialURL} from './qx-token-profile-core.mjs';
 import {requireBannerHash} from './qx-token-banner.mjs';
 // Quick launch (one transaction through QSimpleLaunch) and the launch-idea cards on /create.
@@ -279,7 +279,7 @@ export function quoteCode(value) {
  return n;
 }
 /// Calldata for QSimpleLaunch.launch from the card preset and the three typed fields.
-export function encodeQuickLaunch({name, symbol, image = '', banner = '', description = '', x = '', telegram = '', website = '', style, snipe = 15, salt, steps = 0, startCap = false, pq = false, pqKey = null, lockRoles = false, quoteIndex = 0, quotes = null, ticks = null, weights = null, buyQuote = 0n, teamBuy = null}) {
+export function encodeQuickLaunch({name, symbol, image = '', banner = '', description = '', x = '', telegram = '', website = '', style, snipe = 15, salt, steps = 0, startCap = false, pq = false, pqKey = null, lockRoles = false, quoteIndex = 0, quotes = null, ticks = null, weights = null, buyQuote = 0n, minTokensOut = 0n, launchBuyQuote = LAUNCH_BUY_QUOTE, teamBuy = null}) {
  const multi = quotes !== null, codes = multi && Array.isArray(quotes) ? quotes.map(quoteCode) : [];
  if (multi && (!pq || !startCap || !Array.isArray(quotes) || quotes.length < 1 || quotes.length > 8 || new Set(codes.map(String)).size !== quotes.length || !Array.isArray(ticks) || ticks.length !== quotes.length || ticks.some((t,i) => !Number.isInteger(t) || t % 200 || Math.abs(t) > 887200 || codes[i]>=256n&&t===0))) throw new TypeError('Choose valid pools and starting prices.');
  if (multi && (!Array.isArray(weights) || weights.length !== quotes.length || weights.some(w => !Number.isInteger(w) || w < 500 || w > 10000) || weights.reduce((sum, w) => sum + w, 0) !== 10000)) throw new TypeError('Pool weights must add up to 10000, with at least 500 per pool.');
@@ -291,7 +291,7 @@ export function encodeQuickLaunch({name, symbol, image = '', banner = '', descri
  const v = validateQuick({name, symbol, image,banner,description,x,telegram,website,teamBuy});
  // Team buy (2026-11-21): optional first buy in the launch call (wrapped-native quote chains pay it with the call's value).
  const buy = BigInt(buyQuote || 0); if (buy < 0n || buy >= (1n << 128n)) throw new TypeError('Check the first buy amount.');
- if (buy > 0n && (multi || qi)) throw new TypeError('A first buy is available on single-pool launches.');
+ if (buy > 0n && !launchBuyQuote && (multi || qi)) throw new TypeError('A first buy is available on single-pool launches.');
  if (!(style in SIMPLE_STYLE_IDS)) throw new TypeError('Choose a launch idea.');
  if (!SNIPE_OPTIONS.includes(Number(snipe))) throw new TypeError('Choose a supported anti-snipe length.');
  if (!/^0x[0-9a-f]{64}$/i.test(salt || '')) throw new TypeError('Missing launch salt.');
@@ -304,7 +304,7 @@ export function encodeQuickLaunch({name, symbol, image = '', banner = '', descri
  const tails = [stringTail(v.name), stringTail(v.symbol), stringTail(v.meta)], head = (pq ? 13 : 11) * 32;
  const offsets = [head, head + tails[0].length / 2, head + (tails[0].length + tails[1].length) / 2];
  const p = QUICK_PRESET;
- const tuple = offsets.map(word).join('') + word(SIMPLE_STYLE_IDS[style]) + word(p.fee) + salt.slice(2).toLowerCase() + word(buy) + word(p.minTokensOut) +
+ const tuple = offsets.map(word).join('') + word(SIMPLE_STYLE_IDS[style]) + word(p.fee) + salt.slice(2).toLowerCase() + word(buy) + word(launchBuyQuote ? checkedMinimum(minTokensOut) : p.minTokensOut) +
   word(st * 65536 + Number(snipe)) + word(0) + word(p.reserveBps) + (pq ? (key ? key.slice(2) : word(0)) + word(lockRoles ? 1 : 0) : '') + tails.join('');
  if (multi) {
   const qs = word(codes.length) + codes.map(word).join(''), ts = word(ticks.length) + ticks.map(t => word(BigInt.asUintN(256, BigInt(t)))).join(''), ws = word(weights.length) + weights.map(word).join('');
@@ -342,3 +342,57 @@ export function launchedToken(receipt, factory) {
 export const marketPath = (chainId, token) => '/terminal#m=' + chainId + ':' + token;
 export const randomSalt = (rng = globalThis.crypto) => '0x' + hexOf(rng.getRandomValues(new Uint8Array(32)));
 export {units};
+
+// New launch-buy copy is collected in LAUNCHBUY-COPY.md for approval before the flag is enabled.
+export const LAUNCHBUY_COPY = Object.freeze({
+ approve: symbol => 'Approve first buy in ' + symbol,
+ approveStep: symbol => 'Approve the exact first buy amount in ' + symbol + ' in your wallet, then review the launch cost.',
+ short: symbol => 'Not enough ' + symbol + ' for your first buy.',
+ reset: 'Reset approval',
+ resetStep: 'Reset the remaining first buy approval to 0 in your wallet.',
+ resetDone: 'First buy approval reset.',
+ approvalNote: 'Approve the first buy separately, then review the launch cost. Launch fees and network gas are paid in the native coin.',
+ walletChanged: 'Your wallet or launch changed. Review your first buy again.',
+ dividends: 'Leave the first buy at 0 to launch with dividends.',
+});
+const checkedMinimum = v => { const n=BigInt(v); if(n<0n||n>=(1n<<256n))throw Error('Check the first buy amount.');return n; };
+export function firstBuyAvailable({chainId,picked=true,paired=null,multi=false,range=false,round=false,stocks=false,factory=quickFactory(chainId),enabled=LAUNCH_BUY_QUOTE,live=TEAM_BUY_LIVE}={}) {
+ const id=String(chainId);
+ if(!live||!picked||range||round)return false;
+ if(!enabled)return TEAM_NATIVE_CHAINS.includes(id)&&!paired&&!multi;
+ if(paired?.risk==='stock'&&!stocks)return false;
+ if(paired)return id==='4663'&&pairQuotes(id).some(q=>q.index===paired.index&&q.address===paired.address);
+ if(TEAM_NATIVE_CHAINS.includes(id))return true;
+ return LAUNCH_BUY_QUOTE_CHAINS.includes(id)&&factory===cleanFactory(id);
+}
+export function parseLaunchBuy(value,decimals=18) {
+ const v=String(value||'0').trim();
+ if(!Number.isInteger(decimals)||decimals<0||decimals>36||!/^(?:0|[1-9]\d{0,6})(?:\.\d+)?$/.test(v))return -1n;
+ const [w,f='']=v.split('.');if(f.length>decimals)return -1n;
+ return BigInt(w)*10n**BigInt(decimals)+BigInt((f+'0'.repeat(decimals)).slice(0,decimals)||'0');
+}
+export const launchBuyValue = (fee,buy,{erc20=false,enabled=LAUNCH_BUY_QUOTE}={}) => '0x'+(BigInt(fee)+(enabled&&erc20?0n:BigInt(buy))).toString(16);
+export const launchBuyApproval = (quote,factory,amount) => ({to:quote,data:'0x095ea7b3'+factory.slice(2).toLowerCase().padStart(64,'0')+word(amount),value:'0x0'});
+export const launchBuyAllowanceCall = (quote,owner,factory) => ({to:quote,data:'0xdd62ed3e'+owner.slice(2).toLowerCase().padStart(64,'0')+factory.slice(2).toLowerCase().padStart(64,'0')});
+export async function readLaunchBuy({request,quote,owner,factory,buy}) {
+ const [balance,allowance]=await Promise.all([
+  request('eth_call',[{to:quote.address,data:'0x70a08231'+owner.slice(2).toLowerCase().padStart(64,'0')},'latest']),
+  request('eth_call',[launchBuyAllowanceCall(quote.address,owner,factory),'latest'])
+ ]);
+ if(BigInt(balance)<BigInt(buy))throw Object.assign(Error(LAUNCHBUY_COPY.short(quote.symbol)),{launchBuy:true});
+ return {allowance:BigInt(allowance),approval:BigInt(allowance)<BigInt(buy)?launchBuyApproval(quote.address,factory,buy):null};
+}
+// The checked-in ABI returns token/id, never tokensOut. The same launch's FirstBuy log via eth_simulateV1
+// supplies an optional minimum-output cross-check; unavailable simulations fall back to 0 without blocking launch.
+export const LAUNCH_BUY_TOPIC = '0x9084196d11644113cabccb0f6870ae0b492643f10b08cfc2adee6a96e2b94ea2';
+export async function simulateLaunchBuy({request,owner,call}) {
+ try {
+  const tx={...call,from:owner};
+  const sim=await request('eth_simulateV1',[{blockStateCalls:[{calls:[tx]}],validation:false},'latest']);
+  const c=sim?.[0]?.calls?.[0];if(c?.status!=='0x1')throw Error();
+  const logs=(c.logs||[]).filter(l=>String(l.address).toLowerCase()===call.to.toLowerCase()&&l.topics?.[0]===LAUNCH_BUY_TOPIC&&l.topics?.[2]?.toLowerCase()==='0x'+owner.slice(2).toLowerCase().padStart(64,'0'));
+  if(logs.length!==1||!/^0x[0-9a-f]{128}$/i.test(logs[0].data))throw Error();
+  const got=BigInt('0x'+logs[0].data.slice(66));
+  return got*99n/100n;
+ } catch { return 0n; }
+}

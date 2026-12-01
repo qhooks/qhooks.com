@@ -1,6 +1,10 @@
+import {launchSuiteOn} from './qx-launch-suite.mjs';
+import {dividendsFlagOn} from './qx-dividends.mjs';
 import{EXIT_PRESENTATION}from'./qx-exit-presentation.mjs';
 // One primary row delegates to the existing market panes; original nodes stay mounted.
 export function mountSimpleTokenView({document:doc=globalThis.document,h,onChange=()=>{}}){
+ if(launchSuiteOn())void import('./qx-token-creator-linked.mjs').then(m=>m.mountCreatorLinkedPage());
+ if(dividendsFlagOn())void import('./qx-token-dividends-entry.mjs');
  const get=id=>doc.getElementById(id),trades=get('traders'),calls=get('callers'),proof=get('builder'),holders=get('holders'),oldTabs=get('qxt-data-tabs');
  if(!trades||!oldTabs)return;
  const primary={trades:'Trades',holders:'Holders',traders:'Top traders',positions:'Positions'};

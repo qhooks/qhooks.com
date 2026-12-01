@@ -1,3 +1,4 @@
+import {LAUNCHBUY_COPY,firstBuyAvailable,parseLaunchBuy,launchBuyValue,readLaunchBuy,launchBuyApproval,launchBuyAllowanceCall,simulateLaunchBuy} from './qx-quick-launch-core.mjs';
 import {setGlossaryContext} from './qx-glossary-context.mjs';
 import {kitTradeoff} from './qx-launch-kit-copy.mjs';
 import {createFeePresentation} from './qx-create-fee-presentation.mjs';
@@ -37,7 +38,7 @@ import {dividendsFlagOn,DIVIDEND_LAUNCHER,DIVIDEND_COPY,SHARE_OPTIONS,DEFAULT_SH
 import {rangeKitReady,planRange,makeCall,pointCall,pointCallPq,checkPqMessage,payoutOf,sendBatch,RANGE_SHARES,DEFAULT_RANGE_BPS,RANGE_GAS} from './qx-range-kit.mjs';
 import {ideaCards,ideaCard,visibleGroups,quickFactory,encodeQuickLaunch,validateQuick,launchFeeWei,quickCost,ethText,launchedToken,randomSalt,PLANNING_GAS,QUICK_PRESET} from './qx-quick-launch-core.mjs';
 import {mountTeamBuy} from './qx-team-buy-ui.mjs';
-import {TEAM_TEXT,TEAM_NATIVE_CHAINS,TEAM_BUY_LIVE,teamSplit} from './qx-team-buy-core.mjs';
+import {TEAM_TEXT,LAUNCH_BUY_QUOTE,teamSplit} from './qx-team-buy-core.mjs';
 import {mountRoundCreate} from './qx-round-create.mjs';
 import {SIMPLE_STYLE_IDS} from './qx-quick-launch-core.mjs';
 
@@ -191,7 +192,30 @@ const pqOnChain=()=>multiOn()||!!curPair()||pqFactory(chainId);
 const teamEvm=mountTeamBuy({chain:'evm',creator:()=>hub.snapshot().current?.owner||null,onChange:()=>{renderQuick();costSoon();}});
 const buyInput=el('input',{id:'qq-buy',inputmode:'decimal',autocomplete:'off',value:'0','aria-describedby':'qq-buy-note'}),buyHint=el('p',{class:'qxc-fine',id:'qq-buy-pct',role:'status'}),buyUnit=el('span',{});
 const firstBuyBox=el('div',{id:'qq-firstbuy',class:'qq-firstbuy',hidden:''},el('label',{},el('span',{},'Your optional first buy · '),buyUnit,buyInput),el('p',{class:'qxc-fine',id:'qq-buy-note'},'Included in the launch transaction, before the anti-snipe rules start. Leave 0 to launch without buying.'),buyHint,teamEvm.node);
-const firstBuyOk=()=>TEAM_BUY_LIVE&&!!pick&&TEAM_NATIVE_CHAINS.includes(String(chainId))&&!curPair()&&!multiOn()&&!isRangeKit()&&!roundCreate.on;
+const firstBuyOk=()=>firstBuyAvailable({chainId,picked:!!pick,paired:curPair(),multi:multiOn(),range:isRangeKit(),round:roundCreate.on,stocks:stocksOk(),factory:launchFactory()});
+const buyQuoteNow=()=>curPair()||chainById(chainId).quote;
+const erc20Buy=()=>LAUNCH_BUY_QUOTE&&!buyQuoteNow().wrapNative&&buyQuoteNow().risk!=='weth';
+const guardedBuy=()=>LAUNCH_BUY_QUOTE&&firstBuyWei()>0n&&(erc20Buy()||multiOn()||!!curPair());
+let approvalNeeded=null,resetPending=null;
+const approveBuyButton=el('button',{type:'button',class:'qxc-primary',hidden:true});
+firstBuyBox.append(approveBuyButton);
+approveBuyButton.addEventListener('click',()=>void approveFirstBuy());
+async function approveFirstBuy(){
+ const p=approvalNeeded,conn=hub.snapshot().current;if(!p||busy)return;
+ if(conn!==p.conn||conn.chainId!==p.chainId||launchFactory()!==p.factory||firstBuyWei()!==p.buy||buyQuoteNow().address!==p.quote.address){note(LAUNCHBUY_COPY.walletChanged,true);return;}
+ busy=true;renderQuick();try{
+  const state=await readLaunchBuy({request:walletRequest(conn),quote:p.quote,owner:conn.owner,factory:p.factory,buy:p.buy});
+  if(hub.snapshot().current!==conn||conn.chainId!==p.chainId||firstBuyWei()!==p.buy||launchFactory()!==p.factory||buyQuoteNow().address!==p.quote.address)throw Error(LAUNCHBUY_COPY.walletChanged);
+  if(state.approval){note(LAUNCHBUY_COPY.approveStep(p.quote.symbol));await sendOne(conn.entry.provider,conn.owner,state.approval);}
+  approvalNeeded=null;cost=null;await refreshCost();note('Check the cost, then launch.');
+ }catch(e){note(launchError(e),true);}finally{busy=false;renderQuick();}
+}
+function paintResetApproval(){
+ $('reset-approval')?.remove();const p=resetPending;if(!p||String(p.chainId)!==String(chainId))return;
+ const b=el('button',{id:'qq-reset-approval',type:'button',class:'qxc-primary'},LAUNCHBUY_COPY.reset);b.disabled=busy;
+ b.addEventListener('click',async()=>{const conn=hub.snapshot().current;if(busy)return;if(!conn||conn.owner.toLowerCase()!==p.owner.toLowerCase()||conn.chainId!==p.chainId){note(LAUNCHBUY_COPY.walletChanged,true);return;}busy=true;renderQuick();try{note(LAUNCHBUY_COPY.resetStep);await sendOne(conn.entry.provider,conn.owner,launchBuyApproval(p.quote,p.factory,0n));resetPending=null;note(LAUNCHBUY_COPY.resetDone);}catch(e){note(launchError(e),true);}finally{busy=false;renderQuick();}});
+ const done=$('done');if(done&&!done.hidden)done.append(b);else $('launch')?.before(b);
+}
 // ---- Contributor round (2026-11-21, qx-round-create.mjs): instead of launching now, the creator makes a round; the pot is
 // the launch's first buy at settle. Offered only for a single-pool launch to a known launch contract, and only where the
 // RoundFactory has code (the module reads it and stays hidden on any read error). The one-tap fields are its launch fields.
@@ -202,10 +226,10 @@ const roundCreate=mountRoundCreate({hub,
   try{await assertTickerFree({symbol:f.symbol,chainId,creator:conn.owner});}catch(e){if(e instanceof TickerTaken){showTaken(e.result);throw Error('That ticker is taken. Choose another.');}throw e;}
   if(await uploadTokenBanner(bannerData)!==f.banner)throw Error('Your banner changed. Review your launch again.');return v;},
  onChange:()=>renderQuick()});
-function firstBuyWei(){if(!firstBuyOk())return 0n;const v=String(buyInput.value||'0').trim();if(!/^(?:0|[1-9]\d{0,6})(?:\.\d{1,18})?$/.test(v))return -1n;const [w,f='']=v.split('.');return BigInt(w)*10n**18n+BigInt((f+'0'.repeat(18)).slice(0,18));}
+function firstBuyWei(){return firstBuyOk()?parseLaunchBuy(buyInput.value,LAUNCH_BUY_QUOTE?buyQuoteNow().decimals:18):0n;}
 function teamDraft(){if(!firstBuyOk())return null;try{const t=teamEvm.value();if(t&&firstBuyWei()<=0n)return {__error:'Add a first buy to share with your team.'};return t;}catch(e){return {__error:e.message};}}
 let buyPctTimer=null,buyPctKey='';
-function paintBuyPct(){const wei=firstBuyWei(),f=launchFactory();if(wei<=0n||!f){clearTimeout(buyPctTimer);buyPctKey='';buyHint.textContent='';return;}const k=[chainId,f,startCapOn()?startSteps:0,wei].join('|');if(k===buyPctKey)return;clearTimeout(buyPctTimer);buyPctKey=k;buyHint.textContent='';
+function paintBuyPct(){const wei=firstBuyWei(),f=launchFactory();if(wei<=0n||!f||LAUNCH_BUY_QUOTE&&(erc20Buy()||multiOn()||curPair())){clearTimeout(buyPctTimer);buyPctKey='';buyHint.textContent='';return;}const k=[chainId,f,startCapOn()?startSteps:0,wei].join('|');if(k===buyPctKey)return;clearTimeout(buyPctTimer);buyPctKey=k;buyHint.textContent='';
  buyPctTimer=setTimeout(async()=>{try{const q=new URLSearchParams({chain:String(chainId),factory:f,buy:wei.toString(),steps:String(startCapOn()?startSteps:0),pq:pqOnChain()?'1':'0',startCap:startCapOn()?'1':'0'}),r=await fetch('/api/team-buy/evm-quote?'+q),j=await r.json();if(k===buyPctKey)buyHint.textContent=r.ok?TEAM_TEXT.supply(Number((j.supplyBps/100).toFixed(2))):'';}catch{}},400);}
 buyInput.addEventListener('input',()=>{renderQuick();costSoon();});
 let teamPendingEvm=null;try{teamPendingEvm=JSON.parse(localStorage.getItem('qhooks:team-buy:pending:evm')||'null');}catch{}
@@ -444,13 +468,14 @@ function openQuick(id,{scroll=false}={}){
 
 const costKey=v=>JSON.stringify(v,(_k,value)=>typeof value==='bigint'?value.toString():value);
 // Team buy: the first buy is part of the launch call's value and of the total shown.
-const withBuy=(c,buy)=>({...c,buyWei:buy.toString(),totalWei:(BigInt(c.totalWei)+buy).toString(),valueWei:(BigInt(c.valueWei)+buy).toString()});
+const withBuy=(c,buy)=>({...c,buyWei:buy.toString(),totalWei:(BigInt(c.totalWei)+(erc20Buy()?0n:buy)).toString(),valueWei:(BigInt(c.valueWei)+(erc20Buy()?0n:buy)).toString()});
+const buyText=buy=>erc20Buy()?String(Number(BigInt(buy))/10**buyQuoteNow().decimals)+' '+buyQuoteNow().symbol:ethText(buy)+' '+chainById(chainId).native;
 function fields(){return {name:$('name').value,symbol:$('symbol').value,image,banner,description:$('description')?.value||'',x:$('x')?.value||'',telegram:$('telegram')?.value||'',website:$('website')?.value||'',buyQuote:firstBuyWei(),teamBuy:teamDraft()};}
 function quickReadinessHost(){let host=$('readiness');if(!host){host=el('div',{id:'qq-readiness',class:'qq-readiness',role:'status','aria-live':'polite','aria-atomic':'true'});$('launch').before(host);$('launch').setAttribute('aria-describedby','qq-readiness');}return host;}
 function renderQuick(){
  mountLaunchTickerInput($('symbol')).paint();
  if(!pick)return;const c=chainById(chainId),conn=hub.snapshot().current;
- if(!firstBuyBox.isConnected)$('launch')?.before(firstBuyBox);if(!roundCreate.node.isConnected)firstBuyBox.after(roundCreate.node);void roundCreate.refresh();firstBuyBox.hidden=!firstBuyOk();buyUnit.textContent=c.native+' ';teamEvm.setAvailable(firstBuyOk());buyInput.disabled=busy;paintBuyPct();paintTeamSendEvm();
+ if(!firstBuyBox.isConnected)$('launch')?.before(firstBuyBox);if(!roundCreate.node.isConnected)firstBuyBox.after(roundCreate.node);void roundCreate.refresh();firstBuyBox.hidden=!firstBuyOk();buyUnit.textContent=(LAUNCH_BUY_QUOTE?buyQuoteNow().symbol.replace(/^W/,''):c.native)+' ';teamEvm.setAvailable(firstBuyOk());buyInput.disabled=busy;paintBuyPct();paintTeamSendEvm();paintResetApproval();approveBuyButton.hidden=!approvalNeeded||!firstBuyOk()||firstBuyWei()!==approvalNeeded.buy||launchFactory()!==approvalNeeded.factory||hub.snapshot().current!==approvalNeeded.conn||buyQuoteNow().address!==approvalNeeded.quote.address;approveBuyButton.disabled=busy;approveBuyButton.textContent=LAUNCHBUY_COPY.approve(buyQuoteNow().symbol);
  let validationError='';try{validateQuick(fields());}catch(e){validationError=e.message;}
  const box=$('cost');
  const keyReady=!validationError&&!priceBlocked()&&!poolsBlocked()&&!pqBlocked();
@@ -465,8 +490,8 @@ function renderQuick(){
   const rangeWei=isRangeKit()&&cost.gasPriceWei?BigInt(RANGE_GAS.make+(pqOnChain()&&pqKeyHex()?RANGE_GAS.pointPq:RANGE_GAS.point))*BigInt(cost.gasPriceWei):0n,totalWei=BigInt(cost.totalWei)+rangeWei;
   const dollars=usd?' · about $'+(Number(totalWei)/1e18*usd).toFixed(2):'';
   box.replaceChildren(el('p',{class:'qq-total qxc-number'},ethText(totalWei)+' '+c.native+dollars),
-   line('Launch fee',ethText(cost.feeWei)+' '+c.native),...(BigInt(cost.buyWei||0)>0n?[line('First buy',ethText(cost.buyWei)+' '+c.native)]:[]),line('Network gas · up to',ethText(cost.networkWei)+' '+c.native),...(rangeWei?[line('Range setup gas · about',ethText(rangeWei)+' '+c.native)]:[]),
-   ...(cost.live&&!cost.quote.funded?[el('p',{class:'qxc-fine qq-short','data-error':'true'},'Add '+ethText(BigInt(cost.quote.requiredBalance)-BigInt(cost.quote.balance))+' '+c.native+' on '+c.name+' to launch.')]:[]),el('p',{class:'qxc-fine'},isRangeKit()?(cost.live?'Priced for this launch from your wallet’s estimate. ':'Planning estimate. Connect a wallet for this launch’s own estimate. ')+'Launch, create its range, point its LP fees there: one approval where your wallet can batch, otherwise three.':cost.live?'Priced for this launch from your wallet’s estimate. One transaction, one confirmation.':'Planning estimate. Connect a wallet for this launch’s own estimate. One transaction, one confirmation.'));}
+   line('Launch fee',ethText(cost.feeWei)+' '+c.native),...(BigInt(cost.buyWei||0)>0n?[line('First buy',buyText(cost.buyWei))]:[]),line('Network gas · up to',ethText(cost.networkWei)+' '+c.native),...(rangeWei?[line('Range setup gas · about',ethText(rangeWei)+' '+c.native)]:[]),
+   ...(cost.live&&!cost.quote.funded?[el('p',{class:'qxc-fine qq-short','data-error':'true'},'Add '+ethText(BigInt(cost.quote.requiredBalance)-BigInt(cost.quote.balance))+' '+c.native+' on '+c.name+' to launch.')]:[]),el('p',{class:'qxc-fine'},isRangeKit()?(cost.live?'Priced for this launch from your wallet’s estimate. ':'Planning estimate. Connect a wallet for this launch’s own estimate. ')+'Launch, create its range, point its LP fees there: one approval where your wallet can batch, otherwise three.':guardedBuy()&&erc20Buy()?LAUNCHBUY_COPY.approvalNote:cost.live?'Priced for this launch from your wallet’s estimate. One transaction, one confirmation.':'Planning estimate. Connect a wallet for this launch’s own estimate. One transaction, one confirmation.'));}
  appendArbRecaptureLine(box,c,pick.blocks||[],launchFactory());
  box.append(splitPreviewNode(quickSplitPreview(isRangeKit()?rangeBps:0),{quick:true}));
  for(const id of ['name','symbol','image','banner','description','x','telegram','website'])if($(id))$(id).disabled=busy;
@@ -519,14 +544,24 @@ async function refreshCost(){
  // The launch contract must be settled before the price of the exact transaction is read.
  await primeClean(chainId,{background:true}).catch(()=>{});const run=++costRun,style=pick.style,snipe=pick.snipe,steps=startCapOn()?startSteps:0,pqKey=pqOnChain()?pqKeyHex():null,pair=curPair(),quoteIndex=pair?pair.index:0;
  try{
-  const conn=hub.snapshot().current,fee=await readFee();let next=null;
+  const conn=hub.snapshot().current,fee=await readFee();let next=null;if(run!==costRun)return cost;approvalNeeded=null;
   if(conn&&conn.chainId===chainId&&!pqBlocked()){let f=null;try{f=fields();validateQuick(f);}catch{f=null;}
-   if(f){const salt=randomSalt(),data=encodeQuickLaunch({...f,style,snipe,salt,steps,startCap:startCapOn(),pq:pqOnChain(),pqKey,quoteIndex,...multiFields()}),dc=divConfig(),call=dc?{to:DIVIDEND_LAUNCHER,data:encodeDividendLaunch(launchFactory(),data,dc),value:'0x'+(fee+BigInt(f.buyQuote||0)).toString(16)}:{to:launchFactory(),data,value:'0x'+(fee+BigInt(f.buyQuote||0)).toString(16)};
+   if(f){const salt=randomSalt(),params={...f,style,snipe,salt,steps,startCap:startCapOn(),pq:pqOnChain(),pqKey,quoteIndex,...multiFields()},dc=divConfig(),value=launchBuyValue(fee,f.buyQuote,{erc20:erc20Buy()});
+    let data=encodeQuickLaunch(params),call=dc?{to:DIVIDEND_LAUNCHER,data:encodeDividendLaunch(launchFactory(),data,dc),value}:{to:launchFactory(),data,value};
+    if(guardedBuy()){
+     if(dc)throw Object.assign(Error(LAUNCHBUY_COPY.dividends),{launchBuy:true});
+     if(erc20Buy()){
+      const quote=buyQuoteNow(),factory=launchFactory(),state=await readLaunchBuy({request:walletRequest(conn),quote,owner:conn.owner,factory,buy:f.buyQuote});
+      if(state.approval){if(run!==costRun)return cost;approvalNeeded={conn,chainId,factory,quote,buy:f.buyQuote};f=null;}
+     }
+     if(f){const minTokensOut=await simulateLaunchBuy({request:walletRequest(conn),owner:conn.owner,call});data=encodeQuickLaunch({...params,minTokensOut});call={...call,data};}
+    }
+    if(f){
     const quote=await quoteCall({chainId,request:walletRequest(conn),owner:conn.owner,call});
-    next={...withBuy(quickCost({feeWei:fee,gas:quote.gas,gasPriceWei:BigInt(quote.transaction.maxFeePerGas),dataFeeWei:quote.dataFeeWei||0}),BigInt(f.buyQuote||0)),live:true,quote,owner:conn.owner,key:costKey([f,style,snipe,steps,pqKey,call.to,quoteIndex,multiFields(),divKey()])};}}
+    next={...withBuy(quickCost({feeWei:fee,gas:quote.gas,gasPriceWei:BigInt(quote.transaction.maxFeePerGas),dataFeeWei:quote.dataFeeWei||0}),BigInt(f.buyQuote||0)),live:true,quote,owner:conn.owner,key:costKey([f,style,snipe,steps,pqKey,call.to,quoteIndex,multiFields(),divKey()])};}}}
   if(!next){const price=await rpc('eth_gasPrice',[]),buy=firstBuyWei();next={...withBuy(quickCost({feeWei:fee,gas:Math.ceil((PLANNING_GAS[style]+(divOnNow()?DIVIDEND_EXTRA_GAS:0))*1.25),gasPriceWei:2n*BigInt(price)}),buy>0n?buy:0n),live:false};}
   if(run!==costRun)return cost;cost=next;
- }catch(e){if(run===costRun){cost=null;costError=/insufficient|exceeds balance/i.test(String(e?.message))?launchError(e):/review limit/i.test(String(e?.message))?launchError(e):'Reading network fees. Trying again in a few seconds.';clearTimeout(costTimer);costTimer=setTimeout(()=>void refreshCost(),10000);}}
+ }catch(e){if(run===costRun){cost=null;costError=e?.launchBuy?e.message:/insufficient|exceeds balance/i.test(String(e?.message))?launchError(e):/review limit/i.test(String(e?.message))?launchError(e):'Reading network fees. Trying again in a few seconds.';clearTimeout(costTimer);costTimer=setTimeout(()=>void refreshCost(),10000);}}
  if(run===costRun){if(cost)costError='';renderQuick();}return cost;
 }
 let costTimer=null;const costSoon=()=>{clearTimeout(costTimer);costTimer=setTimeout(()=>void refreshCost(),400);};
@@ -624,6 +659,7 @@ async function launch(){
   const key=costKey([f,pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()]);
   // The person must have seen the price of this exact transaction before the wallet opens.
   if(!cost?.live||cost.key!==key||cost.owner!==conn.owner){busy=false;await refreshCost();note('Check the cost, then launch.');return;}
+  if(guardedBuy()&&erc20Buy()){const state=await readLaunchBuy({request:walletRequest(conn),quote:buyQuoteNow(),owner:conn.owner,factory:launchFactory(),buy:f.buyQuote});if(state.approval){cost=null;busy=false;await refreshCost();note(LAUNCHBUY_COPY.approveStep(buyQuoteNow().symbol));return;}}
   const tx=await recheckCall(chainId,{request:walletRequest(conn),quote:cost.quote}).catch(async e=>{busy=false;await refreshCost();throw e;});
   // Dividends: the wallet signs the launcher call; the start price and the Launched read use the factory call inside it.
   const inner=divOnNow()?checkDividendTx(tx,{launcher:DIVIDEND_LAUNCHER,factory:launchFactory(),dividends:divConfig()}):{to:tx.to,data:tx.data};
@@ -633,6 +669,9 @@ async function launch(){
   await assertQuickStart({chainId,transaction:{...sent,to:inner.to,data:inner.data},expectedFactory:launchFactory(),expectedSteps:startSteps,expectedQuoteIndex:curPair()?.index||0,shownCapUsd,selectedCapUsd,quoteUsd:startBase?.quoteUsd,request:walletRequest(conn)});
   if(startReviewKey!==JSON.stringify([startTier,startSteps,customUsd,startBase])||priceBlocked()||poolsBlocked()||key!==costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()])||hub.snapshot().current!==conn)throw Error(START_PRICE_HOLD);
   if(await uploadTokenBanner(bannerData)!==f.banner||hub.snapshot().current!==conn)throw Error('Your banner changed. Review your launch again.');
+  const boughtQuote=guardedBuy()&&erc20Buy()?{chainId,owner:conn.owner,quote:buyQuoteNow().address,factory}:null;
+  if(guardedBuy())await simulateLaunchBuy({request:walletRequest(conn),owner:conn.owner,call:{to:sent.to,data:sent.data,value:sent.value}});
+  if(guardedBuy()&&(hub.snapshot().current!==conn||startReviewKey!==JSON.stringify([startTier,startSteps,customUsd,startBase])||key!==costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()])))throw Error(LAUNCHBUY_COPY.walletChanged);
   if(isRangeKit()){await launchWithRange(conn,sent,factory,f);return;}
   note('Confirm '+ethText(cost.totalWei)+' '+chainById(chainId).native+' or less in your wallet: the launch fee'+(BigInt(cost.buyWei||0)>0n?', your first buy':'')+' plus network gas.');
   const hash=await conn.entry.provider.request({method:'eth_sendTransaction',params:[sent]});
@@ -643,6 +682,7 @@ async function launch(){
   const token=launchedToken(r,factory);if(!token)throw Error('The launch confirmed, but its token could not be read. Open the transaction link to see it.');
   rememberLast({chainId,hash,token,name:f.name.trim(),symbol:f.symbol.trim().toUpperCase(),at:Date.now()});
   $('waiting').hidden=true;note('Your token launched.');showDone(token,hash);
+  if(boughtQuote){const p=boughtQuote;resetPending=p;try{if(BigInt(await walletRequest(conn)('eth_call',[launchBuyAllowanceCall(p.quote,p.owner,p.factory),'latest']))===0n)resetPending=null;}catch{}paintResetApproval();}
   if(f.teamBuy?.wallets?.length&&!f.teamBuy.__error){teamPendingEvm={chainId,token,owner:conn.owner,team:f.teamBuy};saveTeamPending();paintTeamSendEvm();}
  }catch(e){note(launchError(e),true);}
  finally{busy=false;renderQuick();}

@@ -9,6 +9,8 @@ export const TEAM_BUY = Object.freeze({maxWallets: 8, bps: 10000});
 export const TEAM_BUY_LIVE = true; // strings approved 2026-11-21 (lead); Solana still needs config v2 (policy 2)
 /// EVM chains whose launch quote is the wrapped native coin: the first buy rides the launch call's value (live factories
 /// on these chains checked by eth_simulateV1 2026-11-21: FirstBuy to the caller, no launch-block charge).
+export const LAUNCH_BUY_QUOTE = false;
+export const LAUNCH_BUY_QUOTE_CHAINS = Object.freeze(['8453', '42161', '4663']);
 export const TEAM_NATIVE_CHAINS = Object.freeze(['4663', '56', '99901']);
 const SOL = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, EVM = /^0x[0-9a-f]{40}$/;
 const fail = m => { throw Object.assign(new TypeError(m), {code: 'team_buy_invalid'}); };

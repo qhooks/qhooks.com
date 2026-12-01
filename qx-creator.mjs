@@ -1,3 +1,4 @@
+import {dividendsFlagOn} from './qx-dividends.mjs';
 import {profileUrl} from './qx-profile-address.mjs';
 // Creator dashboard (/creator#m=<chain>:<controller>): one launch, everything a creator acts on. The header and
 // tables come from the terminal's index (/api/terminal/market); the panels below are the launch page's own panels
@@ -58,7 +59,7 @@ async function open(chainId, controller) {
     // A quick launch still has its pool fees on chain: show the collect panel whether or not the index has it yet.
     await collectPanel(chainId, controller, mine, (L, body) => {
       $('qc-title').replaceChildren((body?.name || 'Quick launch') + ' ', body?.symbol ? h('span', { class: 'qc-sym' }, body.symbol) : '');
-      $('qc-sub').replaceChildren(h('span', { class: 'qa-chain' }, CHAIN_NAME[chainId] || chainId), ' Quick launch · created by ', h('code', {}, short(L.creator)));
+      $('qc-sub').replaceChildren(h('span', { class: 'qa-chain' }, CHAIN_NAME[chainId] || chainId), ' Quick launch · created by ', h('code', {}, short(L.dividend?.creator || L.creator)));
       $('qc-trade').href = '/#/token/' + chainId + '/' + L.token;
     });
     return;
@@ -85,6 +86,7 @@ async function market(mine) {
   $('qc-title').replaceChildren(m.name + ' ', h('span', { class: 'qc-sym' }, m.symbol));
   $('qc-sub').replaceChildren(h('span', { class: 'qa-chain' }, CHAIN_NAME[chainId] || chainId), ' Created by ', h('a', { href: profileUrl({wallet:m.owner || ''}), title: 'Creator profile' }, h('code', {}, short(m.owner || ''))),
     me && m.owner === me ? h('span', { class: 'qc-you' }, 'you') : me ? h('span', { class: 'qc-not' }, 'not this wallet: actions that need the creator will ask for it') : '');
+  if (dividendsFlagOn() && m.dividend) $('qc-sub').replaceChildren(h('span', {class: 'qa-chain'}, CHAIN_NAME[chainId] || chainId), ' ', m.attribution, ...(m.profileCreator ? [' ', h('a', {href: profileUrl({wallet: m.profileCreator}), title: 'Creator profile'}, h('code', {}, short(m.profileCreator)))] : []));
   const tile = (k, v, sub) => h('div', { class: 'qa-tile' }, h('span', {}, k), h('b', {}, v), sub ? h('small', {}, sub) : null);
   // Dollars first with the quote amount after it (2026-11-10, quoteusd); quote alone only when USD is not known.
   const usd = (v, amt) => Number.isFinite(v) && !/^USD/.test(q || '') ? '$' + num(v) + ' · ' + num(amt) + ' ' + q : num(amt) + ' ' + q;

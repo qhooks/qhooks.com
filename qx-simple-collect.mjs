@@ -1,3 +1,4 @@
+import {dividendsFlagOn, readDividendVault, dividendEligible, heldFeesAvailable, VAULT_SELECTORS, DIVIDEND_COPY, DIVIDEND_ASSETS} from './qx-dividends.mjs';
 // Quick-launch pool fees (2026-11-28): find a token's QHooks quick launch on chain, read what collect() would pay
 // right now (simulated, nothing sent), and build the one collect(key) transaction. collect is open to anyone and
 // always pays the launch's payout address, so the panel is shown only to the creator or the payout wallet.
@@ -26,7 +27,8 @@ export function sortKey(token, quote, fee, tickSpacing, hooks) {
 const keyWords = k => aw(k.currency0) + aw(k.currency1) + w(k.fee) + w(BigInt.asUintN(256, BigInt(k.tickSpacing))) + aw(k.hooks);
 export const poolIdOf = k => '0x' + hex(keccak_256(Uint8Array.from(keyWords(k).match(/../g), b => parseInt(b, 16))));
 export const collectData = k => SEL.collect + keyWords(k);
-export const collectTx = launch => ({to: launch.key.hooks, data: collectData(launch.key), value: '0x0'});
+export const collectTx = (launch, {enabled = dividendsFlagOn()} = {}) => launch.dividend && enabled ? {to: launch.dividend.vault, data: VAULT_SELECTORS.harvest, value: '0x0'} : {to: launch.key.hooks, data: collectData(launch.key), value: '0x0'};
+export const payCreatorTx = (launch, {enabled = dividendsFlagOn()} = {}) => { if (!enabled || !heldFeesAvailable(launch.dividend)) throw Error(DIVIDEND_COPY.noHeldFees); return {to: launch.dividend.vault, data: VAULT_SELECTORS.payCreator, value: '0x0'}; };
 
 // The public Robinhood RPC sometimes answers with a doubled CORS header, which the browser rejects as a network error:
 // retry once, then the second public endpoint the site CSP already allows.
@@ -74,7 +76,10 @@ export async function findLaunch(chainId, token, {rpc = makeRpc(chainId), pools 
   for (const c of cands) {
     // Quick launches open their pool at a 1% fee, tick spacing 200 (server/simple-launch.mjs poolKeyOf).
     const hit = await readLaunch(rpc, chainId, token, c.factory, c.quote, 10000, 200);
-    if (hit && (!c.id || c.id === hit.poolId)) return hit;
+    if (hit && (!c.id || c.id === hit.poolId)) {
+      if (dividendsFlagOn()) { try { hit.dividend = await readDividendVault(hit, rpc); } catch (e) { hit.dividendReadError = e.message || DIVIDEND_COPY.readError; } }
+      return hit;
+    }
   }
   return null;
 }
@@ -100,14 +105,16 @@ export async function pending(launch, {rpc = makeRpc(launch.chainId)} = {}) {
   }
   const call = sim?.[0]?.calls?.[0];
   if (!call || call.status !== '0x1') return {...base, ok: false, amounts: null, error: call?.error?.message || 'Collect would not go through right now'};
-  const to = '0x' + aw(launch.payout), amounts = [0n, 0n];
+  // Harvest can stream fees without transferring to the payee (including a 100% staker share).
+  if (launch.dividend && dividendsFlagOn()) return {...base, ok: true, amounts: null};
+  const to = '0x' + aw(launch.dividend && dividendsFlagOn() ? launch.dividend.creator : launch.payout), amounts = [0n, 0n];
   let fromTransfers = false;
   for (const l of call.logs || []) {
     if (l.topics?.[0] !== TRANSFER || lc(l.topics[2]) !== to) continue;
     const at = [lc(launch.key.currency0), lc(launch.key.currency1)].indexOf(lc(l.address));
     if (at >= 0) { amounts[at] += BigInt(l.data); fromTransfers = true; }
   }
-  if (!fromTransfers) { const fc = (call.logs || []).find(l => l.topics?.[0] === FEES_COLLECTED && lc(l.address) === lc(launch.key.hooks)); const v = words(fc?.data); if (v.length >= 2) { amounts[0] = v[0]; amounts[1] = v[1]; } }
+  if (!fromTransfers && !(launch.dividend && dividendsFlagOn())) { const fc = (call.logs || []).find(l => l.topics?.[0] === FEES_COLLECTED && lc(l.address) === lc(launch.key.hooks)); const v = words(fc?.data); if (v.length >= 2) { amounts[0] = v[0]; amounts[1] = v[1]; } }
   return {...base, ok: true, amounts};
 }
 
@@ -120,7 +127,7 @@ export function fmt(n, decimals) {
 }
 export const short = a => a.slice(0, 6) + '…' + a.slice(-4);
 /// The connected wallet may collect when it is the creator or the payout.
-export const canCollect = (launch, me) => !!(launch && me && (lc(me) === lc(launch.creator) || lc(me) === lc(launch.payout)));
+export const canCollect = (launch, me, {enabled = dividendsFlagOn()} = {}) => !!(launch && me && !(enabled && launch.dividendReadError) && (enabled && launch.dividend ? dividendEligible(launch.dividend, me) : (lc(me) === lc(launch.creator) || lc(me) === lc(launch.payout))));
 
 /// Renders the panel into `el`. io: {address(), send(tx, onStatus) -> Promise, onChange(cb)}.
 export function mountCollect(el, launch, io) {
@@ -130,14 +137,28 @@ export function mountCollect(el, launch, io) {
   const h = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...kids.filter(k => k != null)); return n; };
   async function draw() {
     const my = ++gen, me = io.address();
+    const retry = h('button', {type: 'button', class: 'qsc-btn'}, DIVIDEND_COPY.retry);
+    retry.onclick = async () => { info = null; if (dividendsFlagOn()) { try { launch.dividend = await readDividendVault(launch, makeRpc(launch.chainId)); delete launch.dividendReadError; } catch (e) { launch.dividendReadError = e.message; } } draw(); };
+    if (dividendsFlagOn() && launch.dividendReadError && me) { el.hidden = false; el.replaceChildren(h('p', {role: 'alert'}, DIVIDEND_COPY.readError + ' ' + launch.dividendReadError), retry); return; }
     if (!canCollect(launch, me)) { el.hidden = true; el.replaceChildren(); return; }
     el.hidden = false;
+    const dividend = dividendsFlagOn() ? launch.dividend : null, payee = dividend?.creator || launch.payout;
     const status = h('p', {class: 'qsc-status', role: 'status', 'aria-live': 'polite'}, info ? '' : 'Reading pool fees…');
     const btn = h('button', {type: 'button', class: 'qa-btn qa-btn--primary qx-btn qx-btn-primary q-btn qsc-btn'}, 'Collect fees');
     const amounts = h('p', {class: 'qsc-amounts'});
-    el.replaceChildren(h('h3', {class: 'qsc-title'}, 'Pool fees'), amounts, h('p', {class: 'qsc-to'}, 'Paid to ', h('code', {}, short(launch.payout)), lc(me) === lc(launch.payout) ? ' (this wallet)' : ''), btn, status);
+    el.replaceChildren(h('h3', {class: 'qsc-title'}, 'Pool fees'), amounts, h('p', {class: 'qsc-to'}, 'Paid to ', h('code', {}, short(payee)), lc(me) === lc(payee) ? ' (this wallet)' : ''), btn, status);
+    if (dividend) {
+      const symbols = dividend.assets.map(a => (DIVIDEND_ASSETS[String(launch.chainId)] || []).find(x => x.address === a)?.symbol || short(a));
+      el.append(h('p', {class: 'qsc-to'}, DIVIDEND_COPY.creatorLine(dividend.shareBps, symbols)), h('p', {class: 'qsc-to'}, DIVIDEND_COPY.collectNote(dividend.shareBps)));
+      if (heldFeesAvailable(dividend)) {
+        const pay = h('button', {type: 'button', class: 'qsc-btn'}, DIVIDEND_COPY.heldFees);
+        pay.onclick = async () => { if (busy) return; busy = true; pay.disabled = true; try { await io.send(payCreatorTx(launch), t => { status.textContent = t; }); launch.dividend = await readDividendVault(launch, makeRpc(launch.chainId)); info = null; } catch (e) { status.textContent = e.message; return; } finally { busy = false; pay.disabled = false; } draw(); };
+        el.append(pay);
+      }
+    }
     if (!info) { try { info = await pending(launch); } catch (e) { info = {ok: false, amounts: null, error: e.message}; } if (my !== gen) return; }
-    status.textContent = '';
+    status.textContent = info.ok ? '' : info.error || DIVIDEND_COPY.readError;
+    if (!info.ok) el.append(retry);
     if (info.amounts) {
       const parts = [[info.amounts[0], info.currency0], [info.amounts[1], info.currency1]].filter(([n]) => n > 0n).map(([n, t]) => fmt(n, t.decimals) + ' ' + t.symbol);
       amounts.textContent = parts.length ? 'Ready to collect: ' + parts.join(' + ') : 'Nothing to collect yet.';
@@ -145,7 +166,7 @@ export function mountCollect(el, launch, io) {
     } else amounts.textContent = info.ok ? 'Ready to collect. The amount shows in your wallet before you confirm.' : 'Fees cannot be read right now. You can still try to collect.';
     btn.onclick = async () => {
       if (busy) return; busy = true; btn.disabled = true;
-      try { await io.send(collectTx(launch), t => { status.textContent = t; }); info = null; status.textContent = 'Collected. Fees sent to ' + short(launch.payout) + '.'; setTimeout(draw, 4000); }
+      try { await io.send(collectTx(launch), t => { status.textContent = t; }); info = null; if (dividend) { try { launch.dividend = await readDividendVault(launch, makeRpc(launch.chainId)); } catch (e) { launch.dividendReadError = e.message; } } status.textContent = 'Collected. Fees sent to ' + short(payee) + '.'; setTimeout(draw, 4000); }
       catch (e) { status.textContent = e?.message || 'Collect did not go through.'; btn.disabled = false; }
       finally { busy = false; }
     };

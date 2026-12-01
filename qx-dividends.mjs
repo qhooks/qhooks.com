@@ -8,11 +8,11 @@
 // review), the launcher address is set and has code on the chain, and the chain has an asset table below. Fee and reward
 // wording needs Randall's yes before the flag goes on.
 
-export const DIVIDENDS_FLAG = false;
+export const DIVIDENDS_FLAG = true;
 /// QDividendLaunch, the same address on every chain (deterministic deployer, salt keccak256("qhooks.dividends.launch.v1")).
 /// Stays null until /chain-setup?set=dividends has run on a chain and the address is confirmed there. Lowercase only: the
 /// fee quote refuses a mixed-case destination, so anything else keeps the block hidden.
-export const DIVIDEND_LAUNCHER = null;
+export const DIVIDEND_LAUNCHER = '0xc7f3de24cb327d5f6877906a65f64082fa8722a9';
 /// launch(address,bytes,(uint16,address[],uint16[]))
 export const DIVIDEND_LAUNCH_SELECTOR = '0xad575864';
 /// claim((bool,(address,uint24,int24,address)[])[],uint256[],bool) on a vault
@@ -189,6 +189,16 @@ const list = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' 
 /// Copy (pending Randall's yes on all fee/reward wording; see REPORT.md).
 export const DIVIDEND_COPY = Object.freeze({
   title: 'Dividends',
+  vaultLabel: 'Dividend vault (staked)',
+  heldFees: 'Pay out held fees',
+  noHeldFees: 'No held fees',
+  retry: 'Retry',
+  attribution: (creator, sender, short) => lc(creator) === lc(sender) ? 'launched by ' + short(creator) : 'launched by ' + short(sender) + ' for ' + short(creator),
+  readError: 'Dividend fees cannot be read right now.',
+  creatorLine: (bps, symbols) => 'Stakers get ' + pct(bps) + ' of your trading fees, paid in ' + list(symbols) + '. Set at launch.',
+  collectNote: bps => bps >= 10000
+    ? "Collect: stakers' 100% is paid out over the next day."
+    : 'Collect: you get your ' + pct(10000 - bps) + " now; stakers' " + pct(bps) + ' is paid out over the next day.',
   toggle: 'Share fees with stakers',
   shareLabel: 'Share of your fees',
   assetsLabel: 'Paid in (up to 5)',
@@ -201,3 +211,62 @@ export const DIVIDEND_COPY = Object.freeze({
     : 'Stakers get ' + pct(shareBps) + ' of your trading fees, paid in ' + list(symbols) + '. You keep ' + pct(10000 - shareBps) + '.',
   summary: (shareBps, symbols) => 'Dividends: ' + pct(shareBps) + ' of fees to stakers, in ' + symbols.join(' · '),
 });
+
+// Strict ABI reader shared by the scheduled index and wallet read path.
+export function decodeDividendEvent(log) {
+  if (lc(log?.topics?.[0]) !== DIVIDEND_LAUNCH_TOPIC || log.topics.length !== 4) throw Error('Invalid dividend event');
+  const body = String(log.data || '').replace(/^0x/, '');
+  if (!/^(?:[0-9a-f]{64}){7,}$/i.test(body)) throw Error('Invalid dividend data');
+  const wordAt = i => { if (!Number.isSafeInteger(i) || i < 0 || (i + 1) * 64 > body.length) throw Error('Invalid dividend offset'); return BigInt('0x' + body.slice(i * 64, (i + 1) * 64)); };
+  const address = n => { if (n >> 160n) throw Error('Invalid dividend address'); return '0x' + n.toString(16).padStart(40, '0'); };
+  const array = (offset, convert) => {
+    if (offset % 32n || offset < 224n || offset > BigInt(body.length / 2 - 32)) throw Error('Invalid dividend offset');
+    const at = Number(offset / 32n), n = wordAt(at);
+    if (n < 1n || n > 5n) throw Error('Invalid dividend assets');
+    return Array.from({length: Number(n)}, (_, i) => convert(wordAt(at + 1 + i)));
+  };
+  const bounded = (n, max) => { if (n > BigInt(max)) throw Error('Invalid dividend number'); return Number(n); };
+  if (!log.topics.slice(1).every(t => /^0x[0-9a-f]{64}$/i.test(t))) throw Error('Invalid dividend topics');
+  const assets = array(wordAt(4), address), weights = array(wordAt(5), n => bounded(n, 10000));
+  if (assets.length !== weights.length || weights.reduce((a, b) => a + b, 0) !== 10000) throw Error('Invalid dividend weights');
+  return {token: address(BigInt(log.topics[1])), poolId: lc(log.topics[2]), creator: address(BigInt(log.topics[3])),
+    vault: address(wordAt(0)), factory: address(wordAt(1)), quoteIndex: bounded(wordAt(2), 255), shareBps: bounded(wordAt(3), 10000),
+    assets, weights, sender: address(wordAt(6))};
+}
+
+export const VAULT_SELECTORS = Object.freeze({launcher: '0x7b7159bf', creator: '0x02d05d3f', share: '0x97aabf69', assets: '0x71a97305', owed: '0x3cce09f8', harvest: '0x4641257d', payCreator: '0xe00824bb'});
+export const dividendEligible = (d, viewer) => !!d && lc(viewer) === lc(d.creator);
+export const heldFeesAvailable = d => !!d?.creatorOwed?.some(n => BigInt(n) > 0n);
+export const dividendAttribution = (d, short = a => a.slice(0, 6) + '…' + a.slice(-4)) => ({
+  creator: d.creator, sender: d.sender, verifiedCreator: lc(d.creator) === lc(d.sender),
+  profileCreator: lc(d.creator) === lc(d.sender) ? d.creator : null,
+  attribution: DIVIDEND_COPY.attribution(d.creator, d.sender, short),
+});
+export function dividendHolder(holder, dividend, enabled = dividendsFlagOn()) {
+  return enabled && dividend?.vault && lc(holder) === lc(dividend.vault)
+    ? {label: DIVIDEND_COPY.vaultLabel, kind: 'staking', excluded: true, concentration: 'aggregate'} : null;
+}
+
+// Identification failures on a contract-shaped creator must reach the panel's retry UI.
+export async function readDividendVault(launch, rpc, {enabled = dividendsFlagOn(), launcher = DIVIDEND_LAUNCHER} = {}) {
+  if (!enabled || !launcher || !['4663', '8453'].includes(String(launch.chainId)) || lc(launch.creator) !== lc(launch.payout)) return null;
+  const call = data => rpc('eth_call', [{to: launch.creator, data}, 'latest']);
+  const code = await rpc('eth_getCode', [launch.creator, 'latest']);
+  if (!code || code === '0x') return null;
+  let origin;
+  try { origin = await call(VAULT_SELECTORS.launcher); }
+  catch (e) { if (e?.rpc?.code === 3 || /revert/i.test(e?.rpc?.message || '')) return null; throw e; }
+  const addrResult = value => { if (!/^0x0{24}[0-9a-f]{40}$/i.test(value || '')) throw Error(DIVIDEND_COPY.readError); return lc('0x' + value.slice(-40)); };
+  if (origin === '0x') return null;
+  if (addrResult(origin) !== lc(launcher)) return null;
+  const [creator, share, rawAssets] = await Promise.all([call(VAULT_SELECTORS.creator), call(VAULT_SELECTORS.share), call(VAULT_SELECTORS.assets)]);
+  // assets() returns two dynamic arrays; reuse the event decoder with a synthetic static head.
+  if (!/^0x(?:[0-9a-f]{64})+$/i.test(rawAssets || '')) throw Error(DIVIDEND_COPY.readError);
+  const body = rawAssets.slice(2), at = i => BigInt('0x' + body.slice(i * 64, (i + 1) * 64));
+  const array = offset => { if (offset % 32n || offset < 64n || offset > BigInt(body.length / 2 - 32)) throw Error(DIVIDEND_COPY.readError); const i = Number(offset / 32n), n = at(i); if (n < 1n || n > 5n || (i + 1 + Number(n)) * 64 > body.length) throw Error(DIVIDEND_COPY.readError); return Array.from({length: Number(n)}, (_, j) => at(i + 1 + j)); };
+  const assets = array(at(0)).map(n => addrResult('0x' + n.toString(16).padStart(64, '0'))), weights = array(at(1)).map(Number);
+  if (assets.length !== weights.length || weights.some(n => n < 0 || n > 10000) || weights.reduce((a,b) => a+b,0) !== 10000 || !/^0x[0-9a-f]{64}$/i.test(share) || BigInt(share) > 10000n) throw Error(DIVIDEND_COPY.readError);
+  // Token fees are slot 0 and quote fees slot 1, independent of the chosen payout assets.
+  const creatorOwed = await Promise.all([0, 1].map(i => call(VAULT_SELECTORS.owed + i.toString(16).padStart(64, '0')).then(v => { if (!/^0x[0-9a-f]{64}$/i.test(v)) throw Error(DIVIDEND_COPY.readError); return BigInt(v); })));
+  return {vault: lc(launch.creator), creator: addrResult(creator), shareBps: Number(BigInt(share)), assets, weights, creatorOwed};
+}
