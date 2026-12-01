@@ -1430,7 +1430,7 @@
   },
   {
     "name": "qproof_check",
-    "description": "Read stored QProof evidence for an exact token with a canonical verdict and original evidence age. Unless request:false is supplied, unchecked or older-than-15-minute evidence requests the existing scheduled lane automatically; request:true explicitly asks that lane. Explicit request:false is cached-only: no queue, scan or paid work. Engine refresh windows and budgets still apply. A queue is reported only when confirmed; no completion ETA is promised. No inline scan, code execution or paid x402 scan.",
+    "description": "Read stored QProof evidence for an exact token with a canonical verdict and original evidence age. Unless request:false is supplied, unchecked or older-than-15-minute evidence requests the existing scheduled lane automatically; request:true explicitly asks that lane. Explicit request:false is cached-only: no queue, scan or paid work. Engine refresh windows and budgets still apply. A queue is reported only when confirmed; no completion ETA is promised. No inline scan, code execution or paid x402 scan. If stored evidence cannot be read in time and none is held, the answer is state:checking with retryAfter:2 and no verdict; ask again after retryAfter seconds.",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -2481,7 +2481,7 @@
   },
   {
     "name": "token_info",
-    "description": "Read a token market on QHooks. Missing something? Call send_feedback.",
+    "description": "Read token metadata on Base (8453), Robinhood Chain (4663), Ethereum (1), Arbitrum (42161), BNB (56), Elysium (99901), Monad (143) or solana. Send the full 0x contract address on EVM or base58 mint on Solana, never a ticker. No wallet or amount is required. Missing something? Call send_feedback.",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -2491,7 +2491,8 @@
         },
         "token": {
           "type": "string",
-          "pattern": "^0x[0-9a-fA-F]{40}$"
+          "pattern": "^(?:0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$",
+          "description": "EVM 0x address, or a base58 Solana address when chain is solana."
         }
       },
       "required": [
@@ -2503,7 +2504,7 @@
   },
   {
     "name": "quote",
-    "description": "Quote a listed token by chain, token, buy/sell side and raw amountIn. Pool selection and direction are resolved on the server. Optional pool selects a listed pool; optional zeroForOne must agree. Legacy exact pool/zeroForOne calls still work. Returns the existing pool/hook quote; prepare_trade separately includes fee-router adjustments.",
+    "description": "Supported spot chains: 8453, 4663, 1, 42161, 56, 99901 and solana; Monad spot routing is unavailable. Solana requires token (base58 mint), trader (public base58 signing wallet), side, amountIn (raw integer string), and optional quoteMint SOL or USDC and slippageBps 10..5000. Quote a listed token by chain, token, buy/sell side and raw amountIn. Pool selection and direction are resolved on the server. Optional pool selects a listed pool; optional zeroForOne must agree. Legacy exact pool/zeroForOne calls still work. Returns the existing pool/hook quote; prepare_trade separately includes fee-router adjustments.",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -2513,7 +2514,8 @@
         },
         "token": {
           "type": "string",
-          "pattern": "^0x[0-9a-fA-F]{40}$"
+          "pattern": "^(?:0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$",
+          "description": "EVM 0x address, or a base58 Solana address when chain is solana."
         },
         "side": {
           "type": "string",
@@ -2532,11 +2534,30 @@
         "amountIn": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,37}$",
-          "description": "Amount in raw currency units. Buys use the pool quote currency; sells use the token."
+          "description": "Positive integer string in raw input-currency units. Listed EVM buys use the pool quote currency; outside EVM buys use native currency; sells use token units. Solana buys use quoteMint (SOL by default, or USDC)."
+        },
+        "receive": {
+          "type": "string",
+          "pattern": "^0x[0-9a-fA-F]{40}$"
         },
         "trader": {
           "type": "string",
-          "pattern": "^0x[0-9a-fA-F]{40}$"
+          "pattern": "^(?:0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$",
+          "description": "EVM 0x address, or a base58 Solana address when chain is solana."
+        },
+        "quoteMint": {
+          "type": "string",
+          "enum": [
+            "SOL",
+            "USDC"
+          ],
+          "description": "Solana only; default SOL."
+        },
+        "slippageBps": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 5000,
+          "description": "Solana or RH curve quote; default100. RH maximum3000."
         }
       },
       "required": [
@@ -2621,7 +2642,7 @@
   },
   {
     "name": "prepare_trade",
-    "description": "Prepare ordered unsigned approvals and a QHooks fee-router swap for the signing wallet (agent-owned or user-owned). With chain solana it returns one unsigned Jupiter swap (v0, base64) for the trader's own Solana wallet, with quote, minOut, fees, priority fee, expiry and a stored QProof read shown before signing.",
+    "description": "Supported spot chains: 8453, 4663, 1, 42161, 56, 99901 and solana; Monad spot routing is unavailable. Required: chain, token (full contract address, not a ticker), side (buy or sell), amountIn (a positive integer string in raw input-currency units, never a decimal amount), and trader (the signing wallet public address). Listed EVM buys spend the pool quote currency; outside EVM buys spend native currency; sells spend token raw units. Solana buys spend quoteMint (SOL by default, or USDC). Optional slippageBps defaults to 100; listed EVM pools accept 0..9999 and outside-token routes accept 10..3000. Returns ordered unsigned approvals and a QHooks fee-router swap for review and wallet signing. EVM sells also return outputToken (zero address = native coin), outputDecimals and outputSymbol for the coin the sell pays out. With chain solana it returns one unsigned Jupiter swap (v0, base64) for the trader's own Solana wallet, with quote, minOut, fees, priority fee, expiry and a stored QProof read shown before signing.",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -2644,12 +2665,16 @@
         "amountIn": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,37}$",
-          "description": "Amount in raw currency units. Buys use the pool quote currency; sells use the token."
+          "description": "Positive integer string in raw input-currency units. Listed EVM buys use the pool quote currency; outside EVM buys use native currency; sells use token units. Solana buys use quoteMint (SOL by default, or USDC)."
         },
         "slippageBps": {
           "type": "integer",
           "minimum": 0,
           "maximum": 9999
+        },
+        "receive": {
+          "type": "string",
+          "pattern": "^0x[0-9a-fA-F]{40}$"
         },
         "trader": {
           "type": "string",

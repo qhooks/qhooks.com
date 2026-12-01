@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "fd6571e0",
+  "releaseId": "0a8bfda6",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -17,8 +17,8 @@
   ],
   "files": {
     ".well-known/agent-card.json": {
-      "sha256": "3ed583c414cd2464df068e76804818b9cbf7cc9f9b4d28938a304b03fbc40a03",
-      "bytes": 84323
+      "sha256": "614dd4ab6493788d44a9b5733a4891b5ec47e6748d3fd4137fbbfe0d050e8166",
+      "bytes": 86966
     },
     ".well-known/agent-registration.json": {
       "sha256": "c7773277a7c5c875da175f6593d0562e5dc62f30303780a013bbd9846bac451f",
@@ -33,8 +33,8 @@
       "bytes": 32
     },
     ".well-known/mcp/server-card.json": {
-      "sha256": "a742eb7ce0d2ee266c2eb16fd9ef4fe7dbbc7d3bac76e3f5d7beaec31797a329",
-      "bytes": 84191
+      "sha256": "5b0376143acd9eca2cba2b405ccd70c715a434a8c07ce669c7681dbe388cb79b",
+      "bytes": 86834
     },
     ".well-known/qhooks-agent.json": {
       "sha256": "22e961bac09a419ab09b180e2d026160c9f367bf4943be2e48183d5cbe923cc0",
@@ -97249,7 +97249,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "6db3f693e32e9b3d95dccaa793813d00bb726e3bfea7da01fab585c513cd30d7",
+      "sha256": "b562beb01dd82818dbee8735f827d3042d28a7c10d1d34d7fd4e04fe17af5756",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -97337,8 +97337,8 @@
       "bytes": 1586
     },
     "integrations/anthropic-tools.json": {
-      "sha256": "2b88f1ed16dea3497dc5594a95c328cd1a2c8698a59f50fdb1e06200219f06b9",
-      "bytes": 77697
+      "sha256": "74ff13d581f3deade3792274a7200c7aed34ae98cef3da9e9efbb68698bc1510",
+      "bytes": 80290
     },
     "integrations/crewai.py": {
       "sha256": "99f2254763423683638828079ed9a71307a64a212bb1e6c76ace67496640d72c",
@@ -97357,24 +97357,24 @@
       "bytes": 431
     },
     "integrations/openai-tools.json": {
-      "sha256": "b093ce1fbd0471e9e59e6d524a7571b565bb4a58de2595ed00fe9ad7e5b4f038",
-      "bytes": 85601
+      "sha256": "76f85981f5c3153d792f20e45e885eb19b6f46f15e3af5342a4eafcd9009d1ab",
+      "bytes": 88244
     },
     "integrations/qhooks_runtime.py": {
-      "sha256": "a85bbc37fc9df8e6ee32ce608558272e7514516b02771b577fff507790a68c92",
-      "bytes": 55627
+      "sha256": "32add58bd99cd060fa3d3ecc3fbd54804c5e1cb4394f6cd7a40e2e2ae24d26f0",
+      "bytes": 58001
     },
     "integrations/rfq.mjs": {
       "sha256": "169c7a4a4994dfd97378ed5f8f209fa61dd9adafdb21d0ae9015dcd9882cb097",
       "bytes": 911
     },
     "integrations/runtime.mjs": {
-      "sha256": "579e7c074503b8b42d40b9977fa6f9e1d7aa06b1bf7e4714a422b2f9710a40dd",
-      "bytes": 50093
+      "sha256": "962516c58cf0ba552aad97ca2b37b3e592225b9fde7ab3e9812718c2763cb031",
+      "bytes": 52405
     },
     "integrations/tools.json": {
-      "sha256": "55a37e95df824be52d11dd23096dfc767093c3ea26905995ee4c25f349833630",
-      "bytes": 78478
+      "sha256": "34e3acfa5e987d265b30f7b6a7cb7025bf2ed1dc8ced8305023235a521e0c16f",
+      "bytes": 81071
     },
     "integrations/vercel-ai.mjs": {
       "sha256": "90f53bbb133a7c81b58c7390adfd507a6f0b66006ea1f62bd4d98e3fed726bba",
@@ -98652,6 +98652,10 @@
       "sha256": "1618e7b5304ad76f59f440f8fe7e62676adb43b6bb24f830e0fc5b6ab910cdf3",
       "bytes": 76102
     },
+    "new/app.1c52042c0b.js": {
+      "sha256": "0c65eba224dabf08db9058e9af1a00aa43bcd0806e5e38d49c27e5bfb7b34a8d",
+      "bytes": 802332
+    },
     "new/app.1cc67cb636.js": {
       "sha256": "bf1f39cd368c34689261306a6742c68f2dffa4b43ded4ec6f4cc7f4669151ca8",
       "bytes": 574543
@@ -99461,7 +99465,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "4a79f045da0b149ead2e6d42c45ca2f8dfb42075f86b214d3b79ef2e7f630ddb",
+      "sha256": "270740c49617d9ffcddc530c46a27827af0c85ab78165ce7c00d77625ef14d80",
       "bytes": 1395
     },
     "new/js/hd-common.js": {
@@ -99697,8 +99701,8 @@
       "bytes": 898001
     },
     "openapi.json": {
-      "sha256": "0102fa198a4265630f428503ced3ad4e7899d13148a1c2d71679229299a3f5d9",
-      "bytes": 334862
+      "sha256": "e778ffd7821b59795fbec2eb8e889f1f83905c76791594132d92d697e31e8187",
+      "bytes": 340558
     },
     "orders.html": {
       "sha256": "b330851501ac4f3de63910ae51d8e29d53644e9beb61db51e2fee630729b68a8",
@@ -110217,8 +110221,8 @@
       "bytes": 1519
     },
     "skill.md": {
-      "sha256": "3c20f82d29fc05763114eeb32406ddb75bdd39f4f02da06c0de035f6979214b6",
-      "bytes": 70855
+      "sha256": "c7b7c872feb25e79cec8e666e88feadc797c8c99639fb0d088e829777e526c7a",
+      "bytes": 71037
     },
     "sol-launch-setup.html": {
       "sha256": "fef20e8143353a57f391a89a1f34337897b2ab7326a694ee0834da8f1effce6e",
@@ -110761,5 +110765,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "4e764331df12b3f2aa13db076288ea9c83c2b4c9e894d6fc577d9fe060d21304"
+  "contentDigest": "224a46c1481ff01d722638275e3d939fe5c03e8b279ea7eca61245c1d2c831bb"
 }

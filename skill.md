@@ -1,6 +1,6 @@
 ---
 name: qhooks
-version: 9.9.4
+version: 9.9.5
 updated: 2026-11-30
 description: Launch, trade & QProof token safety on Robinhood Chain + more; perps, OTC escrow and agreements.
 ---
@@ -688,7 +688,7 @@ Partner fee shares beyond these rewards are set by separate agreement with QHook
 console.log(await rpc('qproof_check', {chain:'4663',token:'0x20429af7ca3b0ce4d99edbaa0693f26c5df05195'}));
 ```
 
-`qproof_check` is free and returns saved evidence with its age, for EVM tokens or Solana mints (`chain:'solana'`). With `request` omitted, unchecked or older-than-15-minute evidence also asks the existing budgeted scheduled lane; `request:true` asks explicitly; `request:false` is cached-only. Retry after `retryAfter` seconds. Queueing is not completion. Missing, stale or partial evidence is not a safety verdict. For a fresh scan now, pay per call with x402 below.
+`qproof_check` is free and returns saved evidence with its age, for EVM tokens or Solana mints (`chain:'solana'`). With `request` omitted, unchecked or older-than-15-minute evidence also asks the existing budgeted scheduled lane; `request:true` asks explicitly; `request:false` is cached-only. Retry after `retryAfter` seconds. If stored evidence cannot be read in time and none is held, the answer is `state:'checking'` with `retryAfter:2`, `report:null` and no verdict: ask again after `retryAfter` seconds. Queueing is not completion. Missing, stale or partial evidence is not a safety verdict. For a fresh scan now, pay per call with x402 below.
 
 ```js
 console.log(await rpc('wallet_portfolio', {address:wallet()}));
