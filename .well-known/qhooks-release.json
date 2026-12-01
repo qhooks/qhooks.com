@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "f9b27819",
+  "releaseId": "48468e47",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -100737,7 +100737,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "b562beb01dd82818dbee8735f827d3042d28a7c10d1d34d7fd4e04fe17af5756",
+      "sha256": "d887fcb1db0536f00064b684bdb3dc667c6543cfcd9678faf52426e373ecbe72",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -102140,6 +102140,10 @@
       "sha256": "1618e7b5304ad76f59f440f8fe7e62676adb43b6bb24f830e0fc5b6ab910cdf3",
       "bytes": 76102
     },
+    "new/app.1a7e4eb60c.js": {
+      "sha256": "f19482cad504010eb54b96fe526a02db9001dac67bbd2709304164e1221df407",
+      "bytes": 848342
+    },
     "new/app.1c52042c0b.js": {
       "sha256": "0c65eba224dabf08db9058e9af1a00aa43bcd0806e5e38d49c27e5bfb7b34a8d",
       "bytes": 802332
@@ -102736,6 +102740,14 @@
       "sha256": "86f81a8fc086207572e0047e8333311b37ce1de0abfff3bc489a22a5959b2826",
       "bytes": 4137
     },
+    "new/engine-manifest.json": {
+      "sha256": "457862e47ed46d3c914f26edfd620fee87278fb2ab583dc6e081f1db1187913c",
+      "bytes": 2625
+    },
+    "new/engine.cb1c56ec2d.js": {
+      "sha256": "cb1c56ec2db1a17dbc883bd375efb7a57f5656ff7b4c3d7502c69fc33c2a7897",
+      "bytes": 1504029
+    },
     "new/feature-advancedOrders.42022c7ed9.js": {
       "sha256": "42022c7ed93e5c84034b1902ceb934adca86222d25b52b3ba63017c7b39d08c5",
       "bytes": 46040
@@ -102953,8 +102965,12 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "270740c49617d9ffcddc530c46a27827af0c85ab78165ce7c00d77625ef14d80",
+      "sha256": "d02cee4fbcf07238f2988d8cbd4ecd7ecee09cff10097eb959793ad7f26dc580",
       "bytes": 1395
+    },
+    "new/js/amount-convert.mjs": {
+      "sha256": "e2bdf69c782572a00a0d1448de38c82a7d0763fdaba231482e5cb670b6c93198",
+      "bytes": 3601
     },
     "new/js/hd-common.js": {
       "sha256": "150022965612952dd4f7c289c81d8b6f96758b0ba605f5104b3a68a29884d7e1",
@@ -102971,6 +102987,10 @@
     "new/js/orders.js": {
       "sha256": "285f21bf94f05d303da7ee196f3c5b0fe2f41e762070a6f7fe6c139961c335d2",
       "bytes": 51962
+    },
+    "new/js/paywith-selection.mjs": {
+      "sha256": "530012900725fc9ea18802ac08cfa51d250b0f66a509ca589bdc5ea8fe49a43f",
+      "bytes": 4897
     },
     "new/js/perps-book.js": {
       "sha256": "5711cdbfcd0818ebbe6b040efd77efcecb92f7ffd9d538a950ed017e791550ec",
@@ -103044,6 +103064,14 @@
       "sha256": "eaa581821c6b7bfa58e1c02985cd702a19702b6059dcb8bf1ab6d3635715e7a9",
       "bytes": 14983
     },
+    "new/js/ticket-cost-input.mjs": {
+      "sha256": "cb0b2c80033224c2c5d87791a64184591a47ea9f496d14afbb4f83c78cb6d8fe",
+      "bytes": 1465
+    },
+    "new/js/ticket-face-core.mjs": {
+      "sha256": "55675fad065e50092c1d0e1217ba8b2893e5d396579d433ec610df8b24e7c27c",
+      "bytes": 5076
+    },
     "new/js/token-chart-controls.js": {
       "sha256": "5fea626e4ec5124d3cc37fc334c30245cb5b8d26edebd5ef08ae2b974a729808",
       "bytes": 2290
@@ -103079,6 +103107,10 @@
     "new/js/token-tabs.js": {
       "sha256": "c5edcf5d4627cf936cc58928d5277813a9da139429e3a3dd1c4cf3cf88840c02",
       "bytes": 2173
+    },
+    "new/js/trade-status-copy.mjs": {
+      "sha256": "af55f936f33b9ac73d1f99c5f03e7b3eecfba024517c0a4934695d941c6b1878",
+      "bytes": 1067
     },
     "new/main.160dea31cf.js": {
       "sha256": "aa22f5ed72f8c46914c6bd026a3237bcc3ff022f032b8a002958553f11452b5b",
@@ -114277,5 +114309,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "9281ff587874cc503c4429599905a24840f9c5d0d32bd4e1541e5bfaa45d5769"
+  "contentDigest": "70f27149c450229196d63a48d2a12984f5aa827a2484d9c45ae1d4e7ca0bd5f3"
 }
