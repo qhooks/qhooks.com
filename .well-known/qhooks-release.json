@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "8f2f9df6-a419-4b72-b939-de5213fe3149",
+  "releaseId": "190e3829-3be9-4e4f-a753-e561e5435c66",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -83485,7 +83485,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "09fa2fdc593249bfa39c4a51180a5dc30dc6f95a4dd5773fad2b4181a196d575",
+      "sha256": "24afc222dc507e92e44556bd0fe08aa886f26da0463452858c43e71c1d3c5e45",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -85052,6 +85052,10 @@
       "sha256": "44078b939f2e0fb679d0c9ebcc28dba4e19a83df1113e3fe6ab74f47dc35336e",
       "bytes": 576582
     },
+    "new/app.6e1e9878f2.js": {
+      "sha256": "c62c8546e31367a86ffaa01a22267f7c7d426dd4466073b6dc43f33b9c9c9c3c",
+      "bytes": 772973
+    },
     "new/app.737311e284.js": {
       "sha256": "dde092bd248cd5e0058c2f158195ba92b2d79b44bf2539658418b3936d00277a",
       "bytes": 624713
@@ -85476,6 +85480,10 @@
       "sha256": "88c5dc2ca4916729d6f6365771b763c2c1f2e8744611d52c7b5c19a071811bad",
       "bytes": 101542
     },
+    "new/feature-portfolio.ded2cb63a0.js": {
+      "sha256": "01d40c158031843539a17a562712b063c6a3d81f74ded4aa36e7367b76888626",
+      "bytes": 102576
+    },
     "new/feature-pulseColumns.3af285da71.js": {
       "sha256": "3af285da716559479fab49cf655e30d767671d8748643689bd1c848553afae19",
       "bytes": 21742
@@ -85528,6 +85536,10 @@
       "sha256": "ea83eb7d4e6235201e13e6b813103cc9ad3a32c9a24ceaaae019fc3e906ba3a6",
       "bytes": 5277
     },
+    "new/features.eba30deaab.js": {
+      "sha256": "eba30deaabf37fa546e0dac6c32a2da47cc3b6eefd35377d88f2f5fed0efb1c7",
+      "bytes": 5277
+    },
     "new/img/partners/Autonomo.png": {
       "sha256": "683e7dd4b6f85d016cbc3f6acc7db6928f607ba6e6fe26a08c50d9b2f94399e2",
       "bytes": 2960
@@ -85545,7 +85557,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "cdc7afdff4e899bb11a03244330d4af427fae0383b3e4c5753b5497599ee6661",
+      "sha256": "ffa09e8a0d91792a6e515f129f027bd7e9e7a68bed777f527abdf1c36fcb1246",
       "bytes": 1395
     },
     "new/js/hd-common.js": {
@@ -94197,20 +94209,20 @@
       "bytes": 9876
     },
     "qx-home-core.mjs": {
-      "sha256": "0d0de4b7995ef6be411e6bb52d2c5ecdcdae2c8937bb5823db8ffe8ae010b40e",
-      "bytes": 4330
+      "sha256": "c3acd5f6a4f57334c2a11e0f30137a53aabe80e42fb4d8a65f80465dcc9c4093",
+      "bytes": 5950
     },
     "qx-home-currency.css": {
       "sha256": "7e99c155aae5969900821cb4160ecac4760d54c6762da2f0e227be5198bbb8f9",
       "bytes": 1520
     },
     "qx-home-currency.mjs": {
-      "sha256": "8df4b9979d259876a8e3d90aabf991af94101b2750af9ae3182b3e98fad37558",
-      "bytes": 11015
+      "sha256": "fc4b87f2e6390b4cdcbf7adb5f216b88ee0e007453221365e7a6ba389382474a",
+      "bytes": 11947
     },
     "qx-home-engine.mjs": {
-      "sha256": "da53eed2cac0b0a83111a88dc4a00d38543250b37ab566193ed6f9d7fbf79258",
-      "bytes": 7149
+      "sha256": "4772cd9772b347ba9b6ee9e113ec3bb951e86fb582577ab5cd7b3ec4956017ee",
+      "bytes": 7679
     },
     "qx-home-intro.css": {
       "sha256": "2272db6a01924877659576290e66bcc3947fc8bf068868c1710f8844f33d2260",
@@ -96781,5 +96793,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "7fae3166d516630dbfe01b6adae148efe5408d348c2f2c8fa3c124020f2db716"
+  "contentDigest": "7ea79b5db1ee9621a6736877505da1d414f521ba5a43fd82d4152f3dede0f82a"
 }

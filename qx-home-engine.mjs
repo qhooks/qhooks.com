@@ -51,8 +51,15 @@ export async function executeHomeBuy({quote, wallet, swap, market, onStep, curre
     } catch (e) { if (e.requestId || settlement?.requestId) rememberHomeTransfer(context.owner, {requestId: e.requestId || settlement.requestId, status: 'pending', needsSwap: context.path === 'x1', chainId: quote.funding?.to.chainId, asset: quote.funding?.to.asset}); throw e; }
   }, {fetchImpl, currentOwner});
 }
-export async function settleHome({owner, pref, chainId, asset, amount, slippageBps, wallet}, {fetchImpl = globalThis.fetch, quote: getQuote, executeRelay = execute} = {}) {
-  if (!homeReturnNeeded(chainId, pref)) return {skipped: true};
+export async function settleHome({owner, pref, chainId, asset, amount, slippageBps, wallet}, {fetchImpl = globalThis.fetch, quote: getQuote, executeRelay = execute, swap} = {}) {
+  if (!homeReturnNeeded(chainId, pref, true, asset)) return {skipped: true};
+  if (Number(chainId) === Number(pref.chainId)) {
+    if (!sameWallet(owner, wallet.address)) throw homeFailure('home_sign_in');
+    if (!swap) throw homeFailure('home_swap_unavailable');
+    const result = await swap({from: asset, to: homeToken(pref), amount: BigInt(amount)});
+    if (!result?.confirmed) throw homeFailure('swap_pending');
+    return {status: 'success', amountOutText: result.received == null ? null : String(result.received), coinOut: pref.asset, toChainId: pref.chainId, swap: result};
+  }
   try { return await withHomeRails(owner, async () => {
     if (!sameWallet(owner, wallet.address)) throw homeFailure('home_sign_in');
     const destination = homeToken(pref);

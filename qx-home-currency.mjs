@@ -1,4 +1,4 @@
-import {HOME_CHAINS, DEFAULT_HOME, homeAssets, homePref, restoreHomePref, homeName, homeToken, loadLocalHome, saveLocalHome, homeFailure, sameWallet, homePanelLine} from './qx-home-core.mjs';
+import {HOME_CHAINS, DEFAULT_HOME, homeAssets, homePref, restoreHomePref, homeName, homeToken, loadLocalHome, saveLocalHome, homeFailure, sameWallet, homePanelLine, homeKey} from './qx-home-core.mjs';
 import {chainById} from './chains.mjs';
 import {privyAccessToken} from './qx-privy-access-token.mjs';
 import {tradeError} from './qx-chain-guard.mjs';
@@ -28,7 +28,17 @@ export async function loadHomePref(owner, {fetchImpl = globalThis.fetch, store =
   if (!owner) return loadLocalHome(null, store);
   const b = await (await homeFetch(owner, '/api/home/pref', {}, fetchImpl)).json();
   if (!sameWallet(b.wallet, owner)) throw homeFailure('home_sign_in');
-  return saveLocalHome(owner, restoreHomePref(b.pref), store);
+  // A Home the user never saved is never written to storage (main 2026-12-01: it is inferred until they save one).
+  if (b.saved === false) { try { store?.removeItem(homeKey(owner)); } catch {} return {...DEFAULT_HOME}; }
+  return saveLocalHome(owner, b.pref == null ? loadLocalHome(owner, store) : restoreHomePref(b.pref), store);
+}
+/// {pref, saved}: saved=false means the caller should infer Home from holdings (qx-home-core inferHome).
+export async function loadHomeState(owner, {fetchImpl = globalThis.fetch, store = storage()} = {}) {
+  if (!owner) return {pref: loadLocalHome(null, store), saved: false};
+  const b = await (await homeFetch(owner, '/api/home/pref', {}, fetchImpl)).json();
+  if (!sameWallet(b.wallet, owner)) throw homeFailure('home_sign_in');
+  if (b.saved === false || b.pref == null) { try { store?.removeItem(homeKey(owner)); } catch {} return {pref: null, saved: false}; }
+  return {pref: saveLocalHome(owner, restoreHomePref(b.pref), store), saved: true};
 }
 export async function saveHomePref(owner, value, {fetchImpl = globalThis.fetch, store = storage()} = {}) {
   const p = homePref(value);

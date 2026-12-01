@@ -1,7 +1,7 @@
 // Shared preference and routing rules for the terminal and Telegram.
 import {chainById} from './chains.mjs';
 export const HOME_CHAINS = Object.freeze([8453, 1, 42161, 56, 4663, 99901, 143]);
-export const DEFAULT_HOME = Object.freeze({chainId: 8453, asset: 'ETH', sellsGoHome: true});
+export const DEFAULT_HOME = Object.freeze({chainId: 8453, asset: 'USDC', sellsGoHome: true});
 export const ZERO = '0x' + '0'.repeat(40);
 export const homeFailure = code => Object.assign(new Error(code), {code});
 export const sameWallet = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
@@ -40,9 +40,9 @@ export function homeTicketDefault(chainId, pref = DEFAULT_HOME, enabled = true) 
   return enabled && HOME_CHAINS.includes(Number(chainId)) && Number(chainId) !== homePref(pref).chainId ? 'home' : 'native';
 }
 export function homeBuyPath(instant) { return instant === true ? 'instant' : 'x1'; }
-export function homeReturnNeeded(chainId, pref, enabled = true) {
+export function homeReturnNeeded(chainId, pref, enabled = true, asset = homeAssets(chainId)[0]) {
   const p = homePref(pref);
-  return enabled && p.sellsGoHome && HOME_CHAINS.includes(Number(chainId)) && Number(chainId) !== p.chainId;
+  return enabled && p.sellsGoHome && HOME_CHAINS.includes(Number(chainId)) && (Number(chainId) !== p.chainId || (!!asset && !sameWallet(asset.address, homeToken(p).address)));
 }
 export function validateHomeRelay(body, owner, enabled = true) {
   if (!enabled) throw homeFailure('home_off');
@@ -58,4 +58,29 @@ export function homePanelLine(result) {
   if (result?.status === 'success') return 'Home transfer complete';
   if (['failure', 'fallback'].includes(result?.status)) return 'Check the transfer and refund in your source wallet.';
   return 'Refreshing transfer status';
+}
+
+/// Home for an owner with NO saved Home (main 2026-12-01): inferred from holdings, recomputed every time, never stored.
+/// Families: the dollar stables (USDC, USDG) count together; ETH (native or WETH, any chain); HYPE; SOL; BNB.
+/// The family with the largest USD value wins; its chain is where most of it sits. Only an empty wallet is USDC.
+/// rows: [{chainId, symbol, native, usd|value}]. Returns {chainId, asset, sellsGoHome, inferred: true}.
+export function inferHome(rows = []) {
+  const fam = r => {
+    const s = String(r?.symbol || '').toUpperCase();
+    if (['USDC', 'USDG'].includes(s) && !r.native) return 'USDC';
+    if (s === 'ETH' || s === 'WETH') return 'ETH';
+    if (['HYPE', 'SOL', 'BNB'].includes(s) || ['WHYPE', 'WSOL', 'WBNB'].includes(s)) return s.replace(/^W/, '');
+    return null;
+  };
+  const totals = new Map();
+  for (const r of rows || []) {
+    const f = fam(r), v = Number(r?.usd ?? r?.value); if (!f || !(v > 0)) continue;
+    const t = totals.get(f) || {usd: 0, chains: new Map()}; t.usd += v;
+    const c = String(r.chainId); t.chains.set(c, (t.chains.get(c) || 0) + v); totals.set(f, t);
+  }
+  let best = null;
+  for (const [asset, t] of totals) if (!best || t.usd > best.t.usd) best = {asset, t};
+  if (!best) return {...DEFAULT_HOME, inferred: true};
+  let chain = null, top = -1; for (const [c, v] of best.t.chains) if (v > top) { top = v; chain = c; }
+  return {chainId: chain === 'solana' ? 'solana' : Number(chain), asset: best.asset, sellsGoHome: true, inferred: true};
 }
