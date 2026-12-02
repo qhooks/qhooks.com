@@ -465,7 +465,7 @@ function tickCalls(d) {
 /* ================= Holders: where the supply sits, top wallets, burn ================= */
 const holdersEl = $('ta-holders'), holdersCount = $('ta-holders-count'), holdersNote = $('ta-holders-note');
 const SUPPLY_COLORS = { locked: 'var(--qa-gold)', staked: 'var(--qa-gold-hi)', pool: '#7FA7D9', burned: 'var(--qa-fire)', platform: '#9B8BD1', top: 'var(--qa-buy)', rest: 'var(--qa-rule-2)' };
-const LABEL_KIND = { 'Locked (QLocks)': 'locked', 'Stakers vault': 'staked', Pool: 'pool', Burned: 'burned', 'Platform Safe': 'platform', Flywheel: 'platform' };
+const LABEL_KIND = { 'Locked (QLocks)': 'locked', 'Stakers vault': 'staked', 'Dividend vault (staked)': 'staked', Pool: 'pool', Burned: 'burned', 'Platform Safe': 'platform', Flywheel: 'platform' };
 let holderSig = '';
 function renderHolders(d) {
   const s = d.summary || {}, list = (d.holders || []).filter((x) => Number.isFinite(Number(x.units)));

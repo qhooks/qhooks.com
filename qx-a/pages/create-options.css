@@ -1,0 +1,42 @@
+/* Native option sheets share the create page's Noir palette. */
+.cr5 .co-step{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.cr5 .co-step h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em;text-transform:none}
+.cr5 .co-step-number{font:500 12px var(--qa-mono,monospace);color:var(--qa-gold);margin-right:9px}
+.cr5 .co-optional{font-size:12px;font-weight:400;color:var(--qa-tx-3)}
+.cr5 .co-options,.cr5 .co-launch{border-top:1px solid var(--qa-rule);padding-top:22px;margin-top:22px;min-width:0}
+.co-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cr5 .co-chip{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;gap:8px;min-height:82px;padding:12px 10px;min-width:0;border:1px solid var(--qa-rule);border-radius:4px;background:var(--qa-floor);color:var(--qa-tx);font:500 12px/1.35 var(--qa-sans);white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.co-chip-name{font-weight:600}.co-chip-state{color:var(--qa-tx-3);font-size:12px}.co-chip[data-on=true]{border-color:var(--qa-gold)}.co-chip[data-on=true] .co-chip-state{color:var(--qa-gold)}
+.cr5 .co-details{border:0;border-bottom:1px solid var(--qa-rule);padding:0;margin:12px 0}
+.cr5 .co-details>summary{display:flex;align-items:center;gap:6px;min-height:44px;font-size:12px;list-style:none;cursor:pointer;color:var(--qa-tx-2)}
+.cr5 .co-details>summary::after{content:'+';margin-left:auto;color:var(--qa-gold);font-size:18px}.cr5 .co-details[open]>summary::after{content:'−'}.co-details>summary::-webkit-details-marker{display:none}
+.co-sheet{box-sizing:border-box;width:min(560px,calc(100% - 48px));max-width:100%;max-height:85dvh;margin:auto;padding:0;border:1px solid var(--qa-rule);border-radius:6px;background:var(--qa-floor-2);color:var(--qa-tx);font:400 14px/1.5 var(--qa-sans);overflow:auto;overscroll-behavior:contain}
+.co-sheet::backdrop{background:var(--qa-floor);opacity:.8}
+.co-sheet>header,.co-sheet>footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:var(--qa-floor-2)}
+.co-sheet>header{position:sticky;top:0;z-index:2;border-bottom:1px solid var(--qa-rule)}.co-sheet>footer{position:sticky;bottom:0;border-top:1px solid var(--qa-rule);justify-content:flex-end}
+.cr5 .co-sheet h2{font-size:20px;line-height:1.2;margin:0;font-weight:600;letter-spacing:-.02em;text-transform:none}
+.co-sheet-body{padding:18px 20px;min-width:0}.co-sheet p{font-size:12px;line-height:1.5;overflow-wrap:anywhere}.co-copy{color:var(--qa-tx-2);margin:0 0 18px}
+.cr5 .co-sheet button,.cr5 .co-sheet summary,.cr5 .co-sheet select,.cr5 .co-sheet input:not([type=checkbox]){min-height:44px;font-size:12px}
+.co-sheet button{border:1px solid var(--qa-rule);border-radius:4px;padding:10px 12px;background:var(--qa-floor);color:var(--qa-tx);font:500 12px/1.4 var(--qa-sans);cursor:pointer}
+.co-sheet .co-done{background:var(--qa-gold);border-color:var(--qa-gold);color:var(--qa-floor);min-width:100px}.co-sheet .co-close{background:transparent;color:var(--qa-tx-2)}
+.co-sheet .co-toggle{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:16px;font-size:14px;font-weight:600;cursor:pointer}.co-sheet input[type=checkbox]{width:20px;height:20px;accent-color:var(--qa-gold);flex-shrink:0}
+.co-rows{display:grid;gap:12px;margin:12px 0}.co-row{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:10px;padding:14px 0;border-top:1px solid var(--qa-rule)}
+.co-row .co-remove{grid-column:2;justify-self:end;border:0;background:transparent;color:var(--qa-tx-3);padding-inline:0}.co-label{display:grid;gap:6px;font-size:12px;color:var(--qa-tx-2);min-width:0}
+.co-sheet input:not([type=checkbox]),.co-sheet select{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid var(--qa-rule);border-radius:4px;background:var(--qa-floor);color:var(--qa-tx);font:400 16px/1.3 var(--qa-sans)}
+.co-lock-row .co-label:nth-child(3){grid-column:1}.co-sum{font-variant-numeric:tabular-nums;color:var(--qa-tx-2)}.co-sum[data-valid=true]{color:var(--qa-gold)}.co-error{padding:12px;border:1px solid var(--qa-gold);color:var(--qa-gold);margin:16px 0 0}.co-predicted{margin-top:14px;font-size:12px;color:var(--qa-tx-2)}.co-predicted p{display:grid;gap:4px;font-size:12px}.co-predicted code{font-size:12px;overflow-wrap:anywhere}
+.co-sheet :is(button,input,select,summary):focus-visible,.co-chip:focus-visible{outline:2px solid var(--qa-gold);outline-offset:3px}
+.cr5 .co-sheet #qq-ideas{margin:0}.cr5 .co-sheet .cr-ideas__head h2{font-size:20px}.cr5 .co-sheet .cr-ideas__sub{font-size:12px}.cr5 .co-sheet #qq-cards.qq-kits-compact{grid-template-columns:1fr}
+.cr5 .co-sheet #qq-div{margin:0;border:0;padding:0}.cr5 .co-sheet .qq-start-opts{display:flex;flex-wrap:wrap;gap:8px}.cr5 .co-sheet .qxc-check{display:flex;align-items:center;gap:10px;min-height:44px}.cr5 .co-sheet .qq-start-note{font-size:12px}
+.cr5 .co-sheet :is(.qq-chip,.qq-blocks-none,small,.qq-start-k,.qq-start-note,.qq-kit-details,.qq-chips button){font-size:12px}
+.cr5 .cr5-links>summary,.cr5 .cr5-fees>summary,.cr5 .qq-model-explanation>summary{min-height:44px}.cr5 .cr-field input{min-height:44px}
+.cr5 .cr5-idea{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;min-height:44px}
+.cr5 :is(.cx-label,.cr5-art-status,.cr5-defaults,.cr5-formhead>span,.cr5-fees summary>span,.qxc-fine,.cr5-customize>summary span){font-size:12px}
+.cr5 #qq-quick:has(#qq-done:not([hidden]))>.co-launch{display:block!important}.cr5 #qq-quick:has(#qq-done:not([hidden]))>.co-launch>:not(#qq-done){display:none!important}
+@media(max-width:699px){.co-chips{gap:5px}.cr5 .co-chip{padding:10px 7px;min-height:92px}.cr5 .co-step h2{font-size:16px}.co-sheet{position:fixed;inset:auto 0 0;width:100%;max-height:88dvh;margin:0;border-radius:6px 6px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}.co-sheet-body{padding:16px}.co-sheet>header,.co-sheet>footer{padding:12px 16px}.cr5 #cr-chains{flex-wrap:wrap;overflow:visible}.cr5 .co-optional{display:inline}.cr5 .co-step-number{margin-right:5px}}
+@media(prefers-reduced-motion:reduce){.co-sheet,.co-sheet *,.co-chip{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Lead fix (2026-12-02): existing controls now shown inside the card meet the 44px touch target too
+   (checkbox and radio labels such as the team-buy and arb-recapture toggles, and text inputs). */
+.cr5 #qq-quick input:not([type=checkbox]):not([type=radio]){min-height:44px}
+.cr5 #qq-quick label:has(> input[type=checkbox]),.cr5 #qq-quick label:has(> input[type=radio]),.cr5 #qq-quick label:has(#qtb-evm-on){min-height:44px}
+.cr5 .co-sheet .qq-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cr5 .co-sheet .qq-chips button{min-width:44px;padding:0 14px}

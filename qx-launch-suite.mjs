@@ -1,13 +1,14 @@
 // Set only after the deployed setup manifest has been reviewed.
-export const LAUNCH_SUITE_ADDRESS = null;
-export const LAUNCH_SUITE_FLAG = false;
+export const LAUNCH_SUITE_ADDRESS = '0x7ee818f4ccfbd229bc55ba122517c3d6e650f74b';
+export const LAUNCH_SUITE_FLAG = true;
+export {SUITE_V2_CHAINS as LAUNCH_SUITE_CHAINS} from './qx-launch-suite-v2.mjs';
 export const launchSuiteOn = () => LAUNCH_SUITE_FLAG && !!LAUNCH_SUITE_ADDRESS;
 export const SUITE_COPY = Object.freeze({
  vault: 'launch rewards vault', seat: 'launch seat', linked: 'creator-linked',
  attribution: (sender, creator) => `launched by ${sender} for ${creator}`,
  purposes: ['team', 'marketing', 'treasury', 'rewards', 'other'],
- line: (n, x, y, date, purposes) => `Creator-linked: ${n} wallets hold ${x}% unlocked; ${y}% locked${date ? ' until ' + date : ''}${purposes ? ' (declared purpose: ' + purposes + ')' : ''}.`,
- details: 'Creator-linked wallets', bought: 'bought at launch', allocated: 'allocated', unlocked: 'unlocked',
+ line: (n, x, y, date, purposes) => `Creator-linked: ${n} wallets received ${x}% bought at launch or vesting finished; ${y}% locked${date ? ' until ' + date : ''}${purposes ? ' (declared purpose: ' + purposes + ')' : ''}.`,
+ details: 'Creator-linked wallets', bought: 'bought at launch', allocated: 'allocated', unlocked: 'available', finished: 'vesting finished',
  locked: date => `locked until ${date}`, purpose: text => `declared purpose: ${text}`,
  snapshot: 'Launch disclosure amounts; transfers, vesting and withdrawals after launch may change holdings.',
 });

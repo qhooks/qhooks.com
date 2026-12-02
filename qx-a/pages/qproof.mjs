@@ -3,6 +3,8 @@
 // Stored reports are read first; a fresh check runs only when the visitor presses Check. Nothing here asks for a wallet
 // except the holder step of "Run it".
 import '/qx-a/pages/hooks-lane.mjs';
+import {qproofDisplayText} from '/qproof-check-display-copy.mjs';
+import {awaitingFirstSell,QPROOF_TAX_NOTE} from '/qproof-tax-note.mjs';
 import { connectedAddress, onWalletChange, signMessage } from '/qx-chain.mjs';
 import {readQProofPresentation,renderQProofSummary,renderQProofHolders,renderQProofHooks,renderQProofAutonomo,safeQProofUrl,ensureQProofStyles,qproofReadParams,qproofReportLocation} from '/qproof-view.mjs';
 ensureQProofStyles();
@@ -15,7 +17,7 @@ function h(tag, attrs, ...kids) {
     if (v == null || v === false) continue;
     if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
   }
-  for (const c of kids.flat()) if (c != null && c !== false) n.append(c);
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(typeof c==='string'?qproofDisplayText(c):c);
   return n;
 }
 const CHAIN = { solana: 'Solana', base: 'Base', ethereum: 'Ethereum', arbitrum: 'Arbitrum', bnb: 'BNB Chain', robinhood: 'Robinhood Chain', elysium: 'Elysium', github: 'GitHub' };
@@ -176,7 +178,7 @@ function sellSection(o, chain, r) {
   const q2 = sim.quote || 'WETH', inn = units(sim.ethIn), back = units(sim.ethBack);
   const outcome = { sold: 'Bought, then sold straight back', 'buy-failed': 'The buy failed', 'sell-failed': 'The sell failed', honeypot: 'The sell failed' }[sim.outcome] || sim.outcome || 'Unknown outcome';
   const kv = [['Result', outcome], ['Spent', inn != null ? num(inn) + ' ' + q2 : '—'], ['Got back', back != null ? num(back) + ' ' + q2 : '—'], ['Returned', sim.returned != null ? pct(sim.returned) : '—'],
-    ['Token buy tax · sell tax', pct(sim.buyTax ?? null) + ' · ' + pct(sim.sellTax ?? null)], ...(sim.buyCharge != null ? [['Launch charges', 'buy ' + pct(sim.buyCharge) + ' · sell ' + pct(sim.sellCharge)]] : []),
+    ['Token buy tax · sell tax', awaitingFirstSell(r.keyNumbers) ? QPROOF_TAX_NOTE : pct(sim.buyTax ?? null) + ' · ' + pct(sim.sellTax ?? null)], ...(sim.buyCharge != null ? [['Launch charges', awaitingFirstSell(r.keyNumbers) ? QPROOF_TAX_NOTE : 'buy ' + pct(sim.buyCharge) + ' · sell ' + pct(sim.sellCharge)]] : []),
     ...(sim.lpFee != null ? [['Pool fee', pct(sim.lpFee)]] : []), ['Venue', sim.venue || '—'], ['At block', sim.block ? Number(sim.block).toLocaleString() : '—']];
   return sec('Buy-and-sell test', h('p', { class: 'qp-p' }, 'Simulated in one call at one block: nothing was sent or signed. What you get back is shaped by the pool fee, any launch charges and any token tax.'),
     h('dl', { class: 'qa-kv qp-kv' }, kv.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
@@ -210,7 +212,7 @@ function marketSection(o, r) {
   const m = o.market; if (!m) return null;
   const cap = m.marketCap ?? m.capFromSupply, liq = m.liquidityTotalUsd ?? m.liquidityUsd, t = m.txns?.h24 || {};
   const kv = [['Market cap', money(cap)], ['Price', money(+m.priceUsd)], ['Liquidity', money(liq)], ['Volume 24h', money(m.volumeTotal24 ?? m.volume?.h24)], ['Pool age', m.pairCreatedAt ? ago(m.pairCreatedAt).replace(' ago', '') : '—'], ['Trades 24h', (t.buys ?? '—') + ' buys · ' + (t.sells ?? '—') + ' sells']];
-  return sec('Market', h('dl', { class: 'qa-kv qp-kv' }, kv.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))), h('p', { class: 'qp-detail' }, 'Listed market data from DexScreener · ' + (m.pairs || 0) + (m.pairs === 1 ? ' pair' : ' pairs')));
+  return sec('Market', h('dl', { class: 'qa-kv qp-kv' }, kv.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))), h('p', { class: 'qp-detail' }, 'Listed market data from the market index · ' + (m.pairs || 0) + (m.pairs === 1 ? ' pair' : ' pairs')));
 }
 function repoSection(s) {
   if (s.type !== 'repository') return null;

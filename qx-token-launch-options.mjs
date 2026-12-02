@@ -5,8 +5,14 @@ import {LAUNCH_SUITE_ADDRESS} from './qx-launch-suite.mjs';
 // Browser-only fallback reader. A non-literal path keeps the Worker bundle from pulling it in: qx-simple-collect.mjs uses
 // absolute browser imports (/chains.mjs, /full-launch/...) that only resolve on the site (OPTSITE2 Worker-build fix, 2026-12-02).
 const SIMPLE_COLLECT_MODULE='/qx-simple-collect.mjs';
-export const ARB_RECAPTURE_EXECUTOR = null; // Planned Robinhood Chain deployment: 0x21603040d5F40FbCf41F536E7ebfCb5006A96c0b
-export const TEAM_SPLIT_IMPL = null;
+export const ARB_RECAPTURE_EXECUTOR = '0x21603040d5F40FbCf41F536E7ebfCb5006A96c0b';
+// Recapture arbitrage is not offered on the site while the QHooks keeper is send-off (main review, 2026-12-02): no option,
+// no disclosure line, no buy-wall step, and prepare refuses recapture. The contract support and the executor stay for later.
+export let RECAPTURE_OFFERED = false;
+// Tests of the dormant recapture mechanics switch it on; nothing on the site calls this.
+export const __setRecaptureOfferedForTests = value => { RECAPTURE_OFFERED = value === true; };
+export const RECAPTURE_OFF_MESSAGE = 'Arb recapture isn\u2019t available yet.';
+export const TEAM_SPLIT_IMPL = '0x1730A88cEcA4462437a769110Ca4b1C28DCB5e90';
 export const FLOOR_MAKER = '0x62e58B746C1de65448DBE8B6244D5B7a64A24A1D';
 export const ZERO = '0x'+'0'.repeat(40);
 export const COPY = Object.freeze({
@@ -24,7 +30,7 @@ export const address=a=>{if(!/^0x[0-9a-f]{40}$/i.test(a||''))throw Error('Invali
 export const word=v=>{const n=BigInt(v);if(n<0n||n>=1n<<256n)throw Error('Invalid word');return n.toString(16).padStart(64,'0');};
 export const words=h=>{if(!/^0x(?:[0-9a-f]{64})+$/i.test(h||''))throw Error('Invalid ABI answer');return h.slice(2).match(/.{64}/g).map(v=>BigInt('0x'+v));};
 export const asAddress=n=>{if(n<0n||n>>160n)throw Error('Invalid ABI address');return '0x'+n.toString(16).padStart(40,'0');};
-export const enabled=(chain,executor=ARB_RECAPTURE_EXECUTOR)=>String(chain)==='4663'&&!!executor;
+export const enabled=(chain,executor=ARB_RECAPTURE_EXECUTOR,offered=RECAPTURE_OFFERED)=>offered===true&&String(chain)==='4663'&&!!executor;
 export const optionsOn=()=>!!(ARB_RECAPTURE_EXECUTOR||TEAM_SPLIT_IMPL);
 export const cloneCode=impl=>'0x363d3d373d3d3d363d73'+address(impl).slice(2)+'5af43d82803e903d91602b57fd5bf3';
 export const codeHash=code=>{if(!/^0x(?:[a-f0-9]{2})*$/i.test(code||''))throw Error('Invalid code');return hash(Uint8Array.from(code.slice(2).match(/../g)||[],v=>parseInt(v,16)));};
@@ -127,10 +133,10 @@ export async function launchRecapture({chainId,executor=ARB_RECAPTURE_EXECUTOR,o
  try{const {floor}=await ensureCanonicalFloor({factory,poolId:id,rpc,send:sendOne,onStatus});return {...launch,floor,hash:receipt.transactionHash,floorPending:false};}
  catch(error){return {...launch,hash:receipt.transactionHash,floorPending:true,error:error.message,make};}
 }
-export function mountArbOption({host,chainId,executor=ARB_RECAPTURE_EXECUTOR,document:doc=globalThis.document,onChange=()=>{},checked=false,busy=false}) {
- if(!enabled(chainId,executor))return null;
+export function mountArbOption({host,chainId,executor=ARB_RECAPTURE_EXECUTOR,offered=RECAPTURE_OFFERED,document:doc=globalThis.document,onChange=()=>{},checked=false,busy=false}) {
+ if(!enabled(chainId,executor,offered))return null;
  const box=doc.createElement('details'),title=doc.createElement('summary'),label=doc.createElement('label'),input=doc.createElement('input'),name=doc.createElement('span'),sub=doc.createElement('p');
- box.id='qq-arb-options';box.className='qxc-options';title.textContent='Options';input.type='checkbox';input.checked=checked;input.disabled=busy;name.textContent=COPY.arbTitle;sub.textContent=COPY.arbSub;sub.id='qq-arb-help';input.setAttribute('aria-describedby',sub.id);input.addEventListener('change',()=>onChange(input.checked));label.append(input,name);box.append(title,label,sub);const cost=doc.createElement('p');cost.textContent='Adds network gas for the buy wall. Your wallet shows the total.';box.append(cost);host.append(box);return box;
+ box.id='qq-arb-options';box.className='qxc-options';title.textContent=COPY.arbTitle;input.type='checkbox';input.checked=checked;input.disabled=busy;name.textContent=COPY.arbTitle;sub.textContent=COPY.arbSub;sub.id='qq-arb-help';input.setAttribute('aria-describedby',sub.id);input.addEventListener('change',()=>onChange(input.checked));label.append(input,name);box.append(title,label,sub);const cost=doc.createElement('p');cost.textContent='Adds network gas for the buy wall. Your wallet shows the total.';box.append(cost);host.append(box);return box;
 }
 const pages=new WeakMap();
 export function mountOptionsPage({document:doc=globalThis.document,window:win=globalThis.window,rpc=null,findLaunch=null}={}) {

@@ -42,11 +42,24 @@ import {mountTeamBuy} from './qx-team-buy-ui.mjs';
 import {TEAM_TEXT,LAUNCH_BUY_QUOTE,teamSplit} from './qx-team-buy-core.mjs';
 import {mountRoundCreate} from './qx-round-create.mjs';
 import {SIMPLE_STYLE_IDS} from './qx-quick-launch-core.mjs';
+import {mountCreateOptions,buildCreateCall,validateCreateOptions,CREATE_OPTIONS_COPY} from './qx-create-options.mjs';
+import {SUITE_V2_ADDRESS} from './qx-launch-suite-v2.mjs';
 
 let banner='',bannerData='',bannerRevision=0,imageRevision=0,bannerSource='',lastImageFile=null;
 let simpleDefault=false;
 const $=id=>document.getElementById('qq-'+id),hub=getWalletHub(window),LAST='qhooks:create:quick:v1';
 const el=(tag,attrs={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else if(k in n)n[k]=v;else n.setAttribute(k,v);}n.append(...kids.filter(x=>x!=null));return n;};
+let createOptions=null;
+const suiteActive=()=>!!createOptions?.active(chainId);
+const executionTarget=()=>suiteActive()?SUITE_V2_ADDRESS:divOnNow()?DIVIDEND_LAUNCHER:launchFactory();
+const buySpender=()=>suiteActive()?SUITE_V2_ADDRESS:launchFactory();
+const buyIsToken=()=>suiteActive()?!buyQuoteNow().wrapNative:erc20Buy();
+function suiteErrors(){
+ if(!suiteActive())return [];
+ const errors=validateCreateOptions(createOptions.snapshot(),{chainId,quoteIndex:curPair()?.index||0,quote:buyQuoteNow().address,factory:launchFactory(),sender:hub.snapshot().current?.owner||'0x'+'1'.repeat(40),predicted:createOptions.predicted},{rewards:divConfig(),recapture:arbOn()});
+ if(multiOn()||isRangeKit()||pick?.style==='flywheel'||roundCreate.on)errors.push({field:'call',message:CREATE_OPTIONS_COPY.call});
+ return errors;
+}
 const SVG='http://www.w3.org/2000/svg';
 // Line icons per block, drawn in currentColor. Each icon carries the block's name for screen readers and on hover.
 const PATHS={
@@ -64,8 +77,8 @@ let arbSelected=false;
 function renderArbOption(){
  if(!ARB_RECAPTURE_EXECUTOR)return;
  const old=$('arb-options'),open=old?.open;old?.remove();
- const count=$('quick')?.querySelector('.cr5-formhead > span');if(count)count.textContent=arbOn()?'Launch + buy wall':'1 transaction';
- const node=mountArbOption({host:$('quick'),chainId,checked:arbSelected,busy,onChange:value=>{arbSelected=value;renderArbOption();}});
+ const count=$('quick')?.querySelector('.cr5-formhead > span');if(count)count.textContent=arbOn()&&!suiteActive()?'Launch + buy wall':'1 transaction';
+ const node=mountArbOption({host:$('quick'),chainId,checked:arbSelected,busy,onChange:value=>{arbSelected=value;if(suiteActive()){cost=null;costRun++;costSoon();}renderQuick();}});
  if(node){node.open=!!open;document.getElementById('cr5-fees').before(node);}
 }
 const arbOn=()=>arbSelected&&arbAvailable(chainId);
@@ -99,12 +112,12 @@ let quickChain=null,solQuickPrevious=null;
 const identityDraft=launchIdentityDraft();let draftDiscord='';
 function keepDraft(){const saved=identityDraft.replace({...fields(),chain:String(currentChain()),bannerData,bannerSource,discord:draftDiscord});const n=document.getElementById('qq-draft-notice');if(n){n.hidden=saved;n.textContent=saved?'':'Your draft is only in this tab. Browser storage is unavailable; it will not survive a reload.';}return saved;}
 function restoreDraft(d){if(!d)return;draftDiscord=d.discord||d.links?.discord||'';for(const k of ['name','symbol','description','x','telegram','website'])if($(k))$(k).value=d[k]||'';image=d.image||'';banner=d.banner||'';bannerData=d.bannerData||'';bannerSource=d.bannerSource||'';if(image){$('preview').src=image;$('preview').hidden=false;$('image-status').textContent='Image ready.';}if(bannerData){$('banner-preview').src=bannerData;$('banner-preview').hidden=false;$('banner-status').textContent='Banner ready.';}}
-function chainPresentation(kind){mountLaunchTickerInput($('symbol')).paint();if(kind!=='evm'){modelPreview?.hide();feePresentation.hide();}const sol=kind==='solana',unavailable=kind==='unavailable';$('quick').hidden=false;$('quick').dataset.chainState=kind;$('launch').closest('.cr-go').hidden=sol;document.getElementById('cr5-fees').hidden=sol||unavailable;document.getElementById('cr5-defaults').hidden=sol||unavailable;$('need-banner').hidden=sol||unavailable;let n=document.getElementById('qq-unavailable');if(!n){n=el('p',{id:'qq-unavailable',class:'qxc-message',role:'status'});$('message').before(n);}n.hidden=!unavailable;if(unavailable){n.textContent='Quick Launch is not available on '+(chainById(chainId)?.name||'this chain')+'. Choose another chain; your draft is kept.';$('launch').disabled=true;$('launch').textContent='Choose another chain';paintLaunchReadiness(quickReadinessHost(),launchReadiness({available:false,hold:n.textContent,image,name:$('name').value,symbol:$('symbol').value,wallet:!!hub.snapshot().current}));}}
+function chainPresentation(kind){createOptions?.sync({chainId,busy});mountLaunchTickerInput($('symbol')).paint();if(kind!=='evm'){modelPreview?.hide();feePresentation.hide();}const sol=kind==='solana',unavailable=kind==='unavailable';$('quick').hidden=false;$('quick').dataset.chainState=kind;$('launch').closest('.cr-go').hidden=sol;document.getElementById('cr5-fees').hidden=sol||unavailable;document.getElementById('cr5-defaults').hidden=sol||unavailable;$('need-banner').hidden=sol||unavailable;let n=document.getElementById('qq-unavailable');if(!n){n=el('p',{id:'qq-unavailable',class:'qxc-message',role:'status'});$('message').before(n);}n.hidden=!unavailable;if(unavailable){n.textContent='Quick Launch is not available on '+(chainById(chainId)?.name||'this chain')+'. Choose another chain; your draft is kept.';$('launch').disabled=true;$('launch').textContent='Choose another chain';paintLaunchReadiness(quickReadinessHost(),launchReadiness({available:false,hold:n.textContent,image,name:$('name').value,symbol:$('symbol').value,wallet:!!hub.snapshot().current}));}}
 const currentChain=()=>quickChain||chainSelect?.value||urlChain()||'4663';
 const quickChains=()=>[...visibleChains().filter(c=>ideaCards(c.id).length).sort((a,b)=>Number(b.id==='4663')-Number(a.id==='4663')),{id:'solana',name:'Solana',native:'SOL'}];
 // R10 (2026-12-02): the guided form starts on the chain this quick form shows; it reads the chain from here.
 const publishQuickChain=()=>{try{document.documentElement.dataset.qxQuickChain=String(currentChain());document.dispatchEvent(new CustomEvent('qhooks:quick-chain',{detail:{chain:String(currentChain())}}));}catch{}};
-function setQuickChain(id){if(busy)return;const wasSol=quickChain==='solana';if(id!==currentChain()){extraPools=[];poolPrices=null;pairIdx=0;}quickChain=id;publishQuickChain();try{const u=new URL(location.href);u.searchParams.set('chain',id);history.replaceState(history.state,'',u);}catch{}
+function setQuickChain(id){if(busy)return;const wasSol=quickChain==='solana';if(id!==currentChain()){extraPools=[];poolPrices=null;pairIdx=0;createOptions?.showPredicted(null);}quickChain=id;publishQuickChain();try{const u=new URL(location.href);u.searchParams.set('chain',id);history.replaceState(history.state,'',u);}catch{}
  renderIdeas();if(pick)openQuick(pick.id);else if(id!=='solana'&&ideaCards(id).length)openQuick(QUICK_LAUNCH_DEFAULTS.cardId);keepDraft();if(id==='solana'||wasSol)document.dispatchEvent(new CustomEvent('qhooks:sol-create',{detail:{chain:id,quick:true}}));checkTickerSoon();costSoon();}
 let draftBannerRecovery=null;
 function restoreBannerReference(){
@@ -169,7 +182,7 @@ const announcePick=id=>document.dispatchEvent(new CustomEvent('qq:pick',{detail:
 function saleKit(group){
  const ready=window.__qsfChains;if(!ready||!ready.includes(String(chainId)))return null;
  const btn=el('button',{type:'button',class:'qq-launch-card','data-launch':'sale-first'},'Set up the sale');
- btn.addEventListener('click',()=>{pick=null;$('quick').hidden=true;announcePick('sale-first');for(const a of document.querySelectorAll('#qq-cards [data-launch]'))a.setAttribute('aria-pressed',String(a.dataset.launch==='sale-first'));const r=document.getElementById('qsf-root'),s=document.getElementById('qsf-chain');if(s&&[...s.options].some(o=>o.value===String(chainId))){s.value=String(chainId);s.dispatchEvent(new Event('change',{bubbles:true}));}r?.scrollIntoView({block:'start'});document.getElementById('qsf-name')?.focus({preventScroll:true});});
+ btn.addEventListener('click',()=>{if(document.getElementById('qq-sheet-anti')?.open)createOptions.close('anti');const custom=document.getElementById('cr5-customize');if(custom)custom.open=true;pick=null;$('quick').hidden=true;announcePick('sale-first');for(const a of document.querySelectorAll('#qq-cards [data-launch]'))a.setAttribute('aria-pressed',String(a.dataset.launch==='sale-first'));const r=document.getElementById('qsf-root'),s=document.getElementById('qsf-chain');if(s&&[...s.options].some(o=>o.value===String(chainId))){s.value=String(chainId);s.dispatchEvent(new Event('change',{bubbles:true}));}r?.scrollIntoView({block:'start'});document.getElementById('qsf-name')?.focus({preventScroll:true});});
  return tapCard(el('article',{class:'qq-card','data-card':'sale-first','data-group':'kits',hidden:group!=='all'&&group!=='kits'},
   el('div',{class:'qq-kit-main'},el('h3',{},'Sale first'),el('p',{class:'qq-kit-tradeoff'},kitTradeoff({id:'sale-first'})),kitDetails({id:'sale-first'},el('p',{class:'qq-what'},'A fair sale before trading opens, at a fixed or falling price. Under the minimum, everyone gets a full refund.'),
   el('p',{class:'qq-why'},'Everyone pays the same price, so there is nothing to snipe, and the pool opens with the money raised on both sides.'),el('div',{class:'qq-blocks qq-blocks-none'},el('span',{},'1 transaction to open')))),btn),btn);
@@ -177,6 +190,7 @@ function saleKit(group){
 document.addEventListener('qsf:ready',()=>{if(document.getElementById('qq-cards'))renderIdeas();});
 function launchCard(id){
  if(simpleDefault){simpleDefault=false;pqOptOut=false;}
+ if(document.getElementById('qq-sheet-anti')?.open){openQuick(id);createOptions.close('anti');return;}
  const custom=document.getElementById('cr5-customize');if(custom)custom.open=true;
  if(!ideaCards(currentChain()).length){setQuickChain(QUICK_CHAIN);}
  openQuick(id,{scroll:true});
@@ -220,10 +234,10 @@ firstBuyBox.append(approveBuyButton);
 approveBuyButton.addEventListener('click',()=>void approveFirstBuy());
 async function approveFirstBuy(){
  const p=approvalNeeded,conn=hub.snapshot().current;if(!p||busy)return;
- if(conn!==p.conn||conn.chainId!==p.chainId||launchFactory()!==p.factory||firstBuyWei()!==p.buy||buyQuoteNow().address!==p.quote.address){note(LAUNCHBUY_COPY.walletChanged,true);return;}
+ if(conn!==p.conn||conn.chainId!==p.chainId||buySpender()!==p.factory||firstBuyWei()!==p.buy||buyQuoteNow().address!==p.quote.address){note(LAUNCHBUY_COPY.walletChanged,true);return;}
  busy=true;renderQuick();try{
   const state=await readLaunchBuy({request:walletRequest(conn),quote:p.quote,owner:conn.owner,factory:p.factory,buy:p.buy});
-  if(hub.snapshot().current!==conn||conn.chainId!==p.chainId||firstBuyWei()!==p.buy||launchFactory()!==p.factory||buyQuoteNow().address!==p.quote.address)throw Error(LAUNCHBUY_COPY.walletChanged);
+  if(hub.snapshot().current!==conn||conn.chainId!==p.chainId||firstBuyWei()!==p.buy||buySpender()!==p.factory||buyQuoteNow().address!==p.quote.address)throw Error(LAUNCHBUY_COPY.walletChanged);
   if(state.approval){note(LAUNCHBUY_COPY.approveStep(p.quote.symbol));await sendOne(conn.entry.provider,conn.owner,state.approval);}
   approvalNeeded=null;cost=null;await refreshCost();note('Check the cost, then launch.');
  }catch(e){note(launchError(e),true);}finally{busy=false;renderQuick();}
@@ -445,7 +459,7 @@ const pqBlocked=()=>pqOn&&!pqKeyHex();
 function renderPq(){
  let box=$('pq');
  if(!pqOnChain()){box?.remove();pqOn=false;return;}
- if(divOnNow()){if(!box){box=el('div',{id:'qq-pq',class:'qq-pq'});$('adv-body').append(box);}pqOn=false;box.replaceChildren(el('p',{class:'qq-start-note'},DIVIDEND_COPY.pqNote));return;}
+ if(divOnNow()||suiteActive()){if(!box){box=el('div',{id:'qq-pq',class:'qq-pq'});$('adv-body').append(box);}pqOn=false;box.replaceChildren(el('p',{class:'qq-start-note'},suiteActive()?CREATE_OPTIONS_COPY.call:DIVIDEND_COPY.pqNote));return;}
  pqOn=!pqOptOut;
  if(!box){box=el('div',{id:'qq-pq',class:'qq-pq'});$('adv-body').append(box);}
  const check=el('input',{type:'checkbox',id:'qq-pq-on',checked:pqOn});
@@ -486,19 +500,20 @@ function openQuick(id,{scroll=false}={}){
 
 const costKey=v=>JSON.stringify(v,(_k,value)=>typeof value==='bigint'?value.toString():value);
 // Team buy: the first buy is part of the launch call's value and of the total shown.
-const withBuy=(c,buy)=>({...c,buyWei:buy.toString(),totalWei:(BigInt(c.totalWei)+(erc20Buy()?0n:buy)).toString(),valueWei:(BigInt(c.valueWei)+(erc20Buy()?0n:buy)).toString()});
-const buyText=buy=>erc20Buy()?String(Number(BigInt(buy))/10**buyQuoteNow().decimals)+' '+buyQuoteNow().symbol:ethText(buy)+' '+chainById(chainId).native;
-function fields(){return {name:$('name').value,symbol:$('symbol').value,image,banner,description:$('description')?.value||'',x:$('x')?.value||'',telegram:$('telegram')?.value||'',website:$('website')?.value||'',buyQuote:firstBuyWei(),teamBuy:teamDraft()};}
+const withBuy=(c,buy)=>({...c,buyWei:buy.toString(),totalWei:(BigInt(c.totalWei)+(buyIsToken()?0n:buy)).toString(),valueWei:(BigInt(c.valueWei)+(buyIsToken()?0n:buy)).toString()});
+const buyText=buy=>buyIsToken()?String(Number(BigInt(buy))/10**buyQuoteNow().decimals)+' '+buyQuoteNow().symbol:ethText(buy)+' '+chainById(chainId).native;
+function fields(){return {name:$('name').value,symbol:$('symbol').value,image,banner,description:$('description')?.value||'',x:$('x')?.value||'',telegram:$('telegram')?.value||'',website:$('website')?.value||'',buyQuote:firstBuyWei(),teamBuy:teamDraft(),...(suiteActive()?{launchOptions:createOptions.snapshot()}:{}),...(suiteActive()?{recapture:arbOn()}:{} )};}
 function quickReadinessHost(){let host=$('readiness');if(!host){host=el('div',{id:'qq-readiness',class:'qq-readiness',role:'status','aria-live':'polite','aria-atomic':'true'});$('launch').before(host);$('launch').setAttribute('aria-describedby','qq-readiness');}return host;}
 function renderQuick(){
  renderArbOption();
  mountLaunchTickerInput($('symbol')).paint();
  if(!pick)return;const c=chainById(chainId),conn=hub.snapshot().current;
- if(!firstBuyBox.isConnected)$('launch')?.before(firstBuyBox);if(!roundCreate.node.isConnected)firstBuyBox.after(roundCreate.node);void roundCreate.refresh();firstBuyBox.hidden=!firstBuyOk();buyUnit.textContent=(LAUNCH_BUY_QUOTE?buyQuoteNow().symbol.replace(/^W/,''):c.native)+' ';teamEvm.setAvailable(firstBuyOk());buyInput.disabled=busy;paintBuyPct();paintTeamSendEvm();paintResetApproval();approveBuyButton.hidden=!approvalNeeded||!firstBuyOk()||firstBuyWei()!==approvalNeeded.buy||launchFactory()!==approvalNeeded.factory||hub.snapshot().current!==approvalNeeded.conn||buyQuoteNow().address!==approvalNeeded.quote.address;approveBuyButton.disabled=busy;approveBuyButton.textContent=LAUNCHBUY_COPY.approve(buyQuoteNow().symbol);
+ if(!firstBuyBox.isConnected)$('launch')?.before(firstBuyBox);if(!roundCreate.node.isConnected)firstBuyBox.after(roundCreate.node);void roundCreate.refresh();firstBuyBox.hidden=!firstBuyOk();buyUnit.textContent=(LAUNCH_BUY_QUOTE?buyQuoteNow().symbol.replace(/^W/,''):c.native)+' ';teamEvm.setAvailable(firstBuyOk());buyInput.disabled=busy;paintBuyPct();paintTeamSendEvm();paintResetApproval();approveBuyButton.hidden=!approvalNeeded||!firstBuyOk()||firstBuyWei()!==approvalNeeded.buy||buySpender()!==approvalNeeded.factory||hub.snapshot().current!==approvalNeeded.conn||buyQuoteNow().address!==approvalNeeded.quote.address;approveBuyButton.disabled=busy;approveBuyButton.textContent=LAUNCHBUY_COPY.approve(buyQuoteNow().symbol);
  let validationError='';try{validateQuick(fields());}catch(e){validationError=e.message;}
+ const optionErrors=suiteErrors();createOptions?.showErrors(optionErrors);if(optionErrors.length)validationError=optionErrors[0].message;
  const box=$('cost');
  const keyReady=!validationError&&!priceBlocked()&&!poolsBlocked()&&!pqBlocked();
- const reviewKey=keyReady?costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()]):null;
+ const reviewKey=keyReady?costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,executionTarget(),curPair()?.index||0,multiFields(),divKey()]):null;
  feeKey=costKey([chainId,pick.id,startSteps,pairIdx,extraPools,fields()]);
  const expired=!!cost?.live&&Number(cost.quote?.expiresAt)<=Date.now(),bound=!!cost?.live&&cost.owner===conn?.owner&&cost.key===reviewKey&&!expired;
  const displayCost=cost&&(!cost.live||bound)?cost:null;
@@ -512,7 +527,7 @@ function renderQuick(){
    line('Launch fee',ethText(cost.feeWei)+' '+c.native),...(BigInt(cost.buyWei||0)>0n?[line('First buy',buyText(cost.buyWei))]:[]),line('Network gas · up to',ethText(cost.networkWei)+' '+c.native),...(rangeWei?[line('Range setup gas · about',ethText(rangeWei)+' '+c.native)]:[]),
    ...(cost.live&&!cost.quote.funded?[el('p',{class:'qxc-fine qq-short','data-error':'true'},'Add '+ethText(BigInt(cost.quote.requiredBalance)-BigInt(cost.quote.balance))+' '+c.native+' on '+c.name+' to launch.')]:[]),el('p',{class:'qxc-fine'},isRangeKit()?(cost.live?'Priced for this launch from your wallet’s estimate. ':'Planning estimate. Connect a wallet for this launch’s own estimate. ')+'Launch, create its range, point its LP fees there: one approval where your wallet can batch, otherwise three.':guardedBuy()&&erc20Buy()?LAUNCHBUY_COPY.approvalNote:cost.live?'Priced for this launch from your wallet’s estimate. One transaction, one confirmation.':'Planning estimate. Connect a wallet for this launch’s own estimate. One transaction, one confirmation.'));}
  appendArbRecaptureLine(box,c,pick.blocks||[],launchFactory());
- box.append(splitPreviewNode(quickSplitPreview(isRangeKit()?rangeBps:0),{quick:true}));
+ if(!suiteActive())box.append(splitPreviewNode(quickSplitPreview(isRangeKit()?rangeBps:0),{quick:true}));
  for(const id of ['name','symbol','image','banner','description','x','telegram','website'])if($(id))$(id).disabled=busy;
  const b=$('launch');
  // A token image is required (2026-11-10): no launch, or chain switch for one, until the image is ready.
@@ -527,12 +542,15 @@ function renderQuick(){
   // Only the authored Standard start label is a definition target. The custom
   // tier’s displayed estimate is not an exact factory read for that tier.
   if(!startSteps){label.dataset.glossaryTerm='standard-start';label.dataset.glossaryOwned='';}
-  defaults.append(label,document.createTextNode(' · 100% in pool · LP locked'));
+  const allocated=suiteActive()&&createOptions.snapshot().locksEnabled?createOptions.snapshot().lockRows.reduce((n,r)=>n+Number(r.percent||0),0):0;
+  defaults.append(label,document.createTextNode(allocated?' · '+(100-allocated)+'% in pool · '+allocated+'% locked · LP locked':' · 100% in pool · LP locked'));
   setGlossaryContext(defaults,{kind:'draft',start:{standardUsd:startBase?.usd??null,actualUsd:startSteps?null:startBase?.usd??null,chainId:String(chainId),quoteSymbol:startBase?.unit??null,steps:startSteps}});
  }
  // A contributor round replaces the launch button and its cost (the settler pays the launch fee later).
  {const ro=roundCreate.on;$('launch').hidden=ro||!$('done').hidden;box.hidden=ro;const rd=$('readiness');if(rd)rd.hidden=ro;}
  renderAdv();const adv=$('adv');if(!pqBlocked())advAuto=false;else if(adv&&!adv.hidden&&conn&&conn.chainId===chainId&&!advAuto){advAuto=true;adv.open=true;const custom=document.getElementById('cr5-customize');if(custom)custom.open=true;}
+ createOptions?.sync({chainId,busy,rewards:divOnNow(),shareBps:divShare,kit:pick.name},{rewards:$('div'),anti:$('ideas'),teamBuy:teamEvm.node,round:roundCreate.node,firstBuy:firstBuyBox});
+ const firstDetails=$('firstbuy-details');if(firstDetails)firstDetails.hidden=!firstBuyOk();
 }
 
 async function rpc(method,params){const c=chainById(chainId);const r=await fetch(String(chainId)==='4663'?'/api/rpc/4663':c.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error||typeof j.result!=='string')throw Error(j.error?.message||'RPC error');return j.result;}
@@ -565,9 +583,16 @@ async function refreshCost(){
  try{
   const conn=hub.snapshot().current,fee=await readFee();let next=null;if(run!==costRun)return cost;approvalNeeded=null;
   if(conn&&conn.chainId===chainId&&!pqBlocked()){let f=null;try{f=fields();validateQuick(f);}catch{f=null;}
-   if(f){const salt=randomSalt(),params={...f,style,snipe,salt,steps,startCap:startCapOn(),pq:pqOnChain(),pqKey,quoteIndex,...multiFields()},dc=divConfig(),value=launchBuyValue(fee,f.buyQuote,{erc20:erc20Buy()});
+   if(suiteErrors().length)throw Object.assign(Error(suiteErrors()[0].message),{createOptions:true,errors:suiteErrors()});
+   if(f){const salt=randomSalt(),params={...f,style,snipe,salt,steps,startCap:startCapOn(),pq:pqOnChain(),pqKey,quoteIndex,...multiFields()},dc=divConfig(),value=launchBuyValue(fee,f.buyQuote,{erc20:buyIsToken()});
     let data=encodeQuickLaunch(params),call=dc?{to:DIVIDEND_LAUNCHER,data:encodeDividendLaunch(launchFactory(),data,dc),value}:{to:launchFactory(),data,value};
-    if(guardedBuy()){
+    let suitePlan=null;
+    if(suiteActive()){
+     suitePlan=await buildCreateCall({legacyCall:call,factoryCall:{to:launchFactory(),data,value},state:createOptions.snapshot(),chainId,factory:launchFactory(),sender:conn.owner,salt,quoteIndex,quote:buyQuoteNow().address,rewards:dc,recapture:arbOn(),rpc:walletRequest(conn),params});call=suitePlan.call;
+     if(buyIsToken()&&BigInt(f.buyQuote)>0n){const quote=buyQuoteNow(),factory=SUITE_V2_ADDRESS,state=await readLaunchBuy({request:walletRequest(conn),quote,owner:conn.owner,factory,buy:f.buyQuote});if(state.approval){if(run!==costRun)return cost;approvalNeeded={conn,chainId,factory,quote,buy:f.buyQuote};f=null;}}
+     if(run===costRun)createOptions.showPredicted(suitePlan.predicted);
+    }
+    if(!suiteActive()&&guardedBuy()){
      if(dc)throw Object.assign(Error(LAUNCHBUY_COPY.dividends),{launchBuy:true});
      if(erc20Buy()){
       const quote=buyQuoteNow(),factory=launchFactory(),state=await readLaunchBuy({request:walletRequest(conn),quote,owner:conn.owner,factory,buy:f.buyQuote});
@@ -577,10 +602,10 @@ async function refreshCost(){
     }
     if(f){
     const quote=await quoteCall({chainId,request:walletRequest(conn),owner:conn.owner,call});
-    next={...withBuy(quickCost({feeWei:fee,gas:quote.gas,gasPriceWei:BigInt(quote.transaction.maxFeePerGas),dataFeeWei:quote.dataFeeWei||0}),BigInt(f.buyQuote||0)),live:true,quote,owner:conn.owner,key:costKey([f,style,snipe,steps,pqKey,call.to,quoteIndex,multiFields(),divKey()])};}}}
+    next={...withBuy(quickCost({feeWei:fee,gas:quote.gas,gasPriceWei:BigInt(quote.transaction.maxFeePerGas),dataFeeWei:quote.dataFeeWei||0}),BigInt(f.buyQuote||0)),live:true,quote,owner:conn.owner,suite:suitePlan,key:costKey([f,style,snipe,steps,pqKey,call.to,quoteIndex,multiFields(),divKey()])};}}}
   if(!next){const price=await rpc('eth_gasPrice',[]),buy=firstBuyWei();next={...withBuy(quickCost({feeWei:fee,gas:Math.ceil((PLANNING_GAS[style]+(divOnNow()?DIVIDEND_EXTRA_GAS:0))*1.25),gasPriceWei:2n*BigInt(price)}),buy>0n?buy:0n),live:false};}
   if(run!==costRun)return cost;cost=next;
- }catch(e){if(run===costRun){cost=null;costError=e?.launchBuy?e.message:/insufficient|exceeds balance/i.test(String(e?.message))?launchError(e):/review limit/i.test(String(e?.message))?launchError(e):'Reading network fees. Trying again in a few seconds.';clearTimeout(costTimer);costTimer=setTimeout(()=>void refreshCost(),10000);}}
+ }catch(e){if(run===costRun){cost=null;if(e.createOptions){if(e.predicted)createOptions.showPredicted(e.predicted);createOptions.showErrors(e.errors);}costError=e?.launchBuy||e?.createOptions?e.message:/insufficient|exceeds balance/i.test(String(e?.message))?launchError(e):/review limit/i.test(String(e?.message))?launchError(e):'Reading network fees. Trying again in a few seconds.';clearTimeout(costTimer);if(!e.createOptions)costTimer=setTimeout(()=>void refreshCost(),10000);}}
  if(run===costRun){if(cost)costError='';renderQuick();}return cost;
 }
 let costTimer=null;const costSoon=()=>{clearTimeout(costTimer);costTimer=setTimeout(()=>void refreshCost(),400);};
@@ -669,6 +694,7 @@ async function launchWithRange(conn,sent,factory,f){
 }
 async function launch(){
  if(busy||!pick||!quickFactory(chainId))return;if(!CREATE_EXECUTION_ENABLED){note(CREATE_EXECUTION_HOLD,true);return;}
+ const optionErrors=suiteErrors();if(optionErrors.length){createOptions.showErrors(optionErrors,{open:true});return;}
  let conn=hub.snapshot().current;if(!conn){hub.open();return;}
  let f;try{f=fields();validateQuick(f);}catch(e){note(e.message,true);return;}
  try{await assertTickerFree({symbol:f.symbol,chainId,creator:conn.owner});}catch(e){if(e instanceof TickerTaken){showTaken(e.result);renderQuick();return;}throw e;}
@@ -679,26 +705,27 @@ async function launch(){
   if(priceBlocked()||poolsBlocked()){if(poolsBlocked())void readPoolPrices();busy=false;note('Refreshing price… The starting market cap needs a live price. Try again in a moment, or choose Standard.',true);return;}
   const startReviewKey=JSON.stringify([startTier,startSteps,customUsd,startBase]);
   if(divOnNow()&&!divPick.length){busy=false;note(DIVIDEND_COPY.pickNote,true);return;}
-  const key=costKey([f,pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()]);
+  const key=costKey([f,pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,executionTarget(),curPair()?.index||0,multiFields(),divKey()]);
   // The person must have seen the price of this exact transaction before the wallet opens.
   if(!cost?.live||cost.key!==key||cost.owner!==conn.owner){busy=false;await refreshCost();note('Check the cost, then launch.');return;}
-  if(guardedBuy()&&erc20Buy()){const state=await readLaunchBuy({request:walletRequest(conn),quote:buyQuoteNow(),owner:conn.owner,factory:launchFactory(),buy:f.buyQuote});if(state.approval){cost=null;busy=false;await refreshCost();note(LAUNCHBUY_COPY.approveStep(buyQuoteNow().symbol));return;}}
+  if((guardedBuy()||suiteActive()&&BigInt(f.buyQuote)>0n)&&buyIsToken()){const state=await readLaunchBuy({request:walletRequest(conn),quote:buyQuoteNow(),owner:conn.owner,factory:buySpender(),buy:f.buyQuote});if(state.approval){cost=null;busy=false;await refreshCost();note(LAUNCHBUY_COPY.approveStep(buyQuoteNow().symbol));return;}}
   const tx=await recheckCall(chainId,{request:walletRequest(conn),quote:cost.quote}).catch(async e=>{busy=false;await refreshCost();throw e;});
   // Dividends: the wallet signs the launcher call; the start price and the Launched read use the factory call inside it.
-  const inner=divOnNow()?checkDividendTx(tx,{launcher:DIVIDEND_LAUNCHER,factory:launchFactory(),dividends:divConfig()}):{to:tx.to,data:tx.data};
+  if(suiteActive()&&(!cost.suite?.usedSuite||tx.to!==cost.suite.call.to||tx.data!==cost.suite.call.data||BigInt(tx.value)!==BigInt(cost.suite.call.value)))throw Error(START_PRICE_HOLD);
+  const inner=suiteActive()?cost.suite.factoryCall:divOnNow()?checkDividendTx(tx,{launcher:DIVIDEND_LAUNCHER,factory:launchFactory(),dividends:divConfig()}):{to:tx.to,data:tx.data};
   const factory=String(inner.to).toLowerCase(),sent={from:conn.owner,to:tx.to,data:tx.data,value:tx.value,gas:tx.gas,maxFeePerGas:tx.maxFeePerGas,maxPriorityFeePerGas:tx.maxPriorityFeePerGas};
   const shownCapUsd=capAtSteps(startBase?.usd,startSteps);
   const selectedCapUsd=selectedStart({tier:startTier,steps:startSteps,customUsd,standardUsd:startBase?.usd}).selectedCapUsd;
   await assertQuickStart({chainId,transaction:{...sent,to:inner.to,data:inner.data},expectedFactory:launchFactory(),expectedSteps:startSteps,expectedQuoteIndex:curPair()?.index||0,shownCapUsd,selectedCapUsd,quoteUsd:startBase?.quoteUsd,request:walletRequest(conn)});
-  if(startReviewKey!==JSON.stringify([startTier,startSteps,customUsd,startBase])||priceBlocked()||poolsBlocked()||key!==costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()])||hub.snapshot().current!==conn)throw Error(START_PRICE_HOLD);
+  if(startReviewKey!==JSON.stringify([startTier,startSteps,customUsd,startBase])||priceBlocked()||poolsBlocked()||key!==costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,executionTarget(),curPair()?.index||0,multiFields(),divKey()])||hub.snapshot().current!==conn)throw Error(START_PRICE_HOLD);
   if(await uploadTokenBanner(bannerData)!==f.banner||hub.snapshot().current!==conn)throw Error('Your banner changed. Review your launch again.');
-  const boughtQuote=guardedBuy()&&erc20Buy()?{chainId,owner:conn.owner,quote:buyQuoteNow().address,factory}:null;
-  if(guardedBuy())await simulateLaunchBuy({request:walletRequest(conn),owner:conn.owner,call:{to:sent.to,data:sent.data,value:sent.value}});
-  if(guardedBuy()&&(hub.snapshot().current!==conn||startReviewKey!==JSON.stringify([startTier,startSteps,customUsd,startBase])||key!==costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()])))throw Error(LAUNCHBUY_COPY.walletChanged);
+  const boughtQuote=(guardedBuy()||suiteActive()&&BigInt(f.buyQuote)>0n)&&buyIsToken()?{chainId,owner:conn.owner,quote:buyQuoteNow().address,factory:buySpender()}:null;
+  if(!suiteActive()&&guardedBuy())await simulateLaunchBuy({request:walletRequest(conn),owner:conn.owner,call:{to:sent.to,data:sent.data,value:sent.value}});
+  if(guardedBuy()&&(hub.snapshot().current!==conn||startReviewKey!==JSON.stringify([startTier,startSteps,customUsd,startBase])||key!==costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,executionTarget(),curPair()?.index||0,multiFields(),divKey()])))throw Error(LAUNCHBUY_COPY.walletChanged);
   if(isRangeKit()){await launchWithRange(conn,sent,factory,f);return;}
   note('Confirm '+ethText(cost.totalWei)+' '+chainById(chainId).native+' or less in your wallet: the launch fee'+(BigInt(cost.buyWei||0)>0n?', your first buy':'')+' plus network gas.');
   let hash,r,arbResult=null;
-  if(arbOn()){
+  if(arbOn()&&!suiteActive()){
    arbResult=await launchRecapture({chainId,on:true,tx:sent,factory,rpc:walletRequest(conn),simulate:callAt,
     sendBatch:calls=>{if(hub.snapshot().current!==conn)throw Error('Your wallet changed. Review your launch again.');return sendBatch(conn.entry.provider,{from:conn.owner,chainId,calls,onStatus:t=>note(t.replace('and its range','and its buy wall'))});},
     sendOne:async call=>{if(hub.snapshot().current!==conn)throw Error('Your wallet changed. Reconnect the launch wallet.');return sendOne(conn.entry.provider,conn.owner,call);},
@@ -739,6 +766,7 @@ async function generateBanner(file,imageRev){
 }
 function mount(){
  if(!$('ideas'))return;
+ const optionsHost=$('options');if(optionsHost)createOptions=mountCreateOptions({document,host:optionsHost,onChange:()=>{cost=null;costRun++;approvalNeeded=null;createOptions.showPredicted(null);renderPq();renderQuick();costSoon();}});
  // launchfix 2026-11-27: a ?rules=<style> link is for the guided form. The Quick card keeps its own plain defaults
  // (Plain token, one pool, no post-quantum key) instead of switching to Fair with a split pool and a key.
  const rulesLink=/^[a-z-]{1,40}$/.test(new URLSearchParams(location.search).get('rules')||'')&&!/^#quick-/.test(location.hash||'');
@@ -760,7 +788,7 @@ function mount(){
   try{const data=await prepareTokenBanner(file);if(rev!==bannerRevision)return;$('banner-preview').src=data;$('banner-preview').hidden=false;const hash=await uploadTokenBanner(data);if(rev!==bannerRevision)return;banner=hash;bannerData=data;$('banner-status').textContent='Banner ready.';}
   catch(e){if(rev!==bannerRevision)return;banner='';$('banner-preview').hidden=true;$('banner-status').textContent=e.message;}renderQuick();costSoon();keepDraft();});
  $('launch').addEventListener('click',()=>void launch());
- $('change').addEventListener('click',()=>{const custom=document.getElementById('cr5-customize');if(custom)custom.open=true;$('ideas').scrollIntoView({block:'start'});});
+ $('change').addEventListener('click',()=>{if(createOptions){createOptions.open('anti');return;}const custom=document.getElementById('cr5-customize');if(custom)custom.open=true;$('ideas').scrollIntoView({block:'start'});});
  for(const id of ['description','x','telegram','website'])$(id)?.addEventListener('input',()=>{renderQuick();costSoon();keepDraft();});
  const idea=document.getElementById('cr5-idea');const ideaLink=()=>{if(idea){const f=fields(),q=['Help me design a token',f.name&&'called '+f.name,f.symbol&&'($'+f.symbol+')',f.description].filter(Boolean).join(' ');idea.href='/qcaster?q='+encodeURIComponent(q)+'#design';}};
  for(const id of ['name','symbol','description'])$(id)?.addEventListener('input',ideaLink);ideaLink();

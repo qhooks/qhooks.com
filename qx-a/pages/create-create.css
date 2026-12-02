@@ -359,3 +359,14 @@ html:has(.cr-go) { scroll-padding-bottom: calc(var(--cx-dock-bottom, 0px) + 96px
 .cr fieldset.qtb > legend input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin: 0; }
 .cr fieldset.qtb > .qtb-body { clear: both; padding-top: 6px; }
 .cr fieldset.qtb::after { content: ""; display: block; clear: both; }
+
+/* Site walk 2026-12-02 (R01, R02), phones only. R01: the three launch steps share the row, so Launch is never cut off
+   (it was a hidden-scrollbar strip). R02 (12px label floor) is in create-quick.css, which loads last. */
+@media (max-width: 520px) {
+  .cr .qxc-progress { overflow-x: visible; }
+  .cr .qxc-progress button { flex: 1 1 auto; min-width: 0; gap: 7px; padding-right: 6px; margin-right: 6px; }
+  .cr .qxc-progress button:last-of-type { margin-right: 0; padding-right: 0; }
+  .cr .qxc-progress [aria-current="step"]::after { right: 6px; }
+  .cr .qxc-step-label { min-width: 0; }
+  .cr .qxc-step-label strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
