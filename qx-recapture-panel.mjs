@@ -1,4 +1,5 @@
 import {chainById} from './chains.mjs';
+import {RECAPTURE_OFFERED} from './qx-token-launch-options.mjs';
 const mounts=new WeakMap(),ADDRESS=/^0x[0-9a-f]{40}$/i;
 const amount=(raw,decimals)=>{
  if(!/^\d+$/.test(String(raw))||!Number.isInteger(decimals)||decimals<0||decimals>36)return null;
@@ -40,7 +41,8 @@ export function renderRecapturePanel(root,view) {
 // slow response cannot place the previous token's totals in the current view.
 export function mountRecapturePanel(anchor,meta,{fetchImpl=globalThis.fetch,chain=chainById(meta?.chainId),now=Date.now}={}) {
  if(!anchor)return Promise.resolve();
- const previous=mounts.get(anchor),key=meta&&chain?.arbRecapture?.executor?meta.chainId+':'+meta.token?.toLowerCase():null;
+ // Not shown while recapture isn't offered (keeper send-off; main, 2026-12-02).
+ const previous=mounts.get(anchor),key=RECAPTURE_OFFERED===true&&meta&&chain?.arbRecapture?.executor?meta.chainId+':'+meta.token?.toLowerCase():null;
  if(!key){previous?.controller.abort();previous?.root.remove();mounts.delete(anchor);return Promise.resolve();}
  if(previous?.key===key&&now()-previous.at<60000)return previous.promise;
  previous?.controller.abort();

@@ -101,7 +101,7 @@ export function mountCreateOptions({document:doc,host,onChange=()=>{}}) {
  addLock.onclick=()=>{if(state.lockRows.length<5){state.lockRows.push({wallet:'',percent:'10',months:'1'});rows();changed();lockList.lastElementChild.querySelector('input').focus();}};
  function paint(){
   const visible=optionVisibility(context.chainId),total=state.teamRows.reduce((n,r)=>n+(percentBps(r.percent)||0),0),locked=state.lockRows.reduce((n,r)=>n+(percentBps(r.percent)||0),0);
-  const statuses={team:state.teamEnabled?'On · '+state.teamRows.length+' wallets':'Off',locks:state.locksEnabled?'On · '+locked/100+'% locked':'Off',rewards:context.rewards?'On · '+context.shareBps/100+'% to stakers':'Off',anti:context.kit!=='Plain token'?'On · '+context.kit:'Off'};
+  const statuses={team:state.teamEnabled?'On · '+state.teamRows.length+(state.teamRows.length===1?' wallet':' wallets'):'Off',locks:state.locksEnabled?'On · '+locked/100+'% locked':'Off',rewards:context.rewards?'On · '+context.shareBps/100+'% to stakers':'Off',anti:context.kit!=='Plain token'?'On · '+context.kit:'Off'};
   for(const key of Object.keys(names)){chips[key].node.hidden=!visible[key];chips[key].node.disabled=context.busy;chips[key].status.textContent=statuses[key];chips[key].node.setAttribute('aria-label',names[key]+' · '+statuses[key]);chips[key].node.dataset.on=String(statuses[key]!=='Off');if(!visible[key]&&sheets[key].open)sheets[key].close();}
   sum.textContent='Total '+total/100+'% / 100%';sum.dataset.valid=String(total===10000);
   const team=optionsToSuite(state).team;line.textContent=state.teamEnabled&&team.wallets.every(w=>/^0x[0-9a-f]{40}$/i.test(w))&&team.wallets.length&&team.shares.every(Number.isFinite)?teamLine({...team,treasury:team.treasury??255}):'';

@@ -1,6 +1,7 @@
 // Presentation only: never used to build a transaction or authorize a launch.
 import {chainById} from './chains.mjs';
 import {human} from './qx-create-plan.mjs';
+import {RECAPTURE_OFFERED} from './qx-token-launch-options.mjs';
 const amount=value=>value!==null&&value!==undefined&&String(value).trim()!==''&&Number.isFinite(Number(value))&&Number(value)>=0?Number(value):null;
 const dollars=value=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
 export function createCostView(config,cost=null,prices={}){
@@ -41,6 +42,8 @@ const GAME_BLOCKS=new Set(['king','clockPot']);
 // factory: the Simple-launch factory a one-tap launch goes to (the executor trusts
 // exactly one, arbRecapture.simpleLaunch), or 'studio' for a guided Studio launch.
 export function arbRecaptureLine(chain,blocks=[],factory=null){
+ // Not shown while recapture isn't offered (keeper send-off; main, 2026-12-02).
+ if(RECAPTURE_OFFERED!==true)return null;
  const own=chain?.arbRecapture?.simpleLaunch;
  if(!chain?.arbRecapture?.executor||!/^0x[0-9a-f]{40}$/i.test(own||'')||!factory||factory!=='studio'&&String(factory).toLowerCase()!==own.toLowerCase()||blocks.some(b=>GAME_BLOCKS.has(b?.id??b)))return null;
  return "Arb recapture: on — when your token's price drifts apart between pools, a shared contract brings it back in line and burns your token with the difference.";

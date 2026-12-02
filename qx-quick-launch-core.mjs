@@ -11,6 +11,7 @@ import {CREATE_STYLES,presetRules,makeBlocks,units} from './qx-create-plan.mjs';
 import {BLOCKS} from './qx-block-catalog.mjs';
 import {BLOCK_BITS} from './full-launch/packages/multichain-launch/launch-blocks.mjs';
 import {nextChainFeePolicy} from './full-launch/packages/multichain/fees.mjs';
+import {RECAPTURE_OFFERED} from './qx-token-launch-options.mjs';
 
 // QSimpleLaunch style numbers (QSimpleLaunch.sol NONE..FLYWHEEL_STYLE; server/simple-launch.mjs STYLE_NAMES).
 export const SIMPLE_STYLE_IDS = Object.freeze({none: 0, fair: 1, degen: 2, community: 3, hours: 4, burn: 5, flywheel: 6});
@@ -238,7 +239,8 @@ export function ideaCards(chainId, {chain: chainOverride} = {}) {
  const cap = !!startCapFactory(chainId), chain = chainOverride || chainById(chainId), arb = chain?.arbRecapture;
  // Arb recapture card only where the executor trusts the factory new launches go to.
  const recap = !!arb?.executor && !!arb?.simpleLaunch && String(arb.simpleLaunch).toLowerCase() === quickFactory(chainId);
- const cards = recap ? [...CARDS, ARB_CARD] : CARDS;
+ // The "Arb burns" card is offered only while recapture is offered (keeper send-off; main, 2026-12-02).
+ const cards = recap && RECAPTURE_OFFERED === true ? [...CARDS, ARB_CARD] : CARDS;
  return cards.filter(c => c.style in SIMPLE_STYLE_IDS && CREATE_STYLES.some(s => s.id === c.style) && SNIPE_OPTIONS.includes(c.snipe) && (cap || !c.startUsd))
   .map(c => Object.freeze({...c, styleName: CREATE_STYLES.find(s => s.id === c.style).name, blocks: styleBlocks(c.style, chainId), chip: cap && c.startUsd ? 'Starts at ' + usdShort(c.startUsd) : null}));
 }
