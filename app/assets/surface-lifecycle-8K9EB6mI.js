@@ -1,0 +1,1 @@
+function r(e,o,n){return n?.tradeSheet===!0&&o===e}function p(e,o,n,t){const c=`#/token/${encodeURIComponent(o)}/${encodeURIComponent(n)}`;return e?`${c}?copy=${encodeURIComponent(t)}`:`/new/${c}?side=buy&copy=${encodeURIComponent(t)}`}export{p as c,r as o};

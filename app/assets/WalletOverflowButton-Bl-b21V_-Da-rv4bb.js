@@ -1,0 +1,1 @@
+import{j as s}from"./index-BwQnbFBO.js";import{al as a,ad as t,am as i}from"./solana-C-N8BAU0.js";import{W as l}from"./wallet-DtelRac0.js";const n=({onClick:o,text:r})=>s.jsxs(a,{onClick:o,children:[s.jsx(t,{children:s.jsx(l,{})}),s.jsx(i,{children:r})]});export{n as a};
