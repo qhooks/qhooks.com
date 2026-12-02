@@ -1,3 +1,5 @@
+import {TEAM_SPLIT_IMPL} from './qx-token-launch-options.mjs';
+import {mountTeamCollect} from './qx-creator-team.mjs';
 import {dividendsFlagOn} from './qx-dividends.mjs';
 import {profileUrl} from './qx-profile-address.mjs';
 // Creator dashboard (/creator#m=<chain>:<controller>): one launch, everything a creator acts on. The header and
@@ -8,7 +10,7 @@ import { ethCall, words, toAddress, formatUnits, erc20, send, connectedAddress, 
 import { BLOCK_FIELDS } from '/full-launch/packages/multichain-launch/launch-blocks.mjs';
 import '/qx-account-wallet.mjs';
 import {mountGetListed} from './qx-get-listed.mjs';
-import {findLaunch, mountCollect, supported as quickChain} from './qx-simple-collect.mjs';
+import {findLaunch, mountCollect, makeRpc, supported as quickChain} from './qx-simple-collect.mjs';
 
 const $ = id => document.getElementById(id);
 const BLK = { config: '0x79502c55', release: '0x86d1a69f', creatorQuote: '0xe55e1ce9', creatorToken: '0x483a5f14' };
@@ -22,9 +24,10 @@ function amount(n, d, min = 4) {
 }
 let state = null, seq = 0;
 // Quick-launch pool fees (2026-11-28): one collect(key) panel, shown to the creator or payout wallet, listed or not.
-let collectRedraw = null;
+let collectRedraw = null, teamPanel = null;
 onWalletChange(() => collectRedraw?.());
 async function collectPanel(chainId, token, mine, onFound) {
+  teamPanel?.dispose(); teamPanel=null;
   let box = $('qc-collect');
   if (!box) { box = h('section', { id: 'qc-collect', class: 'qcd-panel qsc', hidden: true }); $('qc-stats').insertAdjacentElement('afterend', box); }
   box.hidden = true; box.replaceChildren(); collectRedraw = null;
@@ -34,6 +37,7 @@ async function collectPanel(chainId, token, mine, onFound) {
   if (mine !== seq || !launch) return null;
   onFound?.(launch, body);
   mountCollect(box, launch, { address: connectedAddress, send: (tx, on) => send(chainId, tx, on), onChange: cb => { collectRedraw = cb; } });
+  if(TEAM_SPLIT_IMPL){const panel=await mountTeamCollect(box.parentElement,launch,{address:connectedAddress,send:(tx,on)=>send(chainId,tx,on),onChange:cb=>{const old=collectRedraw;collectRedraw=()=>{old?.();cb();};}},{rpc:makeRpc(chainId)});if(mine!==seq)panel?.dispose();else teamPanel=panel;}
   return launch;
 }
 

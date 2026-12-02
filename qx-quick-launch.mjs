@@ -1,3 +1,4 @@
+import {ARB_RECAPTURE_EXECUTOR,enabled as arbAvailable,mountArbOption,launchRecapture,floorCall,canonicalFloorState,ensureCanonicalFloor} from './qx-token-launch-options.mjs';
 import {LAUNCHBUY_COPY,firstBuyAvailable,parseLaunchBuy,launchBuyValue,readLaunchBuy,launchBuyApproval,launchBuyAllowanceCall,simulateLaunchBuy} from './qx-quick-launch-core.mjs';
 import {setGlossaryContext} from './qx-glossary-context.mjs';
 import {kitTradeoff} from './qx-launch-kit-copy.mjs';
@@ -59,6 +60,21 @@ function icon(block){const s=document.createElementNS(SVG,'svg');s.setAttribute(
  const p=document.createElementNS(SVG,'path');p.setAttribute('d',PATHS[block.id]||'M12 12h.01');s.append(p);return el('span',{class:'qq-icon',title:block.name,role:'img','aria-label':block.name},s);}
 
 const QUICK_CHAIN='4663';
+let arbSelected=false;
+function renderArbOption(){
+ if(!ARB_RECAPTURE_EXECUTOR)return;
+ const old=$('arb-options'),open=old?.open;old?.remove();
+ const count=$('quick')?.querySelector('.cr5-formhead > span');if(count)count.textContent=arbOn()?'Launch + buy wall':'1 transaction';
+ const node=mountArbOption({host:$('quick'),chainId,checked:arbSelected,busy,onChange:value=>{arbSelected=value;renderArbOption();}});
+ if(node){node.open=!!open;document.getElementById('cr5-fees').before(node);}
+}
+const arbOn=()=>arbSelected&&arbAvailable(chainId);
+function arbRecovery(conn,factory,poolId){
+ const b=el('button',{type:'button',class:'qxc-primary'},'Create buy wall');
+ b.onclick=async()=>{if(hub.snapshot().current!==conn||chainId!==conn.chainId){note('Reconnect the wallet used for this launch.',true);return;}b.disabled=true;try{await ensureCanonicalFloor({factory,poolId,rpc:walletRequest(conn),send:make=>sendOne(conn.entry.provider,conn.owner,make)});b.remove();note('Your token launched. Arb recapture: on.');}catch(e){note(e.message,true);b.disabled=false;}};
+ $('done').append(b);
+}
+
 // ---- Auto-range liquidity kit (qx-range-kit.mjs): ready where QRangeMaker has code and knows this launch contract ----
 let rangeCfg=null,rangeBps=DEFAULT_RANGE_BPS;const rangeReady=new Map();
 const isRangeKit=()=>pick?.kit==='range';
@@ -475,6 +491,7 @@ const buyText=buy=>erc20Buy()?String(Number(BigInt(buy))/10**buyQuoteNow().decim
 function fields(){return {name:$('name').value,symbol:$('symbol').value,image,banner,description:$('description')?.value||'',x:$('x')?.value||'',telegram:$('telegram')?.value||'',website:$('website')?.value||'',buyQuote:firstBuyWei(),teamBuy:teamDraft()};}
 function quickReadinessHost(){let host=$('readiness');if(!host){host=el('div',{id:'qq-readiness',class:'qq-readiness',role:'status','aria-live':'polite','aria-atomic':'true'});$('launch').before(host);$('launch').setAttribute('aria-describedby','qq-readiness');}return host;}
 function renderQuick(){
+ renderArbOption();
  mountLaunchTickerInput($('symbol')).paint();
  if(!pick)return;const c=chainById(chainId),conn=hub.snapshot().current;
  if(!firstBuyBox.isConnected)$('launch')?.before(firstBuyBox);if(!roundCreate.node.isConnected)firstBuyBox.after(roundCreate.node);void roundCreate.refresh();firstBuyBox.hidden=!firstBuyOk();buyUnit.textContent=(LAUNCH_BUY_QUOTE?buyQuoteNow().symbol.replace(/^W/,''):c.native)+' ';teamEvm.setAvailable(firstBuyOk());buyInput.disabled=busy;paintBuyPct();paintTeamSendEvm();paintResetApproval();approveBuyButton.hidden=!approvalNeeded||!firstBuyOk()||firstBuyWei()!==approvalNeeded.buy||launchFactory()!==approvalNeeded.factory||hub.snapshot().current!==approvalNeeded.conn||buyQuoteNow().address!==approvalNeeded.quote.address;approveBuyButton.disabled=busy;approveBuyButton.textContent=LAUNCHBUY_COPY.approve(buyQuoteNow().symbol);
@@ -615,8 +632,9 @@ async function launchWithRange(conn,sent,factory,f){
  if(pq){note('Signing the fee step with your quantum key…');until=BigInt(Math.floor(Date.now()/1000)+840);point=pointCallPq(plan,{signer:pqSigner,chainId,nonce:0n,until});}
  else point=pointCall(plan);
  if(hub.snapshot().current!==conn)throw Error('Your wallet changed. Review your launch again.');
- const calls=[{to:sent.to,data:sent.data,value:sent.value},makeCall(plan),point];
- let hash=null,token=null,rangeErr='';
+ const arbMake=arbOn()?floorCall(factory,plan.id):null,arbState=arbMake?await canonicalFloorState(factory,plan.id,walletRequest(conn)):null;
+ const calls=[{to:sent.to,data:sent.data,value:sent.value},makeCall(plan),point,...(arbMake&&!arbState.exists?[arbMake]:[])];
+ let hash=null,token=null,rangeErr='',arbErr='';
  const receipts=await sendBatch(provider,{from,chainId,calls,onStatus:t=>{note(t);if(/^Sent/.test(t))$('waiting').hidden=false;}});
  if(receipts){
   hash=receipts.find(r=>r.transactionHash)?.transactionHash||null;token=launchedToken({logs:receipts.flatMap(r=>r.logs||[])},factory);
@@ -637,6 +655,7 @@ async function launchWithRange(conn,sent,factory,f){
     if(!(await checkPqMessage({call:callAt,plan,until,messageHex:p3.messageHex})))throw Error('The signed message did not match the contract. Nothing was sent.');}
    note('Step 3 of 3: point your LP fees at the range. Confirm in your wallet.');await sendOne(provider,from,p3);
   }catch(e){rangeErr=launchError(e);}
+  if(arbMake)try{await ensureCanonicalFloor({factory,poolId:plan.id,rpc:walletRequest(conn),send:make=>sendOne(provider,from,make),onStatus:note});}catch(e){arbErr=e.message;}
  }
  rememberLast({chainId,hash,token,name:f.name.trim(),symbol:f.symbol.trim().toUpperCase(),at:Date.now()});
  fetch('/api/range/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chain:chainId,range:plan.range})}).catch(()=>{});
@@ -645,6 +664,8 @@ async function launchWithRange(conn,sent,factory,f){
  const ok=pays===plan.range;
  note(ok?'Your token launched. Its LP fees go to its range.':'Your token launched. '+(rangeErr||'The range step did not finish.')+' Finish it on the range page.',!ok);
  showDone(token,hash||'',{range:plan.range,ok});
+ if(arbMake&&!arbErr)note('Your token launched. Arb recapture: on.'+(ok?' Its LP fees go to its range.':' '+(rangeErr||'The range step did not finish.')+' Finish it on the range page.'),!ok);
+ if(arbErr){note('Your token launched. Its buy wall still needs confirmation. '+arbErr,true);arbRecovery(conn,factory,plan.id);}
 }
 async function launch(){
  if(busy||!pick||!quickFactory(chainId))return;if(!CREATE_EXECUTION_ENABLED){note(CREATE_EXECUTION_HOLD,true);return;}
@@ -676,14 +697,24 @@ async function launch(){
   if(guardedBuy()&&(hub.snapshot().current!==conn||startReviewKey!==JSON.stringify([startTier,startSteps,customUsd,startBase])||key!==costKey([fields(),pick.style,pick.snipe,startCapOn()?startSteps:0,pqOnChain()?pqKeyHex():null,divOnNow()?DIVIDEND_LAUNCHER:launchFactory(),curPair()?.index||0,multiFields(),divKey()])))throw Error(LAUNCHBUY_COPY.walletChanged);
   if(isRangeKit()){await launchWithRange(conn,sent,factory,f);return;}
   note('Confirm '+ethText(cost.totalWei)+' '+chainById(chainId).native+' or less in your wallet: the launch fee'+(BigInt(cost.buyWei||0)>0n?', your first buy':'')+' plus network gas.');
-  const hash=await conn.entry.provider.request({method:'eth_sendTransaction',params:[sent]});
-  rememberLast({chainId,hash,name:f.name.trim(),symbol:f.symbol.trim().toUpperCase(),at:Date.now()});
-  $('tx-wait').href=chainById(chainId).explorer+'/tx/'+hash;$('waiting').hidden=false;note('Sent. Waiting for the network to confirm…');
-  const r=await receipt(conn.entry.provider,hash);
-  if(r.status!=='0x1')throw Error('The network refused this launch. Nothing was created; only network gas was spent.');
-  const token=launchedToken(r,factory);if(!token)throw Error('The launch confirmed, but its token could not be read. Open the transaction link to see it.');
+  let hash,r,arbResult=null;
+  if(arbOn()){
+   arbResult=await launchRecapture({chainId,on:true,tx:sent,factory,rpc:walletRequest(conn),simulate:callAt,
+    sendBatch:calls=>{if(hub.snapshot().current!==conn)throw Error('Your wallet changed. Review your launch again.');return sendBatch(conn.entry.provider,{from:conn.owner,chainId,calls,onStatus:t=>note(t.replace('and its range','and its buy wall'))});},
+    sendOne:async call=>{if(hub.snapshot().current!==conn)throw Error('Your wallet changed. Reconnect the launch wallet.');return sendOne(conn.entry.provider,conn.owner,call);},
+    readLaunch:receipt=>{const token=launchedToken(receipt,factory),log=(receipt.logs||[]).find(l=>String(l.address).toLowerCase()===factory&&l.topics?.[2]?.slice(-40).toLowerCase()===token?.slice(2).toLowerCase());return {token,poolId:log?.topics[1]};},onStatus:note});
+   hash=arbResult.hash;r={logs:[]};
+  }else{
+   hash=await conn.entry.provider.request({method:'eth_sendTransaction',params:[sent]});
+   rememberLast({chainId,hash,name:f.name.trim(),symbol:f.symbol.trim().toUpperCase(),at:Date.now()});
+   $('tx-wait').href=chainById(chainId).explorer+'/tx/'+hash;$('waiting').hidden=false;note('Sent. Waiting for the network to confirm…');
+   r=await receipt(conn.entry.provider,hash);
+   if(r.status!=='0x1')throw Error('The network refused this launch. Nothing was created; only network gas was spent.');
+  }
+  const token=arbResult?.token||launchedToken(r,factory);if(!token)throw Error('The launch confirmed, but its token could not be read. Open the transaction link to see it.');
   rememberLast({chainId,hash,token,name:f.name.trim(),symbol:f.symbol.trim().toUpperCase(),at:Date.now()});
-  $('waiting').hidden=true;note('Your token launched.');showDone(token,hash);
+  $('waiting').hidden=true;note(arbResult&&!arbResult.floorPending?'Your token launched. Arb recapture: on.':'Your token launched.');showDone(token,hash);
+  if(arbResult?.floorPending){note('Your token launched. Its buy wall still needs confirmation. '+arbResult.error,true);arbRecovery(conn,factory,arbResult.poolId);}
   if(boughtQuote){const p=boughtQuote;resetPending=p;try{if(BigInt(await walletRequest(conn)('eth_call',[launchBuyAllowanceCall(p.quote,p.owner,p.factory),'latest']))===0n)resetPending=null;}catch{}paintResetApproval();}
   if(f.teamBuy?.wallets?.length&&!f.teamBuy.__error){teamPendingEvm={chainId,token,owner:conn.owner,team:f.teamBuy};saveTeamPending();paintTeamSendEvm();}
  }catch(e){note(launchError(e),true);}

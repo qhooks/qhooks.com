@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "f0d2be9c",
+  "releaseId": "71a98ced",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -14760,6 +14760,10 @@
       "sha256": "15e90c85302c99088d422826a148d098511e57ec54acec9e4dd306a0c1dcdce9",
       "bytes": 96314
     },
+    "b/create/qx-quick-launch.GPNN6ZTR.mjs": {
+      "sha256": "3177c89cb3e2454a83a68d0bddcaae520c07d5611dad93c6669aae69f4332fee",
+      "bytes": 106721
+    },
     "b/create/qx-quick-launch.HSIPFGP6.mjs": {
       "sha256": "d7058004868303715f18b4674b2d58e69f7f7b0731c734e7cb416be7ef145d68",
       "bytes": 96314
@@ -16803,6 +16807,10 @@
     "b/creator/qx-creator.AG4UTAUZ.mjs": {
       "sha256": "a597eedfb223713947cdeee566d532172fbbbfe0d3f85d832404be05f22ebc60",
       "bytes": 22889
+    },
+    "b/creator/qx-creator.IIPRBMMK.mjs": {
+      "sha256": "0377ec97e4ad6c2f8e79e185398558853cb230a397f6efb98672c46252e722bb",
+      "bytes": 30288
     },
     "b/creator/qx-creator.K2DKVNSC.mjs": {
       "sha256": "a6c2b2b1edd44a8f299af3f584c6625b441cdaa3dd11c94a82401e581cc4e630",
@@ -54864,6 +54872,10 @@
       "sha256": "c85d181ed8f2ebd8a8bccac3d1570e82123cf0381ec172674a1f5b3ce9db96b8",
       "bytes": 130669
     },
+    "b/qtoken-studio/qx-quick-launch.GP6Z62G7.mjs": {
+      "sha256": "08994f1d6f90e47bcfb9a71f3ea6638643f0bd295358a6155e4930928439fc9c",
+      "bytes": 148281
+    },
     "b/qtoken-studio/qx-quick-launch.JTW4E7OR.mjs": {
       "sha256": "1ce08c6f1907552edbc90b220d413bc66231a383a83fd3091f2ff1858ae334be",
       "bytes": 141366
@@ -92284,6 +92296,10 @@
       "sha256": "3d7d24f1705262f17d5c964da7aaa0aabc85432b5d02cc58b56b8f1cf7c5c858",
       "bytes": 53563
     },
+    "b/terminal/qx-a/pages/token-terminal.XVHPBK4N.mjs": {
+      "sha256": "2eb4cbcb9c7651847a5e89e4998406eef508966b36d59141befedbfa2b51d2cb",
+      "bytes": 60055
+    },
     "b/terminal/qx-a/pages/token-terminal.ZGA6QME5.mjs": {
       "sha256": "3c8aba416297c45826172d513e2053c11217336cf967d792e61fd7738b1541e0",
       "bytes": 53563
@@ -102793,7 +102809,7 @@
       "bytes": 2653
     },
     "create.html": {
-      "sha256": "be7643ddbfadb457f35338cb153ae7052ac7f8602096eb2be3fe09326f064249",
+      "sha256": "8ba4d603dcd0586e7dd740e94a12d4be2b9a592f9b222a1e52ab74b93c7f05b4",
       "bytes": 28480
     },
     "creator-draft.mjs": {
@@ -102805,7 +102821,7 @@
       "bytes": 5795
     },
     "creator.html": {
-      "sha256": "bf481f656b84054b93b464499602bcf360f8147d3103cb8dd26e108fb6218d28",
+      "sha256": "63c6e98c20a54002023b30f318189e50a1d2e08151dc7eea0898ababf4427442",
       "bytes": 14605
     },
     "crypto-product-ui.css": {
@@ -112725,7 +112741,7 @@
       "bytes": 15602
     },
     "qtoken-studio.html": {
-      "sha256": "28bfec0f0cf0aa4313884878fc25307f73fa8833c05d7139474d05a73506732a",
+      "sha256": "8f684593b3dd513035489bcbd15eeb1ba707837b1e2ea7d55fe87438c835cb9e",
       "bytes": 38602
     },
     "qwallet-chain-entry.mjs": {
@@ -114796,9 +114812,13 @@
       "sha256": "5bbc32a3c919eed5ffaf7ca04f272df71b3e1eb04876638fb5e4358e44f4757c",
       "bytes": 6111
     },
+    "qx-creator-team.mjs": {
+      "sha256": "39702e263794be980124f5a43e0295d761ccab154f1a407cd44797ccac15d60a",
+      "bytes": 4040
+    },
     "qx-creator.mjs": {
-      "sha256": "2740062f605ef482208a8a454eb4b39a067d24ac6af86b7bf7df42f66c36c35e",
-      "bytes": 11245
+      "sha256": "f59aa228769d6c3cd63f392cfab54e558e2b14a37a3f337733765c17bb3c99e0",
+      "bytes": 11726
     },
     "qx-curve-core.mjs": {
       "sha256": "13c930f5af895451a2fdde2784b16ef61c4b624d77b776cc1be83e00f64006a5",
@@ -116185,8 +116205,8 @@
       "bytes": 7235
     },
     "qx-quick-launch.mjs": {
-      "sha256": "324ccf217f39cd4590793157f848b0163aff95a68a8917bfb00afc258b439b01",
-      "bytes": 86761
+      "sha256": "bec861cab75ab0554360181538cf095d23b41715fb01bbd6cab4444861a0c614",
+      "bytes": 89898
     },
     "qx-quick-start-check.mjs": {
       "sha256": "462f9e6cffddd41dbc5deb0337e5956efbf09601dedcf34f62aa03fcbaa882d0",
@@ -116948,6 +116968,10 @@
       "sha256": "66218368e7e62a1f971a1a6ca83ef2950cab0ae1d4049ee6db3d9fcafd3a4ae2",
       "bytes": 13515
     },
+    "qx-token-launch-options.mjs": {
+      "sha256": "a6ccbef6b68e083a1d6e87ebe833def840c23b0c7c619ea9aac8fb48de40e435",
+      "bytes": 13636
+    },
     "qx-token-library.css": {
       "sha256": "b02f8e000b1a8d62d2fd295b9e713ee9625661363720a228aecf9deb0d76b890",
       "bytes": 7762
@@ -117013,8 +117037,8 @@
       "bytes": 2287
     },
     "qx-token-simple-view.mjs": {
-      "sha256": "be9b887badabb97d57eba913088369d5f3e7ced0d966b9f97322752894b58ecf",
-      "bytes": 6214
+      "sha256": "339a80ba8f6f1e6d329671a9f5aabcf26c7acd47227389630584244b116de58a",
+      "bytes": 6338
     },
     "qx-token-venue.mjs": {
       "sha256": "49ac46714a2f3367b8051c39e4ff670c9c3b49f599f3a8b1ff7e5081a8867328",
@@ -117465,7 +117489,7 @@
       "bytes": 6792
     },
     "terminal.html": {
-      "sha256": "ad760a6c080396cb8e7d5989b5c2d82f829617baac62a27d96ac215bda9ec7e3",
+      "sha256": "d863887e6af0164c3f45228b03f12330f6fc12ee1f178d5ef955b1261eeb7547",
       "bytes": 27347
     },
     "terms.html": {
@@ -117937,5 +117961,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "98a6d026d2648ab16868f9f66e0363c0e0627c94870ae0b1e60711f9d33146a3"
+  "contentDigest": "9a66c7bac0049b52f1a8dbf13b483cb8456e8ec4cb8bd07461c77fcb33bd4589"
 }
