@@ -1,3 +1,4 @@
+import {readNativeBudget,requireBudget} from './qx-gas-reserve-client.mjs';
 import {publishRequiredLaunchProfile} from './qx-launch-profile-publication.mjs';
 import {chainById} from './chains.mjs';
 import {plan,runStep,runSteps,loadStudioClient} from './qx-launch-engine.mjs';
@@ -83,6 +84,7 @@ export function createLaunchContext({record,hub,signer,save,onChange=()=>{},fetc
    r.attempts=[...(r.attempts||[]),{hash:r.hash,transaction:r.transaction,status:'reverted'}];delete r.hash;r.uncertain=false;await persist();}
   ensure(!r.uncertain,'This transaction may have been sent. Enter its hash to recover it before retrying.');
   const provider=await check(),tx={from:record.owner,...transaction,value:hex(transaction.value||0),chainId:chain.hex};
+  if(BigInt(tx.value)>0n){const budget=requireBudget(await readNativeBudget({chainId:chain.id,owner:record.owner,wantWei:BigInt(tx.value),provider}));ensure(!budget.clamped,budget.message);}
   const [nonce,gas,price]=await Promise.all([request('eth_getTransactionCount',[record.owner,'pending']),request('eth_estimateGas',[tx]),request('eth_gasPrice')]);
   tx.nonce=nonce;tx.gas=hex(BigInt(gas)*13n/10n);const [block,tip]=await Promise.all([request('eth_getBlockByNumber',['latest',false]),request('eth_maxPriorityFeePerGas').catch(()=> '0x0')]);
   if(block.baseFeePerGas){const base=BigInt(block.baseFeePerGas)*2n+BigInt(tip),floor=BigInt(price)*2n;tx.maxFeePerGas=hex(base>floor?base:floor);tx.maxPriorityFeePerGas=tip;}

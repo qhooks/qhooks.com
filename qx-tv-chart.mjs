@@ -99,13 +99,14 @@ export function createTvLayer({host, doc = globalThis.document, win = globalThis
   const tickToken = (sel) => String(sel?.token || sel?.controller || '').toLowerCase();
   const wantsTick = (view) => !!view?.sel && !view.overlay?.layers && view.live !== false && /^\d+$/.test(String(view.sel.chainId)) && /^0x[0-9a-f]{40}$/.test(tickToken(view.sel)) && view.priceUnit === 'USD';
   function liveView(view) {
+    if(view?.livePush === true)return view;
     if (!wantsTick(view) || !tick || tick.key !== view.sel.chainId + ':' + tickToken(view.sel)) return view;
     const r = foldLiveTick(view.bars || [], {price: tick.priceUsd, at: tick.at, tf: view.tf});
     return r.at ? {...view, bars: r.bars} : view;
   }
   async function readTick() {
     const view = lastView;
-    if (tickBusy || doc.hidden || !onScreen || !wantsTick(view) || state === 'failed') return;
+    if (view?.livePush === true || tickBusy || doc.hidden || !onScreen || !wantsTick(view) || state === 'failed') return;
     const key = view.sel.chainId + ':' + tickToken(view.sel); tickBusy = true;
     try {
       const r = await win.fetch(`/api/terminal/live-tick/${view.sel.chainId}/${tickToken(view.sel)}`); if (!r.ok) return;

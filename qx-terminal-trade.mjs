@@ -1,3 +1,4 @@
+import {readNativeBudget,paintGasLine,decimalUnits} from './qx-gas-reserve-client.mjs';
 import {curveDirectSellLine} from './qx-rh-curve-policy.mjs';
 import {chosenPoolFees} from './qx-pool-fee-warning.mjs';
 import{quickBuyPaymentOptions,resolveQuickBuyPayment,sameQuickPayment}from'./qx-quick-buy-plan.mjs';
@@ -189,7 +190,7 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
   const status = h('p', { class: 'qtx-status', role: 'status', ariaLive: 'polite' });
   const amount = h('input', {type:'hidden', id:'qxt-amount-exact'});
   const amountDisplay = h('input', {type:'text', inputMode:'decimal', placeholder:'0.0', autocomplete:'off', ariaLabel:'Amount', id:'qxt-amount'});
-  const amountView = amountPreview(amountDisplay, amount, {onInput: () => {sellPrefillOwner=null;refresh();}});
+  const amountView = amountPreview(amountDisplay, amount, {onInput: () => {reserveMax=false;sellPrefillOwner=null;refresh();}});
   const setAmount = value => amountView.set(value);
   const thesis = h('input', {type:'text',maxLength:280,placeholder:'Buy thesis · optional, 140 characters',ariaLabel:'Public buy thesis',autocomplete:'off'});
   const thesisRow = h('label',{class:'qxt-trader-thesis'},h('span',{},'Public buy thesis'),thesis,h('small',{},'Shown with this buy when your public trading profile is on. ',h('a',{href:'/community#trading-feed'},'Trading profile')));
@@ -204,6 +205,7 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
   const usdDisplay = h('input', {type:'text', inputMode:'decimal', placeholder:'$0', autocomplete:'off', ariaLabel:'Amount in US dollars', hidden:true, class:'qxt-usd-input'});
   const usdView = amountPreview(usdDisplay, usdInput, {onInput:() => usdInput.dispatchEvent(new Event('input'))});
   const unitToggle = h('button', {type: 'button', class: 'qxt-unit-toggle', ariaLabel: 'Enter the amount in dollars', disabled: true}, '$');
+  const reserveLine=h('p',{class:'qxt-gas-reserve',role:'status',hidden:true});let reserveMax=false;
   const usdEcho = h('small', {class: 'qxt-usd-echo'});
   const presets = h('div', { class: 'qxt-presets', role: 'group', ariaLabel: 'Amount presets' });
   const out = h('div', { class: 'qxt-out' }, 'Choose a launch to trade.');
@@ -278,7 +280,7 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
   card.replaceChildren(
     h('div', { class: 'qxt-side-toggle', role: 'group', ariaLabel: 'Trade side' }, ...sideBtns, sellToCash),
     payRow,
-    proofBanner,risk, ...avail.elements, h('div', { class: 'qxt-amount qxt-amount-fit' }, amount, amountDisplay, usdInput, usdDisplay, unit), h('div', {class: 'qxt-usd-row'}, usdEcho, unitToggle), addFunds, funding.element, presets, out, costs.element, quoteTools, go, signIn, tradingSettings.element, status, followup, settings, h('a', {href:'/trust',class:'qxt-muted',style:'display:block;font-size:11px;padding:12px 0;text-underline-offset:3px'}, 'Trust Hub · checks, fees & contracts'));
+    proofBanner,risk, ...avail.elements, h('div', { class: 'qxt-amount qxt-amount-fit' }, amount, amountDisplay, usdInput, usdDisplay, unit), h('div', {class: 'qxt-usd-row'}, usdEcho, unitToggle), reserveLine, addFunds, funding.element, presets, out, costs.element, quoteTools, go, signIn, tradingSettings.element, status, followup, settings, h('a', {href:'/trust',class:'qxt-muted',style:'display:block;font-size:11px;padding:12px 0;text-underline-offset:3px'}, 'Trust Hub · checks, fees & contracts'));
   const recoveryShelf=h('div',{class:'qxt-saved-recovery',hidden:true,role:'status'});card.append(recoveryShelf);
   if(!rowMode)import('/qx-oneclick.mjs').then(m => m.mountOneClickToggle(settings)).catch(() => {}); // One-click trading toggle (hidden unless an email/Google wallet is connected)
 
@@ -780,6 +782,13 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
     try {
       if(st.sol&&!solAddress()){solConnectPrompt();return;}
       try { a = parseUnits(amount.value, payDecimals()); if (a <= 0n) throw 0; } catch { out.textContent = 'Enter an amount or pick a preset.'; return; }
+      if(side==='buy'&&pay==='native'&&!homeSelected){
+        const state=st,owner=quoteOwner(),b=st.sol?await balances():null;
+        const g=await readNativeBudget({chainId:st.sol?'solana':st.chainId,owner,wantWei:a,balanceWei:b?.native,provider:hub.snapshot().current?.entry?.provider});
+        if(mine!==qseq||state!==st)return;paintGasLine(reserveLine,g,{nativeUsd:unitUsd,max:reserveMax});
+        if(g.refused){current=null;go.disabled=true;out.textContent=g.message;return;}
+        if(g.clamped){a=g.amountWei;setAmount(decimalUnits(a,payDecimals()));}
+      }else reserveLine.hidden=true;
       out.textContent = st.ext ? 'Finding the best route…' : 'Quoting through the pool…';
       if (st.noRoute) { out.textContent = st.noRoute; current = null; go.disabled = true; return; }
       if (st.sol) return await solQuote(mine, a,read);
@@ -918,7 +927,10 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
         const costs = await destinationCosts({owner: reviewed.owner, chainId: st.chainId, asset, amountNeeded: reviewed.a, spender: await extraAddress('feeRouter', st.chainId), setup: await isLive(st.chainId, 'feeRouter') ? 0 : 1});
         const q = await engine.quoteHomeBuy({owner: reviewed.owner, pref: homePref, chainId: st.chainId, asset, amountNeeded: reviewed.a, estimatedGasCost: costs.estimatedGasCost, slippageBps: reviewed.toleranceBps, instant, data});
         if (mine !== qseq || current !== reviewed) return;
-        current.home = q;
+        if(q.home?.gasReserve)paintGasLine(reserveLine,q.home.gasReserve,{nativeUsd:q.home.nativeUsd});
+        const accepted=q.home?.amountNeeded?BigInt(q.home.amountNeeded):reviewed.a;
+        current={...reviewed,a:accepted,got:typeof reviewed.got==='bigint'?reviewed.got*accepted/reviewed.a:reviewed.got,minOut:q.home?.minOut?BigInt(q.home.minOut):reviewed.minOut,home:q};
+        if(accepted!==reviewed.a)setAmount(decimalUnits(accepted,payDecimals()));
         out.append(h('span', {class: 'qhome-cost'}, engine.homeCostLine(q, {lpBps: (reviewed.route?.pool?.key || st.key)?.fee / 100 || null})));
         go.disabled = busy;
         return;
@@ -1017,6 +1029,11 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
       return;
     }
     if (impactArmedAt) { armedAt = Date.now(); impactArmedAt = null; }
+    if(c.side==='buy'&&c.pay==='native'&&!homeSelected){
+      try{const b=st.sol?await balances():null,g=await readNativeBudget({chainId:st.sol?'solana':st.chainId,owner:quoteOwner(),wantWei:c.a,balanceWei:b?.native,provider:hub.snapshot().current?.entry?.provider});
+        paintGasLine(reserveLine,g,{nativeUsd:unitUsd,max:reserveMax});if(g.refused||g.clamped){if(!g.refused)setAmount(decimalUnits(g.amountWei,payDecimals()));status.textContent=g.message||'The available amount changed. Review the updated buy.';go.disabled=true;void quote();return;}
+      }catch(e){status.textContent=e.message;return;}
+    }
     const gasOk=st.sol?true:await gasGate.check();
     // A gas read may finish after navigation, amount edits or a wallet change.
     if(!quoteMatches(c)||!sameOwner(c.owner,quoteOwner(),!!st?.sol))return;
@@ -1091,7 +1108,7 @@ export function mountTicket(card, { onTraded = () => {}, now = Date.now, rowMode
   usdDisplay.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) submit(); } });
   unitToggle.addEventListener('click', () => { if (!busy && !recovery) setUsdMode(!usdMode); });
   amountDisplay.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) submit(); } });
-  balance.addEventListener('click', async () => { if(busy||recovery||!st)return;const intent=selection,activeState=st,mine=++qseq;clearTimeout(timer);current=null;go.disabled=true;sellPrefillOwner=null;clearArmed();quoteLoading=false;renderQuoteFreshness(); const b = await balances(); if(!isSelection(intent)||st!==activeState||mine!==qseq)return;if (b) { setAmount( formatUnits(spendable(b), payDecimals(), payDecimals()).replace(/,/g, '')); refresh(); } });
+  balance.addEventListener('click', async () => { if(busy||recovery||!st)return;const intent=selection,activeState=st,mine=++qseq;clearTimeout(timer);current=null;go.disabled=true;sellPrefillOwner=null;clearArmed();quoteLoading=false;renderQuoteFreshness(); const b = await balances(); if(!isSelection(intent)||st!==activeState||mine!==qseq)return;if (b) { reserveMax=side==='buy'&&pay==='native';setAmount( formatUnits(spendable(b), payDecimals(), payDecimals()).replace(/,/g, '')); refresh(); } });
   go.addEventListener('click', submit);
   onWalletChange(() => { void gasGate.recheck(); clearCosts();clearArmed(); if (pageLeaving) return; if (!busy && recovery?.pendingBuy && recovery.pendingBuy.owner.toLowerCase() !== connectedAddress()?.toLowerCase()) {recovery = null; current = null; followup.replaceChildren(); lock(false);} if (!busy&&!recovery&&!st?.sol) {paintCachedHolding();if (!rowMode)offerSavedRecovery(); if(sellPrefillOwner&&sellPrefillOwner.toLowerCase()!==connectedAddress()?.toLowerCase()){setAmount('');sellPrefillOwner=null;}void syncHome(true).then(() => {refresh();layout();});} });
 

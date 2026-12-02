@@ -1,3 +1,5 @@
+import {reserveFor,clampSpend,keptLine,refuseReason} from './qx-gas-reserve.mjs';
+import {readNativeBudget,paintGasLine} from './qx-gas-reserve-client.mjs';
 import {homeFetch, withHomeRails} from './qx-home-currency.mjs';
 import {homeSlippage} from './qx-home-core.mjs';
 import {tradeError} from './qx-chain-guard.mjs';
@@ -213,17 +215,7 @@ export function summaryModel(q) {
 
 export function maxAmount(token, { quote: q, feePerGas } = {}) {
   if (token?.balance == null) throw fail('balances_unavailable', 'Refresh your balance before using Max.');
-  let reserve = 0n;
-  if (token.native) {
-    reserve = parseAmount(token.symbol === 'BNB' ? '0.002' : '0.0005', 18);
-    const first = q?.steps?.filter(step => step.kind === 'transaction').flatMap(step => step.items ?? [])
-      .find(item => Number(item?.data?.chainId) === token.chainId)?.data;
-    try {
-      if (first?.gas != null && BigInt(first.gas) > 0n && feePerGas != null && BigInt(feePerGas) > 0n) {
-        reserve = gasWithHeadroom(first.gas) * BigInt(feePerGas);
-      }
-    } catch { /* Keep the native fallback reserve. */ }
-  }
+  const reserve=token.native?reserveFor({chainId:token.chainId,gasPriceWei:feePerGas}).wei:0n;
   const units = token.balance > reserve ? token.balance - reserve : 0n;
   return { units, amount: formatAmount(units, token.decimals), reserve };
 }
@@ -342,7 +334,7 @@ export function createMoveFunds({ document = globalThis.document, target = globa
       el('label', { htmlFor: 'qmf-' + side + '-token' }, 'Token', token));
     const balance = el('p', { class: 'qmf-balance', id: 'qmf-balance' }, 'Reading your balances…');
     const amount = el('input', { id: 'qmf-amount', type: 'text', inputMode: 'decimal', autoComplete: 'off',
-      placeholder: '0.00', maxLength: 100, 'aria-describedby': 'qmf-balance qmf-reserve', oninput: () => { s.usingMax = false; edit(); } });
+      placeholder: '0.00', maxLength: 100, 'aria-describedby': 'qmf-balance qmf-reserve', oninput: () => { s.usingMax = false;s.gasResult=null; edit(); } });
     const max = el('button', { type: 'button', class: 'qmf-max', onclick: useMax }, 'Max');
     const reserve = el('p', { id: 'qmf-reserve', class: 'qmf-help' });
     const arrives = el('strong', { id: 'qmf-arrives', class: 'qmf-arrives' }, DASH);
@@ -425,8 +417,7 @@ export function createMoveFunds({ document = globalThis.document, target = globa
 
   function showReserve() {
     if (!s.from?.native || s.from.balance === null) { view.reserve.textContent = ''; return; }
-    const m = maxAmount(s.from, { quote: s.quote, feePerGas: s.feePerGas });
-    view.reserve.textContent = 'Max keeps ' + formatAmount(m.reserve, 18) + ' ' + s.from.symbol + ' for gas' + (s.quote && s.feePerGas !== null ? '.' : ' until gas is estimated.');
+    paintGasLine(view.reserve,s.gasResult,{max:s.usingMax,nativeUsd:s.from.balance>0n&&s.from.usd>0?s.from.usd/(Number(s.from.balance)/10**s.from.decimals):null});
   }
 
   function paintQuote(q) {
@@ -464,8 +455,9 @@ export function createMoveFunds({ document = globalThis.document, target = globa
     fillPickers(); edit();
   }
 
-  function useMax() {
+  async function useMax() {
     try {
+      if(s.from?.native){const g=await readNativeBudget({chainId:s.from.chainId,owner:s.owner,wantWei:s.from.balance,provider:s.entry?.provider});s.gasResult=g;paintGasLine(view.reserve,g,{max:true});if(g.refused)return;s.feePerGas=null;const m={amount:formatAmount(g.amountWei,s.from.decimals)};s.usingMax=true;view.amount.value=m.amount;edit();return;}
       const m = maxAmount(s.from, { quote: s.quote, feePerGas: s.feePerGas });
       s.usingMax = true;
       view.amount.value = m.amount;
@@ -479,7 +471,7 @@ export function createMoveFunds({ document = globalThis.document, target = globa
     const amount = parseAmount(view.amount.value, s.from.decimals);
     if (amount <= 0n) throw fail('invalid_amount', 'Enter an amount greater than zero.');
     if (s.from.balance === null) throw fail('balances_unavailable', 'Refresh your balance before moving funds.');
-    if (amount > s.from.balance) throw fail('insufficient_balance', 'That amount is more than your available balance.');
+    if (!s.from.native && amount > s.from.balance) throw fail('insufficient_balance', 'That amount is more than your available balance.');
     return { from: s.from, to: s.to, amount: amount.toString() };
   }
 
@@ -507,6 +499,8 @@ export function createMoveFunds({ document = globalThis.document, target = globa
     try {
       stillOwner();
       const route = routeInput();
+      if(route.from.native){const g=await readNativeBudget({chainId:route.from.chainId,owner:s.owner,wantWei:route.amount,provider:s.entry?.provider});if(ticket!==quoteRevision)return;s.gasResult=g;paintGasLine(view.reserve,g,{max:s.usingMax});if(g.refused)return;if(g.clamped){route.amount=String(g.amountWei);view.amount.value=formatAmount(g.amountWei,route.from.decimals);s.usingMax=true;}}
+
       const params = { slippageTolerance: String(s.homeSlippage ?? 100), ...(s.homeCurrency ? {homeCurrency: true} : {}), user: s.owner, recipient: s.owner, refundTo: s.owner, originChainId: route.from.chainId,
         destinationChainId: route.to.chainId, originCurrency: route.from.address, destinationCurrency: route.to.address,
         amount: route.amount, tradeType: 'EXACT_INPUT' };
@@ -518,7 +512,9 @@ export function createMoveFunds({ document = globalThis.document, target = globa
       stillOwner(); assertSelfQuote(q, s.owner, route);
       if (!q.steps?.length || promptCounts(q).total === 0) throw fail('invalid_quote', 'Relay returned no wallet actions.');
       s.feePerGas = fees ? BigInt(fees.maxFeePerGas ?? fees.gasPrice) : null;
-      const max = maxAmount(route.from, { quote: q, feePerGas: s.feePerGas });
+      const checked=route.from.native?await readNativeBudget({chainId:route.from.chainId,owner:s.owner,wantWei:route.amount,provider:s.entry?.provider}):null;
+      if(checked?.refused){paintGasLine(view.reserve,checked);return;}
+      const max=checked?{units:checked.amountWei,amount:formatAmount(checked.amountWei,route.from.decimals)}:maxAmount(route.from);
       if (s.usingMax && route.from.native && max.amount !== view.amount.value && s.maxPasses < 2) {
         s.maxPasses++; view.amount.value = max.amount;
         note('Updating Max for this route’s network gas…');
@@ -614,6 +610,7 @@ export function createMoveFunds({ document = globalThis.document, target = globa
     try {
       const current = stillOwner(), route = routeInput();
       assertSelfQuote(q, current.owner, route);
+      if(route.from.native){const g=await readNativeBudget({chainId:route.from.chainId,owner:s.owner,wantWei:route.amount,provider:s.entry?.provider});paintGasLine(view.reserve,g,{max:s.usingMax});if(g.refused||g.clamped)throw fail('gas_reserve',g.message||'The available amount changed. Review the Move again.');}
       s.run = { owner: s.owner, route, quote: q, step: null, awaitingReceipt: false, transferSubmitted: false, confirmedTransfer: false };
       s.links.clear(); view.links.replaceChildren(); view.links.hidden = true;
       view.steps[0].textContent = q.steps.some(step => /approv|permit|sign/i.test(step.id) || step.kind === 'signature') ? 'Approve' : 'No approval needed';

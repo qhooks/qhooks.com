@@ -1,7 +1,7 @@
 {
-  "file": "engine.6e0c8fe1f2.js",
-  "sha256": "6e0c8fe1f23929e4eb0124c2f7623aedd3fbc1bc60cc41e27bf3c3ce1e27f9d6",
-  "bytes": 1506257,
+  "file": "engine.0644761944.js",
+  "sha256": "0644761944e09341ed26df52c7da4b012205e063f7ee3bb5458c2959694235c8",
+  "bytes": 1516083,
   "modules": [
     "app/engine/adapter.js",
     "app/engine/core.js",
@@ -10,6 +10,7 @@
     "app/js/amount-convert.mjs",
     "app/js/balance.js",
     "app/js/feature-compact-data.js",
+    "app/js/gas-reserve.js",
     "app/js/live-api.js",
     "app/js/live-data.js",
     "app/js/live-norm.js",
@@ -48,6 +49,9 @@
     "public/qx-community-retry.mjs",
     "public/qx-extras.mjs",
     "public/qx-fee-routers.mjs",
+    "public/qx-gas-reserve-client.mjs",
+    "public/qx-gas-reserve-reader.mjs",
+    "public/qx-gas-reserve.mjs",
     "public/qx-home-buy-step.mjs",
     "public/qx-home-core.mjs",
     "public/qx-home-currency.mjs",

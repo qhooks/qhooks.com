@@ -1,3 +1,4 @@
+import {readNativeBudget,paintGasLine,decimalUnits} from './qx-gas-reserve-client.mjs';
 import {solModel,mountCreateModelPreview} from './qx-create-model-preview.mjs';
 import {mountLaunchTickerInput} from './qx-launch-ticker.mjs';
 import {launchReadiness,paintLaunchReadiness} from './qx-quick-launch-readiness.mjs';
@@ -30,6 +31,8 @@ export function mountSolCreate({chainSelect,onExit=()=>{}}){
  let teamPending=null;try{teamPending=JSON.parse(localStorage.getItem('qhooks:team-buy:pending:solana')||'null');}catch{}
  try{const d=JSON.parse(localStorage.getItem('qhooks:sol-launch:draft')||'null');name.value=d?.name||'';symbol.value=d?.symbol||'';buy.value=d?.buy||'0';pending=JSON.parse(localStorage.getItem('qhooks:sol-launch:pending')||'null');}catch{}
  const q=new URLSearchParams(location.search);if(q.get('chain')==='solana'){if(q.has('name'))name.value=q.get('name').slice(0,32);if(q.has('ticker'))symbol.value=q.get('ticker').slice(0,10).toUpperCase();}
+ const gasLine=el('p',{class:'qxc-fine',role:'status',hidden:''});buy.after(gasLine);
+ async function gasBudget(owner,want){const r=await fetch('/api/terminal/sol/balance/'+owner),j=await r.json();if(!r.ok||!/^\d+$/.test(String(j.sol)))throw Error('Refreshing');const g=await readNativeBudget({chainId:'solana',owner,wantWei:want,balanceWei:j.sol});paintGasLine(gasLine,g);if(g.refused)throw Object.assign(Error(g.message),g);return g;}
  const save=()=>{try{localStorage.setItem('qhooks:sol-launch:draft',JSON.stringify({name:name.value,symbol:symbol.value,buy:buy.value}));}catch{}prepared=null;cost=null;mint=null;metadataUri=null;};
  for(const n of [name,symbol,buy])n.addEventListener('input',()=>{if(n===symbol)n.value=n.value.toUpperCase();save();});
  screens[0].append(el('div',{class:'qxc-fields'},el('label',{},'Name',name),el('label',{},'Ticker',symbol)),wallets,mountTokenProfileEditor({id:'qsc-profile',chain:()=> 'solana',name:()=>name.value,symbol:()=>symbol.value,imageRequired:true,bannerRequired:true}),el('div',{class:'qxc-actions'},button('Hooks & rules →',()=>go(2),true)));
@@ -90,11 +93,11 @@ export function mountSolCreate({chainSelect,onExit=()=>{}}){
  function artReady(){try{const p=editableTokenProfileDraft('solana');return !!p.image&&!!p.banner;}catch{return false;}}
  async function prepareLaunch(){
   if(busy||pending)return;busy=true;render();try{
-   if(!config?.ready)throw Error('Solana launches open shortly.');const owner=solAddress();if(!owner)throw Error('Connect your Solana wallet.');fields();const amount=solAmount(buy.value);
+   if(!config?.ready)throw Error('Solana launches open shortly.');const owner=solAddress();if(!owner)throw Error('Connect your Solana wallet.');fields();let amount=solAmount(buy.value);
    notify('Preparing metadata and simulating your launch…');runtime||=await solRuntime();mint||=runtime.Keypair.generate();details=fields();
    let uri=metadataUri;if(!uri){const meta=await solApi('meta',details);uri=metadataUri=meta.uri;}
    details.uri=uri;
-   const quoted=await solApi('cost',{mint:details.mint,creator:owner}),tx=await buildSolLaunch(runtime,{config:config.config,policyVersion:config.policyVersion||1,mint,owner,name:details.name,symbol:details.symbol,uri,buy:amount,lamports:quoted.lamports});
+   const quoted=await solApi('cost',{mint:details.mint,creator:owner});const budget=await gasBudget(owner,BigInt(quoted.lamports)+amount);if(budget.amountWei<BigInt(quoted.lamports))throw Error(budget.message);if(budget.clamped){amount=budget.amountWei-BigInt(quoted.lamports);buy.value=decimalUnits(amount,9);}const tx=await buildSolLaunch(runtime,{config:config.config,policyVersion:config.policyVersion||1,mint,owner,name:details.name,symbol:details.symbol,uri,buy:amount,lamports:quoted.lamports});
    prepared=await prepareSolTransaction(runtime,tx,[mint],owner);
    const sizes=[82,165,runtime.client.program.account.virtualPool.size,679],response=await fetch('/api/sol-launch/rpc',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(sizes.map((size,i)=>({jsonrpc:'2.0',id:i,method:'getMinimumBalanceForRentExemption',params:[size,{commitment:'confirmed'}]})))}),rows=await response.json();
    if(!Array.isArray(rows)||rows.some(r=>r.error||!Number.isSafeInteger(r.result)))throw Error('Refreshing the rent estimate. Refresh review.');const rent=rows.reduce((n,r)=>n+BigInt(r.result)*(r.id===1?BigInt(amount>0n?4:2):1n),0n);
@@ -103,7 +106,7 @@ export function mountSolCreate({chainSelect,onExit=()=>{}}){
  }
  async function confirm(){if(!prepared||busy||pending)return;busy=true;render();try{
   // Refresh the unsigned message and simulation immediately before wallet approval.
-  const owner=prepared.owner;prepared=await prepareSolTransaction(runtime,prepared.transaction,[mint],owner);notify('Confirm the token launch in your Solana wallet.');
+  const owner=prepared.owner;const budget=await gasBudget(owner,BigInt(cost.lamports)+solAmount(buy.value));if(budget.clamped){prepared=null;throw Error(budget.message);}prepared=await prepareSolTransaction(runtime,prepared.transaction,[mint],owner);notify('Confirm the token launch in your Solana wallet.');
   const sent=await sendPreparedSol(runtime,prepared);pending={signature:sent.signature,mint:details.mint,creator:owner,team:team.value()};try{localStorage.setItem('qhooks:sol-launch:pending',JSON.stringify(pending));}catch{}
   notify('Waiting for final confirmation…');await sent.confirm();await record();
  }catch(e){notify(solLaunchError(e,'Could not confirm your launch. Please try again.')+(pending?' Check confirmation to continue.':''),true);}finally{busy=false;render();}}

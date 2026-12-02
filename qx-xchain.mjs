@@ -1,3 +1,4 @@
+import {readNativeBudget,requireBudget} from './qx-gas-reserve-reader.mjs';
 // Funding delivers only to the owner. The existing ticket/order adapter sends the second leg.
 // Amounts at the public seams are raw bigint units; Move funds alone takes decimal strings.
 import { chainById } from './chains.mjs';
@@ -140,6 +141,10 @@ export async function requestFunding(input, { quote = relayQuote, now = Date.now
     amountNeeded: positive(input.amountNeeded), deliveryAmount: BigInt(params.amount), quotedAt: now() };
   assertFundingQuote(q, context);
   const source = { ...fundingAsset(input.from.chainId, input.from.asset ?? input.from), ...input.from };
+  if(source.native){
+    const cap=requireBudget(await readNativeBudget({chainId:source.chainId,owner:input.owner,wantWei:positive(q.details.currencyIn.amount),balanceWei:source.balance}));
+    if(cap.clamped){const next=positive(input.amountNeeded)*cap.amountWei/positive(q.details.currencyIn.amount);if(next<=0n||(input._reservePass||0)>=2)throw error('gas_reserve','Reduce this buy to keep native coin for later sells.');return requestFunding({...input,amountNeeded:next,_reservePass:(input._reservePass||0)+1},{quote,now,...adapters});}
+  }
   const gas = (q.steps ?? []).flatMap(s => s.items ?? []).find(i => i?.data?.maxFeePerGas)?.data;
   if (source.balance == null || positive(q.details.currencyIn.amount) > maxAmount(source, { quote: q, feePerGas: gas?.maxFeePerGas }).units) {
     throw error('insufficient_balance', 'This funding source cannot cover the quote and its gas reserve. Choose another balance.');
@@ -182,7 +187,8 @@ export async function runCrossChainBuy({ quote, wallet, readBalance = readAssetB
     }
     if (!arrived) throw error('arrival_pending', 'Arrival is still being checked. Check your wallet on ' + chainName(chainId) + ' before starting another delivery.');
   } finally { clearTimeout(timer); }
-  const amount = min(arrived, positive(amountNeeded));
+  let amount = min(arrived, positive(amountNeeded));
+  if(asset.native){const cap=requireBudget(await readNativeBudget({chainId,owner,wantWei:amount,balanceWei:await readBalance(owner,{chainId,asset})}));amount=cap.amountWei;}
   emit(onStep, { step: 'swap', amount, message: '2/2 · Using the amount that arrived…' });
   try {
     const result = await swap(amount, {arrived, before, owner, chainId, asset});

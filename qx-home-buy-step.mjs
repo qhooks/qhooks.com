@@ -1,3 +1,4 @@
+import {readNativeBudget,requireBudget} from './qx-gas-reserve-reader.mjs';
 // A delivered Home buy belongs to this wallet until completed or explicitly dismissed.
 // Persist market inputs and raw amounts, never a signed transaction or an expiring quote.
 import {sameWallet, homeFailure, HOME_CHAINS, ZERO} from './qx-home-core.mjs';
@@ -92,7 +93,7 @@ export async function finishHomeBuy({pending, wallet, swap, onStep = () => {}, c
         amountNeeded: pending.amountNeeded, spender: pending.spender || ZERO, setup: pending.setup || 0});
       const reserve = BigInt(costs.estimatedGasCost) * BigInt(pending.reserveMultiplier || 1);
       if (reserve <= 0n) throw homeFailure('home_gas_reserve');
-      const available = pending.asset.native ? min(balance, BigInt(pending.amount)) - reserve : balance;
+      const available = pending.asset.native ? requireBudget(await readNativeBudget({chainId:pending.chainId,owner,wantWei:min(balance,BigInt(pending.amount)),balanceWei:balance})).amountWei : balance;
       if (!pending.asset.native) {
         const nativeBalance = BigInt(await readBalance(owner, {chainId: Number(pending.chainId), asset: {address: ZERO, native: true, symbol: 'ETH', decimals: 18}}));
         if (nativeBalance < reserve) throw homeFailure('home_gas_reserve');
