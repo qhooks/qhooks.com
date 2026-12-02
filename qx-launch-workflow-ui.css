@@ -1,0 +1,32 @@
+/* The existing quick form, inputs and sheets keep their original behavior. */
+.cr5 .cr5-socials{margin:20px 0}
+.cr5 .cr5-socials h3{font:600 13px/1.5 var(--qa-sans);margin:0 0 10px;color:var(--qa-tx)}
+.cr5 .cr5-socials h3 span{font-weight:400;color:var(--qa-tx-3)}
+.cr5 .cr5-socials>div{padding:0}
+.cr5 #qq-quick>[data-up="banner"]{margin:16px 0 20px}
+.cr5 #qq-quick>[data-up="banner"] .cr-up__t{font-size:13px;padding-left:0}
+.cr5 #qq-quick>[data-up="banner"] .cr-up__t::before{display:none}
+.cr5 #qq-quick>[data-up="banner"] small{font-size:12px;line-height:1.5;margin-left:0;padding-left:0}
+.cr5 #qq-quick>[data-up="banner"]::before{display:none}
+.cr5 #qq-quick>[data-up="banner"] .cr-up__l{display:grid;grid-template-columns:1fr;gap:8px;padding:0}
+.cr5 #qq-quick>[data-up="banner"] .cr-up__l::before,.cr5 #qq-quick>[data-up="banner"] .cr-up__btn{display:none}
+.cr5 #qq-quick>[data-up="banner"] .cr4-drop{width:100%;height:76px;min-height:76px;aspect-ratio:auto;border:1px dashed var(--qa-rule);border-radius:4px;background:var(--qa-floor);display:flex;align-items:center;justify-content:center;gap:12px}
+.cr5 #qq-quick>[data-up="banner"] .cr4-drop::after{content:'Choose a banner';font:500 13px/1.4 var(--qa-sans);color:var(--qa-tx-2)}
+.cr5 #qq-quick>[data-up="banner"] .cr4-drop__plus{position:relative;inset:auto;transform:none;flex:0 0 20px}
+.cr5 #qq-quick>[data-up="banner"] .cr4-drop__img{display:none}
+.cr5 #qq-quick>[data-up="banner"] .cr4-drop:has(.cr4-drop__img:not([hidden]))::after{content:'Change banner';position:relative;padding:6px 10px;background:var(--qa-floor);border-radius:4px}
+.cr5 #qq-quick>[data-up="banner"] .cr4-drop:has(.cr4-drop__img:not([hidden])) .cr4-drop__plus{display:none}
+.cr5 .cr5-socials input{scroll-margin-top:100px;scroll-margin-bottom:100px}
+.cr5-settings-categories{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.cr5 .cr5-settings-categories>button{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;min-width:0;min-height:76px;padding:13px;text-align:left;white-space:normal;border:1px solid var(--qa-rule);border-radius:4px;background:var(--qa-floor);color:var(--qa-tx);font:600 13px/1.4 var(--qa-sans);cursor:pointer}
+.cr5-settings-categories>button small{grid-column:1;grid-row:2;font-weight:400;font-size:12px;color:var(--qa-tx-3)}
+.cr5-settings-categories>button>span:last-child{grid-column:2;grid-row:1/3;color:var(--qa-gold);font-size:18px}
+.cr5 .cr5-settings-categories>button:hover{border-color:var(--qa-gold)}
+.cr5-settings-categories>button:focus-visible,.cr5-back-settings:focus-visible{outline:2px solid var(--qa-gold);outline-offset:3px}
+.cr5 #cr5-pools-title{font:600 20px/1.3 var(--qa-sans);margin:4px 0 10px}
+.cr5-settings-note{color:var(--qa-tx-3);font-size:13px;line-height:1.6;max-width:58ch;margin:0 0 12px}
+.cr5 .cr5-back-settings{min-height:44px;background:none;border:0;color:var(--qa-gold);padding:8px 0;font:500 12px/1.5 var(--qa-sans);cursor:pointer;margin-bottom:16px}
+.cr5 #cr5-customize{scroll-margin-top:96px}
+.cr5 #cr5-review-launch{margin-left:24px}
+.cr5:has(#qq-quick[hidden]) :is(#cr5-back-settings,#cr5-review-launch){display:none}
+@media(max-width:420px){.cr5 .cr5-settings-categories>button{padding:11px;font-size:12px}.cr5-settings-categories>button small{font-size:12px}}
