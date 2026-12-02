@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "d9d3c4bb",
+  "releaseId": "000e7133",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -100737,7 +100737,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "543a5640fc5ea6faae45664018a25adada1dd4cc32f511d642340e81a36726c1",
+      "sha256": "7f6465db694ac59b098198e49cda38f9031a315d6b0e2e448ffc1bce34c195c5",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -102388,6 +102388,10 @@
       "sha256": "454af5f71ff92228e52527e99df04eb9c93ddac3b3862f2fd85a1764acb2029c",
       "bytes": 796327
     },
+    "new/app.9cbdaa2e72.js": {
+      "sha256": "659bcd7dc4d35e07008e7fe130faec3693c0eba77295fd7ac81c260dc2ea7fb9",
+      "bytes": 858804
+    },
     "new/app.9ebee3696e.js": {
       "sha256": "6216d1c602cc8d91601ecebfd6e0cdc9e4b60f71bcea6e24dcd4eac2d4801ae3",
       "bytes": 668227
@@ -102761,7 +102765,7 @@
       "bytes": 4137
     },
     "new/engine-manifest.json": {
-      "sha256": "a46b463fbf78b556f14a8490ef52f1371eafb2fedf2ed6bc13aeebee846b170f",
+      "sha256": "87911e9c5efbd7c280b386b7c93a28279eef9b7a632fae4e91d17744f5242b82",
       "bytes": 2625
     },
     "new/engine.137dd85d69.js": {
@@ -102775,6 +102779,10 @@
     "new/engine.4b0a167200.js": {
       "sha256": "4b0a16720049ef48dea211ddb2d4ba9efc810323dcd760f322eeb51b16cd2785",
       "bytes": 1504368
+    },
+    "new/engine.6bd913b469.js": {
+      "sha256": "6bd913b4695167efb4edefe5b620c596206b57ff76dbff5b81f6243d5bb78a7f",
+      "bytes": 1505446
     },
     "new/engine.cb1c56ec2d.js": {
       "sha256": "cb1c56ec2db1a17dbc883bd375efb7a57f5656ff7b4c3d7502c69fc33c2a7897",
@@ -103013,7 +103021,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "c376eb40f5dd1d12b939a11375db14ff448ac273e25f9989c0ec5c7f889a377d",
+      "sha256": "c233bc9a0707774c0f3105a08bc5176a276c64a8fa448b6e3d62fde9e1357976",
       "bytes": 1395
     },
     "new/js/amount-convert.mjs": {
@@ -114357,5 +114365,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "290819ef79a640a277fe1ae5db7ced37167b153dc500a9c48c384e76d2b966bf"
+  "contentDigest": "81586b6e257362531a2c86b4d4a7a304183b30799b66c2a5c2379dac5f275de5"
 }
