@@ -1,8 +1,4 @@
-import {watchToken} from './qx-token-live.mjs';
-import {foldTrade,order} from './qx-token-live-core.mjs';
 import{createResolvedTokenLoader,validTokenTarget,hasTokenLinkIntent,resolutionError}from'./qx-token-resolution.mjs';
-import {paintTeamBuy} from './qx-team-buy-badge.mjs';
-import {paintRound} from './qx-round-badge.mjs';
 import {reportHotOpen, rememberHotSearch} from './qx-hot-client.mjs';
 import{createTerminalResolutionView}from'./qx-terminal-resolution-view.mjs';
 import {readMarket} from '/qx-market-transport.mjs';
@@ -10,7 +6,7 @@ import{publicReadFetch}from'./qx-public-read.mjs';
 import{fundFor}from'./qx-fund-catalog.mjs';
 import{quickBuyPlan}from'./qx-quick-buy-plan.mjs';
 import{openQuickBuyWallet}from'./qx-quick-buy-context.mjs';
-import {createPriceRefreshBurst,mainPricePatch} from './qx-price-presentation.mjs';
+import {priceLabel,createPriceRefreshBurst,mainPricePatch} from './qx-price-presentation.mjs';
 import {discoveryEvidence,evidenceTime} from './qx-discovery-evidence.mjs';
 import {discoveryBadges} from './qx-discovery-badges.mjs';
 import {tokenCreatorTruth,creatorRiskView,executionRiskView} from './qx-token-creator.mjs';
@@ -22,7 +18,6 @@ import {assetPriceFields,priceState,priceFields,isQhooksPriceAsset} from './qx-p
 import {priceDigits} from './qx-price.mjs'; // one price format sitewide (2026-11-12)
 import {communityFollowing,followSubject} from './qx-community-follow.mjs';
 import {swapCandles,mergeSwapCandles} from '/qx-swap-candles.mjs';
-import {patchSummary,foldLiveTick,createLiveStatus,LIVE_TICK_MS} from '/qx-live-candle.mjs';
 import {shapeCandles} from './qx-chart-shape.mjs';
 import {tokenAvatarSources,bindTokenAvatar} from '/qx-token-avatar.mjs';
 import {marketAvatarSources} from './qx-market-avatar.mjs';
@@ -35,7 +30,6 @@ import {mountRecapturePanel} from '/qx-recapture-panel.mjs';
 import {memberIdentity} from './qx-member-identity.mjs';
 import {mountArbGapPanel} from '/qx-arb-gap-panel.mjs';
 import {mountRelaunchBadge} from '/qx-relaunch-badge.mjs';
-import {mountTerminalCollect} from '/qx-terminal-collect.mjs';
 import {createProviderChartRenderer,directProviderChart} from '/qx-provider-chart.mjs';
 import {mountPriceAlerts} from '/qx-price-alerts.mjs';
 import {mountTokenAlerts} from '/qx-token-alerts.mjs';
@@ -60,8 +54,7 @@ import {createPositionsPanel} from '/qx-terminal-positions.mjs';
 import {solAddress,onSolChange} from '/qx-solana.mjs';
 import {mountTokenConversation} from '/qx-community-activity.mjs';
 import {mountSelectedRepoProof,readRepoProofSnapshot} from '/qx-repoproof.mjs';
-import {readQProofPresentation,normalizeQProofChecks,qproofGuardLevel,qproofReadParams,qproofHookView} from '/qproof-view.mjs';
-import {entryPnlText} from '/qx-tv-layers.mjs'; // chart-intel: avg entry + live PnL on the chart
+import {readQProofPresentation,normalizeQProofChecks,qproofGuardLevel,qproofReadParams} from '/qproof-view.mjs';
 import { createTerminalSelection, prepareNativeTicket, withTerminalTradeReady, createTerminalShortcutHandler, closeTerminalOverlayOnEscape, tradeAddressLabel } from '/qx-terminal-selection.mjs';
 import { afterBuy, onReached } from '/qx-terminal-tpsl.mjs';
 import { getWalletHub } from '/wallet-hub.mjs';
@@ -288,7 +281,7 @@ async function refreshSelectedChecks() {
    else{if(!response.ok)throw Error('Checks paused. Refresh data to retry.');const scan=await response.json();checks=rpChain?mergeRisk(scan,await tokenRepoProof(selected,signal)):scan;forTicket=ticketRisk(checks,scan);}
   }
   if(!run.active())return;if(selected.kind==='launch'&&checks&&!checks.stale&&!checks.unavailable){const p=readQProofPresentation(checks.qproofPresentation||checks);discoveryEvidence().record(selected.chainId,selected.token,'qproof',{at:evidenceTime(p.freshness.checkedAt),source:'QProof launch report',presentationVersion:2,level:p.verdict.level,label:p.verdict.label,reason:p.verdict.reason});}if(!checks)throw Error('Check provider returned no coverage.');
-  creatorRiskReport=checks.creatorReport||checks;creatorRawRisk=checks;try{chartLayers?.setHookRisk(qproofHookView(checks.qproofPresentation||checks));}catch{chartLayers?.setHookRisk(null);}creatorRawTicketRisk=selected.kind==='external'?forTicket||ticketRisk(checks):null;
+  creatorRiskReport=checks.creatorReport||checks;creatorRawRisk=checks;creatorRawTicketRisk=selected.kind==='external'?forTicket||ticketRisk(checks):null;
   reprojectCreatorRisk();renderHead();if(state.pane==='holders')renderPane();
  }catch(error){if(run.active()){marketWorkspace.failRisk(selected,error);if(state.data)renderHead();}}
 }
@@ -414,7 +407,7 @@ function memoryRow(row,i) {
  return h('li',{class:'qxt-memory-row'+(active?' sel':'')+(i===state.cursor?' cur':''),'data-key':row.key},h('button',{type:'button',class:'qxt-row',ariaLabel:'Open '+(row.symbol||row.name||address)+' on '+label+' '+address,onclick:open},
   avatar({...row,token:address}),h('span',{class:'qxt-r1'},h('b',{},row.symbol||short(address)),h('span',{class:'qxt-rail-chain'},label),rowMark(row.chainId,row.token,row.name,row.symbol),active?h('span',{class:'qxt-current-tag'},'Current'):null),
   h('span',{class:'qxt-r2'},h('span',{},value),row.change24!==null?h('span',{class:row.change24>0?'up':row.change24<0?'down':''},pct(row.change24)):null),
-  h('span',{class:'qxt-r3 qxt-rail-contract'},h('code',{title:address},short(address)),h('span',{},row.kind==='launch'?'QHooks launch':'Outside token')),h('span',{class:'qxt-memory-time'},(row.origin==='listed'?'Listed launch':row.openedAt?'Viewed '+age(row.openedAt/1000)+' ago':'Watched market')+(freshnessState(row).label?' · '+freshnessState(row).label:''))));
+  h('span',{class:'qxt-r3 qxt-rail-contract'},h('code',{title:address},short(address)),h('span',{},row.kind==='launch'?'QHooks launch':'Outside token')),h('span',{class:'qxt-memory-time'},(row.origin==='listed'?'Listed launch':row.openedAt?'Viewed '+age(row.openedAt/1000)+' ago':'Watched market')+' · '+freshnessState(row,Date.now(),{fresh:'Live · '}).label)));
 }
 function workspaceRows(){return workspaceSearchRows({query:$('qxt-search').value.trim(),chain:state.chain,launches:state.markets,external:xRows(),saved:state.feed==='watch'&&communityFollowing.persistent()?syncedWatchRows():workspaceMemory.rows({mode:state.feed})});}
 function keyboardRows(){
@@ -478,7 +471,7 @@ function tvChart(view){
   if(tvLayer){tvLayer.update(view);return;}
   tvLoad??=import('/qx-tv-chart.mjs').then(m=>(tvLayer=m.createTvLayer({host:$('qxt-chart'),
     onFallback:why=>{tvFallback=why;tvLayer=null;$('qxt-chart').dataset.tv='fallback';$('qxt-chart').dataset.tvReason=why;},
-    onReady:()=>{$('qxt-chart').dataset.tv='ready';},onMarkClick:t=>chartLayers?.openAt(t)}))).catch(()=>{tvFallback='module';$('qxt-chart').dataset.tv='fallback';return null;});
+    onReady:()=>{$('qxt-chart').dataset.tv='ready';}}))).catch(()=>{tvFallback='module';$('qxt-chart').dataset.tv='fallback';return null;});
   tvLoad.then(layer=>{if(layer&&tvView&&!tvFallback)layer.update(tvView);});
 }
 function tvHide(){tvView=null;tvLayer?.hide();}
@@ -555,9 +548,7 @@ function marketDisplay() {
  const raw=state.data;if(!raw)return null;
  raw.candles=mergeSwapCandles(swapCandles(raw.trades?.filter(t=>t.via!=='eth')||[],raw.tf),raw.candles||[]);
  const summary=raw.summary&&assetPriceFields(raw.summary,{chainId:raw.meta?.chainId,token:raw.meta?.token,at:raw.priceAt??raw.observedAt??raw.token?.observedAt,now:Date.now()});
- const tick=liveTick&&liveTick.key===String(raw.meta?.chainId)+':'+String(raw.meta?.token||'').toLowerCase()?liveTick:null;
- const live=summary&&tick?patchSummary(summary,tick,{ext:!!raw.ext,stableQuote:!raw.ext&&stable(raw.meta?.quoteSymbol)}):summary;
- const current=live?{...raw,summary:live}:raw;
+ const current=summary?{...raw,summary}:raw;
  const view=nativeMarketView(current);
  return {...(view?{...current,...view}:current),creatorTruth:currentCreatorTruth()};
 }
@@ -568,60 +559,7 @@ function nativeEmpty(d,part) {
  if(part==='holders')return 'No holder balances returned for this snapshot.';
  return d.hasTraded?'No trades in this window yet.':part==='chart'?'The chart starts with the first trade. Buys and sells will appear automatically.':'Waiting for the first trade. Buys and sells will appear automatically.';
 }
-// CHARTLIVE (2026-11-30): the forming candle follows the header price (same summary the header paints), in the chart's unit.
-function foldChartTick(bars,d,unit){
- const s=d?.summary;if(!s||s.pricesRefreshing||!bars?.length)return {bars:bars||[],at:null};
- const price=d.ext||unit==='USD'?(s.priceUsd??(d.ext?s.price:null)):s.price;
- return foldLiveTick(bars,{price,at:s.priceAt,tf:d.tf});
-}
-// LIVE-PUSH: shared viewed-token stream, committed own-index events only.
-let tokenPush=null,tokenPushKey=null,tokenPushLast=null,tokenPushTurn=0;
-function stopTokenPush(){tokenPush?.close();tokenPush=null;tokenPushKey=null;tokenPushLast=null;}
-function watchTokenPush(){
- const d=state.data;if(!d?.meta?.token)return;const key=d.meta.chainId+':'+d.meta.token;
- if(tokenPushKey===key){tokenPush?.refresh();return;}stopTokenPush();tokenPushKey=key;
- tokenPush=watchToken({chainId:String(d.meta.chainId),token:d.meta.token,wallet:()=>connectedAddress(),
-  visible:()=>!!state.data&&tokenPushKey===String(state.data.meta?.chainId)+':'+state.data.meta?.token,
-  onEvent:e=>{
-   if(tokenPushKey!==key||!state.data)return;
-   if(e.type==='balance'){dispatchEvent(new CustomEvent('qhooks:index-balance',{detail:e}));return;}
-   const raw=state.data,pool=String(raw.token?.pools?.[0]?.address||raw.meta?.pools?.[0]?.id||'').toLowerCase();if(pool&&pool!==e.pool)return;
-   tokenPushTurn++;
-   const row={id:e.id,ts:e.time/1000,block:e.block,logIndex:e.logIndex,tx:e.tx,buy:e.side==='buy',token:e.amount,quote:null,price:e.priceNative,priceUsd:e.priceUsd,valueUsd:e.usd,trader:e.trader};
-   const already=(raw.trades||[]).some(t=>t.id===e.id||(t.tx===e.tx&&t.logIndex===e.logIndex));
-   if(!already)raw.trades=[row,...(raw.trades||[])].slice(0,200);
-   // Native launch bars retain their quote unit; outside bars and TV server bars use USD.
-   const price=raw.ext?e.priceUsd:e.priceNative;
-   if(price>0)raw.candles=foldTrade(raw.candles||[],{...e,priceUsd:price,usd:already?0:e.usd},raw.tf);
-   if(raw.ext)raw.serverCandles=foldTrade(raw.serverCandles||[],{...e,usd:already?0:e.usd},raw.tf);
-   if(!tokenPushLast||order(e,tokenPushLast)>0){tokenPushLast=e;liveTick=null;raw.summary.pricesRefreshing=!(e.priceUsd>0);if(e.priceUsd>0){raw.summary.priceUsd=e.priceUsd;raw.summary.priceAt=e.observedAt;raw.summary.mcapUsd=raw.summary.supply>0?raw.summary.supply*e.priceUsd:raw.summary.mcapUsd;}raw.summary.price=raw.ext?(e.priceUsd??raw.summary.price):(e.priceNative??raw.summary.price);if(raw.token)raw.token.observedAt=e.observedAt;}
-   liveStatus.ok();renderHead();if(state.pane!=='positions')renderPane();renderChart();document.dispatchEvent(new CustomEvent('qxt:paint'));
-  }});
-}
-// Live tick: one cached read every 5 s, only while the tab is visible and the chart is on screen (no reads otherwise).
-let liveTick=null,liveTickBusy=false,chartOnScreen=true,chartSeenObserver=null,liveShown=false;const liveStatus=createLiveStatus();
-// The one status near the chart: nothing while live, "Refreshing" once live reads have failed for 15 s.
-function paintLiveStatus(){if(liveStatus.refreshing===liveShown)return;liveShown=liveStatus.refreshing;if(state.data)renderHead();}
-async function readLiveTick(){
- const d=state.data,chain=String(d?.meta?.chainId||''),token=String(d?.meta?.token||'').toLowerCase();
- if(tokenPush?.healthy()||liveTickBusy||document.hidden||!chartOnScreen||!d||!/^\d+$/.test(chain)||!/^0x[0-9a-f]{40}$/.test(token))return;
- const mine=mseq,key=chain+':'+token;liveTickBusy=true;
- try{
-  const r=await fetch(`/api/terminal/live-tick/${chain}/${token}`);if(!r.ok){liveStatus.fail();return;}const t=await r.json();
-  if(mine!==mseq||String(state.data?.meta?.token||'').toLowerCase()!==token)return;
-  if(!(t?.priceUsd>0)||!Number.isSafeInteger(t.priceAt)){liveStatus.fail();return;}
-  liveStatus.ok();if(liveTick?.key===key&&liveTick.at>=t.priceAt)return;
-  liveTick={key,priceUsd:t.priceUsd,priceNative:t.priceNative??null,at:t.priceAt};paintMarket();
- }catch{if(mine===mseq)liveStatus.fail();}finally{liveTickBusy=false;paintLiveStatus();}
-}
-setInterval(()=>{void readLiveTick();},LIVE_TICK_MS);
-function watchChartOnScreen(){
- if(chartSeenObserver||typeof IntersectionObserver!=='function'||!$('qxt-chart'))return;
- chartSeenObserver=new IntersectionObserver(entries=>{const seen=entries.some(e=>e.isIntersecting);if(seen&&!chartOnScreen){chartOnScreen=true;void readLiveTick();}else chartOnScreen=seen;});
- chartSeenObserver.observe($('qxt-chart'));
-}
 function renderChart() {
-  watchChartOnScreen();
   // walletpos: a trade by the connected wallet in this token's tape (any venue) re-reads the position now, and the header
   // balance with it (qx-a/balance.mjs listens for qhooks:wallet-moved). No timer: only when the tape shows a new trade.
   if(marketPosition?.noticeTrades(state.data?.trades))dispatchEvent(new CustomEvent('qhooks:wallet-moved'));
@@ -636,11 +574,9 @@ function renderChart() {
   if(ownLive&&providerChart.render(directProviderChart(ownLive,Date.now(),'refreshing'),ownLive)){tvHide();chartUnits.hidden=true;const status=$('qxt-candles-freshness');if(status)status.hidden=true;return;}
   if(!d.candles?.length&&d.marketCoverage?.candles!=='loading'&&providerChart.render(d.chartSurface||directProviderChart(embedSelection),embedSelection)){tvHide();chartUnits.hidden=true;const status=$('qxt-candles-freshness');if(status)status.hidden=true;return;}
   providerChart.clear();chartUnits.hidden=false;
-  // CHARTLIVE: the forming candle follows the live header price, so the chart's own notice reads the folded bars too.
-  const folded=foldChartTick(ownChart.bars,d,ownChart.unit),live=folded.at?{...d,candles:folded.bars,historyFreshness:{...d.historyFreshness,candles:{...d.historyFreshness?.candles,observedAt:folded.at,lastEventAt:folded.at,stale:false}}}:{...d,candles:ownChart.bars};
-  renderHistoryStatus('candles',live);
+  renderHistoryStatus('candles',d);
   ensureChart();
-  const history=renderChartHistory({element:$('qxt-chart'),message:$('qxt-chart-empty'),data:live,formatPrice:value=>(ownChart.unit&&ownChart.unit!=='USD'?'':'$')+chartPrice(value)+(ownChart.unit&&ownChart.unit!=='USD'?' '+ownChart.unit:'')});
+  const history=renderChartHistory({element:$('qxt-chart'),message:$('qxt-chart-empty'),data:{...d,candles:ownChart.bars},formatPrice:value=>(ownChart.unit&&ownChart.unit!=='USD'?'':'$')+chartPrice(value)+(ownChart.unit&&ownChart.unit!=='USD'?' '+ownChart.unit:'')});
   // ux-pricemc: MC = each bar × the supply behind the header's MC (no extra reads); MC is disabled when supply is unknown.
   const capK=capSupply(state.data?.summary),unit=effectiveUnit(state.unit,state.data?.summary),bars=shapeCandles(history.bars);
   paintUnitControl(chartUnits,{unit,supplyKnown:!!capK});$('qxt-chart').dataset.unit=unit;
@@ -669,14 +605,14 @@ function renderChart() {
   chartEntryPrice=null;entryLabel.hidden=true;
   if(overlay.youEnabled&&personal.entry!=null&&(d.ext||ownChart.unit==='USD'||stable(d.meta.quoteSymbol))){
     entryLine=candles.createPriceLine({price:personal.entry,color:'#38b87c',lineWidth:1,lineStyle:2,axisLabelVisible:false,title:''});
-    chartEntryPrice=personal.entry;entryLabel.textContent=entryPnlText(myPosition,selectedContext()?.priceUsd,v=>'$'+chartPrice(v))||'Avg entry $'+chartPrice(myPosition.averageEntryUsd);
+    chartEntryPrice=personal.entry;entryLabel.textContent='Avg entry $'+chartPrice(myPosition.averageEntryUsd);
     placeEntryLabel();requestAnimationFrame(placeEntryLabel);
   }
   // Launches: our index. Outside tokens: only bars our own server routes served (d.serverCandles); otherwise native.
-  const tvBars=!d.ext?bars:Array.isArray(d.serverCandles)&&d.serverCandles.length?foldChartTick(shapeCandles(d.serverCandles),d,'USD').bars:null;
-  if(tvBars)tvChart({sel:d.ext?{chainId:d.meta.chainId,token:d.meta.token,outside:true}:{chainId:d.meta.chainId,controller:d.meta.controller||state.sel?.controller},live:false,unit,tf:d.tf,bars:tvBars,k:capK||null,label:d.meta.symbol||'Token',priceUnit,
+  const tvBars=!d.ext?bars:Array.isArray(d.serverCandles)&&d.serverCandles.length?shapeCandles(d.serverCandles):null;
+  if(tvBars)tvChart({sel:d.ext?{chainId:d.meta.chainId,token:d.meta.token,outside:true}:{chainId:d.meta.chainId,controller:d.meta.controller||state.sel?.controller},unit,tf:d.tf,bars:tvBars,k:capK||null,label:d.meta.symbol||'Token',priceUnit,
     format:(value,u)=>u==='mcap'?capLabel(value,priceUnit):chartAxisPrice(value,priceUnit),
-    overlay:{entry:chartEntryPrice,entryText:chartEntryPrice!=null?entryLabel.textContent:'',layers:overlay.tv}});
+    overlay:{entry:chartEntryPrice,entryText:entryLabel.hidden?'':entryLabel.textContent,markers:overlay.youEnabled?personal.markers.map(m=>{const b=tvBars.find(x=>x.time===m.time);return {time:m.time,side:m.text==='Buy'?'buy':'sell',price:b?(m.text==='Buy'?b.low:b.high)*k:null};}).filter(m=>m.price>0):[]}});
   else tvHide();
   // Semantic render receipt used by the offline browser acceptance runner.
   $('qxt-chart').dataset.candleCount=String(bars.length);
@@ -691,12 +627,10 @@ function renderChart() {
 function scheduleLayerRead(){
   clearTimeout(layerReadTimer);layerReadTimer=setTimeout(()=>{
     chartLayers?.place();placeEntryLabel();const selection=selectedContext(),d=marketDisplay();if(!selection?.token||!d?.candles?.length)return;
-    // TradingView draws every loaded bar and the viewer pans freely, so read layers for the whole loaded span (as the main app does);
-    // the native chart's visible range (latest 90 bars) would drop older calls and rule windows on wide timeframes.
-    const tvBars=tvView&&!tvFallback?tvView.bars:null,range=tvBars?.length?{from:tvBars[0].time,to:tvBars.at(-1).time}:chart?.timeScale().getVisibleRange(),first=range?.from??d.candles[0].time,last=range?.to??d.candles.at(-1).time;
+    const range=chart?.timeScale().getVisibleRange(),first=range?.from??d.candles[0].time,last=range?.to??d.candles.at(-1).time;
     if(typeof first!=='number'||typeof last!=='number')return;
     const to=Math.ceil((last+d.tf)*1000),from=Math.max(0,Math.floor(first*1000),to-366*86400000);
-    void chartLayers.refresh({selection,from,to,tracked:state.tracked});
+    void chartLayers.refresh({selection,from,to});
   },150);
 }
 
@@ -714,7 +648,6 @@ function syncOfficial(m) {
   mountRecapturePanel($('qxt-stats'),m&&!state.sel?.ext?m:null);
   mountArbGapPanel($('qxt-stats'),m);
   mountRelaunchBadge($('qxt-stats'),m);
-  mountTerminalCollect($('qxt-stats'),m); // LAUNCHLIST: quick-launch Pool fees for the creator or payout wallet
   let mark = $('qxt-official'); if (!mark) { mark = h('span', { id: 'qxt-official', class: 'qxt-trust' }); $('qxt-name').after(mark); }
   const o = m && officialFor(m.chainId, m.token), f = m && !o ? impostorOf(m.chainId, m.token, m.name, m.symbol) : null;
   mark.replaceChildren(...[o ? officialBadge(o) : f ? notOfficialBadge(f) : null].filter(Boolean));
@@ -767,15 +700,13 @@ function renderHead() {
   let fundLabel=$('qxt-fund-label');if(!fundLabel){fundLabel=h('span',{id:'qxt-fund-label',class:'qxt-trust'});$('qxt-name').after(fundLabel);}const fund=fundFor(m.chainId,m.token);fundLabel.hidden=!fund;fundLabel.textContent=fund?'Index fund token':'';fundLabel.title=fund?'Goldstein Group · '+fund.name:'';
   syncOfficial(m);
   let solLaunch=$('qxt-sol-launch');if(!solLaunch){solLaunch=h('p',{id:'qxt-sol-launch',class:'qxt-launch-caps'});$('qxt-name').after(solLaunch);}const launchInfo=d.token?.qhooksLaunch;solLaunch.hidden=!launchInfo;solLaunch.textContent=launchInfo?'QHooks launch · '+(launchInfo.graduated?'Graduated · LP locked':(launchInfo.progressBps/100).toFixed(1)+'% to graduation · 85 SOL'):'';
-  paintTeamBuy(solLaunch,m.chainId,m.token);
-  paintRound(solLaunch,m.chainId,m.token);
   document.title = tabTitle(m.symbol, {priceUsd: s.priceUsd ?? (d.ext ? s.price : null), priceQuote: s.price, quoteSymbol: d.ext ? 'USD' : m.quoteSymbol});
   const ci = $('qxt-chain-icon'); ci.src = '/chain-symbol-icons/' + ICON[m.chainId] + '.svg'; ci.alt = CHAIN_NAME[m.chainId]; ci.hidden = false;
   const av = $('qxt-av'); if (av) { av.hidden = false; av.style.setProperty('--h', hue(m.token || state.sel?.controller)); av.firstChild.textContent = (m.symbol || '?').replace(/^\$/, '').slice(0, 1).toUpperCase(); av.querySelector('.qxt-av-logo')?.remove(); const lg = avLogo(m.chainId ?? state.sel?.chainId, m.token, {...d.token,...m}); if (lg) av.firstChild.after(lg); }
   const copy = $('qxt-copy'); copy.hidden = false; copy.textContent = short(m.token); copy.title = 'Copy ' + m.token;
   $('qxt-share').hidden = false; $('qxt-share').textContent = 'Share';
   const star=$('qxt-star');star.hidden=false;const watching=watchingAsset(selectedContext());star.textContent=watching?'Watching':'Watch';star.setAttribute('aria-pressed',String(watching));star.setAttribute('aria-label',(watching?'Remove from':'Add to')+' watchlist: '+m.symbol+' on '+(CHAIN_NAME[m.chainId]||m.chainId));
-  const q = m.quoteSymbol, cell = (k, v, cls, note) => [h('div', {}, h('dt', note ? {title:note,'aria-label':k+'. '+note} : {}, k), h('dd', { class: cls || '' }, v))];
+  const q = m.quoteSymbol, cell = (k, v, cls) => [h('div', {}, h('dt', {}, k), h('dd', { class: cls || '' }, v))];
   if (d.ext) {
     headTrust();
     // curves: a launchpad token's numbers come from its curve (d.curveStats once the curve's trades are read), with the
@@ -784,9 +715,9 @@ function renderHead() {
     $('qxt-stats').replaceChildren(
       ...cell('Price', cs.price!=null?'$'+price(cs.price):'—'), ...cell('24h', pct(cs.change24), cs.change24 > 0 ? 'up' : cs.change24 < 0 ? 'down' : ''),
       ...curveStatCells(h,cv),
-      ...cell('MCap', money(cs.mcap, 'USD')), ...cell(cv?.phase==='curve'?'In the curve':cs.liquidityKind==='in_range_depth'?'Active depth':'Liquidity', cs.poolFeeWarning ? cs.poolFeeWarning : money(cs.liquidity, 'USD'),cs.poolFeeWarning?'down':'',cv?.phase!=='curve'&&cs.liquidityKind==='in_range_depth'?'Estimated depth at the current pool price.':null), ...cell('Vol 24h', money(cs.volume24, 'USD')),
+      ...cell('MCap', money(cs.mcap, 'USD')), ...cell(cv?.phase==='curve'?'In the curve':'Liquidity', money(cs.liquidity, 'USD')), ...cell('Vol 24h', money(cs.volume24, 'USD')),
       ...cell('Buys / sells · 24h', Number.isFinite(cs.buys24)&&Number.isFinite(cs.sells24)?cs.buys24+' / '+cs.sells24:'—'));
-    $('qxt-sync').textContent = liveStatus.refreshing?liveStatus.label:cv ? curveSyncLine(cv) : 'Chart pool '+short(d.token?.pools?.[0]?.address)+' · execution via '+(m.chainId==='solana'?'Jupiter':hasDirectRoute(m.chainId)?'the pool · QHooks router':'0x');
+    $('qxt-sync').textContent = s.pricesRefreshing?priceLabel(s.priceAt,{refreshing:true}):cv ? curveSyncLine(cv) : 'Chart pool '+short(d.token?.pools?.[0]?.address)+' · execution via '+(m.chainId==='solana'?'Jupiter':hasDirectRoute(m.chainId)?'the pool · QHooks router':'0x');
     return;
   }
   headTrust();
@@ -796,7 +727,7 @@ function renderHead() {
     ...cell('MCap', usdFirst(s.mcapUsd, s.mcap, q)), ...cell('Vol 24h', usdFirst(s.volume24Usd, s.volume24, q)), ...cell('Buys / sells · 24h', Number.isFinite(s.buys24)&&Number.isFinite(s.sells24)?s.buys24+' / '+s.sells24:'—'),
     ...cell('Holder wallets', s.holders ?? '—'), ...cell('Top 10', pct(s.top10, false)), ...cell('Burned', s.supply!=null&&s.burned!=null&&s.supply+s.burned>0 ? pct(s.burned / (s.supply + s.burned), false) : '—'),
     ...cell('Team locked', s.supply!=null&&s.burned!=null&&s.locked!=null&&s.supply+s.burned>0 ? pct(s.locked / (s.supply + s.burned), false) : '—'));
-  $('qxt-sync').textContent = liveStatus.label;
+  $('qxt-sync').textContent = priceLabel(s.priceAt,{refreshing:!!s.pricesRefreshing});
 }
 
 // ---- Bottom panes ----
@@ -833,8 +764,7 @@ function renderHistoryStatus(kind,d){
  if(node.hidden)return;
  // Providers are credited at the bottom of the page; near the chart only say when it is behind.
  const details=d.historyFreshness?.[kind],status=kind==='trades'?tradeHistoryState(d,{rows:tradeTape.receivedRows()}):historyState(kind,details);
- // CHARTLIVE r3 (Randall: no time labels on the chart): no "Last trade Nm ago" here; the Trades tab rows carry trade times.
- if(kind==='candles'){const view=chartHistoryState(d);node.hidden=!view.stale;node.textContent=view.message;}else{const down=details?.available===false||details?.stale===true;node.hidden=!down;node.textContent=down?'Refreshing':'';}
+ if(kind==='candles'){const view=chartHistoryState(d);node.hidden=!view.stale;node.textContent=view.message;}else node.textContent=status.label;
  node.dataset.stale=String(status.stale);
 }
 
@@ -995,7 +925,7 @@ function clearMarketView(message='Choose a token') {
   // Keep the chart area visible while the first market read is in flight.
   $('qxt-chart').hidden=!(state.loading&&state.sel&&!state.sel.ext);
   marketPosition?.clear();
-  chartLayers?.setHookRisk(null);chartLayers?.clear();tvHide();
+  chartLayers?.clear();tvHide();
   try{if(entryLine){candles?.removePriceLine(entryLine);entryLine=null;}candles?.setData([]);volume?.setData([]);candles?.setMarkers([]);}catch{}
   $('qxt-chart-empty').hidden=false;$('qxt-chart-empty').textContent=state.loading?(state.sel&&!state.sel.ext?COLD_CHART_MESSAGE:'Loading this token’s chart…'):'Choose a token to see its chart.';
   renderPane();renderWorkspace();
@@ -1004,7 +934,6 @@ function clearMarketView(message='Choose a token') {
 function paintMarket() {
   if(!state.data||state.data.resolution?.state==='unpriced')return;
   resolutionView.clear();
-  watchTokenPush();
   void marketPosition.refresh();
   const selected=selectedContext();marketWorkspace?.receiveMarket(selected,state.data,state.data.marketCoverage||{});
   workspaceMemory.remember({...selected,receivedAt:Date.now(),observedAt:state.data.token?.observedAt??state.data.synced?.at??null,stale:!!state.data.token?.stale,openedAt:state.openedAt});renderFeed();syncConversation();positionsPanel?.render();
@@ -1015,8 +944,6 @@ function paintMarket() {
   document.dispatchEvent(new CustomEvent('qxt:paint'));
 }
 async function loadMarket({signal,strict=false}={}) {
-  if(!strict&&tokenPush?.healthy()&&state.data?.tf===state.tf)return true;
-  const pushReadTurn=tokenPushTurn;
   if(!state.sel)return false;
   if(state.sel.ext)return loadExternal({signal,strict});
   const mine=mseq,{chainId,controller}=state.sel;
@@ -1028,7 +955,6 @@ async function loadMarket({signal,strict=false}={}) {
     // Index catching up (> 300 blocks, or no sync for 3 min): live DexScreener price, read at most every 20 s.
     if(!isQhooksPriceAsset(data.meta?.chainId,data.meta?.token)&&ownIndexBehind(data)){data.providerLive=true;const hit=cachedPair(data);if(hit)applyProviderPrice(data,hit);
      void refreshPair(data).then(pair=>{if(!pair||mine!==mseq||state.data!==data||!applyProviderPrice(data,pair))return;ticket.setPriceUsd(data.summary.priceUsd,selectionFlow.current()?.intent);paintMarket();});}
-    if(pushReadTurn!==tokenPushTurn)return true;
     state.data=data;state.loading=false;state.loadError=null;
     ticket.setPriceUsd(data.summary?.priceUsd??(data.meta?.quoteSymbol==='USD'||/^(USDC|USDT)$/i.test(data.meta?.quoteSymbol||'')?data.summary?.price:null),selectionFlow.current()?.intent);
     paintMarket();startPriceBurst();void fillPoolPrice(data,mine);
@@ -1153,8 +1079,6 @@ async function recheckLaunch(chainId,address,quiet){
 // Outside-token metadata, chart and trades are owned by the admitted selection.
 let externalRead=0;
 async function loadExternal({signal,strict=false}={}) {
-  if(!strict&&tokenPush?.healthy()&&state.data?.tf===state.tf)return true;
-  const pushReadTurn=tokenPushTurn;
   if(!state.sel?.ext||state.data?.resolution?.state==='unpriced')return false;
   const run=selectionFlow.current();if(!run?.active()||run.controller.signal.aborted)return false;
   const mine=mseq,read=++externalRead,{chainId,ext}=state.sel;
@@ -1184,7 +1108,6 @@ async function loadExternal({signal,strict=false}={}) {
       }
     }
     if((!data.token.curve||data.token.curve.phase==='pool')&&liveHeader&&liveHeader.key===chainId+':'+ext&&Date.now()-liveHeader.patch.observedAt<LIVE_WINS_MS)applyLiveHeader(data,liveHeader.patch);
-    if(pushReadTurn!==tokenPushTurn)return true;
     state.data=data;state.loading=false;state.loadError=null;
     ticket.setCurve(data.token.curve||null,selectionFlow.current()?.intent);
     ticket.setPriceUsd(data.summary.price,selectionFlow.current()?.intent);paintMarket();startPriceBurst();
@@ -1194,7 +1117,7 @@ async function loadExternal({signal,strict=false}={}) {
     void fillOnchain(['holders']);
     // History is independent: a delayed chart/tape cannot hold up ticket setup.
     const applyHistory=history=>{
-      if(!isCurrent()||pushReadTurn!==tokenPushTurn)return;
+      if(!isCurrent())return;
       state.data={...state.data,...history,marketCoverage:{...state.data.marketCoverage,...history.marketCoverage},historyFreshness:{...state.data.historyFreshness,...history.historyFreshness},...(history.candles?.length?{chartSurface:null}:{})};
       // curves: the curve's own 24h numbers (its trades) replace the header's until the next header read carries them.
       if(history.curveStats)state.data.summary={...state.data.summary,...Object.fromEntries(Object.entries(history.curveStats).filter(([,v])=>v!=null))};paintMarket();
@@ -1209,8 +1132,7 @@ async function loadExternal({signal,strict=false}={}) {
 // server copy whose timestamp is newer than its numbers); past that the server copy takes over again.
 const LIVE_WINS_MS=60000;let liveHeader=null,liveBusy=false;
 function applyLiveHeader(data,patch){
- if(isQhooksPriceAsset(data?.meta?.chainId,data?.meta?.token)||data?.summary?.poolFeeWarning)return;
- if(String(data?.meta?.chainId)==='99901'&&data?.summary?.pricePoolId&&patch.pricePoolId!==data.summary.pricePoolId)return;
+ if(isQhooksPriceAsset(data?.meta?.chainId,data?.meta?.token))return;
  Object.assign(data.token,patch);
  Object.assign(data.summary,{price:patch.priceUsd,priceUsd:patch.priceUsd,priceAt:patch.priceAt,priceSource:patch.priceSource,pricePoolId:patch.pricePoolId,pricesRefreshing:false,change24:patch.change24??data.summary.change24,mcap:patch.mcapUsd??data.summary.mcap,fdv:patch.fdvUsd??data.summary.fdv,liquidity:patch.liquidityUsd??data.summary.liquidity,volume24:patch.volume24Usd??data.summary.volume24,buys24:patch.buys24??data.summary.buys24,sells24:patch.sells24??data.summary.sells24,trades24:patch.buys24!=null&&patch.sells24!=null?patch.buys24+patch.sells24:data.summary.trades24});
 }
@@ -1413,16 +1335,16 @@ selectedProof=mountSelectedRepoProof($('qxt-repoproof'),{getSelection:selectedCo
 }});
 selectionFlow=createTerminalSelection({ticket,
  onBegin(target){
-  priceBurst.reset();liveHeader=null;liveStatus.ok();liveShown=false;resolutionView.show({state:'loading',target});
-  stopTokenPush();resetCreatorState();mseq++;onchainEvm.clear();clearInterval(poll);poll=null;clearConversation();state.openedAt=Date.now();state.data=null;state.pool=null;window.__qhooksPool=null;document.dispatchEvent(new CustomEvent('qhooks:pool',{detail:null}));state.loading=true;state.loadError=null;lastChartKey='';chosen=false;renderLaunchActions();
+  priceBurst.reset();liveHeader=null;resolutionView.show({state:'loading',target});
+  resetCreatorState();mseq++;onchainEvm.clear();clearInterval(poll);poll=null;clearConversation();state.openedAt=Date.now();state.data=null;state.pool=null;window.__qhooksPool=null;document.dispatchEvent(new CustomEvent('qhooks:pool',{detail:null}));state.loading=true;state.loadError=null;lastChartKey='';chosen=false;renderLaunchActions();
   state.sel=target.kind==='launch'?{chainId:target.chainId,controller:target.controller}:{chainId:target.chainId,controller:null,ext:target.address};selectedProof.sync();
   if(target.kind==='external'&&!['watch','wallets'].includes(state.feed)){state.feed='recent';store('feed',state.feed);pressGroup($('qxt-feed-tabs'),'feed','recent');}
   marketWorkspace.start(selectedContext());restoreSelectionURL();clearMarketView(target.kind==='launch'?'Loading launch…':'Loading token…');$('qxt-sync').textContent='Loading the selected token…';renderFeed();
   document.dispatchEvent(new CustomEvent('qxt:token'));
   if(!target.quiet&&matchMedia('(max-width:760px)').matches)$('qxt-head').scrollIntoView({block:'start'});
  },
- onClear(){stopTokenPush();priceBurst.reset();resolutionView.clear();resetCreatorState();if(matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>scrollTo({top:0,behavior:'auto'}));mseq++;onchainEvm.clear();clearInterval(poll);poll=null;selectedProof.clear();clearConversation();marketWorkspace.clear();state.sel=null;state.data=null;state.pool=null;window.__qhooksPool=null;document.dispatchEvent(new CustomEvent('qhooks:pool',{detail:null}));state.loading=false;state.loadError=null;clearMarketView();$('qxt-sync').textContent='';restoreSelectionURL();},
- onFailure(error,next){stopTokenPush();priceBurst.stop();mseq++;onchainEvm.clear();clearInterval(poll);poll=null;state.pool=null;window.__qhooksPool=null;document.dispatchEvent(new CustomEvent('qhooks:pool',{detail:null}));state.loading=false;state.loadError=error.message||'Could not load this token. Choose it again to retry.';state.data=null;marketWorkspace.failMarket(selectedContext(),error);marketWorkspace.failRisk(selectedContext(),Error('Market metadata is unavailable; checks were not loaded.'));clearMarketView(error.view||'Token unavailable');$('qxt-sync').textContent=state.loadError;void marketPosition?.refresh({force:true}); /* walletchains: a token with no market still shows what the wallet holds */
+ onClear(){priceBurst.reset();resolutionView.clear();resetCreatorState();if(matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>scrollTo({top:0,behavior:'auto'}));mseq++;onchainEvm.clear();clearInterval(poll);poll=null;selectedProof.clear();clearConversation();marketWorkspace.clear();state.sel=null;state.data=null;state.pool=null;window.__qhooksPool=null;document.dispatchEvent(new CustomEvent('qhooks:pool',{detail:null}));state.loading=false;state.loadError=null;clearMarketView();$('qxt-sync').textContent='';restoreSelectionURL();},
+ onFailure(error,next){priceBurst.stop();mseq++;onchainEvm.clear();clearInterval(poll);poll=null;state.pool=null;window.__qhooksPool=null;document.dispatchEvent(new CustomEvent('qhooks:pool',{detail:null}));state.loading=false;state.loadError=error.message||'Could not load this token. Choose it again to retry.';state.data=null;marketWorkspace.failMarket(selectedContext(),error);marketWorkspace.failRisk(selectedContext(),Error('Market metadata is unavailable; checks were not loaded.'));clearMarketView(error.view||'Token unavailable');$('qxt-sync').textContent=state.loadError;void marketPosition?.refresh({force:true}); /* walletchains: a token with no market still shows what the wallet holds */
   if(error.resolution||!error.venue&&!/ is in its sale \(/.test(error.message||'')){state.sel=null;document.dispatchEvent(new CustomEvent('qxt:clear'));resolutionView.show({state:error.code==='not_found'?'not_found':'unavailable',target:next.target,retry:()=>next.target.kind==='launch'?select(next.target.chainId,next.target.controller):selectExternal(next.target.chainId,next.target.address)});}
   else resolutionView.clear();
   // mktsearch: a venue line (a launchpad curve, no pool yet) carries its link, painted after the failure settles.
@@ -1531,7 +1453,3 @@ openTerminalView(initialTerminalView, document);
 for (const b of document.querySelectorAll('.qxt-mnav button')) b.addEventListener('click', () => document.querySelector(b.dataset.to)?.scrollIntoView({ block: 'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth' }));
 $('qxt-stats').tabIndex=0;$('qxt-stats').setAttribute('aria-label','Market statistics; scroll for more');
 matchMedia('(max-width:760px)').addEventListener?.('change',()=>renderWorkspace());
-
-// DLMM is presence-gated and leaves existing trade actions intact.
-import {mountDlmmToken} from './qx-sol-dlmm-panel.mjs';
-void mountDlmmToken({getToken:()=>state.sel?{chainId:String(state.sel.chainId),mint:state.sel.ext||state.data?.mint||state.sel.controller}:null});
