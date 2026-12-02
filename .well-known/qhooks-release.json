@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "a5036ccd",
+  "releaseId": "f0d2be9c",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -6647,6 +6647,10 @@
     "arb2-allow-2.html": {
       "sha256": "f7c6dcd37e251c8e9768187e084d9a34a2c4e537f730ff4232deaa71a628a67f",
       "bytes": 15723
+    },
+    "arb2-allow-3.html": {
+      "sha256": "bd8bb15dec3f3043d7793e362e6c5b934986af3666280dd26bf4126fce7459bf",
+      "bytes": 15757
     },
     "arb2-allow.html": {
       "sha256": "9b4109ceb51304be4f0d62d5a5af8c770b984fdc12ccc492148e2be49efdbeae",
@@ -103060,6 +103064,10 @@
       "sha256": "11010ce3b28e3801944ee5da6795f49ea34cf7abe231a40e5652a22c2c9a935b",
       "bytes": 12375
     },
+    "full-launch/arb2-allow-3-v1.json": {
+      "sha256": "5f4cf9fa7a491370f8df178ca618269250de687a7d096fafe454dca2ff58b9e2",
+      "bytes": 5462
+    },
     "full-launch/arb2-allow-v1.json": {
       "sha256": "4114cdcda20c71fa81d127141c5b9b3bc273af6fcb2a8427e625e7bd5e0e51db",
       "bytes": 7327
@@ -103079,6 +103087,10 @@
     "full-launch/chain-setup-agreements-v1.json": {
       "sha256": "084350b58b943cbade48c0a659a2cb8fd89c9eb647b46c22e384f54d7e86ac2a",
       "bytes": 137096
+    },
+    "full-launch/chain-setup-arbfloor-v1.json": {
+      "sha256": "e6bb8fcfe6b302f9c97b6a666bbb999d815f5666e50e280c859cf63860efaebb",
+      "bytes": 14445
     },
     "full-launch/chain-setup-clean-v1.json": {
       "sha256": "d7c0fbcef24f203628508448a8d158de986d5fbdc8cd030b8a01164fe50a3a21",
@@ -103107,6 +103119,10 @@
     "full-launch/chain-setup-instant-v1.json": {
       "sha256": "8d2b583339de5e3fdb1a16b30ffaa57598c6fd923d5b6ea9ba8196c6ab919328",
       "bytes": 66198
+    },
+    "full-launch/chain-setup-launchsuite2-v1.json": {
+      "sha256": "e8ffa24c954d6d2a83951b4795a838e5ad096386c4762e9f25f8b1c145fa2689",
+      "bytes": 417137
     },
     "full-launch/chain-setup-multi-v1.json": {
       "sha256": "70d87367a33960f0b7465f200fa4de6d5b605af726b78cbc5560488cfd97b5a0",
@@ -104137,7 +104153,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "df99dba26b06ab803066dabbf0c892a583156eb0cb81bb21b7917d29cd3d4275",
+      "sha256": "222c81f6fa3a08281e5bea5eb1a543c5beeb8f43e6b291dd3367418f1cf5486b",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -105880,6 +105896,10 @@
       "sha256": "a8af4132f0989b7f4a973cc8cc3a9c117f2fc1e1c8a9de0a0c0b8a940516c055",
       "bytes": 672880
     },
+    "new/app.b376b596d8.js": {
+      "sha256": "50353e11e1592fbedd702440fff5c1956162c2fc86fda60e2f535fd32971c528",
+      "bytes": 910317
+    },
     "new/app.b3812483ef.js": {
       "sha256": "6a9c714e7a7260a55afba8e31bde32eecc5c5a0f24cba97df4b005598c989132",
       "bytes": 667867
@@ -106031,6 +106051,10 @@
     "new/app.f4f654e45c.js": {
       "sha256": "fc9600a7bc1ed86e10d2ef8bff6b9bba47a7b159b4f61cbe9145789b17a8e486",
       "bytes": 797376
+    },
+    "new/app.f517c1c77d.css": {
+      "sha256": "f517c1c77de8557727e43019187b0a2c1e08e6c8d71ce27000bd7a986860cd71",
+      "bytes": 202463
     },
     "new/app.f6126d7e1a.js": {
       "sha256": "19ce4a47c02c20b39bc940a4475b72a5d63fd66b6307afed831a38478060a614",
@@ -106509,7 +106533,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "8372b67e01cd0d61cc76a7b08e904d4519759920a833bd76a6645b45953f6d0c",
+      "sha256": "53ced1c7bfd7f4d6f6879757892ca7559669941ac2a6482c357d4519e1293447",
       "bytes": 1395
     },
     "new/js/amount-convert.mjs": {
@@ -114292,6 +114316,10 @@
       "sha256": "321638b3f4ee2810a15e85d6364424c1b03c83e8c07e415727c97781fd01ef84",
       "bytes": 8643
     },
+    "qx-arb2-allow-3.mjs": {
+      "sha256": "e7c6d4ebb2051b0cd679ddeaf46d7636814af3e319df60f1607ec113a2c5d75b",
+      "bytes": 8746
+    },
     "qx-arb2-allow.mjs": {
       "sha256": "c412d43dd90360159b9ce7c52010a6b01bbdd6507e7791ace78d1aa099284f3f",
       "bytes": 8690
@@ -117909,5 +117937,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "fe5077563532db49f26877ce65967c74b94d617c1bd7b7893e80cfb0f4710489"
+  "contentDigest": "98a6d026d2648ab16868f9f66e0363c0e0627c94870ae0b1e60711f9d33146a3"
 }
