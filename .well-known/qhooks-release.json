@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "ee090a54",
+  "releaseId": "824ba020",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -100737,7 +100737,7 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "3db18ca0b2f1d559df26aa5bf16fe92cceff9970d33f51c268b60cc8cb5cd13a",
+      "sha256": "a1d2abb51ce4d53bc5d8a17b3cca48e6ff15cceb46d884db9d7c58627a932190",
       "bytes": 2700
     },
     "hook-marketplace.html": {
@@ -102172,6 +102172,10 @@
       "sha256": "c7aba4e206f9bd497afecf82fb2fd68474cf2aa9688f0f22c7f16f1cdaa65630",
       "bytes": 757599
     },
+    "new/app.26a540fc44.js": {
+      "sha256": "c075765bfe386067c839aac03468af25f16fa8426355169e44fb9c8e8886b215",
+      "bytes": 904826
+    },
     "new/app.2830b00850.css": {
       "sha256": "2830b00850de5efe293e22043bc55a79774142e01df3a6584c103e066f778d11",
       "bytes": 131802
@@ -102348,6 +102352,10 @@
       "sha256": "c62c8546e31367a86ffaa01a22267f7c7d426dd4466073b6dc43f33b9c9c9c3c",
       "bytes": 772973
     },
+    "new/app.6f0b7d6a4a.js": {
+      "sha256": "30078668eb130114a7ac0d981f3697f39e970dcf1a81975e2616930ee7ce0cc7",
+      "bytes": 904121
+    },
     "new/app.6fec586dd8.js": {
       "sha256": "955a4f3d1cee392481a458e8a4f339d88f60b79df6e17cf1b46e2a0d68494fd2",
       "bytes": 848491
@@ -102475,6 +102483,10 @@
     "new/app.b8ab0aa237.js": {
       "sha256": "3d0aa53cd250898f3e227e44bab07ff84b64ef6ff828b380fdca10961aafe909",
       "bytes": 673992
+    },
+    "new/app.b9e1982841.css": {
+      "sha256": "b9e19828414494fbf3060b1bb43a812379f45be0a41e8adc4d4595ddde0d3d57",
+      "bytes": 189503
     },
     "new/app.b9eaaa324f.js": {
       "sha256": "4edfe047ef20eccc8d7cbac8705d84d32068715313cb37d2df5a3aa39c526d1a",
@@ -103073,7 +103085,7 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "f4f9e0924f7006eeb4e40ee0eea326fb0d0b6ac1c1900ca8ce42ef2e2a9b6c89",
+      "sha256": "dbf8859edbe441f0d3e9a940f4423209cb7b2fa3a9f8b1b625b73e4242c10a6a",
       "bytes": 1395
     },
     "new/js/amount-convert.mjs": {
@@ -114421,5 +114433,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "913a97704d72d210c27d3fca361f7ebaec2c942a73dc73b46bc02f77f6276355"
+  "contentDigest": "85ce5ab9fcb23c0c47e71c622415a6e150d537591c4e183888b4789ae8076896"
 }
