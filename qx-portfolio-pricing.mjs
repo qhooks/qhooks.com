@@ -13,6 +13,7 @@ export const PORTFOLIO_PRICE_MAX_MS=PORTFOLIO_LIVE_MS;
 const EVIDENCE_MS=7*86400000; // how long a last-known price is kept for reference (never valued past PORTFOLIO_LIVE_MS)
 const known=n=>typeof n==='number'&&Number.isFinite(n),positive=n=>known(n)&&n>0;
 const units=a=>known(a?.units)?a.units:typeof a?.balance==='string'&&/^\d+$/.test(a.balance)&&Number.isInteger(a.decimals)&&a.decimals>=0&&a.decimals<=36?Number(a.balance)/10**a.decimals:null;
+const SETTLE_MS=864e5; // a price that lapsed within a day may still come back (a pool read can miss); older evidence is settled
 const clock=(at,now)=>Number.isSafeInteger(at)&&at>0&&at<=now&&now-at<=PORTFOLIO_PRICE_MAX_MS;
 const evidence=(at,now)=>Number.isSafeInteger(at)&&at>0&&at<=now&&now-at<=EVIDENCE_MS;
 export const portfolioConfiguredReference=a=>a?.valuationAssumption==='configured_1_usd_reference'&&(a.priceUsd===1||a.priceUsd==null&&a.lastKnownPriceUsd===1);
@@ -22,6 +23,9 @@ export function portfolioPriceQuarantined(asset,{chainId,token=asset?.address}={
  return String(chainId)==='4663'&&/^0x[0-9a-f]{40}$/i.test(String(token||''))&&String(token).toLowerCase()!=='0x5fc5360d0400a0fd4f2af552add042d716f1d168'&&String(asset?.symbol||'').trim().toUpperCase()==='USDG';
 }
 export function portfolioPriceFields(asset,{chainId,token=asset?.address,at=null,now=Date.now()}={}){
+ // A completed lookup with no market stays settled through browser/cache
+ // reconciliation; a later positive quote or explicit refreshing state wins.
+ if(asset?.priceStatus==='no-price'&&!positive(asset.priceUsd))return {...asset,priceUsd:null,valueUsd:null,pricesRefreshing:false};
  // A retained snapshot/browser observation cannot revive a third-party pool
  // valuation for a token still identified as trading on its own curve.
  if(asset?.curve?.phase==='curve'){
@@ -51,7 +55,12 @@ export function portfolioPriceFields(asset,{chainId,token=asset?.address,at=null
  if(!retained){
   // Nothing inside the live window: Refreshing, out of the total. The newest evidence stays for reference only.
   Object.assign(out,{priceUsd:null,priceAt:null,priceSource:null,pricePoolId:null,valueUsd:units(asset)===0?0:null,pricesRefreshing:true,change24:null,changeAt:null});
-  if(newest)Object.assign(out,{priceStatus:'refreshing',unpricedReason:'Refreshing',lastKnownPriceUsd:newest.price,lastKnownPriceAt:newest.at,lastKnownPriceSource:newest.source,lastKnownPricePoolId:newest.pool});
+  // 78 (2026-12-02, Randall's report never completed): only evidence under a day old is still Refreshing. With no
+  // evidence at all, or only days-old evidence (ORBIO kept a 5-day price), the lookup is settled: "No price yet",
+  // out of the totals, and it no longer holds the report partial.
+  if(newest&&now-newest.at<SETTLE_MS)Object.assign(out,{priceStatus:'refreshing',unpricedReason:'Refreshing',lastKnownPriceUsd:newest.price,lastKnownPriceAt:newest.at,lastKnownPriceSource:newest.source,lastKnownPricePoolId:newest.pool});
+  else{Object.assign(out,{pricesRefreshing:false,priceStatus:'unpriced',unpricedReason:out.unpricedReason&&out.unpricedReason!=='Refreshing'?out.unpricedReason:'No price available'});
+   if(newest)Object.assign(out,{lastKnownPriceUsd:newest.price,lastKnownPriceAt:newest.at,lastKnownPriceSource:newest.source,lastKnownPricePoolId:newest.pool});}
  }
  else if(out.priceStatus==='refreshing'){out.priceStatus=null;if(out.unpricedReason==='Refreshing')out.unpricedReason=null;}
  if(retained&&(!positive(out.priceUsd)||!clock(out.priceAt,now)||retained.at>out.priceAt)){

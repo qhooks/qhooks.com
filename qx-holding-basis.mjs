@@ -2,7 +2,7 @@
 // inventory is not a realized sale or a wallet loss. Unknown incoming basis stays unknown.
 const known=n=>typeof n==='number'&&Number.isFinite(n);
 export function allocateHoldingBasis(row,quoteUsd){
- const c=row.cost;if(!row.qhooks||!c)return row;
+ const c=row.cost;if(!row.qhooks||!c||c.basisMethod==='wallet-pnl-v1')return row;
  const bought=c.boughtUnits,sold=c.soldUnits||0,spent=c.spentQuote,received=c.receivedQuote||0,held=row.units;
  if(![bought,sold,spent,received,held].every(known)||bought<=0||spent<=0||held<0)return row;
  const remaining=Math.max(0,bought-sold),tolerance=Math.max(1e-9,remaining*1e-6),incoming=held>remaining+tolerance;

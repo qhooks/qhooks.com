@@ -20,9 +20,9 @@ export function chainReadState(c,{partial=false}={}){
  // old healthy nonpartial reports retain their legacy complete contract.
  const complete=c.tokenBalancesComplete===true,declared=Object.hasOwn(c,'tokenBalancesComplete');
  const positions=!complete&&(declared||balances||!!partial||!!c.error||!!c.positionsRefreshing||c.source==='index-only'||c.source==='index');
- return {balances,positions,prices:assets.some(a=>(Number(a.units)>0||Number(a.balance)>0)&&!known(a.valueUsd))||!!c.pricesRefreshing};
+ return {balances,positions,prices:assets.some(a=>(Number(a.units)>0||Number(a.balance)>0)&&!known(a.valueUsd)&&a.priceStatus!=='no-price')||!!c.pricesRefreshing};
 }
-export function portfolioNeedsRefresh(report){return !!report?.refreshing||(report?.chains||[]).some(c=>{const s=chainReadState(c,{partial:!!report.partial});return s.balances||s.positions||[c.native,...(c.tokens||[]).filter(t=>!t.spam)].some(a=>(Number(a?.units)>0||Number(a?.balance)>0)&&!known(a?.valueUsd));});}
+export function portfolioNeedsRefresh(report){return !!report?.refreshing||(report?.chains||[]).some(c=>{const s=chainReadState(c,{partial:!!report.partial});return s.balances||s.positions||[c.native,...(c.tokens||[]).filter(t=>!t.spam)].some(a=>(Number(a?.units)>0||Number(a?.balance)>0)&&!known(a?.valueUsd)&&a.priceStatus!=='no-price');});}
 function valid(report,family,w){return report?.version===1&&address(family,report.address)===w&&Array.isArray(report.chains)&&report.totals&&report.chains.every(c=>c&&c.native&&Array.isArray(c.tokens))&&new Set(report.chains.map(c=>String(c.chainId))).size===report.chains.length;}
 function priced(asset,at,now,chainId){
  return portfolioPriceFields(asset,{chainId,token:asset.address,at,now});
@@ -47,6 +47,7 @@ function assetMerge(input,old,now,at,oldAt,chainId){
   priceUsd:known(next.priceUsd)?next.priceUsd:samePriceOwner?prior.priceUsd:null,priceAt:known(next.priceUsd)?next.priceAt:samePriceOwner?prior.priceAt:null,priceSource:known(next.priceUsd)?next.priceSource:samePriceOwner?prior.priceSource:null,pricePoolId:known(next.priceUsd)?next.pricePoolId:samePriceOwner?prior.pricePoolId:null,
   valueUsd:known(next.priceUsd)&&known(prior.units)?next.priceUsd*prior.units:samePriceOwner?prior.valueUsd:null,balanceRefreshing:true,balanceAt:prior.balanceAt,
   pricesRefreshing:!!next.pricesRefreshing||!!prior.pricesRefreshing};
+ if(next.priceStatus==='no-price')return next;
  if(samePriceOwner&&!known(next.priceUsd)&&known(prior.priceUsd)){
   const units=known(next.units)?next.units:next.balance!=null&&Number.isInteger(next.decimals)?Number(next.balance)/10**next.decimals:null;
   return {...next,priceUsd:prior.priceUsd,priceAt:prior.priceAt,priceSource:prior.priceSource,pricePoolId:prior.pricePoolId,priceStatus:'last-known',lastKnownPriceUsd:prior.priceUsd,lastKnownPriceAt:prior.priceAt,lastKnownPriceSource:prior.priceSource,lastKnownPricePoolId:prior.pricePoolId,valueUsd:known(units)?units*prior.priceUsd:next.valueUsd,pricesRefreshing:true};
