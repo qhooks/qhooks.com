@@ -1,0 +1,3 @@
+/* The classic resolution view hides siblings and makes its own region visible.
+   Keep the parent main visible too, so its real Retry/Browse controls form a visible main capability. */
+body.qa.qxt.qxt-resolution-mode #qxt-main{visibility:visible!important}

@@ -5,7 +5,7 @@ const reported=s=>/^Reported\s*:/i.test(s)?s:'Reported: '+s.replace(/^([A-Z])(?=
 const holderStatement=s=>/\(GoPlus(?:\s+list)?\s*(?:;|\))|\bFrom GoPlus[’']s list of LP holders\b/i.test(s);
 // Follow-up 3: a replacement that can land mid-sentence starts lower case there and upper case at a sentence start.
 const lead=(all,at,phrase)=>/(?:^|[.!?]\s*)$/.test(all.slice(0,at))?phrase[0].toUpperCase()+phrase.slice(1):phrase;
-function words(value){
+export function qproofDisplayText(value){
  if(typeof value!=='string')return value;
  const holders=holderStatement(value);
  let s=value
@@ -51,12 +51,12 @@ function words(value){
   .replace(/\b(Robinhood|Elysium|Elysium testnet|HyperEVM|HyperEVM testnet) \(Alchemy\) read unavailable\b/gi,'$1 chain read unavailable')
   .replace(/\b(?:RH )?Blockscout read unavailable\b/gi,'Explorer read unavailable');
  if(holders)s=reported(s);
- return s;
+ return s.replace(/goplus/gi,'token-security provider').replace(/dexscreener|geckoterminal/gi,'market index');
 }
 export function qproofCheckDisplayCopy(check){
  if(!check||typeof check!=='object'||Array.isArray(check))return check;
  const out={...check},holderReport=holderStatement(check.detail||'');
- for(const key of ['title','detail','why','reason','notCheckedReason'])if(typeof check[key]==='string')out[key]=words(check[key]);
+ for(const key of ['title','detail','why','reason','notCheckedReason'])if(typeof check[key]==='string')out[key]=qproofDisplayText(check[key]);
  // A holder/LP title without a provider name still describes the attributed list in its detail.
  if(holderReport&&typeof out.title==='string'&&out.title)out.title=reported(out.title);
  // Follow-up 3: the remaining provider-sourced rows carry the label in the title too: token-security flags (gp- ids)

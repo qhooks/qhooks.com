@@ -1,3 +1,5 @@
+import {awaitingFirstSell,QPROOF_TAX_NOTE} from './qproof-tax-note.mjs';
+import {qproofDisplayText} from './qproof-check-display-copy.mjs';
 import {tokenTruth} from './qproof-token-truth.mjs';
 import {qproofCheckSummary,QPROOF_CHECK_COUNT_MEANING} from './qproof-check-meanings.mjs';
 import {readQProofPresentation,renderQProofSummary,safeQProofUrl,ensureQProofStyles,qproofReadParams} from './qproof-view.mjs';
@@ -13,8 +15,8 @@ const CHAINS=new Set(['1','8453','42161','56','4663','99901','143','solana']),KI
 const STATES=new Set(['ready','refreshing','not_checked','unavailable','busy','rate_limited']);
 const REREAD_MS=20000,REREADS=9;
 const CHAIN_NAMES={'1':'Ethereum','8453':'Base','42161':'Arbitrum','56':'BNB Chain','4663':'Robinhood','99901':'Elysium','143':'Monad','solana':'Solana'};
-const scalar=v=>v==null?'Unknown':typeof v==='boolean'?(v?'Yes · reported':'No · reported'):typeof v==='number'&&!Number.isFinite(v)?'Unknown':String(v);
-const label=v=>String(v).replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase());
+const scalar=v=>v==null?'Unknown':typeof v==='boolean'?(v?'Yes · reported':'No · reported'):typeof v==='number'&&!Number.isFinite(v)?'Unknown':qproofDisplayText(String(v));
+const label=v=>qproofDisplayText(String(v)).replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase());
 const stamp=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))?Date.parse(v):null;
 const time=v=>stamp(v)===null?'Not reported':new Date(stamp(v)).toISOString().slice(0,19).replace('T',' ')+' UTC';
 const knownCount=v=>Number.isSafeInteger(v)&&v>=0?String(v):'Not reported';
@@ -73,7 +75,7 @@ export function mountRepoProofCheck(container,{subject,getSubject=()=>subject,on
   const entries=Array.isArray(value)?value.map((v,i)=>[String(i+1),v]):Object.entries(value);
   if(!entries.length)return h('span',{class:'qpr-unknown'},Array.isArray(value)?'None returned':'No fields returned');
   if(depth>=12)return h('pre',{class:'qpr-raw'},JSON.stringify(value,null,2));
-  return h('dl',{class:'qpr-fields'},...entries.map(([name,v])=>h('div',{},h('dt',{},label(name)),h('dd',{},fields(v,depth+1)))));
+  return h('dl',{class:'qpr-fields'},...entries.map(([name,v])=>h('div',{},h('dt',{},label(name)),h('dd',{},awaitingFirstSell(envelope?.keyNumbers||envelope?.report?.keyNumbers)&&/^(?:(?:reported)?(?:buy|sell)(?:Tax|Charge)(?:Pct)?|taxNote)$/i.test(name)?QPROOF_TAX_NOTE:fields(v,depth+1)))));
  }
  function disclosure(name,title,body,open=false){return h('details',{'data-qpr-detail':name,open},h('summary',{},title),h('div',{class:'qpr-disclosure-body'},body));}
  function paintReport(){

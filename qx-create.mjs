@@ -292,7 +292,8 @@ assistedPanel=mountAssistedLaunchPanel({getDraft:()=>structuredClone(config),get
  if(busy||record)throw Error('Continue the active launch before changing its rules.');
  config=applyAssistedLaunch(reviewed,config,assistedContext());fill();changed({rebuild:true});note('Recipe applied. Review your launch when you are ready.');
 }});$('assisted-slot').append(assistedPanel.element);
-for(const k of inputKeys)$(k).addEventListener(k==='chainId'||k==='quantum'?'change':'input',()=>{
+for(const k of inputKeys)$(k).addEventListener(k==='chainId'||k==='quantum'?'change':'input',ev=>{
+ if(k==='chainId'&&ev?.isTrusted)guidedChainPicked=true;
  if(k==='chainId'){const requested=chains.find(c=>c.id===$(k).value),handoff=prepareCreateChainHandoff({config,liquidityState,profileScope,requestedChain:requested,hasSavedDraft:true,hasActiveRecord:!!record});if(handoff.profileCarry){const c=handoff.profileCarry;setTokenProfileDraft(c.chainId,c.profile,c.scope);}config=handoff.config;liquidityState=liquidityDraftState(config,handoff.liquidityState||liquidityState);profileScope=handoff.profileScope;$('liquidity').value=config.liquidity;if(handoff.changedChain){adoptProfile();if(window.history?.replaceState){const url=new URL(location.href);url.searchParams.set('chain',config.chainId);window.history.replaceState(window.history.state,'',url);}}}
  else config[k]=k==='quantum'?$(k).checked:['stakers','referrals','antiSnipe'].includes(k)?Number($(k).value):$(k).value;
  if(k==='liquidity'){liquidityState.userEdited=true;if(!config.liquidity.trim())config.liquidity='0';}
@@ -345,17 +346,18 @@ async function ensureAutoBanner(){
 }
 // launchfix 2026-11-27: what was typed in Quick launch (image, name, ticker, chain, start tier) carries into this
 // guided form when "Customize launch" opens. Only fields the person has not set here are filled.
-const carried={};
+const carried={};let guidedChainPicked=false;
 const untouchedField=k=>!String(config[k]??'').trim()||config[k]===carried[k];
 function carryQuickIntoGuided(){
  if(record||busy||screen!==1)return;
  let draft=null;try{draft=launchIdentityDraft().get();}catch{}draft=draft||{};
  const qName=(document.getElementById('qq-name')?.value||draft.name||'').trim();
  const qSym=(document.getElementById('qq-symbol')?.value||draft.symbol||'').trim().toUpperCase();
- const qChain=String(draft.chain||'');
+ const qChain=String(draft.chain||document.documentElement.dataset.qxQuickChain||'');
  let did=false;
  const fresh=untouchedField('name')&&untouchedField('symbol');
- if(fresh&&(qName||qSym||draft.image)&&qChain&&qChain!==String(config.chainId)&&chains.some(c=>c.id===qChain)){
+ // R10: until the person picks a chain here, this form follows the chain the quick form shows.
+ if(fresh&&(qName||qSym||draft.image||!guidedChainPicked)&&qChain&&qChain!==String(config.chainId)&&chains.some(c=>c.id===qChain)){
   $('chainId').value=qChain;$('chainId').dispatchEvent(new Event('change'));did=true;}
  if(qName&&untouchedField('name')&&config.name!==qName){config.name=qName;carried.name=qName;did=true;}
  if(/^[A-Z0-9]{1,10}$/.test(qSym)&&untouchedField('symbol')&&config.symbol!==qSym){config.symbol=qSym;carried.symbol=qSym;did=true;}
@@ -370,5 +372,5 @@ function carryQuickIntoGuided(){
 let carryTimer=0;const carrySoon=()=>{clearTimeout(carryTimer);carryTimer=setTimeout(()=>{if(document.getElementById('cr5-customize')?.open)carryQuickIntoGuided();},60);};
 document.getElementById('cr5-customize')?.addEventListener('toggle',e=>{if(e.target.open)carryQuickIntoGuided();});
 // While both are on screen, later Quick edits (name, ticker, chain, image, start) keep flowing into untouched guided fields.
-document.addEventListener('qhooks:create-draft',carrySoon);
+document.addEventListener('qhooks:create-draft',carrySoon);document.addEventListener('qhooks:quick-chain',carrySoon);
 document.addEventListener('click',e=>{if((e.composedPath?.()||[]).some(n=>n&&(n.id==='qq-startcap'||n.id==='cr-chains')))carrySoon();});

@@ -1,3 +1,4 @@
+import {positionsRead,positionReadMessage,retryPositions} from './qx-lp-proof-read.mjs';
 // /lp-proof: shows, from chain, that QHooks launch liquidity is held by the launch contract with no remove path.
 // Renders /api/v1/lp-proof (the same JSON scanners read). ?chain=&token= (or &pool=) shows one launch.
 const root = document.getElementById('lpp-root'), qs = new URLSearchParams(location.search);
@@ -59,8 +60,12 @@ function holderRows(list, syms) {
   return [...shown.filter(x => x.kind !== 'unknown').map(x => holderRow(x, syms)), group];
 }
 
-function holdersCard(j) {
-  const h = j.holders; if (!h) return null;
+function holdersCard(j, state='retrying', retry=()=>{}) {
+  const h = j.holders;
+  if (!positionsRead(j)) return el('section', {class:'lpp-holders',role:'status','aria-live':'polite'},
+    el('h3', {}, "Who holds this pool's liquidity"),
+    el('p', {class:'lpp-note'}, positionReadMessage(state)),
+    state==='exhausted'?el('button', {type:'button',onclick:retry}, 'Retry'):null);
   const syms = j.poolId === OFFICIAL.pool ? OFFICIAL.symbols : null;
   return el('section', {class: 'lpp-holders'},
     el('h3', {}, 'Who holds this pool\'s liquidity'),
@@ -127,8 +132,33 @@ async function render() {
   const go = el('button', {type: 'button', class: 'qa-btn qa-btn--secondary qtx-mini qas-go'}, 'Check this launch');
   go.addEventListener('click', () => { const u = new URL(location.href); u.searchParams.set('chain', sel.value); u.searchParams.delete('pool'); if (inp.value.trim()) u.searchParams.set('token', inp.value.trim()); else u.searchParams.delete('token'); location.href = u.toString(); });
   const lookup = el('div', {class: 'lpp-lookup'}, el('h3', {class: 'lpp-lookup-t'}, 'Check another launch'), el('div', {class: 'lpp-row hl-form'}, el('label', {}, 'Chain', sel), el('label', {}, 'Token address', inp), go));
-  const paint = (one, all) => {
+  let readers=[],left=false;
+  const stopReaders=()=>{for(const reader of readers)reader.stop();readers=[];};
+  window.addEventListener('pagehide',()=>{left=true;stopReaders();},{once:true});
+  const paint = (one, all, retryReads=false) => {
+    stopReaders();
     root.replaceChildren(...page(one, all, lookup));
+    if(retryReads&&one.ok&&!left){
+      const pools=one.body.pools||[one.body];
+      Array.from(root.querySelectorAll('.lpp-launch')).forEach((card,index)=>{
+        const original=pools[index];let holder=card.querySelector('.lpp-holders');
+        if(!holder||positionsRead(original))return;
+        let observer;
+        const reader=retryPositions({initial:original,alive:()=>card.isConnected,
+          read:async signal=>{
+            const response=await fetch(oneURL,{signal,cache:'no-store'});
+            if(!response.ok)throw Error('position read failed');
+            const body=await response.json();
+            return (body.pools||[body]).find(p=>p.poolId===original.poolId)||null;
+          },
+          paint:(value,state,retry)=>{
+            const next=holdersCard(value||original,state,retry);holder.replaceWith(next);holder=next;
+          }});
+        observer=new MutationObserver(()=>{if(!card.isConnected){reader.stop();observer.disconnect();}});
+        observer.observe(document.documentElement,{childList:true,subtree:true});
+        readers.push({stop(){reader.stop();observer.disconnect();}});
+      });
+    }
     for (const b of root.querySelectorAll('.lpp-bar')) b.style.setProperty('--share', Math.max(0, Math.min(100, Number(b.dataset.share) || 0)) + '%');
   };
   const key = token || pool ? chain + ':' + (pool || token).toLowerCase() : 'official';
@@ -140,9 +170,25 @@ async function render() {
     fetch(oneURL).then(async r => ({ok: r.ok, body: await r.json().catch(() => ({}))})).catch(() => null),
     fetch('/api/v1/lp-proof').then(r => r.ok ? r.json() : null).catch(() => null),
   ]);
-  if (!one) { if (!painted) throw new Error('read failed'); return; }
-  if (!one.ok && painted) return; // keep the last good verdict on screen
-  paint(one, all || first?.all || null);
+  if (!one || !one.ok) {
+    if(painted){
+      const failed=p=>({...p,holders:{...p.holders,complete:false}}),body=first.one.body;
+      const pending={...body,...(body.pools?{pools:body.pools.map(failed)}:failed(body))};
+      paint({ok:true,body:pending},all||first.all,true);return;
+    }
+    const reader=retryPositions({initial:null,alive:()=>root.isConnected&&!left,
+      read:async signal=>{
+        const r=await fetch(oneURL,{signal,cache:'no-store'});if(!r.ok)throw Error('position read failed');
+        const body=await r.json();return {...(body.pools||[body])[0],responseBody:body};
+      },
+      paint:(value,state,retry)=>{
+        if(value?.responseBody){paint({ok:true,body:value.responseBody},all,true);return;}
+        root.replaceChildren(el('p',{class:'lpp-note',role:'status'},positionReadMessage(state)),
+          ...(state==='exhausted'?[el('button',{type:'button',onclick:retry},'Retry')]:[]),lookup);
+      }});
+    readers.push(reader);return;
+  }
+  paint(one, all || first?.all || null, true);
   if (one.ok && all) keep(key, {one, all});
 }
 render().catch(() => { root.textContent = 'This could not be read right now. Try again in a moment.'; });

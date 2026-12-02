@@ -52,7 +52,7 @@ const CARDS = [
   why: 'Bundles of fresh wallets in the same block share one cap and pay the charge.'},
  {id: 'plain', style: 'none', snipe: 15, group: 'tokens', name: 'Plain token',
   what: 'Open trading from the first block. No tax, caps or launch games.',
-  why: 'Nothing is taken from trades, so every holder trades on the same terms.'},
+  why: 'No extra tax on trades, only the pool fee, so every holder trades on the same terms.'},
  {id: 'fair', style: 'fair', snipe: 15, group: 'pools', name: 'Fair start',
   what: 'A 15-second anti-snipe charge, then a 1% wallet cap and 30-second cooldown for ten minutes.',
   why: 'Bots can’t scoop up the supply in the opening seconds.'},

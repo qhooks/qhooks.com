@@ -4,7 +4,7 @@ import {SOL_LAUNCH_CONFIG as C,solLaunchReview} from './qx-sol-launch-config.mjs
 import {solReviewLines,solText} from './qx-sol-launch-values.mjs';
 const amount=v=>{try{if(!['string','number','bigint'].includes(typeof v)||typeof v==='string'&&!/^\d+$/.test(v)||typeof v==='number'&&!Number.isSafeInteger(v))return null;const n=BigInt(v);if(n<0n)return null;return solText(n)+' SOL';}catch{return null;}};
 export function evmModel({chain,card,baseFee,antiSnipe=false}={}){
- return {chain:chain?.name||'Selected chain',kind:'Pool from launch',state:'Preset preview',facts:[['Supply','Factory preset'],['Base pool fee',Number.isFinite(baseFee)&&baseFee>=0?Number((baseFee/10000).toFixed(4))+'%':'At review'],['Anti-snipe',antiSnipe?'On · selected rules':'Off'],['Graduation','No curve migration']],
+ return {chain:chain?.name||'Selected chain',kind:'Pool from launch',state:'Preset preview',facts:[['Supply','Factory preset'],['Pool fee',Number.isFinite(baseFee)&&baseFee>=0?Number((baseFee/10000).toFixed(4))+'%':'At review'],['Anti-snipe',antiSnipe?'On · selected rules':'Off'],['Graduation','No curve migration']],
   note:'Your token starts in its trading pool.',details:card?.what||'',fee:null};
 }
 export function solModel({ready=false,cost=null,prepared=null,pending=false}={}){

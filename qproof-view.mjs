@@ -1,11 +1,12 @@
-import {qproofCheckDisplayCopy} from './qproof-check-display-copy.mjs';
+import {awaitingFirstSell,QPROOF_TAX_NOTE,taxCheckDisplay} from './qproof-tax-note.mjs';
+import {qproofCheckDisplayCopy,qproofDisplayText} from './qproof-check-display-copy.mjs';
 // Display only: the server owns risk, required checks and the verdict policy.
 // FU47: 'info' = a known-issuer stablecoin (its label is the server's "Issuer stablecoin · <Issuer>")
 const LEVELS=new Set(['danger','watch','clear','incomplete','info']);
 const finite=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;
 const pct=v=>finite(v)!==null&&v<=100?v:null;
-const text=(v,max=500)=>typeof v==='string'?v.slice(0,max):'';
-const fullText=v=>typeof v==='string'?v:'';
+const text=(v,max=500)=>typeof v==='string'?qproofDisplayText(v.slice(0,max)):'';
+const fullText=v=>typeof v==='string'?qproofDisplayText(v):'';
 const emptyNumbers=()=>Object.fromEntries(['buyTaxPct','sellTaxPct','buyChargePct','sellChargePct','poolFeePct','sellable','roundTripReturnPct','lpLockedPct','lpLockedScope','lpUnlockAt','top10Pct','creatorPct','holders','insiderPct','sniperPct','bundlePct','sellableBasis','taxBasis','reportedSellable','reportedBuyTaxPct','reportedSellTaxPct','reportedTop10Pct','reportedHolders'].map(k=>[k,null]));
 const CHECK_LEVELS=new Set([...LEVELS,'info']);
 const CHECK_STATUS={danger:'danger',watch:'caution',clear:'clear',incomplete:'unknown',info:'info'};
@@ -35,6 +36,8 @@ function readKeyNumbers(raw={}){
  numbers.reportedSellable=typeof raw?.reportedSellable==='boolean'?raw.reportedSellable:null;numbers.reportedBuyTaxPct=pct(raw?.reportedBuyTaxPct);numbers.reportedSellTaxPct=pct(raw?.reportedSellTaxPct);numbers.reportedTop10Pct=pct(raw?.reportedTop10Pct);numbers.reportedHolders=Number.isSafeInteger(raw?.reportedHolders)&&raw.reportedHolders>0?raw.reportedHolders:null;
  numbers.lpUnlockAt=typeof raw?.lpUnlockAt==='string'&&Number.isFinite(Date.parse(raw.lpUnlockAt))?raw.lpUnlockAt:null;
  numbers.lpLockedScope=['launch pool only','one V2 pair only','one pool only'].includes(raw?.lpLockedScope)?raw.lpLockedScope:null;
+ if(raw?.taxBasis==='awaiting_first_sell')numbers.taxBasis=raw.taxBasis;
+ if(Object.hasOwn(raw||{},'taxNote'))numbers.taxNote=raw.taxNote;
  return numbers;
 }
 function readHolders(rows){return(Array.isArray(rows)?rows:[]).slice(0,40).filter(r=>r&&typeof r==='object'&&text(r.address,100)).map(r=>({address:text(r.address,100),pct:pct(r.pct),label:text(r.label,160)||null,url:safeQProofUrl(r.url)}));}
@@ -47,7 +50,7 @@ export function readQProofPresentation(value){
  if(!source||!v||!LEVELS.has(v.level)||!text(v.label,80))return{ready:false,report,verdict:{level:'incomplete',label:'Partly checked',reason:'The latest verdict is not available yet.',flags:[],counts:{},evidence:[]},freshness:{checkedAt:null,ageSec:null,block:null,slot:null,stale:true},keyNumbers:emptyNumbers(),keyEvidence:{},checks:normalizeQProofChecks(Array.isArray(value?.checks)?value.checks:report?.checks),notChecked:[],holders:[],links:{}};
  const displayVerdict=qproofCheckDisplayCopy({detail:v.reason});
  const numbers=readKeyNumbers(source.keyNumbers??report?.keyNumbers);
- const checks=normalizeQProofChecks(Array.isArray(source.checks)?source.checks:report?.checks);
+ const checks=normalizeQProofChecks(Array.isArray(source.checks)?source.checks:report?.checks).map(c=>taxCheckDisplay(c,numbers));
  const keyEvidence=source.keyEvidence??report?.keyEvidence;
  return{ready:true,presentationVersion:2,...(value?.autonomo&&typeof value.autonomo==='object'?{autonomo:value.autonomo}:{}),report,verdict:{...v,label:text(v.label,80),reason:text(displayVerdict.detail),flags:Array.isArray(v.flags)?v.flags.map(qproofCheckDisplayCopy):[],counts:v.counts??{},evidence:Array.isArray(v.evidence)?v.evidence:[]},freshness:source.freshness??report?.freshness??{},keyNumbers:numbers,keyEvidence:keyEvidence&&typeof keyEvidence==='object'&&!Array.isArray(keyEvidence)?keyEvidence:{},checks,notChecked:(Array.isArray(source.notChecked)?source.notChecked:Array.isArray(report?.notChecked)?report.notChecked:[]).map(qproofCheckDisplayCopy),holders:readHolders(Array.isArray(source.holders)?source.holders:report?.holders),links:source.links??report?.links??{},holderView:qproofHolderView(source===report?report:{report,holderRanking:source.holderRanking}),hookView:qproofHookView(source===report?report:{report,poolHooks:source.poolHooks})};
 }
@@ -68,8 +71,10 @@ export function qproofNumberCells(numbers={},evidence={}){
  const taxReported=n.taxBasis==='reported';
  const ev=(...keys)=>{const key=keys.find(k=>n[k]!==null&&n[k]!==undefined);return key?qproofEvidenceItems(evidence?.[key],1):[];};
  return[
+  ...(awaitingFirstSell(n)?[{label:'Buy tax',value:QPROOF_TAX_NOTE,detail:null,evidence:[]},{label:'Sell tax',value:QPROOF_TAX_NOTE,detail:null,evidence:[]}]:[
   {label:buy?'Buy charge':(taxReported?'Reported buy tax':'Buy tax'),value:percent(buy?n.buyChargePct:n.buyTaxPct),detail:buy&&n.buyTaxPct>0?'Plus '+percent(n.buyTaxPct)+(taxReported?' reported':'')+' token tax':!buy&&n.buyTaxPct===null&&n.reportedBuyTaxPct!==null?'Reported tax: '+percent(n.reportedBuyTaxPct):null,evidence:ev(buy?'buyChargePct':'buyTaxPct','reportedBuyTaxPct')},
   {label:sell?'Sell charge':(taxReported?'Reported sell tax':'Sell tax'),value:percent(sell?n.sellChargePct:n.sellTaxPct),detail:sell&&n.sellTaxPct>0?'Plus '+percent(n.sellTaxPct)+(taxReported?' reported':'')+' token tax':!sell&&n.sellTaxPct===null&&n.reportedSellTaxPct!==null?'Reported tax: '+percent(n.reportedSellTaxPct):null,evidence:ev(sell?'sellChargePct':'sellTaxPct','reportedSellTaxPct')},
+  ]),
   // A provider's sellable flag is never shown as our sell test: without our test it is "Reported sellable";
   // when our test ran without a sale, the provider value is only a reported note.
   n.sellableBasis==='reported'?{label:'Reported sellable',value:n.sellable===true?'Yes':n.sellable===false?'No':'Not reported',detail:null,evidence:ev('sellable')}
@@ -168,7 +173,7 @@ export function qproofAutonomoView(value){
  const d=a.devWallet&&typeof a.devWallet==='object'?a.devWallet:null,t=a.launchTx&&typeof a.launchTx==='object'?a.launchTx:null,p=a.page&&typeof a.page==='object'?a.page:null;
  const c=a.websiteComparison??p?.websiteComparison,comparison=c&&typeof c==='object'?c:null;
  const website=comparison?.website&&autoText(comparison.website.text,260)?{level:comparison.website.level==='watch'?'watch':'info',text:autoText(comparison.website.text,260),where:(Array.isArray(comparison.website.where)?comparison.website.where:[comparison.website.where]).map(v=>autoText(v,120)).filter(Boolean).slice(0,4)}:null;
- const comparisons=(Array.isArray(comparison?.comparisons)?comparison.comparisons:[]).slice(0,8).filter(r=>r&&['locks','taxes','supply','audit'].includes(r.kind)).map(r=>({kind:r.kind,claim:autoText(r.claim,300),chain:autoText(r.chain,300),contradiction:r.kind!=='audit'&&r.contradiction===true})).filter(r=>r.claim);
+ const comparisons=(Array.isArray(comparison?.comparisons)?comparison.comparisons:[]).slice(0,8).filter(r=>r&&['locks','taxes','supply','audit'].includes(r.kind)).map(r=>({kind:r.kind,claim:autoText(r.claim,300),chain:r.kind==='taxes'&&awaitingFirstSell(value?.keyNumbers??value?.report?.keyNumbers)?QPROOF_TAX_NOTE:autoText(r.chain,300),contradiction:r.kind==='taxes'&&awaitingFirstSell(value?.keyNumbers??value?.report?.keyNumbers)?false:r.kind!=='audit'&&r.contradiction===true})).filter(r=>r.claim);
  const social=(Array.isArray(comparison?.social?.mismatches)?comparison.social.mismatches:[]).slice(0,6).map(r=>({platform:autoText(r.platform,40),website:autoText(r.website,160),profile:autoText(r.profile,160)})).filter(r=>r.website&&r.profile);
  const s=d?.supply||{},supply=[['holds',s.holdsPercent],['sold',s.soldPercent],['locked',s.lockedPercent],['burned',s.burnedPercent],['pooled',s.pooledPercent]].map(([k,v])=>autoPct(v)?k+' '+autoPct(v):null).filter(Boolean);
  return {state:a.state,

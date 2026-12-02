@@ -86,7 +86,9 @@ function restoreDraft(d){if(!d)return;draftDiscord=d.discord||d.links?.discord||
 function chainPresentation(kind){mountLaunchTickerInput($('symbol')).paint();if(kind!=='evm'){modelPreview?.hide();feePresentation.hide();}const sol=kind==='solana',unavailable=kind==='unavailable';$('quick').hidden=false;$('quick').dataset.chainState=kind;$('launch').closest('.cr-go').hidden=sol;document.getElementById('cr5-fees').hidden=sol||unavailable;document.getElementById('cr5-defaults').hidden=sol||unavailable;$('need-banner').hidden=sol||unavailable;let n=document.getElementById('qq-unavailable');if(!n){n=el('p',{id:'qq-unavailable',class:'qxc-message',role:'status'});$('message').before(n);}n.hidden=!unavailable;if(unavailable){n.textContent='Quick Launch is not available on '+(chainById(chainId)?.name||'this chain')+'. Choose another chain; your draft is kept.';$('launch').disabled=true;$('launch').textContent='Choose another chain';paintLaunchReadiness(quickReadinessHost(),launchReadiness({available:false,hold:n.textContent,image,name:$('name').value,symbol:$('symbol').value,wallet:!!hub.snapshot().current}));}}
 const currentChain=()=>quickChain||chainSelect?.value||urlChain()||'4663';
 const quickChains=()=>[...visibleChains().filter(c=>ideaCards(c.id).length).sort((a,b)=>Number(b.id==='4663')-Number(a.id==='4663')),{id:'solana',name:'Solana',native:'SOL'}];
-function setQuickChain(id){if(busy)return;const wasSol=quickChain==='solana';if(id!==currentChain()){extraPools=[];poolPrices=null;pairIdx=0;}quickChain=id;try{const u=new URL(location.href);u.searchParams.set('chain',id);history.replaceState(history.state,'',u);}catch{}
+// R10 (2026-12-02): the guided form starts on the chain this quick form shows; it reads the chain from here.
+const publishQuickChain=()=>{try{document.documentElement.dataset.qxQuickChain=String(currentChain());document.dispatchEvent(new CustomEvent('qhooks:quick-chain',{detail:{chain:String(currentChain())}}));}catch{}};
+function setQuickChain(id){if(busy)return;const wasSol=quickChain==='solana';if(id!==currentChain()){extraPools=[];poolPrices=null;pairIdx=0;}quickChain=id;publishQuickChain();try{const u=new URL(location.href);u.searchParams.set('chain',id);history.replaceState(history.state,'',u);}catch{}
  renderIdeas();if(pick)openQuick(pick.id);else if(id!=='solana'&&ideaCards(id).length)openQuick(QUICK_LAUNCH_DEFAULTS.cardId);keepDraft();if(id==='solana'||wasSol)document.dispatchEvent(new CustomEvent('qhooks:sol-create',{detail:{chain:id,quick:true}}));checkTickerSoon();costSoon();}
 let draftBannerRecovery=null;
 function restoreBannerReference(){
@@ -711,7 +713,7 @@ function mount(){
  const rulesLink=/^[a-z-]{1,40}$/.test(new URLSearchParams(location.search).get('rules')||'')&&!/^#quick-/.test(location.hash||'');
  const savedIdentity=identityDraft.get(),prefill=readLaunchPrefill(location);if(rulesLink&&prefill)prefill.style=QUICK_LAUNCH_DEFAULTS.cardId;
  const entry=quickLaunchEntry({chain:urlChain()||savedIdentity?.chain,style:rulesLink?undefined:prefill?.style,start:URL_TIER,hash:location.hash});
- simpleDefault=entry.simple;pqOptOut=simpleDefault;quickChain=entry.chain;
+ simpleDefault=entry.simple;pqOptOut=simpleDefault;quickChain=entry.chain;publishQuickChain();
  const draftNotice=el('p',{id:'qq-draft-notice',class:'qxc-message',role:'status',hidden:true});$('image-status').after(draftNotice);
  if(savedIdentity)restoreDraft(savedIdentity);else if(entry.chain==='solana'){try{const old=JSON.parse(localStorage.getItem('qhooks:sol-launch:draft')||'null'),profile=editableTokenProfileDraft('solana');restoreDraft({name:old?.name||'',symbol:old?.symbol||'',...profile,banner:'',bannerData:profile.banner,bannerSource:profile.banner?'custom':'',x:profile.links?.x,telegram:profile.links?.telegram,website:profile.links?.website});}catch{}}
  renderIdeas();
