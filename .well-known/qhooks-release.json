@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "524475ea",
+  "releaseId": "2357e4b4",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -20463,6 +20463,10 @@
     "b/create/qx-quick-launch.XZI5Z3VP.mjs": {
       "sha256": "77e8e1a72c4761edaa4e453c75411f78ba3ec6c9bb1cc52971447a23d8297f4d",
       "bytes": 89124
+    },
+    "b/create/qx-quick-launch.YQTHY5TN.mjs": {
+      "sha256": "88f2a7368659d5f85ff175e25e3516fe8e455392b689a6e83d21192e28722487",
+      "bytes": 110024
     },
     "b/create/qx-sale-create.7C55ZRXS.mjs": {
       "sha256": "30dfd4e0ea7d7b2bf083ae2bfc0acfaa01a2fb2159acc12ac8b3b34357b37733",
@@ -63031,6 +63035,10 @@
     "b/qtoken-studio/qx-quick-launch.OI2V2HLN.mjs": {
       "sha256": "40eb2cac0e1cccc60674ca7ba22b3d0954282041448dcf7ca16a39839f6d8702",
       "bytes": 141620
+    },
+    "b/qtoken-studio/qx-quick-launch.RSHOXMZT.mjs": {
+      "sha256": "08300d98576e4ac0521deba9129e4183c5e1f8713df64a837b9901f74d92c6dd",
+      "bytes": 151629
     },
     "b/qtoken-studio/qx-quick-launch.S5H4JTPF.mjs": {
       "sha256": "8ce1975579b40e0a1eddf84b128825a49e3077d8a91dab27fc69909846849ef5",
@@ -111833,7 +111841,7 @@
       "bytes": 2653
     },
     "create.html": {
-      "sha256": "8b232828427bcfaeab8df29a96ad93e8ad061e4e1f04deddf5e51a3cd996737f",
+      "sha256": "bd0647eb169bd28b1b0ce102d687d3bacb96e205f23aa762c559ff788a5fef01",
       "bytes": 29572
     },
     "creator-draft.mjs": {
@@ -121861,7 +121869,7 @@
       "bytes": 15602
     },
     "qtoken-studio.html": {
-      "sha256": "eeb96c5f5ea074f35e2b617950a9d31075d9f9bf900ec92f948c22115e73fe0a",
+      "sha256": "fde7ea27641a396c9751404a3d5e52d2df0681a74844ed7e315981e0b0ce4cae",
       "bytes": 38683
     },
     "qwallet-chain-entry.mjs": {
@@ -123865,8 +123873,8 @@
       "bytes": 4849
     },
     "qx-create-options.mjs": {
-      "sha256": "41cbe1f8643f6258fb8dde5603b9b803d264020617c03356190c0cf9244cc6cd",
-      "bytes": 13207
+      "sha256": "db5498b5d484a37f244222e47a06d0078e5479fb7cfd17381be1d83d3764020e",
+      "bytes": 14318
     },
     "qx-create-plan.mjs": {
       "sha256": "568bc373a8c48be78a3e2e9dd804aff6932ee300877ddb02c47f45a540876333",
@@ -125353,8 +125361,8 @@
       "bytes": 7235
     },
     "qx-quick-launch.mjs": {
-      "sha256": "dce4097103c2771e61c3eb75be7772193b423cf1fa33e84f0f8c2e7c633da324",
-      "bytes": 93815
+      "sha256": "3ce07b67a752840a06c8876583a106f2d8ba3bb231b05182d984b8346ac5eb32",
+      "bytes": 94549
     },
     "qx-quick-start-check.mjs": {
       "sha256": "462f9e6cffddd41dbc5deb0337e5956efbf09601dedcf34f62aa03fcbaa882d0",
@@ -127117,5 +127125,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "582fc98d8863314c75d35c13b674042ce19a0f72022d48a01824385a580da05f"
+  "contentDigest": "69966d16f0727064b24f4f57175be07ee110345864c2c4f057f8b9e7320805d7"
 }

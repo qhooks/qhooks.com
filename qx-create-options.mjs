@@ -19,6 +19,15 @@ export const MONTH = 30*86400;
 export const CREATE_OPTIONS_COPY = Object.freeze({
  call:'Use a single launch or paired launch with no reserve, quantum key or role lock.',
 });
+// Team fee split vs the fee-routing kits (main, 2026-12-02): the split takes the launch's LP fees for good, and these kits
+// need the launcher's wallet to point the LP fees at a range or a buy wall after launch, so the two never combine.
+export const FEE_ROUTING_KITS = Object.freeze(['auto-range','locked-pool']);
+export const TEAM_KIT_COPY = Object.freeze({
+ kitsHidden:'Adaptive liquidity and One-tap locked pool are off while Team fee split is on: the split receives all your LP fees.',
+ teamHidden:'Team fee split is off with this kit: the kit sends all your LP fees to liquidity.',
+});
+export const teamBlockedByKit = kitId => FEE_ROUTING_KITS.includes(String(kitId||''));
+export const kitsBlockedByTeam = state => !!state?.teamEnabled;
 export function optionVisibility(chainId,{suiteOn=launchSuiteOn(),dividends=dividendsFlagOn()}={}) {
  const suite=!!suiteOn&&SUITE_V2_CHAINS.includes(String(chainId));
  return {team:suite,locks:suite,rewards:!!dividends,anti:true};
@@ -57,10 +66,11 @@ export async function buildCreateCall({legacyCall,factoryCall=legacyCall,state,c
 
 export function mountCreateOptions({document:doc,host,onChange=()=>{}}) {
  const state={teamEnabled:false,locksEnabled:false,teamRows:[{wallet:'',percent:'100'}],lockRows:[{wallet:'',percent:'10',months:'1'}],treasury:null};
- let context={chainId:'4663',rewards:false,shareBps:0,kit:'Plain token',busy:false},errors=[],prediction=null;
+ let context={chainId:'4663',rewards:false,shareBps:0,kit:'Plain token',kitId:null,busy:false},errors=[],prediction=null;
  const make=(tag,attrs={},...kids)=>{const n=doc.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k in n)n[k]=v;else n.setAttribute(k,v);}n.append(...kids);return n;};
  const names={team:'Team fee split',locks:'Locks',rewards:'Holder rewards',anti:'Anti-snipe'},chips={},sheets={},bodies={},errorNodes={};
- const row=make('div',{className:'co-chips',role:'group','aria-label':'Launch options'});host.append(row);
+ const reason=make('p',{className:'co-reason qxc-fine',hidden:true});reason.setAttribute('role','status');
+ const row=make('div',{className:'co-chips',role:'group','aria-label':'Launch options'});host.append(row,reason);
  for(const key of Object.keys(names)){
   const status=make('span',{className:'co-chip-state'},'Off'),chip=make('button',{type:'button',id:'qq-option-'+key,className:'co-chip','aria-haspopup':'dialog','aria-controls':'qq-sheet-'+key},make('span',{className:'co-chip-name'},names[key]),status);
   const dialog=make('dialog',{id:'qq-sheet-'+key,className:'co-sheet','aria-labelledby':'qq-sheet-title-'+key});
@@ -100,9 +110,11 @@ export function mountCreateOptions({document:doc,host,onChange=()=>{}}) {
  addTeam.onclick=()=>{if(state.teamRows.length<10){state.teamRows.push({wallet:'',percent:''});rows();changed();teamList.lastElementChild.querySelector('input').focus();}};
  addLock.onclick=()=>{if(state.lockRows.length<5){state.lockRows.push({wallet:'',percent:'10',months:'1'});rows();changed();lockList.lastElementChild.querySelector('input').focus();}};
  function paint(){
+  const blocked=teamBlockedByKit(context.kitId);if(blocked&&state.teamEnabled){state.teamEnabled=false;teamToggle.checked=false;}
   const visible=optionVisibility(context.chainId),total=state.teamRows.reduce((n,r)=>n+(percentBps(r.percent)||0),0),locked=state.lockRows.reduce((n,r)=>n+(percentBps(r.percent)||0),0);
   const statuses={team:state.teamEnabled?'On · '+state.teamRows.length+(state.teamRows.length===1?' wallet':' wallets'):'Off',locks:state.locksEnabled?'On · '+locked/100+'% locked':'Off',rewards:context.rewards?'On · '+context.shareBps/100+'% to stakers':'Off',anti:context.kit!=='Plain token'?'On · '+context.kit:'Off'};
-  for(const key of Object.keys(names)){chips[key].node.hidden=!visible[key];chips[key].node.disabled=context.busy;chips[key].status.textContent=statuses[key];chips[key].node.setAttribute('aria-label',names[key]+' · '+statuses[key]);chips[key].node.dataset.on=String(statuses[key]!=='Off');if(!visible[key]&&sheets[key].open)sheets[key].close();}
+  reason.textContent=TEAM_KIT_COPY.teamHidden;reason.hidden=!(visible.team&&blocked);
+  for(const key of Object.keys(names)){chips[key].node.hidden=!visible[key]||(key==='team'&&blocked);chips[key].node.disabled=context.busy;chips[key].status.textContent=statuses[key];chips[key].node.setAttribute('aria-label',names[key]+' · '+statuses[key]);chips[key].node.dataset.on=String(statuses[key]!=='Off');if(!visible[key]&&sheets[key].open)sheets[key].close();}
   sum.textContent='Total '+total/100+'% / 100%';sum.dataset.valid=String(total===10000);
   const team=optionsToSuite(state).team;line.textContent=state.teamEnabled&&team.wallets.every(w=>/^0x[0-9a-f]{40}$/i.test(w))&&team.wallets.length&&team.shares.every(Number.isFinite)?teamLine({...team,treasury:team.treasury??255}):'';
   addTeam.disabled=context.busy||state.teamRows.length>=10;addLock.disabled=context.busy||state.lockRows.length>=5;

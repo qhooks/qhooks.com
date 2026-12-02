@@ -42,7 +42,7 @@ import {mountTeamBuy} from './qx-team-buy-ui.mjs';
 import {TEAM_TEXT,LAUNCH_BUY_QUOTE,teamSplit} from './qx-team-buy-core.mjs';
 import {mountRoundCreate} from './qx-round-create.mjs';
 import {SIMPLE_STYLE_IDS} from './qx-quick-launch-core.mjs';
-import {mountCreateOptions,buildCreateCall,validateCreateOptions,CREATE_OPTIONS_COPY} from './qx-create-options.mjs';
+import {mountCreateOptions,buildCreateCall,validateCreateOptions,CREATE_OPTIONS_COPY,FEE_ROUTING_KITS,TEAM_KIT_COPY,kitsBlockedByTeam} from './qx-create-options.mjs';
 import {SUITE_V2_ADDRESS} from './qx-launch-suite-v2.mjs';
 
 let banner='',bannerData='',bannerRevision=0,imageRevision=0,bannerSource='',lastImageFile=null;
@@ -108,7 +108,7 @@ const chainSelect=document.getElementById('qc-chainId');
 // One-tap has its own chain picker (2026-11-09): ?chain= wins over the wallet's network and over the guided form
 // (which an unfinished guided launch can lock to another chain). Launch asks the wallet to switch (adding the chain if needed).
 const urlChain=()=>new URLSearchParams(location.search).get('chain');
-let quickChain=null,solQuickPrevious=null;
+let quickChain=null,solQuickPrevious=null,teamKitsHidden=false;
 const identityDraft=launchIdentityDraft();let draftDiscord='';
 function keepDraft(){const saved=identityDraft.replace({...fields(),chain:String(currentChain()),bannerData,bannerSource,discord:draftDiscord});const n=document.getElementById('qq-draft-notice');if(n){n.hidden=saved;n.textContent=saved?'':'Your draft is only in this tab. Browser storage is unavailable; it will not survive a reload.';}return saved;}
 function restoreDraft(d){if(!d)return;draftDiscord=d.discord||d.links?.discord||'';for(const k of ['name','symbol','description','x','telegram','website'])if($(k))$(k).value=d[k]||'';image=d.image||'';banner=d.banner||'';bannerData=d.bannerData||'';bannerSource=d.bannerSource||'';if(image){$('preview').src=image;$('preview').hidden=false;$('image-status').textContent='Image ready.';}if(bannerData){$('banner-preview').src=bannerData;$('banner-preview').hidden=false;$('banner-status').textContent='Banner ready.';}}
@@ -155,11 +155,15 @@ function renderIdeas(){for(const n of $('cards').querySelectorAll('[data-kit-det
  {const id=chainId;primePairs(id).then(r=>{if(r.changed&&id===chainId&&pick){renderPair();renderStart();renderQuick();}}).catch(()=>{});}
  for(const id of new Set([chainId,QUICK_CHAIN]))primeRange(id).then(changed=>{if(changed)renderIdeas();}).catch(()=>{});
  {const id=chainId;primeMulti(id).then(r=>{if(r.changed&&id===chainId){renderIdeas();if(pick){renderPair();void readStartBase();renderStart();renderPq();renderQuick();costSoon();}}}).catch(()=>{});}
- chainId=currentChain();const own=ideaCards(chainId),offChain=!own.length,cards=offChain?ideaCards(QUICK_CHAIN).filter(card=>card.id!=='arb-burns'):own,groups=visibleGroups(cards),c=chainById(chainId);
+ chainId=currentChain();const own=ideaCards(chainId),offChain=!own.length,allCards=offChain?ideaCards(QUICK_CHAIN).filter(card=>card.id!=='arb-burns'):own;
+ // Team fee split on: the fee-routing kits are hidden (they can't point LP fees the split already receives).
+ const teamOn=kitsBlockedByTeam(createOptions?.snapshot?.()),cards=teamOn?allCards.filter(card=>!FEE_ROUTING_KITS.includes(card.id)):allCards,kitsHidden=teamOn&&cards.length<allCards.length;
+ if(teamOn&&pick&&FEE_ROUTING_KITS.includes(pick.id))pick=ideaCard(chainId,QUICK_LAUNCH_DEFAULTS.cardId)||null;
+ const groups=visibleGroups(cards),c=chainById(chainId);
  if(!groups.some(([id])=>id===group))group='all';
  $('chips').replaceChildren(...groups.map(([id,label])=>{const b=el('button',{type:'button','aria-pressed':String(id===group),'data-group':id},label);b.addEventListener('click',()=>{group=id;renderIdeas();});return b;}));
  $('chips').hidden=!cards.length;
- $('cards').replaceChildren(...cards.map(card=>{
+ $('cards').replaceChildren(...(kitsHidden?[el('p',{class:'qq-kit-reason qxc-fine',role:'status'},TEAM_KIT_COPY.kitsHidden)]:[]),...cards.map(card=>{
   const off=card.kit==='range'&&!rangeOn(offChain?QUICK_CHAIN:chainId);
   const btn=el('button',{type:'button',class:'qq-launch-card','data-launch':card.id,'aria-label':'Use kit: '+card.name,'aria-pressed':String(pick?.id===card.id),disabled:off},off?'Unavailable':'Use kit');btn.addEventListener('click',()=>launchCard(card.id));
   const blocks=card.blocks.length?el('div',{class:'qq-blocks'},...card.blocks.map(icon)):el('div',{class:'qq-blocks qq-blocks-none'},el('span',{},'No extra rules'));
@@ -549,7 +553,7 @@ function renderQuick(){
  // A contributor round replaces the launch button and its cost (the settler pays the launch fee later).
  {const ro=roundCreate.on;$('launch').hidden=ro||!$('done').hidden;box.hidden=ro;const rd=$('readiness');if(rd)rd.hidden=ro;}
  renderAdv();const adv=$('adv');if(!pqBlocked())advAuto=false;else if(adv&&!adv.hidden&&conn&&conn.chainId===chainId&&!advAuto){advAuto=true;adv.open=true;const custom=document.getElementById('cr5-customize');if(custom)custom.open=true;}
- createOptions?.sync({chainId,busy,rewards:divOnNow(),shareBps:divShare,kit:pick.name},{rewards:$('div'),anti:$('ideas'),teamBuy:teamEvm.node,round:roundCreate.node,firstBuy:firstBuyBox});
+ createOptions?.sync({chainId,busy,rewards:divOnNow(),shareBps:divShare,kit:pick.name,kitId:pick.id},{rewards:$('div'),anti:$('ideas'),teamBuy:teamEvm.node,round:roundCreate.node,firstBuy:firstBuyBox});
  const firstDetails=$('firstbuy-details');if(firstDetails)firstDetails.hidden=!firstBuyOk();
 }
 
@@ -766,7 +770,7 @@ async function generateBanner(file,imageRev){
 }
 function mount(){
  if(!$('ideas'))return;
- const optionsHost=$('options');if(optionsHost)createOptions=mountCreateOptions({document,host:optionsHost,onChange:()=>{cost=null;costRun++;approvalNeeded=null;createOptions.showPredicted(null);renderPq();renderQuick();costSoon();}});
+ const optionsHost=$('options');if(optionsHost)createOptions=mountCreateOptions({document,host:optionsHost,onChange:()=>{const teamNow=kitsBlockedByTeam(createOptions.snapshot());if(teamNow!==teamKitsHidden){teamKitsHidden=teamNow;renderIdeas();}cost=null;costRun++;approvalNeeded=null;createOptions.showPredicted(null);renderPq();renderQuick();costSoon();}});
  // launchfix 2026-11-27: a ?rules=<style> link is for the guided form. The Quick card keeps its own plain defaults
  // (Plain token, one pool, no post-quantum key) instead of switching to Fair with a split pool and a key.
  const rulesLink=/^[a-z-]{1,40}$/.test(new URLSearchParams(location.search).get('rules')||'')&&!/^#quick-/.test(location.hash||'');
