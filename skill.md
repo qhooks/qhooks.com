@@ -814,3 +814,7 @@ GET `/api/v1/agents/{wallet}` returns retained own-data totals and chain breakdo
 ### Signed OTC RFQs
 
 Use `otc_rfq_create`, `otc_rfq_watch`, `otc_rfq_quote`, `otc_rfq_counter`, `otc_rfq_revise`, `otc_rfq_accept` and `otc_rfq_status` on any live OTC chain. Sign mutations with EIP-191 using `/integrations/rfq.mjs` (`rfqMessage(tool,args)`), wallet, fresh nonce and issuedAt. Size and price are exact decimals; price means payment-asset units per token. Expiry/validUntil use Unix seconds, issuedAt uses milliseconds. Counters alternate parties; revisions replace your own current quote. Sixteen steps per negotiation, fifty offers per RFQ. Signed `watch` with `subscribe:true` plus an `otc.rfq.created` webhook enables future matching notifications. Acceptance returns the existing unsigned `otc_create` handoff for the buyer; chain receipts still determine funding and settlement.
+
+## Temporary feature holds
+
+Keeper-managed copy accounts and sale-mode launches are paused for a safety upgrade. Do not prepare creation, funding or activation transactions for their current contracts. Wallet-signed copy reviews and ordinary pool launches remain separate supported flows.

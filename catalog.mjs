@@ -1,8 +1,10 @@
+import {expansionModels} from './quantum-expansion-models.mjs';
+import {hookIntegrations} from './l125-hook-integrations.mjs';
 import {circuitRecoveryCopy} from './circuit-recovery-copy.mjs';
 import {graduationCopy} from './graduation-copy.mjs';
 import {dynamicFeeCopy} from './dynamic-fee-copy.mjs';
 import {directionalFeeCopy} from './directional-fee-copy.mjs';
-export const quantumCatalog = Object.freeze([
+const historicalQuantumCatalog = Object.freeze([
   {
     id: "qcreator-fee-pq-vault",
     name: "Creator Revenue / PQ Claim Vault",
@@ -271,6 +273,10 @@ export const quantumCatalog = Object.freeze([
   })
 ]);
 
+const originalQuantumCatalog=Object.freeze(historicalQuantumCatalog.map(item=>{const model=hookIntegrations[item.id];return Object.freeze({...item,name:model.name,kind:item.id==='qgraduation-pq-liquidity-migration'?'Quantum liquidity launch':'Quantum hook bundle',status:'Launch builder',publisher:'QHooks',summary:model.summary,detail:model.scope,protectedAction:model.protectedAction,deploymentEnabled:true,tags:Object.freeze([...item.tags.filter(tag=>!/ML-DSA|local|prototype/i.test(tag)),'SLH-DSA-SHA2-128s','launch builder']),limitations:Object.freeze([item.id==='qgraduation-pq-liquidity-migration'?'Protection covers controller-managed liquidity and its policy actions.':'Lab recovery uses a90-day delay. Keep and verify the encrypted key backup.','Deployment and management transactions require wallet approval and network fees.']),historicalEvidence:item.evidence,historicalProvenance:item.provenance,evidence:Object.freeze({launch:'Configure the chain, pool and policy, verify the quantum-key backup, then review ordered deployment transactions and contract readback.',authorization:'The named protected action requires wallet and SLH-DSA-SHA2-128s approval.',legacy:'Earlier source-kit tests and original provenance remain historical evidence for their exact versions.'}),provenance:Object.freeze([])});}));
+
+export const quantumCatalog=Object.freeze([...originalQuantumCatalog,...expansionModels.map(model=>Object.freeze({id:model.id,name:model.name,kind:'Quantum hook bundle',status:'Launch builder',publisher:'QHooks',summary:model.summary,detail:model.scope,protectedAction:model.protectedAction,deploymentEnabled:true,category:model.category,tags:Object.freeze(['SLH-DSA-SHA2-128s','launch builder',model.category]),limitations:Object.freeze(['Wallet approvals and network fees are required.','Authorization protects the named contract action; it does not replace the chain or token authorization.']),evidence:Object.freeze({launch:'Chain-bound constructor, verified key backup, ordered transaction review and management readback.'}),provenance:Object.freeze([])}))]);
+
 export const labCatalog = Object.freeze([
   {
     id: "qvault-native",
@@ -415,7 +421,7 @@ export const catalog = quantumCatalog;
 export const releaseTarget = Object.freeze({
   prelaunchStretchQuantumHooks: 100,
   qualifyingQuantumHooks: 8,
-  launchReady: 0,
+  launchReady: 20,
   conventionalLabHooks: 6
 });
 
@@ -423,7 +429,7 @@ export const releaseRoadmap = Object.freeze([
   Object.freeze({ milestone: "Canonical complete-action codec", status: "Local withdrawal scope tested", detail: "The fixed creator-fee claim-withdrawal action is contract-reconstructed across its fourteen fields; this is not a generic codec for every future action." }),
   Object.freeze({ milestone: "Standard-profile onchain ML-DSA-65 verifier feasibility", status: "Local feasibility tested", detail: "Frozen public-vector and integration campaigns exercised the artifact-pinned ML-DSA-65 verifier locally; helper provenance and production selection remain open." }),
   Object.freeze({ milestone: "Dual-authorized creator-fee vault bundle", status: "Local PQ tested", detail: "Creator-fee claim withdrawals require wallet and independent ML-DSA-65 authorization over the same complete action; swaps do not run PQ verification." }),
-  Object.freeze({ milestone: "Distinct quantum application bundles", status: "8 local PQ tested", detail: "Eight distinct local bundles now qualify, including Circuit Recovery, QGraduation, Dynamic Fees and Directional Fees after normal integration and exact PQ-removal controls. The 24-candidate expansion remains a backlog, not 24 built hooks; each future release still needs distinct protected-action evidence." })
+  Object.freeze({ milestone: "Distinct quantum application bundles", status: "20 launch builders", detail: "Nineteen chain-bound SLH hook templates and QGraduation provide configuration, verified backup, transaction review and management, with funding and claim routes where required." })
 ]);
 
 export const categories = Object.freeze(["All", ...new Set(labCatalog.map((item) => item.category))]);

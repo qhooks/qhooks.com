@@ -16,7 +16,7 @@ function renderModel() {
   const steps = d.createElement('ol'); for (const step of model.steps || []) steps.append(text('li', step));
   const details = d.createElement('details'); details.append(text('summary', 'Integration details'), text('p', model.scope), link(model.reference));
   root.replaceChildren(text('p', model.category, 'eyebrow'), text('h1', model.name), text('p', model.summary, 'lead'), badges, actions,
-    text('p', 'No upfront hook purchase fee. Network fees and optional ML-DSA enrollment are separate.', 'market-price'),
+    text('p', 'No upfront hook purchase fee. Deployment, enrollment and management require the network fees shown in the builder.', 'market-price'),
     text('h2', 'Make it yours'), steps, text('h2', 'Protection'), text('p', model.protectedAction), details);
   root.dataset.hookName = model.name; d.title = model.name + ' | QHooks';
 }

@@ -1,3 +1,4 @@
+import {readLockIndex,indexedLockRow} from '/qx-qlocks-index-read.mjs';
 // Trade page: team tokens for the selected pool's token, from the chain's ownerless QLocks contract.
 // Shows how much is locked, what has vested, and any public sell notice before it can execute.
 // Holders can lock tokens (vesting, drip, notice); beneficiaries can announce, withdraw and extend.
@@ -47,7 +48,7 @@ async function render() {
   const fmt = n => formatUnits(n, decimals, 2) + ' ' + symbol;
   const status = h('p', { class: 'qtx-status', role: 'status', ariaLive: 'polite' });
   const head = [h('h2', { id: 'qtl-heading' }, 'Team tokens'),
-    h('p', { class: 'qtb-note' }, 'Locked tokens vest on a public schedule and can only be sold after an on-chain notice. Nobody can cancel a lock or shorten it, including the team.')];
+    h('p', { class: 'qtb-note' }, 'Locked means unvested tokens with at least a 3-day withdrawal notice. Vested tokens still in custody are Released.')];
   const creator = await creatorLine(fmt);
   if (!(await isLive(chainId, 'locks'))) {
     const btn = h('button', { type: 'button', class: 'workspace-button', disabled: !me }, 'Set up team locks on ' + CHAIN_NAME[chainId]);
@@ -56,39 +57,42 @@ async function render() {
       h('p', { class: 'qtb-note' }, 'No tokens are locked on ' + CHAIN_NAME[chainId] + ' yet. Setup is one transaction anyone can send, once per chain.'), btn, status].filter(Boolean));
     card.hidden = false; return;
   }
-  const sw = words(await ethCall(chainId, address, calldata(SEL.summary, ['address'], [token])));
-  const [locked, unlocked, announced, nextReady, count] = sw;
-  const stats = statGrid(
-    h('div', {}, h('span', {}, 'Locked'), h('b', {}, count ? share(locked, supply) : '0%')),
-    creator.cell,
-    h('div', {}, h('span', {}, 'Sell notices'), h('b', {}, announced ? fmt(announced) : 'none')));
-  const notes = [h('p', { class: 'qtb-note' }, count ? fmt(locked) + ' across ' + count + ' lock' + (count === 1n ? '' : 's') + ', ' + fmt(unlocked) + ' vested so far.' : 'No team tokens are locked for this token.'), creator.note];
-  if (announced) notes.push(h('p', { class: 'qtx-alert' }, fmt(announced) + ' announced for sale, ' + (nextReady > (await chainNow()) ? 'executable from ' + when(nextReady) : 'executable now') + '.'));
-  const ids = uintArray(await ethCall(chainId, address, calldata(SEL.locksOf, ['address'], [token]))).slice(-30);
-  const locks = await Promise.all(ids.map(async id => decodeLock(id, await ethCall(chainId, address, calldata(SEL.get, ['uint256'], [id])))));
-  const vestedOf = await Promise.all(locks.map(l => ethCall(chainId, address, calldata(SEL.vested, ['uint256'], [l.id])).then(BigInt)));
-  const now = await chainNow();
-  const rows = locks.map((l, i) => {
+  const proof=await readLockIndex(chainId,token);
+  if(proof.state!=='ready'){
+   const retry=h('button',{type:'button',class:'qtx-mini'},'Retry');retry.addEventListener('click',()=>render().catch(()=>{}));
+   card.replaceChildren(...head,h('p',{class:'qtb-note',role:'status'},'Lock index is refreshing.'),retry);card.hidden=false;return;
+  }
+  const locked=BigInt(proof.summary.locked),released=BigInt(proof.summary.released),announced=BigInt(proof.summary.announced),nextReady=BigInt(proof.summary.nextReady),count=BigInt(proof.summary.count);
+  const stats=statGrid(h('div',{},h('span',{},'Locked'),h('b',{},share(locked,supply))),h('div',{},h('span',{},'Released'),h('b',{},share(released,supply))),creator.cell,h('div',{},h('span',{},'Withdrawal notices'),h('b',{},announced?fmt(announced):'none')));
+  const notes=[h('p',{class:'qtb-note'},fmt(locked)+' locked · '+fmt(released)+' Released and not withdrawn.'),creator.note];
+  if(proof.summary.unprotected!=='0')notes.push(h('p',{class:'qtb-note'},fmt(BigInt(proof.summary.unprotected))+' unvested with less than 3 days of notice; excluded from Locked.'));
+  if(announced)notes.push(h('p',{class:'qtx-alert'},fmt(announced)+' announced for withdrawal, '+(nextReady>BigInt(proof.observedAt)?'executable from '+when(nextReady):'executable now')+'.'));
+  const decode=l=>{const r=indexedLockRow(l);for(const k of ['start','cliff','span','duration','notice','readyAt'])r[k]=BigInt(r[k]);return r;};
+  const locks=proof.rows.map(decode),now=BigInt(proof.observedAt);
+  const lockRow = l => {
     const open = l.start + l.cliff, actions = [];
     if (me && l.beneficiary === me && l.total > l.claimed) {
       const amt = h('input', { type: 'text', inputMode: 'decimal', placeholder: 'amount', ariaLabel: 'Amount to announce', class: 'qtx-mini-input' });
       const ann = h('button', { type: 'button', class: 'qtx-mini' }, 'Announce sale');
-      ann.addEventListener('click', () => act(ann, status, s => send(chainId, { to: address, data: calldata(SEL.announce, ['uint256', 'uint256'], [l.id, parseUnits(amt.value, decimals)]) }, s)));
+      ann.addEventListener('click', () => act(ann, status, s => send(chainId, { to: l.locker, data: calldata(SEL.announce, ['uint256', 'uint256'], [l.id, parseUnits(amt.value, decimals)]) }, s)));
       actions.push(amt, ann);
       if (l.announced && now >= l.readyAt && now <= l.readyAt + BigInt(WINDOW)) {
         const wd = h('button', { type: 'button', class: 'qtx-mini' }, 'Withdraw');
-        wd.addEventListener('click', () => act(wd, status, s => send(chainId, { to: address, data: calldata(SEL.withdraw, ['uint256'], [l.id]) }, s)));
+        wd.addEventListener('click', () => act(wd, status, s => send(chainId, { to: l.locker, data: calldata(SEL.withdraw, ['uint256'], [l.id]) }, s)));
         actions.push(wd);
       }
       const ext = h('button', { type: 'button', class: 'qtx-mini' }, 'Extend 30 d');
-      ext.addEventListener('click', () => act(ext, status, s => send(chainId, { to: address, data: calldata(SEL.extend, ['uint256', 'uint32'], [l.id, l.cliff + 2592000n]) }, s)));
+      ext.addEventListener('click', () => act(ext, status, s => send(chainId, { to: l.locker, data: calldata(SEL.extend, ['uint256', 'uint32'], [l.id, l.cliff + 2592000n]) }, s)));
       actions.push(ext);
     }
     const schedule = (now < open ? 'cliff ends ' + when(open) : 'cliff passed') + (l.duration ? ', drips over ' + days(l.duration) : '') + ', notice ' + days(l.notice);
     const pending = l.announced && now <= l.readyAt + BigInt(WINDOW) ? ' · ' + fmt(l.announced) + ' announced, ready ' + when(l.readyAt) : '';
-    return h('li', {}, h('div', {}, h('b', {}, fmt(l.total - l.claimed)), h('span', {}, ' for ' + l.beneficiary.slice(0, 6) + '…' + l.beneficiary.slice(-4))),
-      h('span', { class: 'qtx-meta' }, schedule + ' · ' + fmt(vestedOf[i] - l.claimed) + ' vested' + pending), actions.length ? h('div', { class: 'qtx-actions' }, ...actions) : null);
-  });
+    return h('li', {}, h('div', {}, h('b', {}, fmt(BigInt(l.locked))+' Locked · '+fmt(BigInt(l.released))+' Released'), h('span', {}, ' for ' + l.beneficiary.slice(0, 6) + '…' + l.beneficiary.slice(-4))),
+      h('span', { class: 'qtx-meta' }, schedule + ' · ' + (l.backdated?'Start precedes creation · ':'')+fmt(BigInt(l.held))+' held' + pending), actions.length ? h('div', { class: 'qtx-actions' }, ...actions) : null);
+  };
+  const rows=locks.map(lockRow),list=h('ul',{class:'qtx-locks'},...rows);let nextCursor=proof.nextCursor;
+  const more=h('button',{type:'button',class:'qtx-mini',hidden:nextCursor===null},'Load more locks');
+  more.addEventListener('click',async()=>{more.disabled=true;try{const next=await readLockIndex(chainId,token,{cursor:nextCursor});list.append(...next.rows.map(l=>lockRow(decode(l))));nextCursor=next.nextCursor;more.hidden=nextCursor===null;}catch(e){status.textContent=e.message;}finally{more.disabled=false;}});
   // Lock form for anyone holding the token.
   const bal = me ? (await erc20(chainId, token, me)).balance : 0n;
   const amount = h('input', { type: 'text', inputMode: 'decimal', placeholder: '0.0', autocomplete: 'off', ariaLabel: 'Amount to lock' });
@@ -96,7 +100,7 @@ async function render() {
   const sel = (label, opts, def) => h('select', { ariaLabel: label }, ...opts.map(([v, t]) => h('option', { value: v, selected: v === def }, t)));
   const cliff = sel('Cliff', [['0', 'none'], ['2592000', '30 days'], ['7776000', '90 days'], ['15552000', '180 days'], ['31536000', '1 year']], '7776000');
   const drip = sel('Drip', [['0', 'all at cliff'], ['7776000', '90 days'], ['15552000', '180 days'], ['31536000', '1 year'], ['63072000', '2 years']], '15552000');
-  const notice = sel('Notice', [['86400', '1 day'], ['259200', '3 days'], ['604800', '7 days'], ['1209600', '14 days']], '259200');
+  const notice = sel('Notice', [['259200', '3 days'], ['604800', '7 days'], ['1209600', '14 days']], '259200');
   const lockBtn = h('button', { type: 'button', class: 'workspace-button', disabled: !me || bal === 0n }, 'Lock tokens');
   lockBtn.addEventListener('click', () => act(lockBtn, status, async s => {
     const amt = parseUnits(amount.value, decimals); if (amt === 0n || amt > bal) throw new TypeError('Enter an amount you hold');
@@ -107,11 +111,11 @@ async function render() {
     s('Locked.');
   }));
   const form = me ? h('details', { class: 'qtx-details' }, h('summary', {}, 'Lock ' + symbol),
-    h('p', { class: 'qtb-note' }, 'You hold ' + fmt(bal) + '. Locked tokens release after the cliff, drip over the period you choose, and every sale needs a public notice first.'),
+    h('p', { class: 'qtb-note' }, 'You hold ' + fmt(bal) + '. Locked tokens release after the cliff, drip over the period you choose, and this form applies at least a 3-day withdrawal notice.'),
     h('div', { class: 'qtx-row' }, h('label', {}, h('span', {}, 'Amount'), amount), h('label', {}, h('span', {}, 'Beneficiary'), who)),
     h('div', { class: 'qtx-row' }, h('label', {}, h('span', {}, 'Cliff'), cliff), h('label', {}, h('span', {}, 'Then drip over'), drip), h('label', {}, h('span', {}, 'Sell notice'), notice)),
     lockBtn) : null;
-  card.replaceChildren(...[...head, stats, ...notes, rows.length ? h('ul', { class: 'qtx-locks' }, ...rows) : null, form, status].filter(Boolean));
+  card.replaceChildren(...[...head, stats, ...notes, rows.length ? list : null, more, form, status].filter(Boolean));
   card.hidden = false;
 }
 

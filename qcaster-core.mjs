@@ -24,7 +24,7 @@ export const SOLANA_IDEA = Object.freeze({id: 'dbc', group: 'tokens', name: 'Sol
 export function designChains() {
  return [...visibleChains(false).filter(c => ideaCards(c.id).length).map(c => ({id: c.id, name: c.name})), {id: 'solana', name: 'Solana'}];
 }
-const saleOn = id => /^0x[0-9a-f]{40}$/i.test(chainById(id)?.saleLaunch?.address || '');
+const saleOn = () => false; // SAFETY HOLD SALE v1
 /// Every idea Create offers on a chain, in Create's own order, with Sale first after the kits.
 export function ideasFor(chainId) {
  const id = String(chainId);

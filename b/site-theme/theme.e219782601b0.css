@@ -1,0 +1,46 @@
+/* The current QHooks identity on retained tools and contract setup pages. */
+@font-face{font-family:"QHooks Archivo";src:url("/app/brand/archivo.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root,[data-theme="dark"]{
+ --qa-sans:"QHooks Archivo",Arial,sans-serif;
+ --qa-floor:#0b0d0c;--qa-floor-2:#111512;--qa-slab-a:#141916;--qa-slab-b:#141916;
+ --qa-slab:#141916;--qa-glass:rgba(11,13,12,.96);--qa-glass-2:#111512;
+ --qa-tx:#f2eee5;--qa-tx-2:#b7b9af;--qa-tx-3:#969d95;
+ --qa-gold:#d2ad72;--qa-gold-hi:#e1c38e;--qa-gold-metal:#d2ad72;
+ --qa-rule:#262c27;--qa-rule-2:#3c443d;--qa-rule-row:#202620;
+ --qa-slab-shadow:none;--qa-slab-edge:none;--qa-glow-gold:none;--qa-grain-opacity:0;
+ --qa-brand-mark:url("/app/brand/qh-mark.jpg");
+}
+body.qa,body.qa-shell{background:#0b0d0c;color:#f2eee5;font-family:var(--qa-sans);-webkit-font-smoothing:antialiased}
+.qa-ambient__art,.qa-ambient__grain,.qa-stage__glow,.qa-stage__sheen{opacity:0!important;pointer-events:none}
+header.qa-hdr{background:#0b0d0c;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-bottom:1px solid #262c27}
+.qa-hdr .qa-brand{font-weight:650;letter-spacing:-.035em;font-stretch:normal}
+.qa-brand__mark{width:30px;height:30px;border-radius:8px;background-image:url("/app/brand/qh-mark.jpg");box-shadow:none}
+.qa-hdr .qa-btn--primary,.qa-menu .qa-btn--primary,.qa-getapp .qa-btn--primary{background:#d2ad72;box-shadow:none;color:#181b16}
+.qa-hdr :is(.qhc-trigger,.qa-wallet__trigger),.qa-hdr .qa-btn--secondary{border:1px solid #262c27;background:#111512;border-radius:8px;box-shadow:none}
+.qa-hdr nav a{font-weight:500}
+.qa-tabbar{background:#0b0d0c;border-top:1px solid #262c27;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.qa-tabbar a[aria-current="page"]{color:#d2ad72}
+.qa :is(.qa-slab,.qa-sheet){box-shadow:none;background:#141916}
+.qa :is(.qa-h1,.cx-h1,.cx-h2){font-stretch:normal;letter-spacing:-.045em}
+.qa :is(.qa-btn--primary,.qxc-primary){background:#d2ad72;box-shadow:none;text-shadow:none;color:#181b16}
+.qa :is(.qa-btn--secondary,.qa-input,.qa-select){box-shadow:none;border:1px solid #30382f;background:#111512;border-radius:8px}
+.qa :is(button,a,input,select,textarea):focus-visible{outline:2px solid #d2ad72;outline-offset:3px}
+/* Launch retains its existing field, saved-draft and option-sheet structure. */
+.qa .cr5-heading{padding-block:36px 28px;border-bottom:1px solid #262c27;margin-bottom:28px;text-align:left}
+.qa .cr5-heading h1{font-family:var(--qa-sans);font-size:clamp(34px,4.5vw,62px);font-weight:650;line-height:1.02;letter-spacing:-.065em}
+.qa .cr5-heading h1 span{color:#d2ad72}
+.qa .cr5-heading>p:last-of-type{font-size:16px;line-height:1.6;color:#b7b9af;max-width:54ch}
+.qa .cr5-heading .cx-kicker{color:#d2ad72;font-weight:550;letter-spacing:.035em}
+.qa :is(.cr5-start,.cr5-expert){border:1px solid #30382f;background:#111512;border-radius:8px;box-shadow:none;padding:10px 14px;text-decoration:none}
+.qa .cr5-start{background:#d2ad72;color:#181b16;border-color:#d2ad72}
+.qa .cr5 .cr5-settings-categories>button{background:#141916;border-color:#30382f;border-radius:8px;min-height:84px;padding:16px}
+.qa .cr5 .cr5-settings-categories>button:hover{border-color:#d2ad72;background:#1b211b}
+.qa .cr-art{background:radial-gradient(ellipse at 74% 30%,#292b1b,transparent 70%),#111512;box-shadow:none}
+.qa .cr-art::after{display:none}
+@media(max-width:600px){
+ .qa .cr5-heading{padding-block:24px;margin-bottom:24px}
+ .qa .cr5-heading h1{font-size:38px;max-width:10ch}
+ .qa .cr5-heading>p:last-of-type{font-size:15px}
+ .qa .cr5 .cr5-settings-categories>button{padding:12px;min-height:84px}
+}
+@media(prefers-reduced-motion:reduce){.qa :is(.qa-stage__sheen,.cr-stage__sheen){animation:none!important}}

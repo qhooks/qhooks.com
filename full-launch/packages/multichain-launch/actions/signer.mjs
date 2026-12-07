@@ -1,3 +1,4 @@
+import {reviewBHookAction} from '/quantum-b-actions.mjs';
 // L72 fee-aware six-chain adaptation of pinned Q50. NEW ACCEPTANCE REQUIRED.
 // Additive Q48 adaptation of the accepted L25 SLH signer/backup implementation.
 // Fixed Graduation domain/backup and full operation review. SOURCE ONLY.
@@ -11,7 +12,7 @@ import {abiEncode} from '../../launchpad/abi-encode.mjs';
 // Lab public-chain contracts use the same two-key action with their own kinds and operation tags.
 // Lab two-key actions: kind → the operation tag its contract hashes (21 vault withdrawal, 22 LP fee, 23 price band,
 // 24 next volume epoch, 25 directional fees, 26 circuit resume).
-const LAB_OPERATIONS=Object.freeze({21:'QHOOKS/SLHVAULT/WITHDRAW/1',22:'QHOOKS/LPFEE/REPLACE/1',23:'QHOOKS/PRICEBAND/REPLACE/1',24:'QHOOKS/VOLEPOCH/OPEN/1',25:'QHOOKS/DIRFEE/SCHEDULE/1',26:'QHOOKS/CIRCUIT/RESUME/1'});
+const LAB_OPERATIONS=Object.freeze({21:'QHOOKS/SLHVAULT/WITHDRAW/1',22:'QHOOKS/LPFEE/REPLACE/1',23:'QHOOKS/PRICEBAND/REPLACE/1',24:'QHOOKS/VOLEPOCH/OPEN/1',25:'QHOOKS/DIRFEE/SCHEDULE/1',26:'QHOOKS/CIRCUIT/RESUME/1',31:'QHOOKS/TRADE-SIZE/REPLACE/1',32:'QHOOKS/CALENDAR/REPLACE/1',33:'QHOOKS/ORACLE/REPLACE/1',34:'QHOOKS/ELIGIBILITY/REPLACE/1',35:'QHOOKS/LPFLOOR/REPLACE/1',36:'QHOOKS/COOLDOWN/REPLACE/1',1031:'QHOOKS/EXPANSION/CANCEL/1',1032:'QHOOKS/EXPANSION/CANCEL/1',1033:'QHOOKS/EXPANSION/CANCEL/1',1034:'QHOOKS/EXPANSION/CANCEL/1',1035:'QHOOKS/EXPANSION/CANCEL/1',1036:'QHOOKS/EXPANSION/CANCEL/1'});
 
 // QPQCreator (post-quantum creator role for one-tap launches): its own context and message, rebuilt here from the shown
 // values only. Pinned contract addresses; kinds 1 payout, 2 hand over, 3 lock forever, 4 rotate, 5 key recovery, 6 cancel.
@@ -86,10 +87,21 @@ function makeHandle(seed,keys,verified){
     },
     // Lab claim withdrawals (21) and fee replacements (22). The caller passes the exact operation (types and
     // values after the tag); the hash is recomputed here, so the key never signs an operation it was not shown.
+    // Rebuild the known module/method's shown fields before the existing key material is used.
+    signBHookAction(plan,{now=Math.floor(Date.now()/1000)}={}){
+      live();ensure(verified,'Verify a backup before signing');
+      const reviewed=reviewBHookAction(plan,{now});
+      ensure(reviewed.action.publicKey===publicKeyHex,'Restore the quantum key assigned to this controller');
+      ensure(plan.version===1&&plan.messageHex===reviewed.messageHex&&plan.walletDigest===reviewed.walletDigest&&JSON.stringify(plan.wallet)===JSON.stringify(reviewed.wallet),'Reviewed action changed');
+      const message=encodeGraduationAction(reviewed.action),signature=slh_dsa_sha2_128s.sign(message,keys.secretKey,{context:CTX});
+      ensure(signature.length===7856&&slh_dsa_sha2_128s.verify(signature,message,keys.publicKey,{context:CTX}),'Signature self-check failed');
+      return Object.freeze({publicKeyHex,messageHex:reviewed.messageHex,signatureHex:hex(signature),operationHash:reviewed.action.operationHash,walletDigest:reviewed.walletDigest});
+    },
     signLabAction(action,operation){
       live();ensure(verified,'Verify a backup before signing');
       ensure(action&&Object.hasOwn(LAB_OPERATIONS,Number(action.actionType))&&action.publicKey===publicKeyHex&&action.authEpoch>=1n&&action.schemaVersion===1n,'Not a Lab action for this key');
-      ensure(action.validUntil>action.validAfter&&action.validUntil-action.validAfter<=900n,'Signing window must be at most 15 minutes');
+      const delayedPolicy=Number(action.actionType)>=31&&Number(action.actionType)<=36;
+      ensure(action.validUntil>action.validAfter&&(delayedPolicy||action.validUntil-action.validAfter<=900n),'Choose a valid signing window for this action');
       ensure(operation&&Array.isArray(operation.types)&&Array.isArray(operation.values)&&operation.types.length===operation.values.length&&operation.types.length<=12,'Invalid Lab operation');
       const encoded=abiEncode(['string',...operation.types],[LAB_OPERATIONS[Number(action.actionType)],...operation.values]);
       ensure(hex(keccak_256(unhex(encoded)))===action.operationHash,'Operation does not match the signed action');

@@ -39,8 +39,8 @@ const signedPost = async (path, body) => { if (!boardSession()) await signIn(); 
 export function mandateTuple({ perTrade, perDay, total, impactBps, days, qhooksOnly = false, now = Date.now() }) {
   return [KEEPER, perTrade, perDay, total, impactBps, KEEPER_BPS, Math.floor(now / 1000) + days * 86400, ZERO, qhooksOnly];
 }
-export const createData = (m, leaders) => calldata(SEL.create, [MANDATE_T, 'address[]'], [m, leaders]);
-export const createWithTokenData = (m, leaders, token, amount) => calldata('0x8a30982a', [MANDATE_T, 'address[]', 'address', 'uint256'], [m, leaders, token, amount]);
+export const createData = () => {throw Error('Copy accounts are paused for a safety upgrade.');};
+export const createWithTokenData = () => {throw Error('Copy accounts are paused for a safety upgrade.');};
 export const configureData = (m, add, remove) => calldata('0x1dedb852', [MANDATE_T, 'address[]', 'address[]'], [m, add, remove]);
 export const stopData = (tokens, to) => calldata('0x8ba97368', ['address[]', 'address'], [tokens, to]);
 export const setPausedData = p => calldata(SEL.setPaused, ['bool'], [p]);
@@ -83,6 +83,7 @@ function amountIn(label, value, hint) {
 }
 
 function openForm(s, leader) {
+  return el('p',{class:'qpo-note',role:'status'},'Copy accounts are paused for a safety upgrade.');
   const b = s.base;
   const [fundL, fund] = amountIn('Put in (' + b.symbol + ')', b.fund, 'Moves from your wallet into your copy account. Take it out any time.');
   const [ptL, pt] = amountIn('Most per copied trade (' + b.symbol + ')', b.perTrade);
@@ -92,7 +93,7 @@ function openForm(s, leader) {
   const days = el('select', { class: 'qpo-in' }, ...[[30, '30 days'], [90, '90 days'], [365, '1 year']].map(([v, t]) => el('option', { value: v, selected: v === 365 }, t)));
   const only = el('input', { type: 'checkbox' });
   const who = el('input', { class: 'qpo-in', value: leader || '', placeholder: '0x… wallet to copy', autocomplete: 'off', spellcheck: 'false' });
-  const go = el('button', { type: 'button', class: 'qpo-btn qpo-primary' }, 'Open copy account');
+  const go = el('button', { type: 'button', class: 'qpo-btn qpo-primary' }, 'Copy account setup paused');
   go.addEventListener('click', async () => {
     go.disabled = true;
     try {
@@ -115,7 +116,7 @@ function openForm(s, leader) {
   });
   return el('section', { class: 'qpo-form', 'aria-label': 'Open your copy account' },
     el('h2', { class: 'qcp-h' }, 'Open your copy account'),
-    el('p', { class: 'qpo-note' }, 'Your own account on ' + CHAIN_NAME[s.chainId] + '. Only you can take money out. The QHooks keeper can only make copy trades inside the limits below, and it can never move funds anywhere else.'),
+    el('p', { class: 'qpo-note' }, 'Your own account on ' + CHAIN_NAME[s.chainId] + '. Only you can take money out. The keeper can choose swap routes. This implementation is paused for a safety upgrade.'),
     el('label', {}, 'Wallet to copy', who), fundL, ptL, pdL, totL,
     el('label', {}, 'Max price impact per trade', imp),
     el('label', {}, 'Copying stops on its own after', days),
@@ -246,6 +247,7 @@ function render(leader) {
 }
 let current = { chainId: '4663', leader: '' };
 async function open(chainId, leader, keep = false) {
+  if(root){root.replaceChildren(el('p',{class:'qpo-note',role:'status'},'Copy accounts are paused for a safety upgrade.'));status('');}return;
   current = { chainId, leader };
   if (!keep) status('Refreshing…');
   try { st = await load(chainId); if (!keep) status(''); } catch { st = { chainId, me: connectedAddress(), base: BASES[chainId], live: false, leaders: [], fills: [] }; status('Refreshing. Try again in a moment.'); }

@@ -17,7 +17,7 @@ export const SUITE_V2_COPY = Object.freeze({
  chain:'Choose a supported launch chain.',
  bundle:'Choose up to ten unique nonzero wallets with matching shares totaling 10000 basis points.',
  allocation:'Choose up to five allocations with nonzero beneficiaries, at least 10 basis points each and at most 3000 in total, and purposes from zero to four.',
- lock:'Set a cliff of at least 30 days, keep cliff plus duration within 3650 days and notice within 90 days.',
+ lock:'Set a cliff of at least 30 days, keep cliff plus duration within 3650 days and notice from 3 to 90 days.',
  team:'Choose 1 to 10 unique team wallets with shares of at least 100 basis points totaling 10000; choose a valid treasury index or none.',
  recapture:'Recapture arbitrage is supported only on Robinhood Chain with the factory WETH quote.',
  creator:'A first buy, bundle, allocations and rewards require the creator to be zero or the sender.',
@@ -54,7 +54,7 @@ export function validateSuiteV2(input, {chainId,quoteIndex=0,quote,factory,sende
  else {
   for(const a of allocations){
    if(!record(a,['beneficiary','bps','cliff','duration','notice','purpose'])||!address(a.beneficiary)||lc(a.beneficiary)===ZERO||forbidden.has(lc(a.beneficiary))||!integer(a.bps,10,3000)||!integer(a.purpose,0,4)){add('allocation');continue;}
-   if(!integer(a.cliff,30*86400,3650*86400)||!integer(a.duration??0,0,2**32-1)||!integer(a.notice??0,0,90*86400)||a.cliff+(a.duration??0)>3650*86400)add('lock');
+   if(!integer(a.cliff,30*86400,3650*86400)||!integer(a.duration??0,0,2**32-1)||!integer(a.notice??259200,259200,90*86400)||a.cliff+(a.duration??0)>3650*86400)add('lock');
   }
   if(allocations.reduce((n,a)=>n+(Number.isSafeInteger(a?.bps)?a.bps:0),0)>3000)add('allocation');
  }
@@ -75,7 +75,7 @@ export function validateSuiteV2(input, {chainId,quoteIndex=0,quote,factory,sende
 export function encodeSuiteLaunchV2({factory,call,bundle,allocations,rewards,referrer=ZERO,team,recapture}={}) {
  const d=defaults({bundle,allocations,rewards,team,recapture});
  return calldata(LAUNCH_V2_SELECTOR,['address','bytes',SUITE_V2_TYPE],[factory,call,[
-  [d.bundle.wallets,d.bundle.bps],d.allocations.map(a=>[a.beneficiary,a.bps,a.cliff,a.duration??0,a.notice??0,a.purpose]),
+  [d.bundle.wallets,d.bundle.bps],d.allocations.map(a=>[a.beneficiary,a.bps,a.cliff,a.duration??0,a.notice??259200,a.purpose]),
   [d.rewards.shareBps,d.rewards.assets,d.rewards.weights],referrer,
   [d.team.wallets,d.team.shares,d.team.treasury==null?255:d.team.treasury],d.recapture,
  ]]);

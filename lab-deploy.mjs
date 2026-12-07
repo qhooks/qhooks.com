@@ -1,3 +1,9 @@
+import {assertExpansionInputs,expansionPlannedChecks,expansionWordMatches} from './quantum-expansion-checks.mjs';
+import {verifyLabChainPolicy} from './lab-chain-policy.mjs';
+import {marketFees} from './qx-chain-guard.mjs';
+import {poolBindingDone} from './lab-pool-binding.mjs';
+import {admitLabBuild} from './lab-deploy-admission.mjs';
+import {reconcileDeploymentStep} from './lab-deploy-receipt.mjs';
 // Lab → public chain. Builds the host page's configuration for a real chain through the QHooks build service,
 // enrols a post-quantum key (created, backed up and re-verified in this browser), lists every transaction with its
 // network fee, sends each one from the builder's own wallet, then checks the deployed code byte for byte against
@@ -41,6 +47,7 @@ const BASE_ORACLE = '0x420000000000000000000000000000000000000f';
 const ZERO = '0x0000000000000000000000000000000000000000';
 
 const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
+const feeText=n=>n>0n&&n<1000000000n?'<0.000000001':formatUnits(n,18,9);
 const txLink = (chainId, hash) => h('a', { href: EXPLORER[chainId] + '/tx/' + hash, target: '_blank', rel: 'noopener' }, short(hash));
 const addrLink = (chainId, a) => h('a', { href: EXPLORER[chainId] + '/address/' + a, target: '_blank', rel: 'noopener', class: 'ld-mono' }, short(a));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -48,15 +55,15 @@ async function sha256Hex(bytes) { return Array.from(new Uint8Array(await crypto.
 
 // ---- Journal (this browser only; public data, never key material) ----
 function readJournal() { try { const j = JSON.parse(localStorage.getItem(JOURNAL) || '[]'); return Array.isArray(j) ? j : []; } catch { return []; } }
-function writeJournal(entries) { try { localStorage.setItem(JOURNAL, JSON.stringify(entries.slice(-12))); } catch {} }
+function writeJournal(entries) { localStorage.setItem(JOURNAL, JSON.stringify(entries.slice(-12))); }
 function saveEntry(entry) { const all = readJournal().filter(e => e.id !== entry.id); all.push({ ...entry, updatedAt: Date.now() }); writeJournal(all); }
 
 // ---- Chain reads ----
-async function tokenInfo(chainId, address) {
+async function tokenInfo(chainId, address, readFrom = '0x0000000000000000000000000000000000000001') {
   if (isZero(address)) return { symbol: NATIVE[chainId], decimals: 18, native: true };
   const code = await rpc(chainId, 'eth_getCode', [address, 'latest']);
   if (!code || code === '0x') throw new Error(short(address) + ' is not a token on ' + CHAIN_NAME[chainId]);
-  const [s, d] = await Promise.all([ethCall(chainId, address, selector('symbol()')).catch(() => '0x'), ethCall(chainId, address, selector('decimals()'))]);
+  const [s, d] = await Promise.all([ethCall(chainId, address, selector('symbol()'),readFrom).catch(() => '0x'), ethCall(chainId, address, selector('decimals()'),readFrom)]);
   let symbol = short(address); try { symbol = decodeString(s) || symbol; } catch {}
   return { symbol, decimals: Number(BigInt(d)) };
 }
@@ -74,22 +81,25 @@ async function checkPoolManager(chainId, poolManager) {
   return dep;
 }
 async function stateView(chainId) { return (await dependencies()).find(c => c.chainId === chainId)?.contracts?.StateView?.address; }
-async function slot0(chainId, poolId) {
-  const sv = await stateView(chainId);
+async function slot0(chainId, poolId, policy=null) {
+  const sv = policy?.stateView?.address||await stateView(chainId);
   const r = await ethCall(chainId, sv, selector('getSlot0(bytes32)') + poolId.slice(2));
-  const w = r.slice(2).match(/.{64}/g) || [];
+  if(typeof r!=='string'||!/^0x[0-9a-f]{256}$/i.test(r))throw new Error('The live pool state is unavailable. No initialization will be requested.');
+  const w = r.slice(2).match(/.{64}/g);
   return { sqrtPriceX96: BigInt('0x' + (w[0] || '0')), lpFee: Number(BigInt('0x' + (w[3] || '0'))) };
 }
-async function feeQuote(chainId, from, tx, gasHint) {
-  const [block, tip] = await Promise.all([rpc(chainId, 'eth_getBlockByNumber', ['latest', false]), rpc(chainId, 'eth_maxPriorityFeePerGas', []).catch(() => '0x0')]);
-  const price = BigInt(block.baseFeePerGas || '0x0') + BigInt(tip || 0);
+async function feeQuote(chainId, from, tx, gasHint, {requireActual=false}={}) {
+  const fees=await marketFees(chainId,rpc),price=BigInt(fees.maxFeePerGas??fees.gasPrice);
+  if(price<=0n)throw new Error('The current network fee is unavailable');
   let gas = null, estimated = false;
   // A call into a contract an earlier step creates cannot be estimated yet (it would estimate an empty call).
   const target = await rpc(chainId, 'eth_getCode', [tx.to, 'latest']).catch(() => '0x');
-  if (target && target !== '0x') { try { gas = BigInt(await rpc(chainId, 'eth_estimateGas', [{ from, to: tx.to, data: tx.data }])); estimated = true; } catch {} }
+  if(requireActual&&(!target||target==='0x'))throw new Error('The deployment target is unavailable on this chain');
+  if (target && target !== '0x') { try { gas = BigInt(await rpc(chainId, 'eth_estimateGas', [{ from, to: tx.to, data: tx.data, value:'0x0',chainId:'0x'+BigInt(chainId).toString(16) }]));if(gas<=0n)throw new Error('Gas estimation returned no usable limit');estimated = true; } catch(error) {if(requireActual)throw new Error('The current transaction could not be estimated. Review again before any wallet request.',{cause:error});} }
+  if(requireActual){if(gas===null)throw new Error('An actual current gas estimate is required');gas=(gas*13n+9n)/10n;}
   if (gas === null) gas = BigInt(gasHint);
   let l1 = 0n;
-  if (chainId === '8453') { try { l1 = BigInt(await ethCall(chainId, BASE_ORACLE, '0x49948e0e' + encode(['uint256', 'uint256'], [32, (tx.data.length - 2) / 2]) + tx.data.slice(2).padEnd(Math.ceil((tx.data.length - 2) / 64) * 64, '0'))); } catch {} }
+  if (chainId === '8453') { try { l1 = BigInt(await ethCall(chainId, BASE_ORACLE, '0x49948e0e' + encode(['uint256', 'uint256'], [32, (tx.data.length - 2) / 2]) + tx.data.slice(2).padEnd(Math.ceil((tx.data.length - 2) / 64) * 64, '0'))); } catch { throw new Error('Base data-fee estimation is unavailable. Retry the transaction review.'); } }
   return { gas, estimated, fee: gas * price + l1, l1, price };
 }
 
@@ -99,14 +109,14 @@ async function feeQuote(chainId, from, tx, gasHint) {
 /// fields: the build request's field order (defaults per template), needsPair: show token inputs in the panel,
 /// keyless: the template has no owner keys (no post-quantum key step) }
 export function mountLabDeploy({ container, template, readConfig, ownerFromConfig = false, title = 'Deploy to a public chain',
-  fields = FIELDS[template], needsPair = PAIR_IN_PANEL.includes(template), keyless = false }) {
+  fields = FIELDS[template], needsPair = PAIR_IN_PANEL.includes(template), keyless = false, chainIds = DEPLOY_CHAINS, restoreConfig = () => {}, validateContext = async () => {}, rawStartingPrice = false }) {
   const hub = getWalletHub(window);
   const st = { chainId: '8453', artifact: null, hash: null, request: null, signer: null, publicKey: null, plan: null, entry: null, stop: false, busy: false, sqrtPriceX96: null, tokens: null };
   const status = (el, text, error = false) => { el.textContent = text || ''; el.dataset.error = error ? 'true' : 'false'; };
   if (!fields) throw new Error('Unknown Lab template ' + template);
 
   // Chain choice
-  const chips = h('div', { class: 'ld-chains', role: 'radiogroup', ariaLabel: 'Chain' }, DEPLOY_CHAINS.map(id => {
+  const chips = h('div', { class: 'ld-chains', role: 'radiogroup', ariaLabel: 'Chain' }, chainIds.map(id => {
     const input = h('input', { type: 'radio', name: 'ld-chain-' + template, value: id, checked: id === st.chainId, onchange: () => { st.chainId = id; reset('chain'); } });
     return h('label', { class: 'ld-chain' }, input, h('img', { src: '/chain-symbol-icons/' + ICON[id] + '.svg', alt: '', width: 18, height: 18 }), h('span', {}, CHAIN_NAME[id]));
   }));
@@ -150,7 +160,7 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
       h('li', {}, h('h3', {}, 'Chain and pool'), chips, pairBox, h('label', { class: 'ld-price' }, priceLabel, price, priceUnit),
         h('div', { class: 'lab-actions' }, buildBtn), buildNote),
       keyless ? null : h('li', {}, h('h3', {}, 'Post-quantum key'),
-        h('p', { class: 'ld-muted' }, 'Fee withdrawals and policy changes need your wallet and this key. Its public half is written into the contract; the private key stays in this browser and in your encrypted backup.'),
+        h('p', { class: 'ld-muted' }, 'SLH-DSA-SHA2-128s and your wallet jointly authorize withdrawals or policy changes. Save and verify your encrypted backup. Lab contracts support key rotation and 90-day one-key recovery; the creator upgrade uses a separate30-day recovery policy.'),
         h('div', { class: 'ld-grid' }, h('label', {}, h('span', {}, 'Backup passphrase'), pass), h('label', {}, h('span', {}, 'Repeat passphrase'), pass2)),
         h('div', { class: 'lab-actions' }, createBtn),
         h('div', { class: 'ld-grid' }, h('label', {}, h('span', {}, 'Choose the backup you just saved'), savedFile)),
@@ -163,9 +173,10 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
         h('div', { class: 'lab-actions' }, deployBtn, stopBtn), deployNote),
       h('li', {}, h('h3', {}, 'Verify and share'), result)));
   container.replaceChildren(section);
+  priceLabel.parentElement.hidden=rawStartingPrice;
 
   // Wallet line: the shared helpers in qx-chain read the connected address from #ql-connection.
-  hub.subscribe(s => { const c = s.current; connection.textContent = c ? (CHAIN_NAME[c.chainId] || 'Chain ' + c.chainId) + ' · ' + c.owner : 'No wallet connected'; connectBtn.hidden = !!c; refresh(); });
+  hub.subscribe(s => { const c = s.current;if(st.plan&&(!c||c.owner.toLowerCase()!==st.plan.from)){if(st.busy)st.stop=true;else reset('wallet');} connection.textContent = c ? (CHAIN_NAME[c.chainId] || 'Chain ' + c.chainId) + ' · ' + c.owner : 'No wallet connected'; connectBtn.hidden = !!c; refresh(); });
   const owner = () => (ownerFromConfig ? st.artifact?.configuration?.owner : (hub.snapshot().current?.owner || '').toLowerCase()) || null;
 
   function refresh() {
@@ -188,6 +199,9 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
     finally { st.busy = false; st.deploying = false; refresh(); }
   }
 
+  function assertConfiguration() {
+    if (!st.request || JSON.stringify(request()) !== JSON.stringify(Object.fromEntries(Object.entries(st.request).filter(([name])=>name!=='captureRevision')))) throw new Error('Policy settings changed. Build and review this configuration again.');
+  }
   function request() {
     const cfg = readConfig();
     const req = { template, projectName: cfg.projectName, chainId: st.chainId };
@@ -207,23 +221,27 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
     }
     if (job.status !== 'ready' || !job.artifact) throw new Error(job.error || 'The build failed');
     const a = job.artifact, hash = await buildHash(a);
-    if (hash !== a.buildHash || a.chainId !== req.chainId || a.template !== req.template) throw new Error('The build manifest did not check out');
-    return { artifact: a, hash };
+    admitLabBuild(a,req,hash,{keyless});
+    return { artifact: a, hash, request: a.buildFormat==='generic-static-v2'?{...req,captureRevision:a.captureRevision}:req };
   }
 
   async function build() {
     const req = request();
+    await validateContext({chainId:st.chainId,request:req,phase:'build'});
     status(buildNote, 'Checking the pool tokens on ' + CHAIN_NAME[st.chainId] + '…');
     const [t0, t1] = await Promise.all([tokenInfo(st.chainId, req.currency0), tokenInfo(st.chainId, req.currency1)]);
     if ((template === 'creator' || template === 'split') && (t0.native || t1.native)) throw new Error((template === 'split' ? 'Revenue Split' : 'Creator Revenue') + ' needs two ERC-20 tokens');
     st.tokens = [t0, t1]; priceLabel.textContent = 'Starting price: 1 ' + t0.symbol + ' ='; priceUnit.textContent = t1.symbol;
     status(buildNote, 'Building for ' + CHAIN_NAME[st.chainId] + ' in the isolated compiler…');
-    const { artifact, hash } = await fetchBuild(req);
-    st.request = req; st.artifact = artifact; st.hash = hash;
+    const { artifact, hash, request: pinnedRequest } = await fetchBuild(req);
+    if (JSON.stringify(request()) !== JSON.stringify(req)) throw new Error('Policy settings changed while building. Build again.');
+    st.request = pinnedRequest; st.artifact = artifact; st.hash = hash;
     status(buildNote, `Built for ${artifact.chain.name}: ${Object.values(artifact.contracts).map(c => c.name).join(', ')}. Build hash ${hash.slice(0, 16)}…, checked in this browser. Bound to PoolManager ${short(artifact.chain.poolManager)}.`);
   }
 
+  function invalidateKeyPlan() { st.plan=null;table.hidden=true;result.hidden=true; }
   async function createKey() {
+    invalidateKeyPlan();
     if (pass.value !== pass2.value) throw new Error('The passphrases do not match');
     st.signer?.lock(); st.signer = createSigner(); st.publicKey = null;
     const backup = await st.signer.exportBackup(pass.value);
@@ -233,12 +251,13 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
   async function verifyKey() {
     const f = savedFile.files?.[0]; if (!f) throw new Error('Choose the backup file you saved');
     await st.signer.verifyBackup(await f.text(), pass.value);
-    st.publicKey = st.signer.publicKeyHex; pass2.value = '';
+    st.publicKey = st.signer.publicKeyHex; pass.value = ''; pass2.value = '';
     status(keyNote, 'Verified: the saved backup restores key ' + short(st.publicKey) + '. Keep the file and passphrase safe; QHooks cannot recover them.');
   }
   async function useExistingKey() {
+    invalidateKeyPlan();
     const f = oldFile.files?.[0]; if (!f) throw new Error('Choose your key backup');
-    st.signer?.lock(); st.signer = await restoreSigner(await f.text(), oldPass.value);
+    st.publicKey = null; st.signer?.lock(); st.signer = await restoreSigner(await f.text(), oldPass.value);
     st.publicKey = st.signer.publicKeyHex; oldPass.value = '';
     status(keyNote, 'Restored and verified key ' + short(st.publicKey) + '.');
   }
@@ -246,34 +265,40 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
   function inputs() {
     const o = owner(); if (!o) throw new Error('Connect the wallet that will own this hook');
     if (!st.tokens) throw new Error('Build first');
-    return { owner: o, publicKey: st.publicKey, sqrtPriceX96: sqrtPriceX96(price.value, st.tokens[0].decimals, st.tokens[1].decimals) };
+    const raw=st.artifact.configuration.sqrtPriceX96,value=raw!=null?BigInt(raw):sqrtPriceX96(price.value,st.tokens[0].decimals,st.tokens[1].decimals);
+    if(template==='price-band'&&(value<BigInt(st.artifact.configuration.minSqrtPriceX96)||value>BigInt(st.artifact.configuration.maxSqrtPriceX96)))throw new Error('The starting price must be inside the configured price band');
+    return {owner:o,publicKey:st.publicKey,sqrtPriceX96:value};
   }
   function entryId() { return st.hash.slice(0, 16) + '-' + (keyless ? 'nokey' : st.publicKey.slice(2, 12)); }
 
   async function review() {
+    st.plan=null;table.hidden=true;result.hidden=true;
+    assertConfiguration();
+    await validateContext({chainId:st.chainId,request:st.request,phase:'review'});
     const from = hub.snapshot().current?.owner?.toLowerCase(); if (!from) throw new Error('Connect your wallet');
     const inp = inputs();
     status(deployNote, 'Checking ' + CHAIN_NAME[st.chainId] + '’s PoolManager and planning…');
-    await checkPoolManager(st.chainId, st.artifact.chain.poolManager);
+    if(st.artifact.buildFormat==='generic-static-v2')await verifyLabChainPolicy(st.artifact,(method,params)=>rpc(st.chainId,method,params));else await checkPoolManager(st.chainId, st.artifact.chain.poolManager);
+    if(st.artifact.expansion?.version===1)assertExpansionInputs(st.artifact,inp);
     const plan = planTransactions(st.artifact, inp);
-    if (plan.txs.some(t => t.onlyOwner) && from !== inp.owner) throw new Error('Connect the owner wallet ' + short(inp.owner) + ': it creates the hook');
+    if ((st.artifact.buildFormat==='generic-static-v2'||plan.txs.some(t => t.onlyOwner)) && from !== inp.owner) throw new Error('Connect the owner wallet ' + short(inp.owner) + ': it creates the hook');
     const rows = [], states = {};
     let total = 0n, pending = 0;
     for (const t of plan.txs) {
       const done = await stepDone(t, inp);
       states[t.id] = done;
       let q = null;
-      if (!done.done) { q = await feeQuote(st.chainId, from, t, (t.kind === 'initialize' && poolGasHint(template, st.artifact.configuration)) || GAS_HINTS[template + ':' + t.id] || 1_000_000); total += q.fee; pending++; }
+      if (!done.done) { q = await feeQuote(st.chainId, from, t, (t.kind === 'initialize' && poolGasHint(template, st.artifact.configuration)) || st.artifact.gasHints?.[t.id] || GAS_HINTS[template + ':' + t.id] || 1_000_000); total += q.fee; pending++; }
       rows.push(h('tr', { 'data-step': t.id },
-        h('td', {}, String(rows.length + 1)),
-        h('td', {}, h('strong', {}, t.label), h('small', {}, t.detail || '')),
-        h('td', { class: 'ld-mono' }, t.creates ? addrLink(st.chainId, t.creates) : t.kind === 'initialize' ? 'PoolManager ' + short(t.to) : short(t.to)),
-        h('td', {}, q ? (q.estimated ? '' : '≈ ') + q.gas.toLocaleString('en-US') : '—'),
-        h('td', {}, q ? '≈ ' + formatUnits(q.fee, 18, 6) + ' ' + NATIVE[st.chainId] : '—'),
-        h('td', { class: 'ld-state' }, done.done ? (done.note || 'Already done') : 'Waiting')));
+        h('td', { 'data-label':'Step' }, String(rows.length + 1)),
+        h('td', { 'data-label':'Transaction' }, h('strong', {}, t.label), h('small', {}, t.detail || '')),
+        h('td', { class: 'ld-mono', 'data-label':'Address' }, t.creates ? addrLink(st.chainId, t.creates) : t.kind === 'initialize' ? 'PoolManager ' + short(t.to) : short(t.to)),
+        h('td', { 'data-label':'Gas' }, q ? (q.estimated ? '' : '≈ ') + q.gas.toLocaleString('en-US') : '—'),
+        h('td', { 'data-label':'Network fee' }, q ? '≈ ' + feeText(q.fee) + ' ' + NATIVE[st.chainId] : '—'),
+        h('td', { class: 'ld-state', 'data-label':'Status' }, done.done ? (done.note || 'Already done') : 'Waiting')));
     }
     table.replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, ['#', 'Transaction', 'Address', 'Gas', 'Network fee', 'Status'].map(x => h('th', {}, x)))), h('tbody', {}, rows)),
-      h('p', { class: 'ld-muted' }, `${pending} transaction${pending === 1 ? '' : 's'} to approve, about ${formatUnits(total, 18, 6)} ${NATIVE[st.chainId]} in network fees at current prices (≈ marks an estimate made before the earlier step exists). No QHooks fee. Each transaction opens in your wallet; nothing is sent until you approve it.`));
+      h('p', { class: 'ld-muted' }, `${pending} transaction${pending === 1 ? '' : 's'} to approve, about ${feeText(total)} ${NATIVE[st.chainId]} in network fees at current prices (≈ marks an estimate made before the earlier step exists). No QHooks fee. Each transaction opens in your wallet; nothing is sent until you approve it.`));
     table.hidden = false;
     st.plan = { ...plan, inputs: inp, states, pending, from };
     st.entry = { id: entryId(), template, title: st.artifact.templateTitle, chainId: st.chainId, projectName: st.artifact.configuration.projectName, request: st.request, buildHash: st.hash,
@@ -286,15 +311,21 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
 
   /// Whether a step is already on chain (resume), from the chain itself.
   async function stepDone(t, inp) {
+    if(t.poolBinding)return {done:await poolBindingDone(t,(method,params)=>rpc(st.chainId,method,params)),note:'Observation adapter bound to the reviewed pool'};
     if (t.creates) {
       const code = await rpc(st.chainId, 'eth_getCode', [t.creates, 'latest']);
-      if (code && code !== '0x') return { done: true, note: t.shared ? 'Already on this chain (shared)' : 'Deployed' };
+      if (code && code !== '0x') {
+        const match = compareRuntime(code, st.artifact.contracts[t.contract]);
+        if (!match.ok) throw new Error('Existing '+t.id+' code differs from the reviewed build; no deployment will continue');
+        return { done: true, note: t.shared ? 'Already on this chain (shared)' : 'Deployed' };
+      }
       return { done: false };
     }
     if (t.kind === 'initialize') {
-      const s = await slot0(st.chainId, t.poolId);
+      const s = await slot0(st.chainId, t.poolId,st.artifact.chain);
       if (s.sqrtPriceX96 === 0n) return { done: false };
-      return { done: true, note: s.sqrtPriceX96 === BigInt(t.sqrtPriceX96) ? 'Initialised' : 'Initialised (at another price)' };
+      if (s.sqrtPriceX96 !== BigInt(t.sqrtPriceX96)) throw new Error('This pool is initialized at a different price. Review its live price and rebuild the starting-price plan before continuing.');
+      return { done: true, note: 'Initialised at the reviewed price' };
     }
     return { done: false };
   }
@@ -302,19 +333,45 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
   function setRow(id, text) { const td = table.querySelector(`tr[data-step="${id}"] .ld-state`); if (td) td.replaceChildren(...(Array.isArray(text) ? text : [text])); }
 
   async function deploy() {
+    assertConfiguration();
     const plan = st.plan; if (!plan) throw new Error('Review first');
     const from = hub.snapshot().current?.owner?.toLowerCase();
     if (from !== plan.from) throw new Error('The connected wallet changed. Review again.');
     st.stop = false; st.deploying = true; refresh();
-    await checkPoolManager(st.chainId, st.artifact.chain.poolManager);
+    if(st.artifact.buildFormat==='generic-static-v2')await verifyLabChainPolicy(st.artifact,(method,params)=>rpc(st.chainId,method,params));else await checkPoolManager(st.chainId, st.artifact.chain.poolManager);
     for (const t of plan.txs) {
+      assertConfiguration();
+      await validateContext({chainId:st.chainId,request:st.request,phase:'deploy'});
       if (st.stop) { status(deployNote, 'Stopped. Continue any time from “Saved deployments” in this browser.'); return; }
       const done = await stepDone(t, plan.inputs);
       if (done.done) { setRow(t.id, done.note || 'Already done'); if (!st.entry.receipts[t.id]) st.entry.receipts[t.id] = { skipped: true }; continue; }
       setRow(t.id, 'Confirm in your wallet…');
       status(deployNote, `${t.label}: confirm in your wallet.`);
-      const r = await send(st.chainId, { to: t.to, data: t.data }, msg => setRow(t.id, msg));
-      st.entry.receipts[t.id] = { hash: r.transactionHash, block: Number(BigInt(r.blockNumber)) };
+      const previous = st.entry.receipts[t.id];
+      if (previous && !previous.skipped && !['rejected','reverted'].includes(previous.status)) {
+        const found = await reconcileDeploymentStep({saved:previous,transaction:t,chainId:st.chainId,from:plan.from,request:(method,params)=>rpc(st.chainId,method,params)});
+        if (found.state === 'confirmed') { st.entry.receipts[t.id] = {...previous,status:'confirmed',block:Number(BigInt(found.receipt.blockNumber))}; saveEntry(st.entry); continue; }
+        if (found.state === 'reverted') { st.entry.receipts[t.id] = {...previous,status:'reverted'}; saveEntry(st.entry); throw new Error('The previous transaction reverted. Review the remaining plan again before retrying.'); }
+      }
+      if(st.artifact.buildFormat==='generic-static-v2')await verifyLabChainPolicy(st.artifact,(method,params)=>rpc(st.chainId,method,params));else await checkPoolManager(st.chainId,st.artifact.chain.poolManager);
+      for(const earlier of plan.txs.filter(x=>x.creates)){const code=await rpc(st.chainId,'eth_getCode',[earlier.creates,'latest']);if(code&&code!=='0x'&&!compareRuntime(code,st.artifact.contracts[earlier.contract]).ok)throw new Error('A reviewed contract runtime changed. No wallet request will be made.');}
+      const currentFee=await feeQuote(st.chainId,from,t,0,{requireActual:true});
+      const row=table.querySelector('tr[data-step="'+t.id+'"]');if(row){row.children[3].textContent=currentFee.gas.toLocaleString('en-US');row.children[4].textContent=feeText(currentFee.fee)+' '+NATIVE[st.chainId]+' (current estimate)';}
+      status(deployNote,t.label+': current gas and fee are shown in the review. Your wallet will independently estimate the transaction before approval.');
+      st.entry.receipts[t.id] = {status:'submitting'}; saveEntry(st.entry);
+      let r;
+      try {
+        r = await send(st.chainId, { to: t.to, data: t.data }, msg => setRow(t.id, msg), () => {
+          assertConfiguration(); if ((hub.snapshot().current?.owner || '').toLowerCase() !== plan.from) throw new Error('Wallet changed. Review again.');
+        }, {onSubmitted:hash=>{st.entry.receipts[t.id]={status:'submitted',hash};saveEntry(st.entry);}});
+      } catch (error) {
+        if (error?.mayHaveSubmitted !== true && !st.entry.receipts[t.id]?.hash) st.entry.receipts[t.id]={status:'rejected'};
+        saveEntry(st.entry); throw error;
+      }
+      const saved={...st.entry.receipts[t.id],hash:r.transactionHash};
+      const checked=await reconcileDeploymentStep({saved,transaction:t,chainId:st.chainId,from:plan.from,request:(method,params)=>rpc(st.chainId,method,params)});
+      if(checked.state!=='confirmed')throw new Error('Deployment did not succeed. Review its transaction before continuing.');
+      st.entry.receipts[t.id] = { status:'confirmed',hash: r.transactionHash, block: Number(BigInt(r.blockNumber)) };
       saveEntry(st.entry);
       const after = await stepDone(t, plan.inputs);
       if (!after.done) throw new Error(t.label + ' was mined but its result is not on chain');
@@ -338,14 +395,15 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
       lines.push(h('li', { 'data-ok': String(r.ok) }, h('strong', {}, a.contracts[t.contract].name), ' ', addrLink(st.chainId, t.creates), ' — ',
         r.ok ? `code matches the build byte for byte (${r.bytes.toLocaleString('en-US')} bytes; ${r.immutables.length} constructor-set values)` : 'MISMATCH: ' + r.reason));
     }
-    for (const c of plannedChecks(a, plan.inputs, plan.addresses)) {
+    for (const c of (a.expansion?.version===1?expansionPlannedChecks(a,plan.inputs,plan.addresses):plannedChecks(a, plan.inputs, plan.addresses))) {
       const ret = await ethCall(st.chainId, c.to, c.data).catch(() => '0x');
-      const good = wordMatches(ret, c.expected); ok &&= good;
+      const good = a.expansion?.version===1?expansionWordMatches(ret,c):wordMatches(ret, c.expected); ok &&= good;
       lines.push(h('li', { 'data-ok': String(good) }, `${a.contracts[c.contract].name}.${c.read} = ${typeof c.expected === 'string' && c.expected.length > 42 ? short(c.expected) : c.expected}`, good ? '' : ' — MISMATCH'));
     }
+    for(const t of plan.txs.filter(x=>x.poolBinding)){const good=await poolBindingDone(t,(method,params)=>rpc(st.chainId,method,params),{block});ok&&=good;lines.push(h('li',{'data-ok':String(good)},good?'Observation adapter matches the reviewed hook and pool':'Observation adapter binding is incomplete'));}
     const poolTx = plan.txs.find(t => t.kind === 'initialize');
     if (poolTx) {
-      const s = await slot0(st.chainId, poolTx.poolId), good = s.sqrtPriceX96 !== 0n; ok &&= good;
+      const s = await slot0(st.chainId, poolTx.poolId,st.artifact.chain), good = s.sqrtPriceX96 === BigInt(poolTx.sqrtPriceX96); ok &&= good;
       lines.push(h('li', { 'data-ok': String(good) }, `Pool ${short(poolTx.poolId)} initialised on the PoolManager; LP fee ${s.lpFee} pips`));
     }
     const verification = { ok, checkedAt: new Date().toISOString(), block: Number(BigInt(block)), contracts };
@@ -357,7 +415,7 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
     result.replaceChildren(
       h('p', { class: ok ? 'ld-ok' : 'ld-bad' }, ok ? `${a.templateTitle} is live on ${a.chain.name}. Hook ${manifest.hook.address}.` : 'Some checks failed. Do not use this deployment until they pass.'),
       h('ul', { class: 'ld-checks' }, lines),
-      h('div', { class: 'lab-actions' }, h('a', { class: 'workspace-button ld-primary', href: link, id: 'ld-share-' + template }, 'Open the share page'), download));
+      h('div', { class: 'lab-actions' }, h('a', { class: 'workspace-button ld-primary', href: link, id: 'ld-share-' + template }, 'Open verified hook and manage'), download));
     result.hidden = false;
     status(deployNote, ok ? 'Deployed and verified.' : 'Deployed, but verification failed.', !ok);
   }
@@ -370,6 +428,8 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
         e.complete && e.manifest ? h('a', { href: '/lab-hook#' + encodeManifest(e.manifest) }, 'Share page') : h('button', { type: 'button', class: 'workspace-button', onclick: () => run(() => resume(e)) }, 'Continue')))))] : []));
   }
   async function resume(e) {
+    if(e.template!==template||!chainIds.includes(e.chainId)||!e.request||(Object.hasOwn(e.request,'captureRevision')&&!/^[a-f0-9]{64}$/.test(e.request.captureRevision))||Object.keys(e.request).length!==fields.length+(Object.hasOwn(e.request,'captureRevision')?1:0)||fields.some(k=>typeof e.request[k]!=='string'))throw new Error('Saved deployment configuration is invalid');
+    restoreConfig(e.request);
     st.chainId = e.chainId; chips.querySelectorAll('input').forEach(i => { i.checked = i.value === e.chainId; });
     if (needsPair) { token0.value = e.request.currency0; token1.value = e.request.currency1; }
     price.value = e.price;
@@ -384,6 +444,9 @@ export function mountLabDeploy({ container, template, readConfig, ownerFromConfi
     if (!ownerFromConfig && (hub.snapshot().current?.owner || '').toLowerCase() !== e.owner) throw new Error('Connect the wallet ' + short(e.owner) + ' to continue');
     await review();
   }
+  const lock=()=>st.signer?.lock();
+  window.addEventListener('pagehide',lock);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)lock();});
   renderResume(); refresh();
   return { state: st };
 }

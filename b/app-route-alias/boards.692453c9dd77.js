@@ -1,0 +1,1 @@
+(()=>{const go=()=>{const u=new URL(location.href);if(u.searchParams.getAll('classic').at(-1)==='1'||!/^#\/community\/boards(?:\?|$)/.test(u.hash))return;location.replace('/'+u.search+u.hash);};go();addEventListener('hashchange',go);})();

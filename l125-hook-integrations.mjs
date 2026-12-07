@@ -1,3 +1,4 @@
+import {expansionModels} from './quantum-expansion-models.mjs';
 // Product routing only. These templates do not share deployment authority.
 const creator='qcreator-fee-pq-vault',split='qrevenue-split-pq-vaults',graduation='qgraduation-pq-liquidity-migration';
 const sourceScope='Source integration on local chain 31337. Use a compatible Uniswap v4 PoolManager, ordered ERC-20 currencies and the exact hook permission salt. Wallet and ML-DSA-65 authorization protect only the named action, not the EVM wallet, token transfers or every swap. Key enrollment has a separate, potentially substantial network cost. No automatic public-chain deployment or arbitrary hook combinations.';
@@ -12,9 +13,9 @@ const rows=[
  ['qdirectional-fees-pq-schedules','/fee-lab?template=directional','Directional Fees','Directional LP-fee schedule updates','Fees','Set different LP fees for each trading direction and authorize changes with both keys.']
 ];
 const entries=rows.map(([id,href,name,protectedAction,category,summary])=>[id,{
- id,name,summary,category,profile:'ML-DSA-65',availability:'Source toolkit',protectedAction,
- scope:sourceScope,steps:sourceSteps,builder:{href,label:'Customize in the Lab'},
- download:{href:'l125-kits/'+id+'/source-kit.zip',label:'Download source kit'},
+ id,name,summary,category,profile:'SLH-DSA-SHA2-128s',availability:'Launch builder',protectedAction,
+ scope:'SLH-DSA-SHA2-128s and wallet approval protect the named contract action. Lab controllers support rotation and 90-day one-key recovery. Public swaps, ordinary ERC20 transfers and external LP positions retain their existing authorization. The optional source kit below uses a separate legacy ML-DSA profile.',steps:['Choose the chain, pool and policy settings.','Create a separate quantum key and verify its encrypted backup, or restore your existing key.','Review each deployment transaction and network fee in your wallet, then verify and manage the deployed hook.'],builder:{href:'/quantum-launch?template='+({'qcreator-fee-pq-vault':'creator','qrevenue-split-pq-vaults':'split','qprice-band-pq-governance':'price-band','qvolume-epochs-pq-renewal':'volume-epoch','qcircuit-recovery-pq-resume':'circuit','qdynamic-fee-pq-governance':'dynamic-fee','qdirectional-fees-pq-schedules':'directional-fee'})[id],label:'Configure and launch'},
+ download:{href:'l125-kits/'+id+'/source-kit.zip',label:'Download legacy ML-DSA source kit'},
  reference:{href:'l125-kits/'+id+'/guide.txt',label:'Read integration guide'}
 }]);
 entries.push([graduation,{
@@ -27,6 +28,7 @@ entries.push([graduation,{
  reference:{href:'l125-kits/'+graduation+'/guide.txt',label:'Read launch guide'}
 }]);
 function freeze(value){if(value&&typeof value==='object'){for(const x of Object.values(value))freeze(x);Object.freeze(value);}return value;}
+for(const model of expansionModels)entries.push([model.id,model]);
 export const hookIntegrations=freeze(Object.fromEntries(entries));
 export function hookIntegration(id){return typeof id==='string'&&Object.hasOwn(hookIntegrations,id)?hookIntegrations[id]:null;}
 export function integrationId(search){const p=new URLSearchParams(search),ids=p.getAll('id');return ids.length===1?ids[0]:null;}

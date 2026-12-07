@@ -6,17 +6,22 @@ def allowed(root,name):
  root=Path(root).resolve();raw=root/name
  if raw.is_symlink():return False
  file=raw.resolve();relative=file.relative_to(root).as_posix()
- # Root-approved own integration source: two brand mentions are comments, not bundled opaque code.
+ # Root-approved own integration source: three brand mentions are comments, not bundled opaque code.
  # This one exact artifact is separate from the Apache bundle pin policy; path bans remain unconditional.
  if relative=='qx-terminal.mjs':
-  return file.stat().st_size==142771 and hashlib.sha256(file.read_bytes()).hexdigest()=='44917480c2f0ac8192d47bd7f6be6306e80fa5be89763ec9bd0c3f46849b92db'
- if not relative.startswith('b/'):return False
+  return file.stat().st_size==150337 and hashlib.sha256(file.read_bytes()).hexdigest()=='ccd454104da94ee362d47de9dbd9e161e9d4e94cb393f1e7936f97c7a0fe09c9'
+ if not relative.startswith(('b/','app/assets/')):return False
  policy=json.loads((root/'.ci/lwc-bundle-allowlist.json').read_text())
  expected=policy['bundles'].get(relative)
  if not expected:return False
  license=root/policy['license']['path']
  if hashlib.sha256(license.read_bytes()).hexdigest()!=policy['license']['sha256']:return False
- text=file.read_text();matches=list(re.finditer('tradingview',text,re.I))
+ text=file.read_text()
+ # Vite app outputs retain the canonical Apache Lightweight Charts license header.
+ # Only exact hash-pinned artifacts reach this branch; all other brand text is refused.
+ header='/*!\n * @license\n * TradingView Lightweight Charts™ v4.2.3\n * Copyright (c) 2025 TradingView, Inc.\n * Licensed under Apache License 2.0 https://www.apache.org/licenses/LICENSE-2.0\n */'
+ if relative.startswith('app/assets/') and text.count(header)==1:text=text.replace(header,'',1)
+ matches=list(re.finditer('tradingview',text,re.I))
  if len(matches)!=2:return False
  for m in matches:
   url=text[max(0,m.start()-12):m.start()].endswith('https://www.') and text[m.end():].startswith('.com/?utm_medium=lwc-link&utm_campaign=lwc-chart')

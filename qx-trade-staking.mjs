@@ -77,7 +77,7 @@ async function act(btn, status, fn) {
   } catch (e) { status.textContent = e.message || 'That did not go through'; btn.disabled = false; }
 }
 const statGrid = (...cells) => { const g = h('div', { class: 'qtb-now' }, ...cells.filter(Boolean)); if (cells.filter(Boolean).length > 2) g.style.gridTemplateColumns = 'repeat(auto-fit,minmax(120px,1fr))'; return g; };
-const cell = (k, v) => h('div', {}, h('span', {}, k), h('b', {}, v));
+const cell = (k, v, note) => h('div', {}, h('span', {}, k), h('b', {}, v), note ? h('small', {}, note) : null);
 
 async function render() {
   if (!state) return;
@@ -162,7 +162,14 @@ async function render() {
   const perDay = stream && finish > BigInt(Math.floor(Date.now() / 1000)) ? rq * 86400n / 10n ** 18n : 0n;
   const REFRESHING = () => h('span', {class: 'qtz-refreshing'}, 'Refreshing');
   const pctOf = (n, d) => d ? (Number(n * 10000n / d) / 100).toString() + '%' : '0%';
-  const stats = statGrid(cell('Staked', total === null ? REFRESHING() : pctOf(total, supply) + ' of supply'),
+  const shareOfSupply = total !== null && supply > 0n ? pctOf(total, supply) + ' of supply' : null;
+  const totalCell = standalone
+    ? cell('Total staked', total === null
+        ? 'Total unavailable'
+        : h('data', { value: formatUnits(total, t.decimals, t.decimals).replace(/,/g, ''), 'data-staking-total': '' }, fmtT(total)),
+      shareOfSupply)
+    : cell('Staked', total === null ? REFRESHING() : (shareOfSupply ?? pctOf(total, supply) + ' of supply'));
+  const stats = statGrid(totalCell,
     cell('Paying out per day', stream === null ? REFRESHING() : perDay ? h('span',{class:'qtz-daily-rate'},fmtQ(perDay)) : 'nothing right now'),
     me ? cell('Your stake', mine === null ? REFRESHING() : mine ? fmtT(mine) + (total ? ' (' + pctOf(mine, total) + ')' : '') : 'none') : null);
   // Format problems and balance problems get different messages (stakesafe): a pasted "1,000,000" is a valid amount.

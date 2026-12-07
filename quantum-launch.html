@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" class="qv2" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+<link rel="modulepreload" href="/qx-a/shell.mjs" data-qx-preload>
+<link rel="modulepreload" href="/qx-a/components.mjs" data-qx-preload>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launch a quantum hook | QHooks</title>
+
+  <link rel="icon" href="/qhooks-logo.jpg" type="image/jpeg">
+
+
+
+<meta name="robots" content="noindex,nofollow,noarchive">
+
+<link rel="stylesheet" href="/wallet-site.css">
+
+<link rel="modulepreload" href="/wallet-site.mjs"><link rel="modulepreload" href="/wallet-hub.mjs"><link rel="modulepreload" href="/wallet-hub-fresh.mjs"><link rel="modulepreload" href="/full-launch/prototypes/qwallet/client/wallet-session.mjs"><link rel="modulepreload" href="/wallet-discovery.mjs"><link rel="modulepreload" href="/wallet-preference.mjs"><link rel="modulepreload" href="/wallet-rpc-compat.mjs"><link rel="modulepreload" href="/chain-catalog.mjs"><link rel="modulepreload" href="/wallet-login.mjs"><link rel="modulepreload" href="/embedded-wallet-provider.mjs"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="QHooks"><meta name="theme-color" content="#111613">
+
+<link rel="preload" href="/qx-a/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/qx-a/tokens.css">
+<link rel="stylesheet" href="/qx-a/components.css">
+<link rel="stylesheet" href="/qx-a/shell.css">
+<link rel="stylesheet" href="/qx-a/pages/labs-lab-hook.css">
+
+<link data-qhooks-shared-theme rel="stylesheet" href="/b/site-theme/theme.e219782601b0.css"><link rel="stylesheet" href="/quantum-launch.css"></head>
+<body class="q167-quiet q170-desk qx qx-inner qa labs" data-a-shell data-labs-page="quantum-launch">
+  <a class="skip-link" href="#ql-config">Skip to hook settings</a>
+
+  <main class="ql-launch"><nav id="ql-presets" aria-label="Quantum hook presets"></nav><div class="ql-topbar"><a href="/hooks">← All hooks</a><button id="qhc-trigger" type="button" class="workspace-button">Connect wallet</button></div><p class="ql-eyebrow">QUANTUM HOOKS</p><h1 id="ql-title">Configure your hook</h1><p id="ql-description"></p><div class="ql-scope"><strong>Protected action</strong><p id="ql-protected"></p><p>SLH-DSA-SHA2-128s + wallet authorization. Key rotation and 90-day one-key recovery. This protects the named contract action; ordinary token transfers and public swaps retain their existing authorization.</p></div><section id="ql-config"><h2>Policy settings</h2><div id="ql-fields" class="ld-grid"></div></section><div id="ql-deployment"></div><details><summary>Source toolkit</summary><p>The older ML-DSA source kit is a separate profile and cannot sign SLH actions.</p><a id="ql-legacy">Open optional legacy source kit</a></details></main>
+
+<script type="module" src="staging-bootstrap.mjs"></script><script type="module" src="chain-symbols.mjs"></script>
+<script type="module" src="crypto-product-ui.mjs"></script>
+<dialog id="qhc-dialog" class="qhc-dialog" aria-labelledby="qhc-title">
+ <div class="qhc-heading"><h2 id="qhc-title">Your wallet</h2><button id="qhc-close" type="button" aria-label="Close wallet dialog" class="qa-btn qa-btn--secondary">×</button></div>
+ <section class="qhc-login"><button id="qhc-email-login" type="button" class="qhc-choice qa-btn qa-btn--secondary">Continue with email or Google</button><p>No wallet extension needed. Your QWallet quantum key stays separate.</p><button id="qhc-email-logout" type="button" class="qhc-secondary qa-btn qa-btn--secondary" hidden>Sign out of QHooks login</button><p id="qhc-login-status" role="status" aria-live="polite"></p></section><section class="qhc-mobile">
+ <label for="qhc-mobile-chain">Mobile wallet network</label><select id="qhc-mobile-chain" class="qa-select"></select>
+ <button id="qhc-mobile-login" type="button" class="qhc-choice qa-btn qa-btn--secondary">MetaMask Mobile</button>
+ <p id="qhc-mobile-status" role="status" aria-live="polite">Connect your phone with a QR code.</p>
+ <button id="qhc-mobile-disconnect" type="button" class="qhc-secondary qa-btn qa-btn--secondary" hidden>Disconnect mobile session</button>
+ <p class="qhc-sdk-notice">Uses MetaMask Connect, copyright ConsenSys. <a href="/metamask/LICENSE.txt" target="_blank" rel="noopener">License</a></p>
+</section>
+<div id="qhc-choices">
+  <p>Choose an EVM wallet.</p>
+  <div id="qhc-wallets" class="qhc-wallets"></div>
+  <div id="qhc-empty"><p>No wallet detected in this browser.</p><p>Open <strong>qhooks.com</strong> in Chrome with your wallet extension enabled, or in your wallet app’s built-in browser.</p><p>The in-app preview cannot access Chrome’s wallet extensions. Use MetaMask Mobile above to pair your phone.</p></div>
+  <button id="qhc-rescan" type="button" class="qhc-secondary qa-btn qa-btn--secondary">Detect wallets again</button>
+ </div>
+ <div id="qhc-account" hidden><p id="qhc-address" class="qhc-address"></p><p id="qhc-chain"></p><p id="qhc-remembered"></p><button id="qhc-forget" type="button" class="qhc-secondary qa-btn qa-btn--secondary">Disconnect and forget</button></div>
+ <div id="qhc-email-network" hidden><label for="qhc-embedded-chain">Embedded wallet network</label><select id="qhc-embedded-chain" class="qa-select"></select><button id="qhc-embedded-switch" type="button" class="qhc-secondary qa-btn qa-btn--secondary">Switch network</button></div><p id="qhc-status" role="status" aria-live="polite"></p>
+ <p class="qhc-footnote">Connecting does not authorize spending. Every signature and transaction needs your approval. Never enter your recovery phrase here.</p>
+</dialog><script src="/wallet-early.js"></script>
+<script type="module" src="/wallet-site.mjs"></script><script type="module" src="/wallet-page-resume.mjs"></script><script type="module" src="/wallet-login.mjs"></script><script type="module" src="/l121-mobile-login.mjs"></script>
+<script type="module" src="/quantum-launch.mjs"></script>
+</body>
+</html>

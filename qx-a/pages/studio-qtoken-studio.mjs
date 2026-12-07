@@ -208,3 +208,7 @@ paint();
 // the launch scripts render their parts after load; start animating only once the first state is painted
 setTimeout(() => { paint(); ready = true; }, 600);
 export { shell };
+
+// Separate explicit route; preserve the current token draft and its selected policy.
+const quantumEntry=document.createElement('a');quantumEntry.href='/quantum-launch';quantumEntry.textContent='Launch a quantum hook';quantumEntry.className='qa-btn qa-btn--secondary';quantumEntry.style.margin='12px 0';
+(document.querySelector('.qj-nav')||document.querySelector('main'))?.insertAdjacentElement('beforebegin',quantumEntry);

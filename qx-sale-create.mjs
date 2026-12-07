@@ -12,6 +12,7 @@ import {readSaleStart} from './qx-sale-start.mjs';
 // Dependencies are injectable so the actual form and wallet boundary can be tested offline.
 export async function mountSaleCreate({document = globalThis.document, hub = getWalletHub(window), request, readStart = readSaleStart, makeThumbnail, makeBanner=prepareTokenBanner, uploadBanner=uploadTokenBanner, navigate = url => location.assign(url), search = globalThis.location?.search || '', hash = globalThis.location?.hash || ''} = {}) {
 const root = document.getElementById('qsf-root');
+ if(root){root.hidden=true;root.replaceChildren();}if(typeof window!=='undefined')window.__qsfChains=[];return {held:true,reason:'safety_hold_sale_v1'};
 const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat().filter(k => k != null && k !== false)); return n; };
 const chains = visibleChains().filter(c => saleAddress(c.id));
 let image = '', banner='', bannerData='', imageRevision=0,bannerRevision=0, busy = false, live = new Map(), fee = new Map();

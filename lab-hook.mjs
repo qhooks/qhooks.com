@@ -1,9 +1,16 @@
+import {verifyLabChainPolicy} from './lab-chain-policy.mjs';
+import {admitLabBuild} from './lab-deploy-admission.mjs';
+import {sendManagedAction,reconcileManagedAction} from './lab-managed-send.mjs';
+import {verifyGraduationWalletApproval} from './full-launch/prototypes/pq-graduation/client/graduation-wallet-proof.mjs';
+import {mountExpansionManagement} from './quantum-management.mjs';
+import {mountBParticipants} from './quantum-b-participants.mjs';
+import {EXPANSION_UI} from './quantum-expansion-ui.mjs';
 // Share page for a hook deployed from the Lab. The link carries the deployment manifest (public data only); this
 // page re-checks it against the chain on every visit, can re-check the code against the build, and gives the owner
 // the two-key actions the template has: withdraw creator fees (Creator Revenue) or change the LP fee (Dynamic Fees).
 // Keyless templates (TWAP Oracle) have no owner actions; the oracle's live reading is shown instead.
-import { compareRuntime, buildHash, keccak, selector, isZero, sqrtPriceX96 } from './lab-deploy-core.mjs';
-import { decodeManifest } from './lab-deploy.mjs';
+import { compareRuntime, buildHash, planTransactions, keccak, selector, isZero, sqrtPriceX96 } from './lab-deploy-core.mjs';
+import { decodeManifest,encodeManifest } from './lab-deploy.mjs';
 import { CHAIN_NAME, NATIVE, rpc, ethCall, calldata, abi, send, signTypedData, decodeString, formatUnits, parseUnits, toAddress, h } from '/qx-chain.mjs';
 import { restoreSigner } from '/full-launch/packages/multichain-launch/actions/signer.mjs';
 import { typedGraduationAction } from '/full-launch/prototypes/pq-graduation/client/graduation-typed-data.mjs';
@@ -16,14 +23,14 @@ const TAGS = { 21: 'QHOOKS/SLHVAULT/WITHDRAW/1', 22: 'QHOOKS/LPFEE/REPLACE/1', 2
 const $ = id => document.getElementById(id);
 const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
 const status = (el, text, error = false) => { el.textContent = text || ''; el.dataset.error = error ? 'true' : 'false'; };
-const word = r => BigInt(r && r !== '0x' ? r.slice(0, 66) : '0x0');
+const word = r => {if(typeof r!=='string'||!/^0x(?:[a-f0-9]{64})+$/i.test(r))throw new Error('Contract state is unavailable');return BigInt(r.slice(0,66));};
 
 let m;
 try { m = decodeManifest(location.hash.slice(1)); if (m?.kind !== 'qhooks-hook-deployment' || m.schemaVersion !== 1) throw 0; }
 catch {
   m = null;
   $('lh-title').textContent = 'No deployment in this link';
-  $('lh-lede').replaceChildren('Open the share link the Lab gave you after deploying. ', h('a', { href: '/lab' }, 'Open Hook Lab'));
+  $('lh-lede').replaceChildren('Open the share link the Lab gave you after deploying. ', h('a', { href: '/quantum-launch' }, 'Launch a quantum hook'));
   $('lh-owner').hidden = true;
   $('lh-rebuild').disabled = true;
   $('lh-manifest').disabled = true;
@@ -50,8 +57,9 @@ const LABELS = { owner: ['Fee owner', v => v], currency0: ['Token 0', v => v], c
   poolFee: ['Pool LP fee', v => pct(v, 10000)], tickSpacing: ['Tick spacing', v => String(v)], initialLpFee: ['Starting LP fee', v => pct(v, 10000)], maxLpFee: ['Fee ceiling (permanent)', v => pct(v, 10000)],
   maxTickMove: ['Truncation', v => Number(v) ? v + ' ticks per second per observation' : 'off'], cardinality: ['History slots at launch', v => String(v)],
   baseFee: ['Base fee', v => pct(v, 10000)], maxFee: ['Fee cap (permanent)', v => pct(v, 10000)], feePerTickCentiPips: ['Added per tick of movement', v => (Number(v) / 100) + ' pips'], halfLife: ['Movement half-life', v => v + ' s'] };
-const configRows = Object.entries(m.configuration).filter(([k]) => !['template', 'projectName', 'chainId'].includes(k) && !(k === 'owner' && m.configuration.owner === m.owner))
-  .map(([k, v]) => [LABELS[k]?.[0] || k, isZero(v) && k === 'currency0' ? NATIVE[chainId] + ' (native)' : LABELS[k] ? LABELS[k][1](v) : v]);
+const configRows = Object.entries(m.configuration).filter(([k]) => !['template', 'projectName', 'chainId','captureRevision','sqrtPriceX96','tickSpacing'].includes(k) && !(k === 'owner' && m.configuration.owner === m.owner))
+  .filter(([k,v])=>!(m.template==='pq-batch-auction'&&/^price[0-7]$/.test(k)&&Number(k.slice(5))>=Number(m.configuration.priceCount))&&!(m.template==='pq-revenue-roster'&&/^(recipient|weight)[0-7]$/.test(k)&&Number(k.slice(-1))>=Number(m.configuration.recipientCount)))
+  .map(([k, v]) => [LABELS[k]?.[0] || EXPANSION_UI[m.template]?.fields?.find(f=>f.name===k)?.label || k.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/^./,x=>x.toUpperCase()), k==='saleIsCurrency0'?(v===true||v==='true'?'Token 0 is the sale currency':'Token 1 is the sale currency'):/^(?:startsAt|endsAt|commitStart|commitEnd|revealEnd|initialRelease|terminalExitAt|absoluteStart|absoluteEnd|earliestStart|latestEnd)$/.test(k)&&/^\d+$/.test(String(v))&&BigInt(v)>0n&&BigInt(v)<=8640000000000n?new Date(Number(v)*1000).toISOString(): isZero(v) && k === 'currency0' ? NATIVE[chainId] + ' (native)' : LABELS[k] ? LABELS[k][1](v) : v]);
 $('lh-facts').replaceChildren(...[
   row('Hook', link('address', m.hook.address)), row('Chain', `${m.chainName} (${chainId})`),
   row('Permissions', m.hook.permissions.join(', ') + ` (flags ${m.hook.flags})`), row('PoolManager', link('address', m.poolManager)),
@@ -59,7 +67,8 @@ $('lh-facts').replaceChildren(...[
   row('Build hash', h('span', { class: 'ld-mono', title: m.buildHash }, m.buildHash.slice(0, 20) + '…')),
   keyless ? null : row('Key profile', m.profile), row(keyless ? 'Deployed by' : 'Owner', link('address', m.owner)),
   ...configRows.map(([k, v]) => row(k, isAddr(v) ? link('address', v) : String(v)))].filter(Boolean));
-$('lh-contracts').replaceChildren(...Object.entries(m.contracts).map(([role, c]) => h('li', {}, h('strong', {}, c.name), ' ', link('address', c.address), c.shared ? ' (shared verifier)' : '')),
+const buildDetails=h('details',{},h('summary',{},'Build and pool details'),h('dl',{},row('Capture revision',m.captureRevision||'Legacy build'),row('Starting price (sqrtPriceX96)',m.pool?.sqrtPriceX96||''),row('Tick spacing',String(m.configuration.tickSpacing)),row('Full build hash',m.buildHash)));$('lh-facts').after(buildDetails);
+$('lh-contracts').replaceChildren(...Object.entries(m.contracts).map(([role, c]) => h('li', {}, h('strong', {}, c.name), ' ', link('address', c.address), c.shared ? (role==='verifier'?' (shared verifier)':' (shared contract)') : '')),
   ...m.transactions.filter(t => t.hash).map(t => h('li', { class: 'ld-muted' }, 'Transaction (' + t.step + ') · ', link('tx', t.hash))));
 function row(k, v) { return v == null ? null : h('div', { class: 'lh-row' }, h('dt', {}, k), h('dd', {}, v)); }
 function isAddr(v) { return typeof v === 'string' && /^0x[0-9a-f]{40}$/.test(v); }
@@ -143,8 +152,50 @@ $('lh-rebuild').addEventListener('click', async () => {
 
 $('lh-manifest').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(m, null, 2)], { type: 'application/json' })); a.download = 'qhooks-deployment-' + m.hook.address.slice(2, 10) + '.json'; a.click(); });
 
+const expandedManagement=mountExpansionManagement({manifest:m,container:$('lh-owner'),hub,admit:admitManagement});
+const participantPanel=h('div',{id:'lh-participants','data-quantum-participants':m.template});
+const participantTemplates=['pq-matched-donations','pq-lp-reward-epochs','pq-swap-rebate-epochs','pq-milestone-vesting','pq-batch-auction','pq-revenue-roster'];
+if(participantTemplates.includes(m.template)){
+ $('lh-owner').append(participantPanel);let participants=null,disposed=false;
+ const participantNote=h('p',{role:'status'},'Verifying this deployment before showing funding and claims…');participantPanel.append(participantNote);
+ try{const artifact=await admitManagement();if(!disposed){participantNote.remove();participants=mountBParticipants({root:participantPanel,manifest:m,artifact,getProvider:()=>hub.snapshot().current?.entry?.provider,getAccount:()=>hub.snapshot().current?.owner,beforeAction:admitManagement,request:(method,params)=>rpc(chainId,method,params),reviewProtectedAction:async({method,values})=>{if(!expandedManagement)throw Error('Protected management is unavailable');const result=await expandedManagement.reviewAction(method,values);if(!result.ready)throw Error('Protected epoch review did not finish. Read the current funding and review again.');return result;}});}}
+ catch(error){status(participantNote,error.message,true);}
+ const unsubscribe=hub.subscribe(()=>participants?.refresh());
+ addEventListener('pagehide',()=>{disposed=true;participants?.dispose();if(typeof unsubscribe==='function')unsubscribe();},{once:true});
+}
+if(["trade-size-pq","trading-calendar-pq","oracle-guard-pq","eligibility-pq","liquidity-floor-pq","cooldown-pq","pq-matched-donations","pq-lp-reward-epochs","pq-swap-rebate-epochs","pq-milestone-vesting","pq-batch-auction","pq-revenue-roster"].includes(m.template))$('lh-owner').append(h('p',{},h('a',{class:'workspace-button',href:'/quantum-trade#'+encodeManifest(m)},'Open pool trade')));
+
+const recoveryTarget=()=>m.contracts.controller?.address||$('lh-vault')?.value||m.contracts.vault?.address;
+if(m.contracts.controller||m.contracts.vault){const hashInput=h('input',{type:'text',maxLength:66,spellcheck:false,'aria-label':'Existing management transaction hash',placeholder:'0x…'}),recoveryNote=h('p',{role:'status'}),recover=h('button',{type:'button',class:'workspace-button',onclick:async()=>{recover.disabled=true;try{const confirmed=await reconcileManagedAction(chainId,recoveryTarget(),{transactionHash:hashInput.value.trim()});status(recoveryNote,confirmed?'Transaction confirmed. Refresh the live action state before reviewing again.':'Transaction was not successful. Refresh and review a new action.');await liveCheck();}catch(error){status(recoveryNote,error.message,true);}finally{recover.disabled=false;}}},'Check existing transaction');$('lh-owner').append(h('details',{},h('summary',{},'Recover an interrupted management request'),h('p',{},'Use the transaction already shown in your wallet. This checks its exact contract, sender, calldata and canonical receipt; it does not send another transaction.'),hashInput,recover,recoveryNote));}
+
 // ---- Two-key actions ----
+async function admitManagement() {
+  if(Object.hasOwn(m,'buildFormat')&&m.buildFormat!=='generic-static-v2')throw new Error('Unsupported deployment manifest format');
+  if (m.profile !== 'SLH-DSA-SHA2-128s' || !m.buildRequest || !m.pool) throw new Error('Use a verified SLH Lab deployment manifest');
+  const response = await fetch('/api/lab/deploy/build', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(m.buildRequest)});
+  const job=await response.json();
+  if(!response.ok || job.status!=='ready' || !job.artifact)throw new Error('The pinned deployment build is unavailable. No signature was requested.');
+  const artifact=job.artifact, digest=await buildHash(artifact);
+  admitLabBuild(artifact,m.buildRequest,digest);
+  await verifyLabChainPolicy(artifact,(method,params)=>rpc(chainId,method,params));
+  if(m.buildFormat==='generic-static-v2'&&(artifact.buildFormat!==m.buildFormat||artifact.captureRevision!==m.captureRevision||m.buildRequest.captureRevision!==m.captureRevision))throw new Error('The original deployment capture revision is unavailable. No replacement build will be signed.');
+  if(artifact.profile!=='SLH-DSA-SHA2-128s' || digest!==artifact.buildHash || digest!==m.buildHash || artifact.chainId!==chainId || artifact.template!==m.template)throw new Error('Deployment build identity mismatch');
+  const plan=planTransactions(artifact,{owner:m.owner,publicKey:m.publicKey,sqrtPriceX96:m.pool.sqrtPriceX96});
+  const block=await rpc(chainId,'eth_getBlockByNumber',['latest',false]);
+  for(const step of plan.txs){
+    if(!step.creates)continue;
+    if(m.contracts[step.contract]?.address?.toLowerCase()!==step.creates.toLowerCase())throw new Error('Deployment address differs from its original constructor');
+    const code=await rpc(chainId,'eth_getCode',[step.creates,block.number]);
+    if(!compareRuntime(code,artifact.contracts[step.contract]).ok)throw new Error('Deployed runtime differs from the pinned build');
+  }
+  if(artifact.chain.poolManager!==m.poolManager || plan.addresses.hook!==m.hook.address || plan.txs.find(x=>x.kind==='initialize')?.poolId!==m.pool.poolId)throw new Error('Deployment pool binding mismatch');
+  if(await rpc(chainId,'eth_getBlockByNumber',[block.number,false]).then(x=>x?.hash)!==block.hash)throw new Error('Deployment observation changed. Review again.');
+  return artifact;
+}
 async function twoKey(contract, kind, types, values, note) {
+  status(note,'Checking the original deployment, contracts and pool before authorization…');
+  await admitManagement();
+  if(await reconcileManagedAction(chainId,contract))throw new Error('The previous action confirmed. Refresh its live state and review again.');
   const f = $('lh-key-file').files?.[0]; if (!f) throw new Error('Choose your post-quantum key backup');
   const [o, k, e, n, id, mod, prof] = await Promise.all(['currentOwner()', 'currentPublicKey()', 'authEpoch()', 'nextNonce()', 'accountId()', 'MODULE()', 'PROFILE()'].map(s => call(contract, s)));
   const owner = toAddress(word(o)), me = (hub.snapshot().current?.owner || '').toLowerCase();
@@ -157,7 +208,9 @@ async function twoKey(contract, kind, types, values, note) {
     const action = { schemaVersion: 1n, chainId: BigInt(chainId), controller: contract, moduleId: mod, profileId: prof, accountId: id, owner, publicKey: k, actionType: BigInt(kind),
       authEpoch: word(e), policyVersion: 0n, policyHash: ZERO32, operationHash: keccak(abi(['string', ...types], [TAGS[kind], ...values])), nonce: word(n), validAfter: now - 30n, validUntil: now + 600n };
     status(note, 'Sign the action in your wallet…');
-    const wallet = await signTypedData(chainId, typedGraduationAction(action));
+    const wallet = verifyGraduationWalletApproval(action,await signTypedData(chainId, typedGraduationAction(action)));
+    const current=await Promise.all(['currentOwner()','currentPublicKey()','authEpoch()','nextNonce()'].map(signature=>call(contract,signature)));
+    if(current.some((value,index)=>value.toLowerCase()!==[o,k,e,n][index].toLowerCase())||(hub.snapshot().current?.owner||'').toLowerCase()!==owner)throw new Error('Owner, key or nonce changed. Review this action again.');
     status(note, 'Signing with your post-quantum key…');
     const pq = signer.signLabAction(action, { types, values });
     return [action.nonce, action.validAfter, action.validUntil, wallet, pq.signatureHex];
@@ -182,7 +235,7 @@ if (m.contracts.vault) {
     const rows = [];
     for (const c of currencies) {
       const [bal, s, d] = await Promise.all([ethCall(chainId, m.poolManager, selector('balanceOf(address,uint256)') + abi(['address', 'uint256'], [vault, BigInt(c)]).slice(2)),
-        ethCall(chainId, c, selector('symbol()')).catch(() => '0x'), ethCall(chainId, c, selector('decimals()'))]);
+        ethCall(chainId, c, selector('symbol()'),hub.snapshot().current?.owner||'0x0000000000000000000000000000000000000001').catch(() => '0x'), ethCall(chainId, c, selector('decimals()'),hub.snapshot().current?.owner||'0x0000000000000000000000000000000000000001')]);
       let symbol = short(c); try { symbol = decodeString(s) || symbol; } catch {}
       info[c] = { amount: word(bal), symbol, decimals: Number(word(d)) };
       rows.push(h('li', {}, `${formatUnits(info[c].amount, info[c].decimals, 8)} ${symbol}`));
@@ -203,7 +256,7 @@ if (m.contracts.vault) {
       const to = ($('lh-recipient').value.trim() || hub.snapshot().current?.owner || '').toLowerCase();
       if (!/^0x[0-9a-f]{40}$/.test(to)) throw new Error('Enter the address to pay');
       const proof = await twoKey(vault, 21, ['address', 'uint256', 'address'], [c, amount.toString(), to], note);
-      const r = await send(chainId, { to: vault, data: calldata(selector('withdrawClaim(address,uint256,address,' + PROOF_T + ')'), ['address', 'uint256', 'address', PROOF_T], [c, amount, to, proof]) }, s => status(note, s));
+      const r = await sendManagedAction(chainId, { to: vault, data: calldata(selector('withdrawClaim(address,uint256,address,' + PROOF_T + ')'), ['address', 'uint256', 'address', PROOF_T], [c, amount, to, proof]) }, s => status(note, s));
       status(note, `Withdrawn: ${formatUnits(amount, info[c].decimals, 8)} ${info[c].symbol} to ${short(to)} (tx ${short(r.transactionHash)}).`);
       await claims(); await liveCheck();
     } catch (e) { status(note, e.message || String(e), true); } finally { btn.disabled = false; }
@@ -229,7 +282,7 @@ if (m.template === 'dynamic-fee') {
       const poolId = m.pool.poolId;
       const values = [hook, poolId, version.toString(), String(fee), (version + 1n).toString(), String(next), String(max)];
       const proof = await twoKey(controller, 22, ['address', 'bytes32', 'uint256', 'uint24', 'uint256', 'uint24', 'uint24'], values, note);
-      const r = await send(chainId, { to: controller, data: calldata(selector('replaceFee(uint256,uint24,uint256,uint24,' + PROOF_T + ')'), ['uint256', 'uint24', 'uint256', 'uint24', PROOF_T], [version, fee, version + 1n, next, proof]) }, s => status(note, s));
+      const r = await sendManagedAction(chainId, { to: controller, data: calldata(selector('replaceFee(uint256,uint24,uint256,uint24,' + PROOF_T + ')'), ['uint256', 'uint24', 'uint256', 'uint24', PROOF_T], [version, fee, version + 1n, next, proof]) }, s => status(note, s));
       status(note, `Fee changed to ${next} pips (tx ${short(r.transactionHash)}).`);
       await feeState(); await liveCheck();
     } catch (e) { status(note, e.message || String(e), true); } finally { btn.disabled = false; }
@@ -240,12 +293,12 @@ if (m.template === 'dynamic-fee') {
 const GOVERNED = ['price-band', 'volume-epoch', 'directional-fee', 'circuit'];
 if (GOVERNED.includes(m.template)) {
   const controller = m.contracts.controller.address, hook = m.hook.address, poolId = m.pool?.poolId;
-  const words = r => (r && r !== '0x' ? r.slice(2).match(/.{64}/g) || [] : []).map(w => BigInt('0x' + w));
+  const words = r => {if(typeof r!=='string'||!/^0x(?:[a-f0-9]{64})+$/i.test(r))throw new Error('Live policy state is unavailable');return r.slice(2).match(/.{64}/g).map(w=>BigInt('0x'+w));};
   const read = async (sig, args = '') => words(await call(hook, sig, args));
   const one = async sig => (await read(sig))[0];
   const now = async () => BigInt((await rpc(chainId, 'eth_getBlockByNumber', ['latest', false])).timestamp);
-  const decimals = async c => isZero(c) ? 18 : Number(word(await ethCall(chainId, c, selector('decimals()'))));
-  const symbol = async c => { if (isZero(c)) return NATIVE[chainId]; try { return decodeString(await ethCall(chainId, c, selector('symbol()'))) || short(c); } catch { return short(c); } };
+  const decimals = async c => isZero(c) ? 18 : Number(word(await ethCall(chainId, c, selector('decimals()'),hub.snapshot().current?.owner||'0x0000000000000000000000000000000000000001')));
+  const symbol = async c => { if (isZero(c)) return NATIVE[chainId]; try { return decodeString(await ethCall(chainId, c, selector('symbol()'),hub.snapshot().current?.owner||'0x0000000000000000000000000000000000000001')) || short(c); } catch { return short(c); } };
   const [d0, d1, s0, s1] = await Promise.all([decimals(m.configuration.currency0), decimals(m.configuration.currency1), symbol(m.configuration.currency0), symbol(m.configuration.currency1)]);
   const human = sqrt => { const p = (Number(sqrt) / 2 ** 96) ** 2 * 10 ** (d0 - d1); return p.toPrecision(6) + ' ' + s1 + ' per ' + s0; };
   const when = t => new Date(Number(t) * 1000).toISOString().replace('.000Z', 'Z').replace('T', ' ');
@@ -263,7 +316,7 @@ if (GOVERNED.includes(m.template)) {
         if (!(nmn < nmx)) throw new Error('Enter a lower price below the upper price');
         const values = [hook, poolId, st.v.toString(), st.mn.toString(), st.mx.toString(), (st.v + 1n).toString(), nmn.toString(), nmx.toString()];
         const proof = await twoKey(controller, 23, ['address', 'bytes32', 'uint256', 'uint160', 'uint160', 'uint256', 'uint160', 'uint160'], values, note);
-        await send(chainId, { to: controller, data: calldata(selector('replaceBand(uint256,uint160,uint160,uint256,uint160,uint160,' + PROOF_T + ')'), ['uint256', 'uint160', 'uint160', 'uint256', 'uint160', 'uint160', PROOF_T], [st.v, st.mn, st.mx, st.v + 1n, nmn, nmx, proof]) }, t => status(note, t));
+        await sendManagedAction(chainId, { to: controller, data: calldata(selector('replaceBand(uint256,uint160,uint160,uint256,uint160,uint160,' + PROOF_T + ')'), ['uint256', 'uint160', 'uint160', 'uint256', 'uint160', 'uint160', PROOF_T], [st.v, st.mn, st.mx, st.v + 1n, nmn, nmx, proof]) }, t => status(note, t));
         return 'Band changed';
       } };
   } else if (m.template === 'volume-epoch') {
@@ -282,7 +335,7 @@ if (GOVERNED.includes(m.template)) {
         const oldE = [st.e, st.st, st.en, st.k0, st.k1], newE = [st.e + 1n, start, end, n0, n1];
         const proof = await twoKey(controller, 24, ['address', 'bytes32', 'uint256', 'uint64', 'uint64', 'uint128', 'uint128', 'uint256', 'uint64', 'uint64', 'uint128', 'uint128'], [hook, poolId, ...oldE.map(String), ...newE.map(String)], note);
         const E = '(uint256,uint64,uint64,uint128,uint128)';
-        await send(chainId, { to: controller, data: calldata(selector('openEpoch(' + E + ',' + E + ',' + PROOF_T + ')'), [E, E, PROOF_T], [oldE, newE, proof]) }, t => status(note, t));
+        await sendManagedAction(chainId, { to: controller, data: calldata(selector('openEpoch(' + E + ',' + E + ',' + PROOF_T + ')'), [E, E, PROOF_T], [oldE, newE, proof]) }, t => status(note, t));
         return 'Epoch opened';
       } };
   } else if (m.template === 'directional-fee') {
@@ -300,7 +353,7 @@ if (GOVERNED.includes(m.template)) {
         const at = st.t + BigInt(mins * 60) + 30n;
         const values = [hook, poolId, st.v.toString(), String(st.a), String(st.b), (st.v + 1n).toString(), String(n0), String(n1), at.toString(), String(st.max)];
         const proof = await twoKey(controller, 25, ['address', 'bytes32', 'uint256', 'uint24', 'uint24', 'uint256', 'uint24', 'uint24', 'uint64', 'uint24'], values, note);
-        await send(chainId, { to: controller, data: calldata(selector('scheduleFees(uint256,uint24,uint24,uint256,uint24,uint24,uint64,' + PROOF_T + ')'), ['uint256', 'uint24', 'uint24', 'uint256', 'uint24', 'uint24', 'uint64', PROOF_T], [st.v, st.a, st.b, st.v + 1n, n0, n1, at, proof]) }, t => status(note, t));
+        await sendManagedAction(chainId, { to: controller, data: calldata(selector('scheduleFees(uint256,uint24,uint24,uint256,uint24,uint24,uint64,' + PROOF_T + ')'), ['uint256', 'uint24', 'uint24', 'uint256', 'uint24', 'uint24', 'uint64', PROOF_T], [st.v, st.a, st.b, st.v + 1n, n0, n1, at, proof]) }, t => status(note, t));
         return 'Fees scheduled for ' + when(at);
       } };
   } else {
@@ -318,7 +371,7 @@ if (GOVERNED.includes(m.template)) {
         const trip = [st.g, st.at, st.dir, st.inp, st.k0, st.k1];
         const proof = await twoKey(controller, 26, ['address', 'bytes32', 'uint256', 'uint64', 'uint8', 'uint128', 'uint128', 'uint128', 'uint128', 'uint128'], [hook, poolId, ...trip.map(String), n0.toString(), n1.toString()], note);
         const T = '(uint256,uint64,uint8,uint128,uint128,uint128)';
-        await send(chainId, { to: controller, data: calldata(selector('resumeCircuit(' + T + ',uint128,uint128,' + PROOF_T + ')'), [T, 'uint128', 'uint128', PROOF_T], [trip, n0, n1, proof]) }, t => status(note, t));
+        await sendManagedAction(chainId, { to: controller, data: calldata(selector('resumeCircuit(' + T + ',uint128,uint128,' + PROOF_T + ')'), [T, 'uint128', 'uint128', PROOF_T], [trip, n0, n1, proof]) }, t => status(note, t));
         return 'Resumed';
       } };
   }

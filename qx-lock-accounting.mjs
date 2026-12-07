@@ -19,18 +19,18 @@ if(root){
  function render(){
   if(!state?.model){body.replaceChildren(el('p',{'class':'qlive-empty'},'Current lock amounts are unavailable. Use Refresh to retry.'));return;}
   const m=state.model,t=m.totals;
-  const cards=el('dl',{'class':'qlive-totals'},fact('Held in locks #0–4',t.held),fact('Still time-locked',t.timeLocked),fact('Vested, unclaimed',t.vestedUnclaimed),fact('Withdrawn from locks',t.claimed));
+  const cards=el('dl',{'class':'qlive-totals'},fact('Held in locks #0–4',t.held),fact('Locked',t.timeLocked),fact('Released',t.vestedUnclaimed),fact('Withdrawn from locks',t.claimed));
   const rows=el('div',{'class':'qlive-rows'},...m.rows.map(r=>el('article',{'class':'qlive-row','data-lock-id':r.id},
    el('div',{'class':'qlive-row-head'},el('h3',{},names[r.id]),el('span',{'class':'qlive-id'},'Lock #'+r.id)),
    el('p',{'class':'qlive-beneficiary'},'Beneficiary ',el('code',{},r.beneficiary)),
-   el('dl',{'class':'qlive-facts'},fact('Held',r.held),fact('Still time-locked',r.timeLocked),fact('Vested, unclaimed',r.vestedUnclaimed),fact('Withdrawn',r.claimed)),
+   el('dl',{'class':'qlive-facts'},fact('Held',r.held),fact('Locked',r.timeLocked),fact('Released',r.vestedUnclaimed),fact('Withdrawn',r.claimed)),
    el('p',{'class':'qlive-schedule'},'Vesting starts '+utc(r.dripStartsAt)+' · completes '+utc(r.dripEndsAt)),
    el('p',{'class':'qlive-notice','data-notice':r.notice.status},notice(r.notice)),
   )));
   const details=el('details',{'class':'qlive-details'},el('summary',{},'Snapshot and contract totals'),
    el('dl',{'class':'qlive-source'},el('div',{},el('dt',{},'Block'),el('dd',{},m.block.number+' · '+utc(m.block.timestamp))),el('div',{},el('dt',{},'Block hash'),el('dd',{},el('code',{},m.block.hash))),
     el('div',{},el('dt',{},'Read completed'),el('dd',{},m.readAt?utc(Math.floor(m.readAt/1000)):'Unknown')),el('div',{},el('dt',{},'Other QHOOKS V1 locks'),el('dd',{},String(m.additionalLockCount))),el('div',{},el('dt',{},'All QHOOKS held under QLocks'),el('dd',{},number(m.tokenSummary.held))),el('div',{},el('dt',{},'Unassigned contract balance'),el('dd',{},number(m.unassignedBalance)))));
-  body.replaceChildren(cards,el('p',{'class':'qlive-equation'},'Held = still time-locked + vested, unclaimed. Withdrawals remain subject to each lock’s public notice.'),rows,
+  body.replaceChildren(cards,el('p',{'class':'qlive-equation'},'Held = Locked + Released. Withdrawals remain subject to each lock’s public notice.'),rows,
    el('p',{'class':'qlive-footnote'},'These five lock deposits exclude the 10M marketing allocation sent directly to the Safe at launch. The chart above shows the published schedule, separately from these block-pinned balances.'),details);
  }
  async function refresh(){

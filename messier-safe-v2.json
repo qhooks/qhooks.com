@@ -1,0 +1,33 @@
+{
+  "chainId": 4663,
+  "rpc": "https://rpc.mainnet.chain.robinhood.com",
+  "safe": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+  "token": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+  "recipient": "0xa071818083694f2db7a06a3f4830d87385d1df42",
+  "amount": "2600000000000000000000000",
+  "decimals": 18,
+  "owners": [
+    "0x88db60586866294409e47bbbb0b436104f09c1b5",
+    "0x9b13398df547c18e68d1cfe086ff1cb5f1a84127"
+  ],
+  "threshold": 2,
+  "startBlock": 128472523,
+  "runtime": {
+    "safe": {
+      "address": "0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71",
+      "sha256": "65cedaa2f11564271df8dc0c105817ad693d119253dd50eb8ca2b232e97f7b7f"
+    },
+    "singleton": {
+      "address": "0xedd160febbd92e350d4d398fb636302fccd67c7e",
+      "sha256": "d0e4c02941ed62451756b19546f44c928cba43d509e64db0b5fd44487cb89df4"
+    },
+    "token": {
+      "address": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+      "sha256": "cf8656a528f41592902d552173a80e4330c0aee7a178a9fbe62d51cbf890b0de"
+    }
+  },
+  "transferData": "0xa9059cbb000000000000000000000000a071818083694f2db7a06a3f4830d87385d1df42000000000000000000000000000000000000000000022692484ce19d09000000",
+  "observedNonce": 20,
+  "observedAt": "2026-12-02T21:55:13.229Z",
+  "executionSuccessTopic": "0x442e715f626346e8c54381002da614f62bee8d27386535b2521ec8540898556e"
+}

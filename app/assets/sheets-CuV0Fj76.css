@@ -1,0 +1,64 @@
+.trade-sheet { width: min(100%, 560px); max-width: 100%; max-height: 94dvh; margin: auto auto 0; padding: 0; border: 1px solid var(--line); border-radius: 18px 18px 0 0; background: var(--bg); color: var(--tx); overflow: auto; overscroll-behavior: contain; translate: 0 var(--sheet-drag, 0px); }
+.trade-sheet::backdrop { background: #0009; }
+.trade-sheet-content { position: relative; padding: 0 18px max(18px, env(safe-area-inset-bottom)); }
+.trade-sheet [data-sheet-drag] { touch-action: none; user-select: none; }
+.trade-sheet-handle { height: 44px; display: grid; place-items: center; }
+.trade-sheet-handle span { width: 38px; height: 4px; border-radius: 3px; background: var(--mut); }
+.trade-sheet-close { position: absolute; top: 0; right: 12px; min-width: 44px; min-height: 44px; z-index: 1; background: none; border: 0; color: var(--mut); font-size: 13px; padding: 0 6px; }
+.ticket-sheet { border: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.trade-sheet-token { display: flex; align-items: center; gap: 10px; }
+.trade-sheet-token > div { display: grid; gap: 4px; min-width: 0; }
+.trade-sheet-token > div:last-child { margin-left: auto; text-align: right; }
+.trade-sheet-token strong { font-size: 21px; }
+.trade-sheet-token small { color: var(--mut); font-size: 12px; }
+.trade-sheet-amount { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; padding: clamp(20px, 6dvh, 64px) 0; gap: 4px; }
+.trade-sheet-amount > label { font-size: 38px; }
+.trade-sheet-amount input { width: 75%; min-width: 0; background: none; border: 0; text-align: center; font-size: clamp(32px, 9vw, 52px); letter-spacing: -2px; }
+.trade-sheet-amount > button { flex-basis: 100%; background: none; color: var(--mut); border: 0; font-size: 14px; overflow-wrap: anywhere; }
+.trade-sheet-chips { display: flex; gap: 8px; }
+.trade-sheet-chips button { flex: 1; padding: 12px 4px; border: 1px solid var(--line); background: var(--s2); border-radius: var(--r-chip); font-weight: 600; }
+.trade-sheet-chips button[aria-pressed=true] { border-color: var(--dn); color: var(--dn); }
+.trade-sheet-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+.trade-sheet-keypad button { min-height: clamp(42px, 7dvh, 64px); font-size: 29px; background: none; border: 0; border-radius: 6px; }
+.trade-sheet-keypad button:active { background: var(--s2); }
+.trade-sheet-impact { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; color: var(--mut); font-size: 12px; }
+.ticket-sheet > .ticket-what, .ticket-sheet > .ticket-pay, .ticket-sheet > [data-face=get], .ticket-sheet > [data-face=all-in] { display: none; }
+.ticket-sheet .ticket-details { margin: 0; font-size: 12px; }
+.ticket-sheet .ticket-bottom { position: static; padding: 0; }
+.ticket-sheet .ticket-swipe { width: 100%; min-height: 58px; background: var(--s2); border: 1px solid var(--line); border-radius: 10px; color: var(--gold); touch-action: pan-y; overflow: hidden; position: relative; }
+.ticket-sheet[data-side=sell] .ticket-swipe { color: var(--dn); }
+.ticket-sheet .ticket-swipe-thumb { color: var(--bg); background: var(--gold); }
+.ticket-sheet[data-side=sell] .ticket-swipe-thumb { background: var(--dn); }
+.ticket-sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .trade-sheet[open] { animation: trade-sheet-enter 180ms ease-out; } @keyframes trade-sheet-enter { from { transform: translateY(40px); opacity: .5; } to { transform: translateY(0); opacity: 1; } } }
+.ticket-sheet .ticket-swipe-fill { position: absolute; inset: 0 auto 0 0; background: currentColor; opacity: .12; pointer-events: none; }
+.ticket-sheet .ticket-swipe-thumb { position: absolute; top: 5px; bottom: 5px; width: 46px; display: grid; place-items: center; font-size: 24px; border-radius: 6px; pointer-events: none; }
+.ticket-sheet .ticket-swipe-label { position: relative; font-weight: 650; font-size: 16px; pointer-events: none; }
+.ticket.ticket-sheet[data-side] .ticket-swipe { background: var(--s2); color: var(--ticket-action); border-color: var(--line); }
+.ticket.ticket-sheet[data-side] .ticket-swipe-thumb { background: var(--ticket-action); color: var(--bg); }
+.ticket-sheet .token-up { color: var(--up); }
+.ticket-sheet .token-down { color: var(--dn); }
+.ticket-sheet .ticket-warning { color: var(--dn); font-size: 12px; overflow-wrap: anywhere; }
+.ticket-sheet .ticket-details label { display: grid; gap: 6px; margin-top: 10px; }
+/* Compact sheet face: its normal path fits the 390 x 844 viewport without scrolling. */
+.ticket-sheet { gap: 10px; }
+.trade-sheet-amount { min-height: 112px; padding: 20px 0; }
+.trade-sheet-amount output { display: block; width: 100%; text-align: center; font-size: clamp(32px, 10vw, 48px); letter-spacing: -1.5px; line-height: 1.1; overflow-wrap: anywhere; }
+.trade-sheet-keypad button { height: clamp(42px, 6dvh, 52px); min-height: 42px; font-size: 27px; }
+.ticket-sheet .ticket-details dl > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; padding: 7px 0; }
+.ticket-sheet .ticket-details dd { margin: 0; overflow-wrap: anywhere; }
+.ticket-sheet .ticket-warning { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ticket-sheet .ticket-warning button { flex: 0 0 auto; border: 1px solid var(--line); border-radius: var(--r-chip); background: var(--s2); padding: 6px 10px; }
+.ticket-sheet .ticket-swipe:disabled { opacity: .45; }
+.trade-completion { position: fixed; bottom: calc(140px + env(safe-area-inset-bottom)); left: 12px; right: 12px; margin: 0 auto; max-width: 650px; z-index: 30; background: var(--s1); border: 1px solid var(--line); border-left: 3px solid var(--up); border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.trade-completion span { flex: 1; min-width: 0; }
+.trade-completion a, .trade-completion button { white-space: nowrap; color: var(--gold); }
+.trade-completion button { background: none; border: 0; padding: 2px; }
+.ticket.ticket-sheet[data-side] .ticket-bottom { position: static; margin-top: 0; }
+.trade-sheet-token strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Bounded copy review retains its editable native amount and estimates. */
+.ticket-sheet.ticket-copy > .ticket-what, .ticket-sheet.ticket-copy > .ticket-pay, .ticket-sheet.ticket-copy > [data-face=get], .ticket-sheet.ticket-copy > [data-face=all-in] { display: block; }
+
+.ticket.ticket-sheet[data-side=buy] .trade-sheet-amount{min-height:84px;padding:12px 0}
+.ticket.ticket-sheet > [data-face=get]{display:block;font-size:12px;line-height:1.35;margin:0;overflow-wrap:anywhere}

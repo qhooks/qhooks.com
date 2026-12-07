@@ -1,0 +1,1 @@
+import{j as s}from"./index-EV687S86-locks-445dafd741.js";import{ai as r,aa as i,aj as t}from"./solana-CKXEtpia-locks-c02839218a.js";import{W as x}from"./wallet-ryeMPTRf-locks-ba758fd934.js";const m=({onClick:a,text:o})=>s.jsxs(r,{onClick:a,children:[s.jsx(i,{children:s.jsx(x,{})}),s.jsx(t,{children:o})]});export{m as a};

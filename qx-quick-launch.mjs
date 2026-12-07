@@ -184,6 +184,7 @@ function tapCard(card,btn){card.addEventListener('click',e=>{if(e.target.closest
 // One panel under the ideas follows the pick: Quick launch for an idea, the sale form (qx-sale-create.mjs) for Sale first.
 const announcePick=id=>document.dispatchEvent(new CustomEvent('qq:pick',{detail:{id}}));
 function saleKit(group){
+ return null; // SAFETY HOLD SALE v1; keep the rest of Create unchanged.
  const ready=window.__qsfChains;if(!ready||!ready.includes(String(chainId)))return null;
  const btn=el('button',{type:'button',class:'qq-launch-card','data-launch':'sale-first'},'Set up the sale');
  btn.addEventListener('click',()=>{if(document.getElementById('qq-sheet-anti')?.open)createOptions.close('anti');const custom=document.getElementById('cr5-customize');if(custom)custom.open=true;pick=null;$('quick').hidden=true;announcePick('sale-first');for(const a of document.querySelectorAll('#qq-cards [data-launch]'))a.setAttribute('aria-pressed',String(a.dataset.launch==='sale-first'));const r=document.getElementById('qsf-root'),s=document.getElementById('qsf-chain');if(s&&[...s.options].some(o=>o.value===String(chainId))){s.value=String(chainId);s.dispatchEvent(new Event('change',{bubbles:true}));}r?.scrollIntoView({block:'start'});document.getElementById('qsf-name')?.focus({preventScroll:true});});

@@ -1,3 +1,5 @@
+import {MIN_LOCK_NOTICE,LOCK_ACCOUNTING,LP_BADGE_MIN_BPS} from './qlocks-honest-core.mjs';
+export {MIN_LOCK_NOTICE};
 // QLocks v2: the plain logic behind the QLocks page, trust badge, share card, alerts and launch step.
 // No DOM, no network: every function here is pure, so Node tests run it as-is (site/tests/qlocks-core.test.mjs).
 // Contract facts mirrored from src/QLocksV2.sol: WINDOW 7 days, MAX_NOTICE 90 days, MAX_SPAN 3650 days,
@@ -139,7 +141,8 @@ export function parseLockSheet(text, parseAmount, defaults = {}) {
         if (!Number.isInteger(steps)) throw new TypeError('Steps must be a whole number');
       }
       checkSchedule({ cliff, span, steps });
-      const notice = parseDuration(get('notice') ?? defaults.notice ?? '3d');
+      const notice = parseDuration(get('notice') || defaults.notice || '3d');
+      if (notice < (defaults.minimumNotice ?? MIN_LOCK_NOTICE)) throw new RangeError('Notice must be at least 3 days');
       if (notice > MAX_NOTICE) throw new RangeError('Notice can be at most 90 days');
       const key = address + ':' + cliff + ':' + span + ':' + steps;
       if (seen.has(key)) errors.push({ line: n, warning: true, error: 'Same wallet and schedule as line ' + seen.get(key) + ' (kept as a separate lock)' });
@@ -179,31 +182,26 @@ export const fmtPct = p => (p === 0 ? '0' : p < 1 ? p.toFixed(2) : p.toFixed(1).
 /// What the trust badge says, from one token's summary + lpSummary reads. `level` drives the colour only.
 /// Grants (QGrants) are never passed in here: they are not locks.
 export function badgeModel({ supply, summary, lp, now }) {
-  const locked = BigInt(summary?.locked || 0), announced = BigInt(summary?.announced || 0);
-  const nextReady = Number(summary?.nextReady || 0), lockedPct = pct(locked, supply);
-  const lpPositions = Number(lp?.positions || 0), lpPermanent = Number(lp?.permanent || 0), lpReady = Number(lp?.nextReady || 0);
-  const lines = [];
-  if (locked) lines.push(fmtPct(lockedPct) + ' of supply locked');
-  if (lpPositions) lines.push(lpPermanent === lpPositions ? (lpPositions === 1 ? 'LP locked for good' : lpPositions + ' LP positions locked for good') : lpPositions + ' LP position' + (lpPositions === 1 ? '' : 's') + ' locked' + (lpPermanent ? ', ' + lpPermanent + ' for good' : ''));
-  const notices = [];
-  if (announced) notices.push({ kind: 'tokens', amount: announced, readyAt: nextReady, ready: nextReady <= now });
-  if (lpReady) notices.push({ kind: 'lp', readyAt: lpReady, ready: lpReady <= now });
-  const any = locked > 0n || lpPositions > 0;
-  return {
-    any, lockedPct, lines, notices,
-    level: !any ? 'none' : notices.length ? 'notice' : 'locked',
-    title: !any ? 'Nothing locked with QLocks' : notices.length ? 'Locked with QLocks · sell notice open' : 'Locked with QLocks'
-  };
+ const verified=summary?.accounting===LOCK_ACCOUNTING&&summary.complete===true;
+ const locked=verified?BigInt(summary.locked??0):0n,released=verified?BigInt(summary.released??0):0n,announced=verified?BigInt(summary.announced??0):0n;
+ const lockedPct=pct(locked,supply),releasedPct=pct(released,supply),lpVerified=lp?.verified===true&&Number.isInteger(lp.shareBps)&&lp.shareBps>=LP_BADGE_MIN_BPS&&lp.shareBps<=10000;
+ const lpPct=lpVerified?lp.shareBps/100:null,lines=[];
+ if(locked)lines.push(fmtPct(lockedPct)+' of supply locked');
+ if(released)lines.push(fmtPct(releasedPct)+' of supply Released');
+ if(lpVerified)lines.push(fmtPct(lpPct)+' of active LP liquidity locked');
+ const notices=[];if(announced)notices.push({kind:'tokens',amount:announced,readyAt:Number(summary.nextReady||0),ready:Number(summary.nextReady||0)<=now});
+ const any=locked>0n||lpVerified;
+ return {any,lockedPct,releasedPct,lpPct,lines,notices,verified,noticeLine:verified&&summary.noticeAssured?summary.noticeLine:null,level:!any?'none':notices.length?'notice':'locked',title:!any?'Nothing currently locked with QLocks':notices.length?'Locked with QLocks · withdrawal notice open':'Locked with QLocks'};
 }
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /// "Locked with QLocks" share card as a 1200×630 SVG string (rendered to PNG in the page for download/X).
 /// Only facts read from chain go on it; `chainName`, `symbol`, `contract` and `url` come from the page.
 export function shareCardSvg({ symbol, chainName, model, schedule, contract, url }) {
-  const big = model.any ? (model.lockedPct ? fmtPct(model.lockedPct) : 'LP') : '0%';
-  const sub = model.any ? (model.lockedPct ? 'of supply locked' : 'locked for good') : 'nothing locked yet';
+  const big = model.any ? (model.lockedPct ? fmtPct(model.lockedPct) : fmtPct(model.lpPct)+' LP') : '0%';
+  const sub = model.any ? (model.lockedPct ? 'of supply locked' : 'of active LP liquidity locked') : 'nothing locked yet';
   const rows = [...model.lines.slice(model.lockedPct ? 1 : 0), schedule ? 'Schedule: ' + schedule : null,
-    model.notices.length ? 'Sell notice open, shown on chain before any sale' : 'Any sale needs a public notice first'].filter(Boolean).slice(0, 3);
+    model.noticeLine].filter(Boolean).slice(0, 3);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <rect width="1200" height="630" fill="#111311"/>
 <rect x="40" y="40" width="1120" height="550" rx="28" fill="#181a17" stroke="#2c2f2a" stroke-width="2"/>
@@ -213,7 +211,7 @@ export function shareCardSvg({ symbol, chainName, model, schedule, contract, url
 <text x="96" y="340" font-size="140" font-weight="800" fill="${model.level === 'notice' ? '#d2ad72' : '#a9bc9b'}">${esc(big)}</text>
 <text x="100" y="388" font-size="34" fill="#d8d4c8">${esc(sub)}</text>
 ${rows.map((r, i) => `<text x="100" y="${446 + i * 38}" font-size="26" fill="#a7aea3">${esc(r)}</text>`).join('\n')}
-<text x="1104" y="132" font-size="24" text-anchor="end" fill="#6f776c">Nobody can cancel or shorten it</text>
+<text x="1104" y="132" font-size="24" text-anchor="end" fill="#6f776c">Live lock and liquidity accounting</text>
 <text x="1104" y="568" font-size="21" text-anchor="end" fill="#6f776c">${esc(url || '')}${contract ? ' · ' + esc(contract.slice(0, 6) + '…' + contract.slice(-4)) : ''}</text>
 </g></svg>`;
 }

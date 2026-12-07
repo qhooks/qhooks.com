@@ -1,3 +1,4 @@
+import { activeHomeMarkets } from '/qx-home-active-markets.mjs';
 import { mountVisibleScene } from '/qx-scene-lifecycle.mjs';
 import{publicReadFetch}from'../../qx-public-read.mjs';
 import{homeTradeLink}from'/qx-home-trade-link.mjs';
@@ -264,10 +265,9 @@ function launchRow(m, enter) {
 }
 function drawLaunches(fresh = new Set()) {
   if (!launchBox) return;
-  const live = S.markets.filter((m) => m.live);
-  if (!live.length) { launchBox.replaceChildren(state('loading', { title: 'Refreshing launches' })); return; }
-  const rows = [...live].sort((a, b) => (b.listedAt || 0) - (a.listedAt || 0)).slice(0, 10);
-  if (!launchBox.dataset.drawn || fresh.size) {
+  const rows = activeHomeMarkets(S.markets);
+  if (!rows.length) { launchRows.clear(); delete launchBox.dataset.drawn; launchBox.replaceChildren(h('p',{},'No active launches right now. ',h('a',{href:'/#/trade/pulse'},'Browse Pulse'),' · ',h('a',{href:'/create'},'Launch a token'))); return; }
+  if (!launchBox.dataset.drawn || fresh.size || [...launchRows.keys()].join('|') !== rows.map(key).join('|')) {
     launchRows.clear();
     launchBox.replaceChildren(h('div', { class: 'qa-list hm-launches' }, rows.map((m) => { const r = launchRow(m, fresh.has(key(m))); launchRows.set(key(m), r); return r.el; })));
     launchBox.dataset.drawn = '1'; return;

@@ -1,3 +1,4 @@
+import {readLockIndex,indexedLockRow} from '/qx-qlocks-index-read.mjs';
 import {lockRead, fillLockSection} from './qx-qlocks-read.mjs';
 // QLocks page (/qlocks): look up any token's locks, lock tokens (one or a whole sheet), lock LP positions, manage
 // your own locks, and, in a separate section, revocable staff grants (never shown or counted as locked).
@@ -75,71 +76,26 @@ function decodeV1(id, hex) {
 const ZERO5 = [0n, 0n, 0n, 0n, 0n];
 
 /// One token's locks across QLocks v2 (`c`, null when not set up on this chain) and v1 (`v1`, null when absent).
-async function tokenSection(c, v1, token) {
-  const t = await erc20(chainId, token);
-  const supply = BigInt(await ethCall(chainId, token, '0x18160ddd'));
-  const sum = c ? words(await call(c, 'summary', ['address'], [token])) : ZERO5;
-  const s1 = v1 ? words(await ethCall(chainId, v1, calldata(V1.summary, ['address'], [token]))) : ZERO5;
-  const lpw = c ? words(await call(c, 'lpSummary', ['address'], [token])) : [0n, 0n, 0n, 0n];
-  const now = await chainNow();
-  const model = C.badgeModel({ supply, summary: { locked: sum[0] + s1[0], unlocked: sum[1] + s1[1], announced: sum[2] + s1[2], nextReady: [sum[3], s1[3]].filter(Boolean).map(Number).sort((a, b) => a - b)[0] || 0 }, lp: { positions: lpw[0], permanent: lpw[1], nextUnlock: lpw[2], nextReady: lpw[3] }, now });
-  const fmt = n => formatUnits(n, t.decimals, 2) + ' ' + (t.symbol || 'tokens');
-  const ids = c ? uintArray(await call(c, 'locksOf', ['address'], [token])).slice(-40) : [];
-  const locks = await Promise.all(ids.map(async id => decodeLock(id, await call(c, 'get', ['uint256'], [id]))));
-  const pts = await Promise.all(locks.map(l => l.kind === C.KIND.CUSTOM ? call(c, 'points', ['uint256'], [l.id]).then(x => C.unpackPoints(uintArray(x))) : []));
-  const ids1 = v1 ? uintArray(await ethCall(chainId, v1, calldata(V1.locksOf, ['address'], [token]))).slice(-40) : [];
-  const locks1 = await Promise.all(ids1.map(async id => decodeV1(id, await ethCall(chainId, v1, calldata(V1.get, ['uint256'], [id])))));
-  const lpIds = c ? uintArray(await call(c, 'lpLocksOf', ['address'], [token])).slice(-20) : [];
-  const lps = (await Promise.all(lpIds.map(async id => decodeLp(id, await call(c, 'getLp', ['uint256'], [id]))))).filter(p => p.beneficiary !== '0x0000000000000000000000000000000000000000');
-
-  const badge = h('div', { class: 'qlk-badge qlk-' + model.level }, h('b', {}, model.title), ...model.lines.map(x => h('span', {}, x)));
-  const notices = model.notices.map(n => h('p', { class: 'qtx-alert' }, n.kind === 'tokens'
-    ? fmt(n.amount) + ' announced for sale, ' + (n.ready ? 'can be sold now' : 'can be sold from ' + when(n.readyAt)) + '.'
-    : 'An LP position has a withdrawal notice: it can leave ' + (n.ready ? 'now' : 'from ' + when(n.readyAt)) + '.'));
-  const row = (l, p) => {
-    const pending = l.announced && now <= l.readyAt + C.WINDOW ? ' · ' + fmt(l.announced) + ' announced, ready ' + when(l.readyAt) : '';
-    return h('li', {},
-      h('div', {}, h('b', {}, fmt(l.total - l.claimed)), h('span', {}, ' for ' + short(l.beneficiary))),
-      h('span', { class: 'qtx-meta' }, C.describeSchedule(l, p) + ' · notice ' + (l.notice ? Math.round(l.notice / C.DAY) + ' d' : 'none') + ' · ends ' + when(C.unlockTimeline(l, p).reduce((m, x) => Math.max(m, x.dripUntil || x.at), 0)) + pending));
-  };
-  const list = locks.map((l, i) => [l, pts[i]]).filter(([l]) => l.total > l.claimed).map(([l, p]) => row(l, p));
-  const list1 = locks1.filter(l => l.total > l.claimed).map(l => row(l, []));
-  const lpList = lps.map(p => h('li', {}, h('div', {}, h('b', {}, (p.kind === C.KIND.LP_V4 ? 'Uniswap v4' : 'Uniswap v3') + ' position #' + p.tokenId), h('span', {}, ' for ' + short(p.beneficiary))),
-    h('span', { class: 'qtx-meta' }, (p.unlockAt ? 'locked until ' + when(p.unlockAt) : 'locked for good') + ' · fees go to the beneficiary, liquidity cannot be removed')));
-
-  const all = [...locks, ...locks1].filter(l => l.total > l.claimed);
-  const shareBtn = h('button', { type: 'button', class: 'qtx-mini', disabled: !model.any }, 'Share card');
-  shareBtn.addEventListener('click', () => shareCard({ symbol: t.symbol || 'token', model, schedule: all.length === 1 ? C.describeSchedule(all[0], all[0].v1 ? [] : pts[0]) : '', contract: c ? c.address : v1 }));
-  const n = sum[4] + s1[4];
-  return h('section', { class: 'qlk-card' },
-    h('h2', {}, (t.symbol || 'Token') + ' on ' + CHAIN_NAME[chainId]),
-    badge, ...notices,
-    h('p', { class: 'qtb-note' }, n ? fmt(sum[0] + s1[0]) + ' in ' + n + ' lock' + (n === 1n ? '' : 's') + ' (' + C.fmtPct(model.lockedPct) + ' of supply), ' + fmt(sum[1] + s1[1]) + ' released and not yet withdrawn.' : 'No tokens are locked for this token yet.'),
-    list.length ? h('ul', { class: 'qtx-locks' }, ...list) : null,
-    list1.length ? h('h3', {}, 'Original QLocks') : null,
-    list1.length ? h('p', { class: 'qtb-note' }, 'Contract ' + short(v1) + '. Same rules: no cancel, longer only, and every sale needs an on-chain notice first. Beneficiaries manage these on the token\'s Trade page.') : null,
-    list1.length ? h('ul', { class: 'qtx-locks' }, ...list1) : null,
-    lpList.length ? h('h3', {}, 'LP positions') : null, lpList.length ? h('ul', { class: 'qtx-locks' }, ...lpList) : null,
-    h('div', { class: 'qtx-actions' }, shareBtn));
+async function tokenSection(c,v1,token){
+ const [t,proof]=await Promise.all([erc20(chainId,token),readLockIndex(chainId,token)]);
+ const box=h('section',{class:'qlk-card'},h('h2',{},(t.symbol||'Token')+' on '+CHAIN_NAME[chainId]));
+ if(proof.state!=='ready'||!proof.supply){const retry=h('button',{type:'button',class:'qtx-mini'},'Retry');retry.addEventListener('click',refreshLocks);box.append(h('p',{class:'qtb-note',role:'status'},'Lock index is refreshing.'),retry);return box;}
+ const model=C.badgeModel({supply:proof.supply,summary:proof.summary,lp:proof.lp,now:proof.observedAt}),fmt=n=>formatUnits(BigInt(n),t.decimals,2)+' '+(t.symbol||'tokens');
+ box.append(h('div',{class:'qlk-badge qlk-'+model.level},h('b',{},model.title),...model.lines.map(x=>h('span',{},x))),h('p',{class:'qtb-note'},fmt(proof.summary.locked)+' Locked · '+fmt(proof.summary.released)+' Released and not withdrawn.'));
+ if(proof.summary.unprotected!=='0')box.append(h('p',{class:'qtb-note'},fmt(proof.summary.unprotected)+' unvested with less than 3 days of notice; excluded from Locked.'));
+ if(model.noticeLine)box.append(h('p',{class:'qtb-note'},model.noticeLine));
+ const row=l=>h('li',{'data-lock-id':l.id},h('div',{},h('b',{},fmt(l.locked)+' Locked · '+fmt(l.released)+' Released'),h('span',{},' for '+short(l.beneficiary))),h('span',{class:'qtx-meta'},'Lock #'+l.id+' · '+C.describeSchedule(l,l.points)+' · notice '+Math.round(l.notice/C.DAY)+' d'+(l.backdated?' · Start precedes creation':'')));
+ const list=h('ul',{class:'qtx-locks'},...proof.rows.map(row));box.append(list);let next=proof.nextCursor;
+ const more=h('button',{type:'button',class:'qtx-mini',hidden:next===null},'Load more locks');more.addEventListener('click',async()=>{more.disabled=true;try{const page=await readLockIndex(chainId,token,{cursor:next});list.append(...page.rows.map(row));next=page.nextCursor;more.hidden=next===null;}catch(e){box.append(h('p',{role:'status'},e.message));}finally{more.disabled=false;}});box.append(more);
+ const lpRow=p=>h('li',{},h('b',{},(Number(p.kind)===4?'Uniswap v4':'Uniswap v3')+' position #'+p.tokenId),h('span',{class:'qtx-meta'},p.withdrawn?'Withdrawn':(p.unlockAt?'Position unlocks '+when(p.unlockAt):'Position locked permanently')+' · withdrawal notice '+Math.round(p.notice/C.DAY)+' d'));
+ if(proof.lpRows?.length){const lps=h('ul',{class:'qtx-locks'},...proof.lpRows.map(lpRow));box.append(h('h3',{},'LP positions'),lps);let cursor=proof.nextLpCursor;const load=h('button',{type:'button',class:'qtx-mini',hidden:cursor===null},'Load more LP positions');load.addEventListener('click',async()=>{load.disabled=true;try{const r=await fetch('/api/qlocks/'+chainId+'/'+token+'/lp?cursor='+cursor,{cache:'no-store'});if(!r.ok)throw Error('LP positions are refreshing.');const b=await r.json();lps.append(...b.lpRows.map(lpRow));cursor=b.nextLpCursor;load.hidden=cursor===null;}finally{load.disabled=false;}});box.append(load);if(!proof.lp?.verified)box.append(h('p',{class:'qtb-note'},'A position count does not establish the share of liquidity locked.'));}
+ const shareBtn=h('button',{type:'button',class:'qtx-mini',disabled:!model.any},'Share card');shareBtn.addEventListener('click',()=>shareCard({symbol:t.symbol||'token',model,schedule:proof.rows.length===1?C.describeSchedule(proof.rows[0],proof.rows[0].points):'',contract:c?c.address:v1}));box.append(h('div',{class:'qtx-actions'},shareBtn));return box;
 }
 
-/// Tokens with recent locks on this chain (v2 and v1), so a visitor can pick one without pasting an address.
-async function recentTokens(c, v1) {
-  const seen = new Map();
-  const scan = async (addr, sel, n, decode) => {
-    for (let i = Number(n) - 1; i >= 0 && i >= Number(n) - 30; i--) {
-      const l = decode(BigInt(i), await ethCall(chainId, addr, calldata(sel, ['uint256'], [BigInt(i)])));
-      if (l.total > l.claimed && !seen.has(l.token)) seen.set(l.token, l);
-    }
-  };
-  if (c) await scan(c.address, c.selectors.get, words(await call(c, 'count'))[0], decodeLock);
-  if (v1) await scan(v1, V1.get, words(await ethCall(chainId, v1, V1.count))[0], decodeV1);
-  if (!seen.size) return null;
-  const items = await Promise.all([...seen.keys()].slice(0, 12).map(async tk => {
-    const t = await erc20(chainId, tk).catch(() => ({ symbol: '' }));
-    return h('li', {}, h('a', { href: '/qlocks?chain=' + chainId + '&token=' + tk }, (t.symbol || short(tk))), h('span', { class: 'qtx-meta' }, ' ' + short(tk)));
-  }));
-  return h('section', { class: 'qlk-card' }, h('h2', {}, 'Locked on ' + CHAIN_NAME[chainId]), h('ul', { class: 'qtx-locks qlk-recent' }, ...items));
+async function recentTokens(){
+ const r=await fetch('/api/qlocks/'+chainId+'/recent',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)return null;const b=await r.json();if(!b.tokens?.length)return null;
+ const list=h('ul',{class:'qtx-locks qlk-recent'});const add=async tokens=>{for(const tk of tokens){const t=await erc20(chainId,tk).catch(()=>({symbol:''}));list.append(h('li',{},h('a',{href:'/qlocks?chain='+chainId+'&token='+tk},t.symbol||short(tk)),h('span',{class:'qtx-meta'},' '+short(tk))));}};await add(b.tokens);let cursor=b.nextCursor;
+ const more=h('button',{type:'button',class:'qtx-mini',hidden:cursor===null},'Load more tokens');more.addEventListener('click',async()=>{more.disabled=true;try{const r=await fetch('/api/qlocks/'+chainId+'/recent?cursor='+cursor,{cache:'no-store'});if(!r.ok)throw Error('Lock index is refreshing.');const p=await r.json();await add(p.tokens);cursor=p.nextCursor;more.hidden=cursor===null;}finally{more.disabled=false;}});return h('section',{class:'qlk-card'},h('h2',{},'QLocks on '+CHAIN_NAME[chainId]),list,more);
 }
 
 function shareCard({ symbol, model, schedule, contract }) {
@@ -151,7 +107,7 @@ function shareCard({ symbol, model, schedule, contract }) {
     cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = symbol + '-locked-with-qlocks.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  const text = '$' + symbol + ' is locked with QLocks: ' + model.lines.join(', ') + '. Any sale needs a public on-chain notice first.';
+  const text = '$' + symbol + ': ' + model.lines.join(', ') + '.' + (model.noticeLine?' '+model.noticeLine:'');
   window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://' + url + '&token=' + tokenParam), '_blank', 'noopener');
 }
 
@@ -165,7 +121,7 @@ function lockForm(c, me) {
   const preset = select('Schedule', [...C.PRESETS.map(p => [p.key, p.label]), ['custom-steps', 'Custom steps'], ['custom-points', 'Custom dates']], 'monthly-12');
   const cliff = input({ value: '6m', ariaLabel: 'Cliff' }), every = input({ value: '30d', ariaLabel: 'Time between unlocks' }), steps = input({ value: '12', inputMode: 'numeric', ariaLabel: 'Number of unlocks' });
   const points = h('textarea', { rows: 3, placeholder: 'One per line: time after the cliff, percent unlocked by then\n0d, 10\n3m, 40\n1y, 100', ariaLabel: 'Custom unlock points' });
-  const notice = select('Sell notice', [[86400, '1 day'], [259200, '3 days'], [604800, '7 days'], [1209600, '14 days'], [2592000, '30 days']], 259200);
+  const notice = select('Sell notice', [[259200, '3 days'], [604800, '7 days'], [1209600, '14 days'], [2592000, '30 days']], 259200);
   const custom = h('div', { class: 'qtx-row', hidden: true }, field('Cliff', cliff, 'e.g. 6m, 90d, 1y'), field('Every', every), field('Unlocks', steps));
   const customPts = h('div', { hidden: true }, field('Cliff', cliff.cloneNode()), field('Unlock points', points, 'Cumulative percent; the last line must be 100'));
   preset.addEventListener('change', () => { custom.hidden = preset.value !== 'custom-steps'; customPts.hidden = preset.value !== 'custom-points'; });
@@ -210,7 +166,7 @@ function sheetForm(c, me, kind) {
     table.replaceChildren(); parsed = null;
     const tk = token.value.trim().toLowerCase(); if (!isAddr(tk) || !area.value.trim()) return;
     try { const t = await erc20(chainId, tk); dec = t.decimals; sym = t.symbol || ''; } catch { table.append(h('p', { class: 'qtx-alert' }, 'That token was not found on ' + CHAIN_NAME[chainId] + '.')); return; }
-    parsed = C.parseLockSheet(area.value, s => parseUnits(s, dec));
+    parsed = C.parseLockSheet(area.value, s => parseUnits(s, dec),{minimumNotice:grants?0:C.MIN_LOCK_NOTICE});
     const bad = parsed.errors.filter(e => !e.warning);
     table.append(
       h('p', { class: bad.length ? 'qtx-alert' : 'qtb-note' }, parsed.rows.length + ' row' + (parsed.rows.length === 1 ? '' : 's') + ', ' + formatUnits(C.sumRows(parsed.rows), dec, 2) + ' ' + sym + ' in ' + C.chunkRows(parsed.rows).length + ' transaction' + (C.chunkRows(parsed.rows).length === 1 ? '' : 's') + (bad.length ? '. Fix ' + bad.length + ' line' + (bad.length === 1 ? '' : 's') + ' first.' : '.')),
@@ -266,33 +222,33 @@ async function lpForm(c, me) {
     s('Position locked. Trading fees stay yours to collect; the liquidity cannot be removed.');
   }));
   return h('section', { class: 'qlk-card' }, h('h2', {}, 'Lock an LP position'),
-    h('p', { class: 'qtb-note' }, 'Locks a Uniswap position NFT. You keep collecting its trading fees; nobody, including you, can remove its liquidity while it is locked. Timed locks need a 7-day public notice before the position can leave.'),
+    h('p', { class: 'qtb-note' }, 'Locks a Uniswap position NFT. You keep collecting its trading fees; nobody, including you, can remove its liquidity while it is locked. Timed positions created with this form use a 7-day withdrawal notice.'),
     h('div', { class: 'qtx-row' }, field('Version', ver), field('Position ID', id), field('Fees and control go to', who, 'Defaults to you'), field('Lock', how)), btn, st);
 }
 
 // ---------------------------------------------------------------- your locks
 
 async function mine(c, me) {
-  const st = status(), now = await chainNow();
-  const ids = uintArray(await call(c, 'locksFor', ['address'], [me]));
-  const locks = (await Promise.all([...new Set(ids.map(String))].map(BigInt).map(async id => decodeLock(id, await call(c, 'get', ['uint256'], [id]))))).filter(l => l.beneficiary === me && l.total > l.claimed);
-  const lpIds = uintArray(await call(c, 'lpLocksFor', ['address'], [me]));
-  const lps = (await Promise.all([...new Set(lpIds.map(String))].map(BigInt).map(async id => decodeLp(id, await call(c, 'getLp', ['uint256'], [id]))))).filter(p => p.beneficiary === me);
-  if (!locks.length && !lps.length) return null;
-  const tx = (btn, data) => btn.addEventListener('click', () => act(btn, st, s => send(chainId, { to: c.address, data: data() }, s)));
-  const rows = await Promise.all(locks.map(async l => {
+  const st=status();
+  const read=async cursor=>{const r=await fetch('/api/qlocks/'+chainId+'/account/'+me+'?cursor='+cursor,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Your locks are refreshing. Retry shortly.');return r.json();};
+  const page=await read(0),now=page.observedAt;if(page.state!=='ready'){const retry=h('button',{type:'button',class:'qtx-mini'},'Retry');retry.addEventListener('click',refreshLocks);return h('section',{class:'qlk-card'},h('h2',{},'Your locks'),h('p',{role:'status'},'Lock index is refreshing.'),retry);}
+  const locks=page.rows.map(indexedLockRow).filter(l=>l.beneficiary===me&&l.total>l.claimed),lps=(page.lpRows||[]).map(p=>({...p,id:BigInt(p.id),tokenId:BigInt(p.tokenId)})).filter(p=>p.beneficiary===me);
+  if (!locks.length && !lps.length && page.nextCursor===null && page.nextLpCursor===null) return null;
+  const tx = (btn, data, target=c.address) => btn.addEventListener('click', () => act(btn, st, s => send(chainId, { to: target, data: data() }, s)));
+  const rowFor = async l => {
     const t = await erc20(chainId, l.token), fmt = n => formatUnits(n, t.decimals, 2) + ' ' + (t.symbol || '');
-    const v = BigInt(await call(c, 'vested', ['uint256'], [l.id]));
+    const v = BigInt(l.vested);
     const amt = input({ inputMode: 'decimal', placeholder: 'amount', class: 'qtx-mini-input', ariaLabel: 'Amount to announce' });
-    const ann = h('button', { type: 'button', class: 'qtx-mini' }, 'Announce sale'); tx(ann, () => calldata(c.selectors.announce, ['uint256', 'uint256'], [l.id, parseUnits(amt.value, t.decimals)]));
+    const ann = h('button', { type: 'button', class: 'qtx-mini' }, 'Announce sale'); tx(ann, () => calldata(c.selectors.announce, ['uint256', 'uint256'], [l.id, parseUnits(amt.value, t.decimals)]),l.locker);
     const acts = [amt, ann];
-    if (l.announced && now >= l.readyAt && now <= l.readyAt + C.WINDOW) { const wd = h('button', { type: 'button', class: 'qtx-mini' }, 'Withdraw'); tx(wd, () => calldata(c.selectors.withdraw, ['uint256'], [l.id])); acts.push(wd); }
-    const ext = h('button', { type: 'button', class: 'qtx-mini' }, 'Extend 30 days'); tx(ext, () => calldata(c.selectors.extend, ['uint256', 'uint32'], [l.id, BigInt(l.cliff + 30 * C.DAY)])); acts.push(ext);
-    return h('li', {}, h('div', {}, h('b', {}, fmt(l.total - l.claimed)), h('span', {}, ' · lock #' + l.id)),
+    if (l.announced && now >= l.readyAt && now <= l.readyAt + C.WINDOW) { const wd = h('button', { type: 'button', class: 'qtx-mini' }, 'Withdraw'); tx(wd, () => calldata(c.selectors.withdraw, ['uint256'], [l.id]),l.locker); acts.push(wd); }
+    const ext = h('button', { type: 'button', class: 'qtx-mini' }, 'Extend 30 days'); tx(ext, () => calldata(c.selectors.extend, ['uint256', 'uint32'], [l.id, BigInt(l.cliff + 30 * C.DAY)]),l.locker); acts.push(ext);
+    return h('li', {}, h('div', {}, h('b', {}, fmt(BigInt(l.locked))+' Locked · '+fmt(BigInt(l.released))+' Released'), h('span', {}, ' · lock #' + l.id)),
       h('span', { class: 'qtx-meta' }, C.describeSchedule(l) + ' · ' + fmt(v - l.claimed) + ' released' + (l.announced && now <= l.readyAt + C.WINDOW ? ' · ' + fmt(l.announced) + ' announced, ready ' + when(l.readyAt) : '')),
       h('div', { class: 'qtx-actions' }, ...acts));
-  }));
-  const lpRows = lps.map(p => {
+  };
+  const rows=await Promise.all(locks.map(rowFor));
+  const lpRowFor = p => {
     const fees = h('button', { type: 'button', class: 'qtx-mini' }, 'Collect fees'); tx(fees, () => calldata(c.selectors.collectLpFees, ['uint256', 'address'], [p.id, me]));
     const acts = [fees];
     if (p.unlockAt) {
@@ -302,8 +258,11 @@ async function mine(c, me) {
     }
     return h('li', {}, h('div', {}, h('b', {}, (p.kind === C.KIND.LP_V4 ? 'v4' : 'v3') + ' position #' + p.tokenId), h('span', {}, ' · LP lock #' + p.id)),
       h('span', { class: 'qtx-meta' }, p.unlockAt ? 'locked until ' + when(p.unlockAt) : 'locked for good'), h('div', { class: 'qtx-actions' }, ...acts));
-  });
-  return h('section', { class: 'qlk-card' }, h('h2', {}, 'Your locks'), h('ul', { class: 'qtx-locks' }, ...rows, ...lpRows), st);
+  };
+  const lpRows=lps.map(lpRowFor),list=h('ul',{class:'qtx-locks'},...rows,...lpRows);let cursor=page.nextCursor,lpCursor=page.nextLpCursor;
+  const more=h('button',{type:'button',class:'qtx-mini',hidden:cursor===null&&lpCursor===null},'Load more of your locks');
+  more.addEventListener('click',async()=>{more.disabled=true;try{const p=await read(cursor??lpCursor);if(cursor!==null)list.append(...await Promise.all(p.rows.map(indexedLockRow).filter(l=>l.beneficiary===me&&l.total>l.claimed).map(rowFor)));if(lpCursor!==null)list.append(...(p.lpRows||[]).filter(l=>l.beneficiary===me).map(l=>lpRowFor({...l,id:BigInt(l.id),tokenId:BigInt(l.tokenId)})));cursor=p.nextCursor;lpCursor=p.nextLpCursor;more.hidden=cursor===null&&lpCursor===null;}catch(e){st.textContent=e.message;}finally{more.disabled=false;}});
+  return h('section', { class: 'qlk-card' }, h('h2', {}, 'Your locks'), list, more, st);
 }
 
 // ---------------------------------------------------------------- staff grants (revocable, never "locked")

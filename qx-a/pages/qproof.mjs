@@ -1,3 +1,4 @@
+import {renderHonestSupplySection} from '/qx-qlocks-supply-view.mjs';
 // QProof page (qhooks.com/qproof): check any token, pool, wallet, chart link or GitHub repository, read the report, share
 // it, scan code, and (QHOOKS holders) run the scanned checks. Every request goes to this site's own /api/qproof/* routes.
 // Stored reports are read first; a fresh check runs only when the visitor presses Check. Nothing here asks for a wallet
@@ -185,14 +186,8 @@ function sellSection(o, chain, r) {
     sim.pool ? h('p', { class: 'qp-detail' }, 'Pool ', addrLink(chain, sim.pool)) : null, sim.reason ? h('p', { class: 'qp-note' }, sim.reason) : null);
 }
 const SEG = { Locked: 'locked', Staked: 'staked', Burned: 'burned', 'Top 10 wallets': 'wallets', 'Everyone else': 'rest', Creator: 'creator', Owner: 'creator', Contract: 'contract', 'Program-held': 'contract', 'Bonding curve': 'pool' };
-function supplySection(o, s) {
-  const raw = (o.shares || []).filter((x) => x.share > 0); if (!raw.length) return s.type === 'wallet' || s.type === 'repository' ? null : sec('Supply map', h('p', { class: 'qp-p' }, 'No supply split was readable for this token.'));
-  const pools = raw.filter((x) => !SEG[x.label]), shares = [...(pools.length ? [{ label: pools.length > 1 ? 'Pools' : pools[0].label, share: pools.reduce((n, x) => n + x.share, 0), cls: 'pool' }] : []), ...raw.filter((x) => SEG[x.label]).map((x) => ({ ...x, cls: SEG[x.label] }))];
-  const bar = h('div', { class: 'qp-bar', role: 'img', 'aria-label': 'Supply: ' + shares.map((x) => x.label + ' ' + pct(x.share)).join(', ') }, shares.map((x) => { const i = h('i', { class: 'qp-seg is-' + x.cls, title: x.label + ' ' + pct(x.share) }); i.style.width = Math.max(0.6, x.share) + '%'; return i; }));
-  const supply = s.supply ? units(s.supply, s.decimals || 0) : null;
-  return sec('Supply map', bar, h('ul', { class: 'qp-legend-list' }, shares.map((x) => h('li', null, h('i', { class: 'qp-sw is-' + x.cls, 'aria-hidden': 'true' }), h('span', null, x.label + (x.source === 'QHooks pool index' ? ' (QHooks index)' : '') + (x.unranked ? ' (unranked)' : '')), h('b', null, pct(x.share))))),
-    supply ? h('p', { class: 'qp-detail' }, num(supply) + ' total supply') : null);
-}
+function supplySection(o,s){return renderHonestSupplySection(o,s);}
+
 function holdersSection(o, chain) {
   const hd = o.holders; if (!hd?.top?.length) return null;
   const max = Math.max(...hd.top.map((x) => x.share || 0), 1e-9);

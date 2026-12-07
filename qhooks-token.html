@@ -18,7 +18,7 @@
 <link rel="modulepreload" href="/wallet-site.mjs"><link rel="modulepreload" href="/wallet-hub.mjs"><link rel="modulepreload" href="/wallet-hub-fresh.mjs"><link rel="modulepreload" href="/full-launch/prototypes/qwallet/client/wallet-session.mjs"><link rel="modulepreload" href="/wallet-discovery.mjs"><link rel="modulepreload" href="/wallet-preference.mjs"><link rel="modulepreload" href="/wallet-rpc-compat.mjs"><link rel="modulepreload" href="/chain-catalog.mjs"><link rel="modulepreload" href="/wallet-login.mjs"><link rel="modulepreload" href="/embedded-wallet-provider.mjs"><meta property="og:type" content="website"><meta property="og:site_name" content="QHooks"><meta property="og:title" content="Roadmap | QHooks"><meta property="og:description" content="The QHOOKS plan in the open: supply and allocation, every lock and its schedule, the 2% tax split, buybacks, holder utility and the roadmap for the next 24 months."><meta property="og:image" content="https://qhooks.com/og/qhooks-card.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://qhooks.com/og/qhooks-card.png?v=2"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="QHooks"><meta name="theme-color" content="#111613">
 <link rel="stylesheet" href="/qx-a/pages/token-qhooks-token.css">
 <link rel="stylesheet" href="/qx-lock-accounting.css">
-</head>
+<link data-qhooks-shared-theme rel="stylesheet" href="/b/site-theme/theme.e219782601b0.css"></head>
 <body class="qa tp tp-qhooks-token" data-a-shell data-a-active="community">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="ta-holder" id="ta-holder"><button type="button" id="qhc-trigger" class="qhc-trigger" aria-haspopup="dialog">Connect wallet</button><button class="theme-toggle" data-theme-toggle type="button" aria-pressed="false" hidden>Dark mode</button></div>
@@ -32,19 +32,19 @@
   <p class="cx-lede">QHOOKS is the membership token of the QHooks ecosystem, live on Robinhood Chain since Nov 7, 2026. This page sets out where every token goes, how each locked slice unlocks, what the 2% trading tax pays for, and what we plan to build over the next two years.</p>
   <p><a class="qx-link" href="https://www.coingecko.com/en/coins/qhooks" target="_blank" rel="noopener noreferrer">Listed on CoinGecko ↗</a></p>
   <section class="qx-ca" aria-label="QHOOKS contract address"><span class="qx-ca-k">QHOOKS contract · Robinhood Chain</span><code class="qx-ca-v">0x20429af7ca3b0ce4d99edbaa0693f26c5df05195</code><button type="button" class="qx-ca-copy" data-copy="0x20429af7ca3b0ce4d99edbaa0693f26c5df05195">Copy</button><a class="qx-ca-go" href="/terminal#t=4663:0x20429af7ca3b0ce4d99edbaa0693f26c5df05195">Trade QHOOKS →</a></section>
-  <p class="qx-launch-caps" data-launch-caps data-chain="4663" data-token="0x20429af7ca3b0ce4d99edbaa0693f26c5df05195" hidden></p><script type="module" src="/qx-rpc-fallback.mjs"></script><script type="module" src="/qx-launch-caps.mjs"></script>
+  <p class="qx-launch-caps" data-launch-caps data-chain="4663" data-token="0x20429af7ca3b0ce4d99edbaa0693f26c5df05195" hidden></p><script type="module" src="/qx-rpc-fallback.mjs"></script><script type="module" src="/qx-launch-caps.locks-5a3898696a.mjs"></script>
   <div class="qop-warn" data-pool-warning data-chain="4663" data-token="0x20429af7ca3b0ce4d99edbaa0693f26c5df05195" data-trade-href="/terminal#t=4663:0x20429af7ca3b0ce4d99edbaa0693f26c5df05195" data-symbol="QHOOKS" data-official-pool="0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe" hidden></div><script type="module" src="/qx-official-pools.mjs"></script>
   <dl class="rm-tiles">
    <div><dt>Total supply</dt><dd>1,000,000,000</dd></div>
    <div><dt>Chain</dt><dd>Robinhood Chain</dd></div>
    <div><dt>In the pool at launch</dt><dd>49%</dd></div>
-   <div><dt>Held back, locked on chain</dt><dd>30%</dd></div>
+   <div><dt>Allocated at launch</dt><dd>30%</dd></div>
   </dl>
  </section>
 
  <section class="cx-sec" aria-labelledby="rm-alloc-h">
   <h2 id="rm-alloc-h" class="cx-h2">Where every token goes.</h2>
-  <p class="rm-intro">49.06% went into the pool at launch. 20.94% went to the opening buy by early supporters. The other 30% is split into five slices, each in its own on-chain lock with a public schedule. Before any locked tokens can be withdrawn, the lock posts a public notice on chain, and nothing moves for 7 days.</p>
+  <p class="rm-intro">49.06% went into the pool at launch. 20.94% went to the opening buy by early supporters. The other 30% was allocated to five slices. The published schedules are shown separately from current lock balances below, which split unvested Locked tokens from Released tokens.</p>
   <div class="rm-card">
    <div class="rm-bar" aria-label="Allocation of 1,000,000,000 QHOOKS"><span class="rm-seg rm-s1" style="--w:49" role="img" aria-label="Pool / public: 49%"><b>49%</b></span><span class="rm-seg rm-s1" style="--w:21" role="img" aria-label="Opening buy by early supporters: 21%"><b>21%</b></span><span class="rm-seg rm-s2" style="--w:12" role="img" aria-label="Operations &amp; hiring treasury: 12%"><b>12%</b></span><span class="rm-seg rm-s3" style="--w:5" role="img" aria-label="Builder fund: 5%"><b>5%</b></span><span class="rm-seg rm-s4" style="--w:5" role="img" aria-label="Treasury reserve: 5%"><b>5%</b></span><span class="rm-seg rm-s5" style="--w:5" role="img" aria-label="Marketing: 5%"><b>5%</b></span><span class="rm-seg rm-s6 rm-narrow" style="--w:3" role="img" aria-label="Community rewards: 3%"><b>3%</b></span></div>
    <ul class="rm-legend"><li><i class="rm-sw rm-s1" aria-hidden="true"></i>Pool / public</li><li><i class="rm-sw rm-s1" aria-hidden="true"></i>Opening buy by early supporters</li><li><i class="rm-sw rm-s2" aria-hidden="true"></i>Operations &amp; hiring treasury</li><li><i class="rm-sw rm-s3" aria-hidden="true"></i>Builder fund</li><li><i class="rm-sw rm-s4" aria-hidden="true"></i>Treasury reserve</li><li><i class="rm-sw rm-s5" aria-hidden="true"></i>Marketing</li><li><i class="rm-sw rm-s6" aria-hidden="true"></i>Community rewards</li></ul>
@@ -65,7 +65,7 @@
  </section>
 
  <section class="cx-sec" aria-labelledby="rm-unlock-h">
-  <h2 id="rm-unlock-h" class="cx-h2">When the locked 30% unlocks.</h2>
+  <h2 id="rm-unlock-h" class="cx-h2">Published allocation schedule.</h2>
   <p class="rm-intro" id="rm-unlock-d">The most that can be unlocked from each slice, month by month after launch. Unlocked doesn’t mean sold: every withdrawal still needs its 7-day notice, and some of it may be burned or held.</p>
   <div class="rm-card">
    <ul class="rm-legend"><li><i class="rm-sw rm-s2" aria-hidden="true"></i>Operations &amp; hiring treasury</li><li><i class="rm-sw rm-s3" aria-hidden="true"></i>Builder fund</li><li><i class="rm-sw rm-s4" aria-hidden="true"></i>Treasury reserve</li><li><i class="rm-sw rm-s5" aria-hidden="true"></i>Marketing</li><li><i class="rm-sw rm-s6" aria-hidden="true"></i>Community rewards</li></ul>
@@ -162,10 +162,10 @@
 <script type="module" src="/wallet-site.mjs"></script><script type="module" src="/wallet-page-resume.mjs"></script><script type="module" src="/wallet-login.mjs"></script><script type="module" src="/l121-mobile-login.mjs"></script>
 <script type="module" src="/qx-a/pages/token-page.mjs"></script>
 <script type="module" src="/qx-token-roadmap.mjs"></script>
-<script type="module" src="/qx-lock-accounting.mjs"></script>
+<script type="module" src="/qx-lock-accounting.locks-af5708a095.mjs"></script>
 <link rel="stylesheet" href="/qx-drops.css"><script type="module" src="/qx-drops.mjs"></script><script type="module" src="/qx-drop-week.mjs"></script>
 <script type="module" src="/qx-floor-tracker.mjs"></script>
 <script type="module" src="/qx-token-dividends-entry.mjs"></script>
-<script type="module" src="/qx-token-creator-linked.mjs"></script>
+<script type="module" src="/qx-token-creator-linked.locks-181ead6376.mjs"></script>
 </body>
 </html>

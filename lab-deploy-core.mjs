@@ -18,7 +18,7 @@ export const selector = sig => keccak(new TextEncoder().encode(sig)).slice(0, 10
 export function word(type, v) {
   if (type === 'address') { const s = strip(v); ensure(/^[0-9a-f]{40}$/.test(s), 'Bad address'); return s.padStart(64, '0'); }
   if (type === 'bytes32') { const s = strip(v); ensure(/^[0-9a-f]{64}$/.test(s), 'Bad bytes32'); return s; }
-  if (type === 'bool') return (v ? '1' : '0').padStart(64, '0');
+  if (type === 'bool') { ensure(typeof v==='boolean'||v==='true'||v==='false','Bool must be true or false');return (v===true||v==='true'?'1':'0').padStart(64,'0'); }
   const m = /^(u?)int(\d+)$/.exec(type); ensure(m, 'Unsupported type ' + type);
   let n = BigInt(v); const bits = BigInt(m[2]);
   if (m[1]) ensure(n >= 0n && n < 1n << bits, type + ' out of range');
@@ -52,7 +52,7 @@ export function resolve(spec, ctx) {
   if (Object.hasOwn(spec, 'const')) return typeof spec.const === 'string' && Object.hasOwn(ctx.artifact.salts, spec.const) ? ctx.artifact.salts[spec.const] : spec.const;
   throw new TypeError('Unknown plan value');
 }
-const initcode = (ctx, contract, types, args) => ctx.artifact.contracts[contract].bytecode + encode(types, args.map(a => resolve(a, ctx)));
+const initcode = (ctx, contract, types, args) => { const code=ctx.artifact.contracts[contract].bytecode + encode(types, args.map(a => resolve(a, ctx))); ensure(code.length<=98306,'Creation plus constructor exceeds EVM initcode limit'); return code; };
 
 /// Every transaction of the plan, with each created address predicted before anything is sent.
 export function planTransactions(artifact, inputs) {
@@ -79,16 +79,23 @@ export function planTransactions(artifact, inputs) {
         } else values.push(resolve(a, ctx));
       }
       if (step.creates) { ensure(created, 'Plan step creates nothing'); ctx.addresses[step.creates] = created.address; }
+      let poolBinding;
+      if(artifact.buildFormat==='generic-static-v2'&&step.signature==='bindPool((address,address,uint24,int24,address))'){
+        ensure(JSON.stringify(step.types)===JSON.stringify(['address','address','uint24','int24','address'])&&values.length===5,'Pool binding needs the exact flattened pool key');
+        poolBinding={poolId:keccak('0x'+encode(step.types,values)),hook:String(values[4]).toLowerCase()};
+      }
       txs.push({ id: step.id, kind: 'call', label: step.label, detail: step.detail, onlyOwner: !!step.onlyOwner, to, data: selector(step.signature) + encode(step.types, values),
-        contract: created?.contract, creates: created?.address || null, deployer: created?.deployer, salt: created?.salt, initcodeHash: created?.initcodeHash });
+        contract: created?.contract, creates: created?.address || null, deployer: created?.deployer, salt: created?.salt, initcodeHash: created?.initcodeHash,...(poolBinding?{poolBinding}: {}) });
     } else if (step.kind === 'initialize') {
       const k = step.key, key = { currency0: resolve(k.currency0, ctx), currency1: resolve(k.currency1, ctx), fee: Number(resolve(k.fee, ctx)), tickSpacing: Number(resolve(k.tickSpacing, ctx)), hooks: resolve(k.hooks, ctx) };
       ensure(inputs.sqrtPriceX96 != null, 'Set a starting price');
       const keyWords = encode(['address', 'address', 'uint24', 'int24', 'address'], [key.currency0, key.currency1, key.fee, key.tickSpacing, key.hooks]);
-      txs.push({ id: step.id, kind: 'initialize', label: step.label, detail: step.detail, to: artifact.chain.poolManager, key, poolId: keccak('0x' + keyWords), sqrtPriceX96: String(inputs.sqrtPriceX96),
+      const poolId=keccak('0x'+keyWords);if(artifact.buildFormat==='generic-static-v2')ctx.addresses[step.id+'Id']=poolId;
+      txs.push({ id: step.id, kind: 'initialize', label: step.label, detail: step.detail, to: artifact.chain.poolManager, key, poolId, sqrtPriceX96: String(inputs.sqrtPriceX96),
         data: selector('initialize((address,address,uint24,int24,address),uint160)') + keyWords + word('uint160', inputs.sqrtPriceX96) });
     } else throw new TypeError('Unknown plan step ' + step.kind);
   }
+  if(artifact.buildFormat==='generic-static-v2'&&ctx.addresses.hook)ensure((BigInt(ctx.addresses.hook)&0x3fffn)===BigInt(artifact.hook.flags),'The hook address permissions differ from the captured build');
   return { txs, addresses: ctx.addresses, mined: ctx.mined };
 }
 
@@ -122,9 +129,53 @@ export function compareRuntime(onchain, compiled, immutables = []) {
   return { ok: differing === 0 && consistent, bytes: a.length, differing, firstDifference: first, immutables: values.map(v => v.value), reason: differing ? `${differing} bytes differ (first at ${first})` : consistent ? null : 'An immutable value differs between its copies' };
 }
 
+/// Deterministic JSON for a generic artifact. All metadata is part of the signed review identity.
+/// Only the top-level buildHash is omitted: its nested names remain ordinary protected metadata.
+function canonicalArtifactJSON(artifact) {
+  const active = new Set();
+  const visit = (value, top = false) => {
+    if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
+    if (typeof value === 'number') { ensure(Number.isFinite(value), 'Artifact numbers must be finite'); return JSON.stringify(value); }
+    ensure(value && typeof value === 'object', 'Artifact metadata must be JSON data');
+    ensure(!active.has(value), 'Artifact metadata must not contain a cycle');
+    const prototype = Object.getPrototypeOf(value);
+    ensure(Array.isArray(value) || prototype === Object.prototype || prototype === null, 'Artifact metadata must contain only JSON objects');
+    active.add(value);
+    try {
+      const keys = Reflect.ownKeys(value);
+      ensure(keys.every(key => typeof key === 'string'), 'Artifact metadata must not contain symbol keys');
+      if (Array.isArray(value)) {
+        ensure(keys.length === value.length + 1 && keys.includes('length'), 'Artifact arrays must not have holes or extra properties');
+        const entries = [];
+        for (let i = 0; i < value.length; i++) {
+          const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
+          ensure(descriptor && Object.hasOwn(descriptor, 'value') && descriptor.enumerable, 'Artifact arrays must contain plain JSON values');
+          entries.push(visit(descriptor.value));
+        }
+        return '[' + entries.join(',') + ']';
+      }
+      return '{' + keys.filter(key => !top || key !== 'buildHash').sort().map(key => {
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        ensure(Object.hasOwn(descriptor, 'value') && descriptor.enumerable, 'Artifact objects must contain plain JSON values');
+        return JSON.stringify(key) + ':' + visit(descriptor.value);
+      }).join(',') + '}';
+    } finally { active.delete(value); }
+  };
+  return visit(artifact, true);
+}
+const LEGACY_BUILD_TEMPLATES = new Set(['creator','split','dynamic-fee','price-band','volume-epoch','directional-fee','circuit','volfee','twap']);
+
 /// Recomputes the build hash the build service published, from the manifest itself.
 export async function buildHash(artifact, subtle = globalThis.crypto.subtle) {
   const sha = async s => toHex(new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(s)))).slice(2);
+  ensure(artifact && typeof artifact === 'object' && !Array.isArray(artifact) && [Object.prototype, null].includes(Object.getPrototypeOf(artifact)), 'A plain build artifact is required');
+  if (Object.hasOwn(artifact, 'buildFormat')) {
+    ensure(artifact.buildFormat === 'generic-static-v2', 'Unsupported deployment build format');
+    ensure(artifact.chain && artifact.salts && artifact.hook && typeof artifact.profile === 'string' && Number.isInteger(artifact.recoveryDays) && typeof artifact.captureRevision === 'string' && /^[a-f0-9]{64}$/.test(artifact.captureRevision), 'Incomplete generic capture context');
+    return sha(canonicalArtifactJSON(artifact));
+  }
+  ensure(LEGACY_BUILD_TEMPLATES.has(artifact.template) && !['captureRevision','definition','expansion'].some(key => Object.hasOwn(artifact, key)), 'Generic artifacts require an explicit supported build format');
+  // Historical absent-format identity is deliberately byte-identical for accepted legacy builds.
   const contracts = {};
   for (const [k, c] of Object.entries(artifact.contracts)) contracts[k] = { name: c.name, bytecodeSha256: await sha(c.bytecode), deployedBytecodeSha256: await sha(c.deployedBytecode) };
   const identity = { kind: artifact.kind, template: artifact.template, chainId: artifact.chainId, configuration: artifact.configuration, sourceInputSha256: await sha(JSON.stringify(artifact.compilerInput)), plan: artifact.plan, checks: artifact.checks, contracts };
@@ -156,7 +207,8 @@ export function deploymentManifest({ artifact, hash, inputs, plan, receipts = {}
     owner: inputs.owner, publicKey: inputs.publicKey, profile: artifact.profile, poolManager: artifact.chain.poolManager, deployer,
     pool: pool ? { key: pool.key, poolId: pool.poolId, sqrtPriceX96: pool.sqrtPriceX96 } : null, contracts,
     transactions: plan.txs.map(t => ({ step: t.id, hash: receipts[t.id]?.hash || null, block: receipts[t.id]?.block || null, skipped: receipts[t.id]?.skipped || false })),
-    verification: verification ? { ok: verification.ok, checkedAt: verification.checkedAt, block: verification.block } : null
+    verification: verification ? { ok: verification.ok, checkedAt: verification.checkedAt, block: verification.block } : null,
+    ...(artifact.buildFormat?{buildFormat:artifact.buildFormat,captureRevision:artifact.captureRevision}: {})
   };
 }
 

@@ -1,0 +1,1 @@
+import{j as r}from"./index-Dh2thmfU.js";import{M as o}from"./MarketPage-CUsd1GXS.js";import"./model-unFzzqFC.js";import"./bus-BbUFZzFA.js";import"./model-BdOaJ252.js";import"./compact-amount-D32RFGGp.js";import"./search-BvDqhrV6.js";import"./poll-core-DnnygA_G.js";function f(){return r.jsx(o,{kind:"discover"})}export{f as default};

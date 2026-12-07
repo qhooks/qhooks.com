@@ -96,6 +96,7 @@ export function assertSaleStart({data, selectedCapUsd, paymentUsd}) {
 }
 
 export function planSale({name, symbol, image = '', banner = '', description = '', style = 'fixed', raise, pricePerMillion, minimum, window = 86400, walletCap = '', multiple = 4, fee = 10000, salt, start = 0}) {
+  throw new TypeError('Sale launches are paused for a safety upgrade.');
   const n = String(name ?? '').trim(), s = String(symbol ?? '').trim().toUpperCase();
   if (!n || new TextEncoder().encode(n).length > 64) throw new TypeError('Enter a token name (up to 64 characters).');
   if (!/^[A-Z0-9]{1,10}$/.test(s)) throw new TypeError('Enter a ticker of 1–10 letters or digits.');

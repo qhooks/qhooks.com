@@ -41,7 +41,7 @@ export function optionsToSuite(state={},extras={}) {
  return {
   bundle:extras.bundle??{wallets:[],bps:[]},
   team:state.teamEnabled?{wallets:(state.teamRows||[]).map(r=>r.wallet.trim()),shares:(state.teamRows||[]).map(r=>percentBps(r.percent)),treasury:state.treasury??null}:{wallets:[],shares:[],treasury:null},
-  allocations:state.locksEnabled?(state.lockRows||[]).map(r=>({beneficiary:r.wallet.trim(),bps:percentBps(r.percent),cliff:Number(r.months)*MONTH,duration:0,notice:0,purpose:0})):[],
+  allocations:state.locksEnabled?(state.lockRows||[]).map(r=>({beneficiary:r.wallet.trim(),bps:percentBps(r.percent),cliff:Number(r.months)*MONTH,duration:0,notice:259200,purpose:0})):[],
   rewards:extras.rewards||{shareBps:0,assets:[],weights:[]},recapture:!!extras.recapture,
  };
 }

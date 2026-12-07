@@ -1,0 +1,518 @@
+{
+  "releaseId": "4495e1c7-7932-40ba-82d4-b1b696920c3f",
+  "license": {
+    "path": "vendor/lightweight-charts/LICENSE",
+    "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+  },
+  "canonicalPackage": "lightweight-charts@4.2.3 (Apache-2.0), installed qhooks-app-v2 dependency",
+  "bundles": [
+    {
+      "path": "b/terminal/qx-terminal.7G5M7GGN.mjs",
+      "bytes": 412832,
+      "sha256": "44450fa0541f2de74cfdafd15386d61b20eef83b9d60ff545b78ef94d0533266",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.56OGM4CV.mjs",
+      "bytes": 419597,
+      "sha256": "b7bc2afa8d416bdac4d24da3caaf935b667d8f84a35e234c88af8d81e8b73a10",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.BLBJX4RW.mjs",
+      "bytes": 412832,
+      "sha256": "d3b1a53295688d01e1cc2923f56b933dc6c124c9f8cf33343687bc7c910de7d8",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.VEVRTOFP.mjs",
+      "bytes": 412917,
+      "sha256": "5a5c13a9315a195da6689621c8324d3bc0941cd1c0c8f010bdf56b937972d643",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.YRQBU7C2.mjs",
+      "bytes": 418327,
+      "sha256": "02795309df8dd22297650baa4532b445ec9e413f7b9aee7545145e4fcca5c283",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.23PTG3IW.mjs",
+      "bytes": 419572,
+      "sha256": "2ba87e77b564e046e09cbabb241ca97f18738bc92bf12d457ed7c1e6ff964699",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.ETHEDL7H.mjs",
+      "bytes": 419976,
+      "sha256": "733e077de54a784550b267618fccd1b1a4ba90f6fb0a0ec73b678910d457d8a7",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.RTEA6CPZ.mjs",
+      "bytes": 412934,
+      "sha256": "58f174ca50a812ca13025730f0d61ce80d65d10d2c1db0eaa8645ca81073e028",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.2FKSQEXY.mjs",
+      "bytes": 412832,
+      "sha256": "df9f1ce3c91c7b0f23c353991be85a883feec18a2d06ac8c72688c1a23f00de6",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.UXMIJ5DN.mjs",
+      "bytes": 412917,
+      "sha256": "afd54345375ec68cbf63ba19288fa141adaa9793bde41f8e4775a85cb4923af0",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.SSCEM2TS.mjs",
+      "bytes": 419856,
+      "sha256": "7bf3b16ba81486bb25c666d6250802e04ffcdc49f93b05dd68e4fbdaad77e8ad",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.72SD7JRH.mjs",
+      "bytes": 418327,
+      "sha256": "3c41ea0c3560797f51f32d92eb77e850d7f038af2fd501680c5b7ac06ef444a0",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.LONWQ6JM.mjs",
+      "bytes": 419572,
+      "sha256": "5299d199cb076281d64b14fdc573bf58cca561d503b96b8f4ac5ff8944ae0533",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.B7IL5JER.mjs",
+      "bytes": 412959,
+      "sha256": "8c363324580ee6fcb79c125c02c2710683dc178ac2c11ac92e113bcb32310d2c",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.JLDAWSOY.mjs",
+      "bytes": 419917,
+      "sha256": "ce21a63aae47cd863a52ae74435e21abd4b387506250f3d878055a7ca34976ae",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.UKDTAD4J.mjs",
+      "bytes": 419976,
+      "sha256": "1325a55b6a3214b603294351d3760f9628a4d9525762a9339e0f0e5db9dbc70f",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.7TPWU74U.mjs",
+      "bytes": 418327,
+      "sha256": "d0b41d2b5af1eb7af55b2069c540f8253409e6187862806130540325641944c9",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.XS5XR6Y6.mjs",
+      "bytes": 419976,
+      "sha256": "bbff195827a1b0ab8c068177a1d5e5b6dbe2840986f1e00081b206da30edaa5d",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.CMO5WIOK.mjs",
+      "bytes": 419572,
+      "sha256": "2116bb599c94b36137a426ebee4b06aef6e054586d93a64da6bf64d94dac0a4e",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/terminal/qx-terminal.3NASTTBK.mjs",
+      "bytes": 419976,
+      "sha256": "95ede14c2b9b43ab9458b498fa4a37e28d6c0df593e9654fe1df8ffc11e800d0",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/x-tracker/c.3JSX6SCP.mjs",
+      "bytes": 161341,
+      "sha256": "814a3d93dc03191e7a966e5db565328054841708e88fd965f698a232404fd0b1",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/web2-20261121/terminal/qx-terminal.S5FFOSP6.mjs",
+      "bytes": 407911,
+      "sha256": "b27425993e56cb55abc3da653ed6aa2c96f607ac74943ee3ee740725d4e14b5e",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/web2-20261121/x-tracker/c.3JSX6SCP.mjs",
+      "bytes": 161341,
+      "sha256": "814a3d93dc03191e7a966e5db565328054841708e88fd965f698a232404fd0b1",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/soldlmm1/terminal/qx-terminal.GKHEHRYI.mjs",
+      "bytes": 417157,
+      "sha256": "d63be2393ab9d89e5a04a236447a6d20d7a16e53c63491d36236b07dca699799",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/soldlmm1/terminal/qx-terminal.KAL6LYBG.mjs",
+      "bytes": 417157,
+      "sha256": "35f8e126dc48dbe751967a4e45a73d64a71e374e254322c3ab18e6c563da531f",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/heyscan-20261125/terminal/qx-terminal.CDRPUGWT.mjs",
+      "bytes": 416935,
+      "sha256": "7e9a0df71471f2e36ed6d2e4599683985b3a4f35885a62446aced24657ef8c72",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/heyscan-20261125/x-tracker/c.3JSX6SCP.mjs",
+      "bytes": 161341,
+      "sha256": "814a3d93dc03191e7a966e5db565328054841708e88fd965f698a232404fd0b1",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/qpview-20261121/terminal/qx-terminal.LKHF3TLT.mjs",
+      "bytes": 407911,
+      "sha256": "d3b71811061913473cb84f1b68f699c3612d97e7e93ba9a60349cc6220b63ab7",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/qpview-20261121/x-tracker/c.3JSX6SCP.mjs",
+      "bytes": 161341,
+      "sha256": "814a3d93dc03191e7a966e5db565328054841708e88fd965f698a232404fd0b1",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/round-20261121/terminal/qx-terminal.2ENGFVEL.mjs",
+      "bytes": 416917,
+      "sha256": "869d008e3dce33bea0fbe89e05d186400b103e3052494523d0af6c64e9fff41d",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/round-20261121/x-tracker/c.3JSX6SCP.mjs",
+      "bytes": 161341,
+      "sha256": "814a3d93dc03191e7a966e5db565328054841708e88fd965f698a232404fd0b1",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/teambuy2-20261121/terminal/qx-terminal.HPZMJCDB.mjs",
+      "bytes": 408919,
+      "sha256": "250a750c2707fc9cb72c386fe38cd4be7b2ccef8458bc559b1577c73ecbe7e40",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/teambuy2-20261121/x-tracker/c.3JSX6SCP.mjs",
+      "bytes": 161341,
+      "sha256": "814a3d93dc03191e7a966e5db565328054841708e88fd965f698a232404fd0b1",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/phantomkeep-20261124/terminal/qx-terminal.2PMNFYOT.mjs",
+      "bytes": 416935,
+      "sha256": "14092d058ab6f581538d69f982c3c80cf8effcf8d3e4c8b0c95ab77a86cbbefe",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/phantomkeep-20261124/x-tracker/c.3JSX6SCP.mjs",
+      "bytes": 161341,
+      "sha256": "814a3d93dc03191e7a966e5db565328054841708e88fd965f698a232404fd0b1",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/roundlive-20261121/terminal/qx-terminal.AART76WX.mjs",
+      "bytes": 416935,
+      "sha256": "7c13004d6a8d7691840d8d1f6bc2a2c10f08cc68b87d80f8d4c3626ecf792fbf",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/roundlive-20261121/x-tracker/c.3JSX6SCP.mjs",
+      "bytes": 161341,
+      "sha256": "814a3d93dc03191e7a966e5db565328054841708e88fd965f698a232404fd0b1",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/solcfg2-20261121/terminal/qx-terminal.C3XDRDDH.mjs",
+      "bytes": 407911,
+      "sha256": "538de1c436b1a2f87740269201728d991f2341efe18c4b5a63c9d5c980475108",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "b/solcfg2-20261121/x-tracker/c.3JSX6SCP.mjs",
+      "bytes": 161341,
+      "sha256": "814a3d93dc03191e7a966e5db565328054841708e88fd965f698a232404fd0b1",
+      "occurrences": 2,
+      "contexts": [
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "app/assets/lightweight-charts.production-BlyviiL_.js",
+      "bytes": 162280,
+      "sha256": "98c666c8f6cb5afce9352518ac308713786648cd649bac5fcf413fbc2c5fd985",
+      "occurrences": 4,
+      "contexts": [
+        "}/*!\n * @license\n * TradingView Lightweight Charts\u2122 v4.2.3\n * Copyright (c) 2025 TradingView, Inc.\n * Licensed ",
+        " Copyright (c) 2025 TradingView, Inc.\n * Licensed under Apache License 2.0 https://www.apache.org/licenses/LICE",
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "app/assets/Chart-DKDbF4zq.js",
+      "bytes": 167048,
+      "sha256": "7f1b6774affeb26fe46a1d0a68af02f5a24d4738c46dbdaf29d516009b969739",
+      "occurrences": 4,
+      "contexts": [
+        "}/*!\n * @license\n * TradingView Lightweight Charts\u2122 v4.2.3\n * Copyright (c) 2025 TradingView, Inc.\n * Licensed ",
+        " Copyright (c) 2025 TradingView, Inc.\n * Licensed under Apache License 2.0 https://www.apache.org/licenses/LICE",
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "app/assets/lightweight-charts.production-UE1_G-Vo.js",
+      "bytes": 162272,
+      "sha256": "91d3c00e5bdd05a2527082fcaddebd9358322e72154ba47fa45d9cffeb4aef05",
+      "occurrences": 4,
+      "contexts": [
+        "}/*!\n * @license\n * TradingView Lightweight Charts\u2122 v4.2.3\n * Copyright (c) 2025 TradingView, Inc.\n * Licensed ",
+        " Copyright (c) 2025 TradingView, Inc.\n * Licensed under Apache License 2.0 https://www.apache.org/licenses/LICE",
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "app/assets/Chart-B17F3mih.js",
+      "bytes": 167202,
+      "sha256": "611441e4125860e847d67b018fb2b2242ec24b10cad8b5695783bca9312c9886",
+      "occurrences": 4,
+      "contexts": [
+        "}/*!\n * @license\n * TradingView Lightweight Charts\u2122 v4.2.3\n * Copyright (c) 2025 TradingView, Inc.\n * Licensed ",
+        " Copyright (c) 2025 TradingView, Inc.\n * Licensed under Apache License 2.0 https://www.apache.org/licenses/LICE",
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "app/assets/Chart-BX8V9Qus.js",
+      "bytes": 167202,
+      "sha256": "b4be12776057fafac2304c6bbd13b846b4361115e9a58608758745b3be7ab573",
+      "occurrences": 4,
+      "contexts": [
+        "}/*!\n * @license\n * TradingView Lightweight Charts\u2122 v4.2.3\n * Copyright (c) 2025 TradingView, Inc.\n * Licensed ",
+        " Copyright (c) 2025 TradingView, Inc.\n * Licensed under Apache License 2.0 https://www.apache.org/licenses/LICE",
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    },
+    {
+      "path": "app/assets/Chart-DXyT3c69.js",
+      "bytes": 167167,
+      "sha256": "87c25a61298b4c271ecf537d11197cd917745996fabe8359af09926c6f45d35d",
+      "occurrences": 4,
+      "contexts": [
+        "}/*!\n * @license\n * TradingView Lightweight Charts\u2122 v4.2.3\n * Copyright (c) 2025 TradingView, Inc.\n * Licensed ",
+        " Copyright (c) 2025 TradingView, Inc.\n * Licensed under Apache License 2.0 https://www.apache.org/licenses/LICE",
+        "d.href=`https://www.tradingview.com/?utm_medium=lwc-link&utm_campaign=lwc-chart${this.rf()}`,this.Xd.title=\"Cha",
+        ".title=\"Charting by TradingView\",this.Xd.id=\"tv-attr-logo\",this.Xd.target=\"_blank\",this.Xd.innerHTML='<svg xmln"
+      ],
+      "review": "Only canonical Lightweight Charts attribution; app bundles additionally preserve exact Apache 2.0 v4.2.3 header."
+    }
+  ],
+  "advancedChartsPathsRemainUnconditionallyBanned": true
+}

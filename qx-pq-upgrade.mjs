@@ -6,28 +6,35 @@
 // previous creator can't take over).
 import {getWalletHub} from '/wallet-hub-fresh.mjs';
 import {chainById} from '/chains.mjs';
+import {UPGRADE_CHAIN_IDS,PQ_UPGRADE_DEPLOYMENT,upgradeFactories,upgradeMarketPools,upgradeRuntimeMatches,decodeUpgradeLaunch,upgradeLookupCandidates} from '/qx-pq-upgrade-core.mjs';
 import {mountAccountQuantum} from '/qx-account-quantum-control.mjs';
 import {passphraseStrength} from '/qx-account-quantum.mjs';
 import {abiEncode} from '/full-launch/packages/launchpad/abi-encode.mjs';
 import {keccak_256} from '/full-launch/prototypes/qpools/client/vendor/hashes/sha3.js';
 
-const CHAIN='4663',hub=getWalletHub(window),$=id=>document.getElementById('pqu-'+id);
+const hub=getWalletHub(window),$=id=>document.getElementById('pqu-'+id);
+const requestedChain=new URL(location.href).searchParams.get('chain')||String(hub.snapshot().current?.chainId||'4663');
+let CHAIN=UPGRADE_CHAIN_IDS.includes(requestedChain)?requestedChain:'4663',networkReady=false,generation=0,discoveryIncomplete=false;
 const enc=new TextEncoder(),hex=b=>'0x'+Array.from(b,x=>x.toString(16).padStart(2,'0')).join(''),unhex=s=>Uint8Array.from(s.slice(2).match(/../g)||[],x=>parseInt(x,16));
 const sel=sig=>hex(keccak_256(enc.encode(sig))).slice(0,10),word=(d,i)=>'0x'+d.slice(2+64*i,66+64*i),addrAt=(d,i)=>'0x'+d.slice(26+64*i,66+64*i);
 const dec=v=>typeof v==='bigint'?v.toString():typeof v==='number'?String(v):v;
 const call=(sig,types=[],values=[])=>sel(sig)+abiEncode(types,values.map(dec)).slice(2);
 const el=(tag,attrs={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs))if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v);n.append(...kids.filter(k=>k!=null));return n;};
+const manualLaunchIds=new Map();
+const manualKey=()=>CHAIN+':'+(hub.snapshot().current?.owner?.toLowerCase()||'');
 let PQ=null,signer=null,busy=false,launches=[],note={text:'',tone:''},ownWallet=null,quantum=null,gnote={text:'',tone:''};
 const savedKey=pk=>'qhooks:pq-backup-saved:'+pk;
 const backupSaved=()=>{try{return !!signer&&sessionStorage.getItem(savedKey(signer.publicKeyHex))==='1';}catch{return false;}};
-const chain=()=>chainById(CHAIN),FACTORY=()=>chain().simpleLaunch.toLowerCase();
-async function rpc(method,params){const r=await fetch(chain().rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error)throw Error(j.error.message||'Network read failed');return j.result;}
+const chain=()=>chainById(CHAIN);
+const assertLaunch=l=>{if(!networkReady||l.chainId!==CHAIN||!upgradeFactories(chain()).includes(l.factory))throw Error('Choose this launch again on its network.');};
+async function rpc(method,params){const r=await fetch(chain().rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(10000)});const j=await r.json();if(j.error)throw Error(j.error.message||'Network read failed');return j.result;}
 const ethCall=(to,data)=>rpc('eth_call',[{to,data},'latest']);
-async function launchOf(id){const d=await ethCall(FACTORY(),call('launchOf(bytes32)',['bytes32'],[id]));return {token:addrAt(d,0),creator:addrAt(d,7),payout:addrAt(d,8)};}
-async function roleOf(id){const d=await ethCall(PQ,call('roleOf(address,bytes32)',['address','bytes32'],[FACTORY(),id]));
+async function launchOf(l){assertLaunch(l);const d=await ethCall(l.factory,call('launchOf(bytes32)',['bytes32'],[l.id]));assertLaunch(l);return decodeUpgradeLaunch(d);}
+async function roleOf(l){assertLaunch(l);const d=await ethCall(PQ,call('roleOf(address,bytes32)',['address','bytes32'],[l.factory,l.id]));assertLaunch(l);
  return {wallet:addrAt(d,0),pk:word(d,1),nonce:BigInt(word(d,2)),eta:Number(BigInt(word(d,3))),by:Number(BigInt(word(d,4))),pendingWallet:addrAt(d,5),pendingPk:word(d,6)};}
 const say=(text,tone='')=>{note={text,tone};render();};
 async function send(to,data,label){
+ if(!networkReady)throw Error('Creator controls are not verified on this network.');
  let conn=hub.snapshot().current;if(!conn){hub.open();throw Error('Connect your wallet first.');}
  if(conn.chainId!==CHAIN){say('Switching your wallet to '+chain().name+'…');conn=await hub.switchChain(CHAIN);if(conn?.chainId!==CHAIN)throw Error('Switch your wallet to '+chain().name+', then try again.');}
  const from=conn.owner,provider=conn.entry.provider,tx={from,to,data,value:'0x0'};
@@ -42,39 +49,89 @@ async function send(to,data,label){
 }
 // Every key-protected action: rebuild and sign the exact message, then send it from the wallet.
 async function pqAction(l,kind,types,values,fn,label){
+ assertLaunch(l);
  if(!signer)throw Error('Unlock your quantum key above first.');
- const me=hub.snapshot().current?.owner?.toLowerCase(),r=await roleOf(l.id);
+ const me=hub.snapshot().current?.owner?.toLowerCase(),r=await roleOf(l);
  if(r.wallet!==me)throw Error('This launch is protected by another wallet.');
  if(r.pk.toLowerCase()!==signer.publicKeyHex.toLowerCase())throw Error('This launch uses a different quantum key than the one unlocked.');
  const validUntil=BigInt(Math.floor(Date.now()/1000)+600);
  say('Signing with your quantum key…');
- const s=signer.signCreatorAction({chainId:CHAIN,contract:PQ,factory:FACTORY(),id:l.id,kind,values,nonce:r.nonce,validUntil,wallet:me});
+ const s=signer.signCreatorAction({chainId:CHAIN,contract:PQ,factory:l.factory,id:l.id,kind,values,nonce:r.nonce,validUntil,wallet:me});
  // The contract builds the same message; refuse to send if they ever differ.
- const onchain=await ethCall(PQ,call('message(address,bytes32,uint8,bytes,uint64)',['address','bytes32','uint8','bytes','uint64'],[FACTORY(),l.id,kind,types.length?abiEncode(types,values.map(dec)):'0x',validUntil]));
+ const onchain=await ethCall(PQ,call('message(address,bytes32,uint8,bytes,uint64)',['address','bytes32','uint8','bytes','uint64'],[l.factory,l.id,kind,types.length?abiEncode(types,values.map(dec)):'0x',validUntil]));
  const decoded=abiDecodeBytes(onchain);
  if(decoded.toLowerCase()!==s.messageHex.toLowerCase())throw Error('The signed message did not match the contract. Nothing was sent.');
  return send(PQ,fn(validUntil,s.signatureHex),label);
 }
 function abiDecodeBytes(d){const off=Number(BigInt(word(d,0)))*2,len=Number(BigInt('0x'+d.slice(2+off,2+off+64)));return '0x'+d.slice(2+off+64,2+off+64+len*2);}
 async function upgrade(l){
+ assertLaunch(l);
  if(!signer)throw Error('Unlock your quantum key above first.');
  const me=hub.snapshot().current?.owner?.toLowerCase(),pk=signer.publicKeyHex.toLowerCase();
- let r=await roleOf(l.id);
- if(r.wallet!==me||r.pk.toLowerCase()!==pk){await send(PQ,call('register(address,bytes32,bytes32)',['address','bytes32','bytes32'],[FACTORY(),l.id,pk]),'step 1 of 2 (register your key)');r=await roleOf(l.id);}
+ let r=await roleOf(l);
+ if(r.wallet!==me||r.pk.toLowerCase()!==pk){await send(PQ,call('register(address,bytes32,bytes32)',['address','bytes32','bytes32'],[l.factory,l.id,pk]),'step 1 of 2 (register your key)');r=await roleOf(l);}
  if(r.wallet!==me||r.pk.toLowerCase()!==pk)throw Error('Your key is not registered for this launch yet. Nothing was handed over.');
- await send(FACTORY(),call('setCreator(bytes32,address)',['bytes32','address'],[l.id,PQ]),'step 2 of 2 (hand the creator role to the post-quantum contract)');
+ await send(l.factory,call('setCreator(bytes32,address)',['bytes32','address'],[l.id,PQ]),'step 2 of 2 (hand the creator role to the post-quantum contract)');
 }
 async function load(){
- const me=hub.snapshot().current?.owner?.toLowerCase()||null;ownWallet=me;launches=[];
- if(!me){render();return;}
- let list=[];try{list=(await (await fetch('/api/v1/markets',{cache:'no-store'})).json()).markets||[];}catch{}
- const ids=new Set();
- for(const m of list){if(String(m.chainId)!==CHAIN||m.kind!=='simple')continue;
-  try{const meta=(await (await fetch('/api/v1/markets/'+CHAIN+'/'+m.controller,{cache:'no-store'})).json()).meta;const id=meta?.pools?.find(p=>p.key?.hooks?.toLowerCase()===FACTORY())?.id;if(id&&!ids.has(id)){ids.add(id);launches.push({id,symbol:meta.symbol||m.symbol,name:meta.name||m.name});}}catch{}}
- for(const l of launches){try{Object.assign(l,await launchOf(l.id));l.role=l.creator===PQ.toLowerCase()?await roleOf(l.id):null;}catch{l.error=true;}}
- launches=launches.filter(l=>!l.error&&(l.creator===me||l.role?.wallet===me));
- render();
+ const revision=++generation,selected=CHAIN,me=hub.snapshot().current?.owner?.toLowerCase()||null;
+ ownWallet=me;launches=[];networkReady=false;discoveryIncomplete=false;note={text:'Checking creator controls on '+chain().name+'…',tone:''};gnote={text:'',tone:''};render();
+ const current=()=>revision===generation&&selected===CHAIN&&me===(hub.snapshot().current?.owner?.toLowerCase()||null);
+ try{
+  const [verifier,creator]=await Promise.all([ethCallCode(PQ_UPGRADE_DEPLOYMENT.verifier),ethCallCode(PQ)]);
+  if(!current())return;
+  if(!upgradeRuntimeMatches(verifier,PQ_UPGRADE_DEPLOYMENT.verifierHash)||!upgradeRuntimeMatches(creator,PQ_UPGRADE_DEPLOYMENT.creatorHash))throw Error('Creator contracts could not be verified on '+chain().name+'. No changes can be sent.');
+  networkReady=true;note={text:'Creator controls verified on '+chain().name+'.',tone:'ok'};
+  if(!me){render();return;}
+  const found=[],ids=new Set();let unread=0,list=[];
+  try{
+   const response=await fetch('/api/v1/markets',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Market index unread');
+   list=(await response.json()).markets;if(!Array.isArray(list))throw Error('Market index unread');
+  }catch{list=[];unread++;}
+  for(const market of list){
+   if(!current())return;
+   if(String(market.chainId)!==selected||!/^0x[0-9a-f]{40}$/i.test(market.controller||''))continue;
+   try{
+    const response=await fetch('/api/v1/markets/'+selected+'/'+market.controller,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Market unread');
+    const meta=(await response.json()).meta;if(!meta||!Array.isArray(meta.pools))throw Error('Market details unread');
+    for(const pool of upgradeMarketPools(chain(),meta)){
+     const key=pool.factory+':'+pool.id;if(ids.has(key))continue;ids.add(key);
+     const launch=await readOwnedLaunch(pool,me,{symbol:meta.symbol||market.symbol,name:meta.name||market.name});
+     if(launch)found.push(launch);
+    }
+   }catch{unread++;}
+  }
+  for(const id of manualLaunchIds.get(selected+':'+me)||[]){
+   for(const pool of upgradeLookupCandidates(chain(),id)){
+    if(!current())return;
+    const key=pool.factory+':'+pool.id;if(ids.has(key))continue;ids.add(key);
+    try{const launch=await readOwnedLaunch(pool,me,{symbol:'Your launch'});if(launch)found.push(launch);}catch{unread++;}
+   }
+  }
+  if(!current())return;
+  launches=found;discoveryIncomplete=unread>0;note={text:unread?'Some launches could not be checked. Retry to complete the list.':'Creator controls verified on '+chain().name+'.',tone:unread?'bad':'ok'};render();
+ }catch(error){if(!current())return;networkReady=false;note={text:error.message||'Could not read creator controls. Try again.',tone:'bad'};render();}
 }
+const ethCallCode=address=>rpc('eth_getCode',[address,'latest']);
+async function readOwnedLaunch(pool,me,display={}){
+ const launch={...pool,...display};Object.assign(launch,await launchOf(launch));
+ if(/^0x0{40}$/i.test(launch.token))return null;
+ launch.role=launch.creator===PQ?await roleOf(launch):null;
+ return launch.creator===me||launch.role?.wallet===me?launch:null;
+}
+async function lookupLaunch(){
+ const me=hub.snapshot().current?.owner?.toLowerCase();if(!me)throw Error('Connect the wallet that created your launch.');
+ const revision=generation,selected=CHAIN,candidates=upgradeLookupCandidates(chain(),$('lookup-id').value),found=[];let unread=0;
+ for(const pool of candidates){
+  if(revision!==generation||selected!==CHAIN||hub.snapshot().current?.owner?.toLowerCase()!==me)throw Error('Choose this launch again on its network.');
+  try{const launch=await readOwnedLaunch(pool,me,{symbol:'Your launch'});if(launch)found.push(launch);}catch{unread++;}
+ }
+ if(revision!==generation||selected!==CHAIN||hub.snapshot().current?.owner?.toLowerCase()!==me)throw Error('Choose this launch again on its network.');
+ if(!found.length)throw Error(unread?'Could not check every launch factory. Retry this lookup.':'No launch with this ID is controlled by this wallet on '+chain().name+'.');
+ const ids=manualLaunchIds.get(manualKey())||new Set();ids.add(candidates[0].id);manualLaunchIds.set(manualKey(),ids);
+ for(const launch of found){const at=launches.findIndex(l=>l.factory===launch.factory&&l.id===launch.id);if(at<0)launches.push(launch);else launches[at]=launch;}
+}
+
 function act(fn){return async()=>{if(busy)return;busy=true;say('');try{await fn();say('Done.','ok');await load();}catch(e){say(/reject|denied|cancel/i.test(e?.message||'')?'Cancelled in your wallet. Nothing was sent.':(e?.message||'That did not go through.'),'bad');}finally{busy=false;render();}};}
 // Guided one-tap path (phone first): one primary button that always shows the next step.
 // Two taps on iPhone: prepare (encrypt + check, about a second) then share immediately, so Safari keeps the tap's
@@ -104,9 +161,11 @@ function renderGuided(){
   b.addEventListener('click',async()=>{if(busy)return;busy=true;gsay('');render();try{await fn();gsay('');}catch(e){gsay(/reject|denied|cancel/i.test(e?.message||'')&&!/Backup not saved/.test(e.message)?'Cancelled in your wallet. Nothing was sent.':(e?.message||'That did not go through.'),'bad');}finally{busy=false;render();renderGuided();}});
   return [...extra,b];};
  let head,body=[];
- if(!me){head='Connect the wallet that created your launch.';body=step('Connect wallet',async()=>hub.open());}
+ if(!networkReady){head='Check creator controls on '+chain().name;body=step('Retry network check',()=>load(),[el('p',{class:'qxc-fine'},note.text)]);}
+ else if(!me){head='Connect the wallet that created your launch.';body=step('Connect wallet',async()=>hub.open());}
  else if(!target&&done){head=(done.symbol||'Your launch')+' is post-quantum protected.';body=[el('p',{class:'qxc-fine'},'Changing where its LP fees go now needs your wallet and your quantum key. Manage it below.')];}
- else if(!target){head='No one-tap launch to upgrade for this wallet.';}
+ else if(!target&&discoveryIncomplete){head='Some launches still need checking';body=step('Retry launch checks',()=>load());}
+ else if(!target){head='No eligible launch to upgrade on '+chain().name+'.';}
  else if(!signer){head='Step 1 of 3 · Open your quantum key';body=step('Open my quantum key',async()=>{let s=quantum.key.snapshot();if(s.canUnlockPasskey)s=await quantum.key.unlockWithPasskey();signer=s.ready&&s.signer?s.signer:null;quantum.render();if(!signer){document.getElementById('pqu-key')?.scrollIntoView({block:'center'});throw Error(s.hasKey?'Open your key in the key panel below with Face ID / Touch ID or your passphrase.':'Create your key with a passphrase in the key panel below.');}},[el('p',{class:'qxc-fine'},'Your key opens with Face ID / Touch ID or your passphrase. Your wallet alone never opens it.')]);}
  else if(!backupSaved()){head='Step 2 of 3 · Save a backup of your key';
   const p1=el('input',{type:'password',autocomplete:'new-password',placeholder:'Backup passphrase',maxlength:'1024','aria-label':'Backup passphrase'}),p2=el('input',{type:'password',autocomplete:'new-password',placeholder:'Passphrase again',maxlength:'1024','aria-label':'Backup passphrase again'});
@@ -122,19 +181,19 @@ function render(){
  const me=hub.snapshot().current?.owner?.toLowerCase(),ready=!!signer;
  const rows=[];
  if(!me)rows.push(el('p',{},'Connect the wallet that created your launch.'));
- else if(!launches.length)rows.push(el('p',{},'No one-tap launch on '+chain().name+' has this wallet as its creator.'));
+ else if(!launches.length)rows.push(el('p',{},!networkReady?'Creator controls are not available until this network is verified.':discoveryIncomplete?'Could not finish checking your launches. Retry to complete the list.':'No eligible launch on '+chain().name+' has this wallet as its creator.'));
  for(const l of launches){
   const protectedNow=!!l.role,eta=l.role?.eta||0;
   const card=el('section',{class:'pqu-launch'},el('h3',{},(l.symbol||'Launch')+(l.name?' · '+l.name:'')),
    el('dl',{},el('dt',{},'Creator role'),el('dd',{},protectedNow?'Post-quantum: your wallet + your quantum key':'Your wallet only'),
-    el('dt',{},'LP fees go to'),el('dd',{},l.payout),el('dt',{},'Launch'),el('dd',{},l.id)));
+    el('dt',{},'Token'),el('dd',{},l.token),el('dt',{},'LP fees go to'),el('dd',{},l.payout),el('dt',{},'Launch'),el('dd',{},l.id)));
   if(eta){
    const by=l.role.by===1?'your wallet (to set a new quantum key)':'your quantum key (to move the role to wallet '+l.role.pendingWallet+')';
    card.append(el('div',{class:'pqu-alert',role:'alert'},el('strong',{},'Recovery pending. '),'Started by '+by+'. It completes '+new Date(eta*1000).toUTCString()+' unless you cancel it. If you did not start it, cancel now.'));
    const cancel=el('button',{type:'button',class:'qtx-mini',disabled:busy||(l.role.by===1&&!ready)},'Cancel recovery');
    cancel.addEventListener('click',act(()=>l.role.by===1
-    ?pqAction(l,6,['address','bytes32','uint64'],[l.role.pendingWallet,l.role.pendingPk,BigInt(eta)],(u,sig)=>call('cancelRecovery(address,bytes32,uint64,bytes)',['address','bytes32','uint64','bytes'],[FACTORY(),l.id,u,sig]),'the cancellation')
-    :send(PQ,call('cancelRecovery(address,bytes32,uint64,bytes)',['address','bytes32','uint64','bytes'],[FACTORY(),l.id,0n,'0x']),'the cancellation')));
+    ?pqAction(l,6,['address','bytes32','uint64'],[l.role.pendingWallet,l.role.pendingPk,BigInt(eta)],(u,sig)=>call('cancelRecovery(address,bytes32,uint64,bytes)',['address','bytes32','uint64','bytes'],[l.factory,l.id,u,sig]),'the cancellation')
+    :send(PQ,call('cancelRecovery(address,bytes32,uint64,bytes)',['address','bytes32','uint64','bytes'],[l.factory,l.id,0n,'0x']),'the cancellation')));
    card.append(cancel);
   }
   if(!protectedNow){
@@ -144,22 +203,38 @@ function render(){
    const to=el('input',{type:'text',placeholder:'New payout address (0x…)',spellcheck:'false',autocomplete:'off','aria-label':'New payout address'});
    const pay=el('button',{type:'button',class:'qtx-mini',disabled:busy||!ready},'Change payout');
    pay.addEventListener('click',act(async()=>{const a=to.value.trim();if(!/^0x[0-9a-fA-F]{40}$/.test(a))throw Error('Enter a 0x address.');
-    await pqAction(l,1,['address'],[a],(u,sig)=>call('setPayout(address,bytes32,address,uint64,bytes)',['address','bytes32','address','uint64','bytes'],[FACTORY(),l.id,a,u,sig]),'the payout change');}));
+    await pqAction(l,1,['address'],[a],(u,sig)=>call('setPayout(address,bytes32,address,uint64,bytes)',['address','bytes32','address','uint64','bytes'],[l.factory,l.id,a,u,sig]),'the payout change');}));
    const back=el('button',{type:'button',class:'qtx-mini',disabled:busy||!ready},'Hand the role back to my wallet');
-   back.addEventListener('click',act(()=>pqAction(l,2,['address'],[me],(u,sig)=>call('handOver(address,bytes32,address,uint64,bytes)',['address','bytes32','address','uint64','bytes'],[FACTORY(),l.id,me,u,sig]),'the hand-back')));
+   back.addEventListener('click',act(()=>pqAction(l,2,['address'],[me],(u,sig)=>call('handOver(address,bytes32,address,uint64,bytes)',['address','bytes32','address','uint64','bytes'],[l.factory,l.id,me,u,sig]),'the hand-back')));
    const lock=el('button',{type:'button',class:'qtx-mini',disabled:busy||!ready},'Lock fee routing forever');
    lock.addEventListener('click',act(async()=>{if(!confirm('Lock fee routing forever? Fees will always go to '+l.payout+'. This cannot be undone.'))throw Error('Not locked.');
-    await pqAction(l,3,[],[],(u,sig)=>call('lockForever(address,bytes32,uint64,bytes)',['address','bytes32','uint64','bytes'],[FACTORY(),l.id,u,sig]),'the lock');}));
+    await pqAction(l,3,[],[],(u,sig)=>call('lockForever(address,bytes32,uint64,bytes)',['address','bytes32','uint64','bytes'],[l.factory,l.id,u,sig]),'the lock');}));
    card.append(el('div',{class:'pqu-manage'},el('label',{},'Change where LP fees go',to),pay,back,lock));
   }
   rows.push(card);
  }
  rows.push(el('p',{class:'qas-status',role:'status','aria-live':'polite','data-tone':note.tone||false},note.text));
+ if(note.tone==='bad'&&launches.length){const retry=el('button',{type:'button',class:'qtx-mini',disabled:busy},'Retry launch checks');retry.addEventListener('click',()=>void load());rows.push(retry);}
  root.replaceChildren(...rows);
+ const select=$('chain');if(select)select.disabled=busy;
+ const lookup=$('lookup-button');if(lookup)lookup.disabled=busy||!networkReady||!me;
+ const lookupId=$('lookup-id');if(lookupId)lookupId.disabled=busy;
+ if($('contracts'))$('contracts').textContent='Post-quantum creator contract '+PQ+' · SLH-DSA verifier '+PQ_UPGRADE_DEPLOYMENT.verifier+' · '+chain().name;
 }
 async function main(){
- PQ=(await (await fetch('/full-launch/pq-creator-v1.json',{cache:'no-store'})).json()).steps[1].address.toLowerCase();
- $('contracts').textContent='Post-quantum creator contract '+PQ+' · SLH-DSA verifier '+(await (await fetch('/full-launch/pq-creator-v1.json')).json()).steps[0].address+' · Robinhood Chain';
+ PQ=PQ_UPGRADE_DEPLOYMENT.creator;
+ const select=el('select',{id:'pqu-chain','aria-label':'Launch network'});
+ for(const id of UPGRADE_CHAIN_IDS){const c=chainById(id);if(c&&upgradeFactories(c).length)select.append(el('option',{value:id},c.name));}
+ select.value=CHAIN;
+ select.addEventListener('change',()=>{if(busy)return;CHAIN=select.value;void load();});
+ const panel=el('div',{class:'pqu-network'},el('label',{for:'pqu-chain'},'Launch network'),select,el('p',{class:'qxc-fine'},'Choose the chain your launch is on. Upgrading changes its creator controls, not its token or holders.'));
+ $('guided').before(panel);
+ const input=el('input',{id:'pqu-lookup-id',type:'text',placeholder:'0x…',spellcheck:'false',autocomplete:'off','aria-label':'Launch ID',maxlength:'66'});
+ const lookup=el('button',{id:'pqu-lookup-button',type:'button',class:'qtx-mini'},'Find launch');
+ lookup.addEventListener('click',act(lookupLaunch));
+ const details=el('details',{class:'pqu-lookup'},el('summary',{},'Can’t find your launch?'),el('p',{class:'qxc-fine'},'Paste the launch ID from your launch receipt. This only reads the factory and checks that your wallet controls it.'),el('label',{for:'pqu-lookup-id'},'Launch ID'),input,lookup);
+ $('launches').before(details);
+
 quantum=mountAccountQuantum($('key'),{hub,id:'pqu',mode:'account',onChange:s=>{const next=s.ready&&s.signer?s.signer:null;if(next!==signer){signer=next;render();}}});
  hub.subscribe(()=>{void quantum.refresh();const me=hub.snapshot().current?.owner?.toLowerCase()||null;if(me!==ownWallet)load();});
  void quantum.refresh();
