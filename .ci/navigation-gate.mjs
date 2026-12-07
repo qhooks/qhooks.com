@@ -24,7 +24,7 @@ try {
   for (const width of [390, 1440]) {
     for (const kind of ['cold', 'tap', 'hash']) {
       for (const tab of tabs) {
-        const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+        const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
         const page = await context.newPage();
         page.setDefaultTimeout(12000);
         const errors = [];
@@ -32,6 +32,7 @@ try {
         await context.route('**/*', async route => {
           const request = route.request(); const url = new URL(request.url());
           if (url.origin !== origin || request.method() !== 'GET') return route.abort();
+          if (process.env.NAV_NEGATIVE_CLASSIC === '1') return route.fulfill({ contentType:'text/html', body: url.pathname === '/' ? '<script>location.replace("/portfolio?classic=1")</script>' : '<main>Classic Portfolio regression fixture must fail the native-only release gate.</main>' });
           if(url.pathname.startsWith('/api/terminal/x/token/')){const parts=url.pathname.split('/');return route.fulfill({json:{chainId:parts[5],token:{address:parts[6],symbol:'NAV',name:'Navigation token',decimals:parts[5]==='solana'?9:18},priceUsd:1,liquidityUsd:100000}});}
           if (url.pathname.startsWith('/api/')) return route.fulfill({ json: { boards: [], lists: { trending: [], new: [], bonding: [], migrated: [] }, tokens: [], rows: [], orders: [], assets: [], items: [] } });
           if (live) return route.continue();
@@ -50,36 +51,28 @@ try {
             await links.first().waitFor({ state: 'attached' });
             const visible = await links.evaluateAll(nodes => nodes.map((node, index) => ({ index, visible: !!node.getClientRects().length })).filter(x => x.visible));
             assert.ok(visible.length, `${width}: ${tab.label} navigation is visible`);
-            await links.nth(visible.at(-1).index).click();
+            await links.nth(visible.at(-1).index).tap();
           }
           if (kind === 'hash') {
             await page.locator('nav[aria-label="Main"]').first().waitFor({ state: 'attached' });
             await page.evaluate(hash => { location.hash = hash; }, tab.hash);
           }
-          const expectedFallback={Hooks:'/hooks',Launch:'/create',Community:'/community',Portfolio:'/portfolio'}[tab.label];
-          const expectedRoot={Trade:'nav[aria-label=Main]',Hooks:'.hooks-page',Launch:'[data-testid=launch-page]',Community:'[data-testid=community-boards-content], .community-page',Portfolio:'[data-testid=portfolio]'}[tab.label];
-          await page.waitForFunction(({hash,selector,fallback})=> /Page not found/i.test(document.body.innerText) ||
-            (fallback && location.pathname===fallback && document.body.innerText.trim().length>30) ||
-            (location.pathname==='/' && location.hash===hash && !!document.querySelector(selector)),
-            {hash:tab.hash,selector:expectedRoot,fallback:expectedFallback});
+          const expectedRoot={Trade:'section[data-market-page=pulse]',Hooks:'.hooks-page',Launch:'[data-testid=launch-page]',Community:'[data-testid=community-boards-content], .community-page',Portfolio:'[data-testid=portfolio]'}[tab.label];
+          await page.waitForFunction(({hash,selector}) => location.pathname !== '/' || /Page not found/i.test(document.body.innerText) ||
+            (location.hash===hash && !!document.querySelector(selector)), {hash:tab.hash,selector:expectedRoot});
           const reached = new URL(page.url());
-          const fallbackPath = {Hooks:'/hooks',Launch:'/create',Community:'/community',Portfolio:'/portfolio'}[tab.label];
-          const native = reached.pathname === '/';
-          if (native) {
-            assert.equal(reached.hash,tab.hash,'Native navigation keeps the requested route');
-            const routeRoot={Trade:'.trade-page, .pulse-page, [data-page=trade]',Hooks:'.hooks-page',Launch:'[data-testid=launch-page]',Community:'[data-testid=community-boards-content], .community-page',Portfolio:'[data-testid=portfolio]'}[tab.label];
-            if(tab.label!=='Trade')await page.locator(routeRoot).first().waitFor();
-            await page.locator('nav[aria-label="Main"]').first().waitFor({state:'attached'});
-          } else {
-            assert.equal(reached.pathname,fallbackPath,'Excluded section reaches its working live page');
-            if(tab.label!=='Hooks')assert.equal(reached.searchParams.get('classic'),'1','Handoff cannot loop back into v2');
-          }
+          assert.equal(reached.pathname,'/','Every bottom tab must remain in the native app; classic destinations are forbidden');
+          assert.equal(reached.searchParams.has('classic'),false,'Classic query is forbidden');
+          assert.equal(reached.hash,tab.hash,'Native navigation keeps the requested route');
+          await page.locator(expectedRoot).first().waitFor();
+          await page.locator('nav[aria-label="Main"]').first().waitFor({state:'attached'});
           await page.waitForTimeout(150);
           const body = await page.locator('body').innerText();
           assert.doesNotMatch(body,/Page not found/i,`${width} ${kind} ${tab.label}`);
           assert.ok(body.trim().length>30,`${tab.label} has rendered content`);
+          assert.deepEqual(errors, [], 'No page errors in native navigation');
           const location = page.url().replace(origin, '');
-          results.push({ width, kind, tab: tab.label, input: tab.hash, location, noPageNotFound: true });
+          results.push({ width, kind, tab: tab.label, input: tab.hash, location, noPageNotFound: true, nativeOnly: true });
           if (kind === 'cold') await page.screenshot({ path: resolve(out, `${width}-${tab.label.toLowerCase()}.png`) }).catch(error => console.error('Screenshot unavailable:', width, tab.label, error.message.split('\n')[0]));
         } catch (error) {
           await page.screenshot({ path: resolve(out, `FAIL-${width}-${kind}-${tab.label}.png`) }).catch(() => {});
@@ -149,7 +142,7 @@ for (const width of [390, 1440]) {
     assert.ok(tokenReads > 0, 'token route loaded its matching detail fixture');
     assert.doesNotMatch(await page.locator('body').innerText(), /Page not found/i);
     assert.deepEqual(errors, [], 'no page errors in the Pulse interaction');
-    results.push({ width, kind: 'pulse-token-tap', chain, input: pulseHash, location: '/' + tokenHash, noPageNotFound: true });
+    results.push({ width, kind: 'pulse-token-tap', chain, input: pulseHash, location: '/' + tokenHash, noPageNotFound: true, nativeOnly: true });
     await page.screenshot({ path: resolve(out, width + '-pulse-token-tap.png') });
   } catch (error) {
     await page.screenshot({ path: resolve(out, 'FAIL-' + width + '-pulse-token-tap.png') }).catch(() => {});
