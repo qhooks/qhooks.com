@@ -81,19 +81,18 @@ try {
       }
     }
   }
-for(const width of[390,1440])for(const token of[{chain:'4663',address:'0xadaab8e4c0048d230dd67c9db920f23c7bf8eb43'},{chain:'8453',address:'0x4200000000000000000000000000000000000006'},{chain:'solana',address:'So11111111111111111111111111111111111111112'}]){
+for(const width of[390,1440])for(const token of[{chain:'4663',address:'0x5f2b0542caa2e6b8dab50bfa846063a723b5823b'},{chain:'8453',address:'0x4200000000000000000000000000000000000006'},{chain:'solana',address:'So11111111111111111111111111111111111111112'}]){
  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'}),page=await context.newPage();
  await context.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin!==origin||route.request().method()!=='GET')return route.abort();if(u.pathname.startsWith('/api/terminal/x/token/'))return route.fulfill({json:{chainId:token.chain,token:{address:token.address,symbol:'NAV',name:'Navigation token',decimals:token.chain==='solana'?9:18},priceUsd:1,liquidityUsd:100000}});if(u.pathname.startsWith('/api/'))return route.fulfill({json:{items:[],rows:[],tokens:[]}});if(live)return route.continue();const name=u.pathname==='/'?'home.html':decodeURIComponent(u.pathname).slice(1);try{return await route.fulfill({path:resolve(root,name)});}catch{return route.fulfill({status:404,body:'Fixture resource not found'});}});
  try{const hash='#/token/'+token.chain+'/'+token.address;await page.goto(origin+'/'+hash);await page.getByRole('heading',{name:'Navigation token',exact:true}).waitFor({timeout:20000});assert.equal(new URL(page.url()).pathname,'/');assert.equal(new URL(page.url()).hash,hash);assert.doesNotMatch(await page.locator('body').innerText(),/Page not found/);results.push({width,kind:'token-open',chain:token.chain,location:page.url().replace(origin,''),noPageNotFound:true});await page.screenshot({path:resolve(out,width+'-token-'+token.chain+'.png')});}finally{await context.close();}
 }
 // A directly opened token hash does not exercise the real Pulse row link.
-for (const width of [390, 1440]) {
-  const chain = '8453';
-  const address = '0x4200000000000000000000000000000000000006';
+for (const width of [390, 1440]) for (const subject of [{chain:'4663',name:'Robinhood',address:'0x5f2b0542caa2e6b8dab50bfa846063a723b5823b'},{chain:'8453',name:'Base',address:'0x4200000000000000000000000000000000000006'},{chain:'solana',name:'Solana',address:'So11111111111111111111111111111111111111112'}]) {
+  const {chain,address} = subject;
   const pulseHash = '#/trade/pulse';
   const tokenHash = '#/token/' + chain + '/' + address;
   const tokenPath = '/api/terminal/x/token/' + chain + '/' + address;
-  const token = { address, symbol: 'PULSE-NAV', name: 'Pulse navigation fixture', decimals: 18 };
+  const token = { address, symbol: 'PULSE-NAV', name: 'Pulse navigation fixture', decimals: chain === 'solana' ? 9 : 18 };
   const row = { chainId: chain, token, priceUsd: 1, marketCapUsd: 123456, liquidityUsd: 100000 };
   const context = await browser.newContext({
     viewport: { width, height: 900 }, hasTouch: width === 390,
@@ -130,7 +129,7 @@ for (const width of [390, 1440]) {
   try {
     await page.goto(origin + '/' + pulseHash);
     const link = page.getByRole('region', { name: 'Pulse', exact: true })
-      .getByRole('link', { name: 'PULSE-NAV, Base, open token', exact: true });
+      .getByRole('link', { name: 'PULSE-NAV, '+subject.name+', open token', exact: true });
     await link.waitFor({ state: 'visible' });
     assert.ok(pulseReads > 0, 'rendered link comes from the Pulse fixture');
     assert.equal(new URL(page.url()).hash, pulseHash, 'start on the actual Pulse route');
@@ -143,9 +142,9 @@ for (const width of [390, 1440]) {
     assert.doesNotMatch(await page.locator('body').innerText(), /Page not found/i);
     assert.deepEqual(errors, [], 'no page errors in the Pulse interaction');
     results.push({ width, kind: 'pulse-token-tap', chain, input: pulseHash, location: '/' + tokenHash, noPageNotFound: true, nativeOnly: true });
-    await page.screenshot({ path: resolve(out, width + '-pulse-token-tap.png') });
+    await page.screenshot({ path: resolve(out, width + '-pulse-token-tap-'+chain+'.png') });
   } catch (error) {
-    await page.screenshot({ path: resolve(out, 'FAIL-' + width + '-pulse-token-tap.png') }).catch(() => {});
+    await page.screenshot({ path: resolve(out, 'FAIL-' + width + '-pulse-token-tap-'+chain+'.png') }).catch(() => {});
     throw error;
   } finally { await context.close(); }
 }

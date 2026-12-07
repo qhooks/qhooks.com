@@ -1,0 +1,14 @@
+import{r as y,j as e}from"./index-glCxOzuh-locks-9668424cf6.safe9-20b2bec7c5.js";import{F as E}from"./ExclamationTriangleIcon-BV3pDELn-locks-20d0a96ba9.safe9-61d0e503fa.js";import{F as I}from"./LockClosedIcon-C85Vn6VH-locks-3bf05c1307.safe9-32ec60852e.js";import{Q as R,b as $,U as k,ag as g,aX as w,L as P,g as W}from"./Privy-CguE7LLf-locks-c118b5d82c.safe9-e78176990e.js";import{L as x,u as v,h as j}from"./ModalFooter-W9Sd_7dV-DWHXyE6K-locks-4a3f4619f1.safe9-98ecd6c99a.js";import{r as A}from"./Subtitle-CV-2yKE4-DE4IghLo-locks-da8056e7bb.safe9-208d0d01dc.js";import{e as S}from"./Title-BnzYV3Is-B9Hjdf9D-locks-163a1a893a.safe9-39c745a4a5.js";import"./launch-CVotDief-locks-011254dce9.safe9-68487648e4.js";const M=W.div`
+  && {
+    border-width: 4px;
+  }
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  aspect-ratio: 1;
+  border-style: solid;
+  border-color: ${t=>t.$color??"var(--privy-color-accent)"};
+  border-radius: 50%;
+`,X={component:()=>{let{user:t}=R(),{client:b,walletProxy:u,refreshSessionAndUser:U,closePrivyModal:s}=$(),r=k(),{entropyId:m,entropyIdVerifier:F}=r.data?.recoverWallet??{},[a,f]=y.useState(!1),[i,T]=y.useState(null),[l,h]=y.useState(null);function n(){if(!a){if(l)return r.data?.setWalletPassword?.onFailure(l),void s();if(!i)return r.data?.setWalletPassword?.onFailure(Error("User exited set recovery flow")),void s()}}r.onUserCloseViaDialogOrKeybindRef.current=n;let C=!(!a&&!i);return e.jsxs(e.Fragment,l?{children:[e.jsx(x,{onClose:n},"header"),e.jsx(M,{$color:"var(--privy-color-error)",style:{alignSelf:"center"},children:e.jsx(E,{height:38,width:38,stroke:"var(--privy-color-error)"})}),e.jsx(S,{style:{marginTop:"0.5rem"},children:"Something went wrong"}),e.jsx(g,{style:{minHeight:"2rem"}}),e.jsx(v,{onClick:()=>h(null),children:"Try again"}),e.jsx(j,{})]}:{children:[e.jsx(x,{onClose:n},"header"),e.jsx(I,{style:{width:"3rem",height:"3rem",alignSelf:"center"}}),e.jsx(S,{style:{marginTop:"0.5rem"},children:"Automatically secure your account"}),e.jsx(A,{style:{marginTop:"1rem"},children:"When you log into a new device, you’ll only need to authenticate to access your account. Never get logged out if you forget your password."}),e.jsx(g,{style:{minHeight:"2rem"}}),e.jsx(v,{loading:a,disabled:C,onClick:()=>async function(){f(!0);try{let o=await b.getAccessToken(),c=w(t,m);if(!o||!u||!c)return;if(!(await u.setRecovery({accessToken:o,entropyId:m,entropyIdVerifier:F,existingRecoveryMethod:c.recoveryMethod,recoveryMethod:"privy"})).entropyId)throw Error("Unable to set recovery on wallet");let d=await U();if(!d)throw Error("Unable to set recovery on wallet");let p=w(d,c.address);if(!p)throw Error("Unabled to set recovery on wallet");T(!!d),setTimeout(()=>{r.data?.setWalletPassword?.onSuccess(p),s()},P)}catch(o){h(o)}finally{f(!1)}}(),children:i?"Success":"Confirm"}),e.jsx(j,{})]})}};export{X as SetAutomaticRecoveryScreen,X as default};
