@@ -1,0 +1,1 @@
+function c(t){if(t==null||!Number.isFinite(t))return"—";const i=Math.abs(t),e=t<0?"-":"";for(const[n,r]of[[1e9,"B"],[1e6,"M"],[1e3,"K"]])if(i>=n&&(n!==1e3||i>=1e4)){const o=Number((i/n).toFixed(2));return o>=1e3&&n<1e9?c(Math.sign(t)*n*1e3):e+o.toLocaleString("en-US",{maximumFractionDigits:2})+r}return e+i.toLocaleString("en-US",{maximumSignificantDigits:i>=1e3?5:4})}export{c};
