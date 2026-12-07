@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "0a2fa527-81ee-4175-840c-3b35e4025f6b",
+  "releaseId": "560bc389-3642-4524-ac98-7ac824c42381",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -56225,12 +56225,16 @@
       "bytes": 10550
     },
     "app/index.html": {
-      "sha256": "a9a85a9c821df765a7235413c73b3b33839dd0c1276c5f2c83072ae8eb496bc9",
-      "bytes": 662
+      "sha256": "08f5e3c58ed4e4ab22a5d9dcf5ad6b3194bc9d0c50dc69e74fe76d57015f04ee",
+      "bytes": 723
     },
     "app/rate-sell.html": {
       "sha256": "1c7eba5f352963e0ac340b7e2db43b67c490408ebb077404e96f87a4a4fc2e01",
       "bytes": 698
+    },
+    "app/section-fallback.6c5bc2d4afc6.js": {
+      "sha256": "6c5bc2d4afc65bd71c3a82e63a9202a8b90252822a8cbf0f50084031b8421392",
+      "bytes": 1545
     },
     "arb-liquidity-setup.html": {
       "sha256": "e94c5795df0735b8878934f538ea5c41e68f7a5bf6faee26e5f33442851af3fa",
@@ -159397,8 +159401,8 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "d8e3e1202a8209eb535ce8f83662ad43ff17cddb15c5fdccb7248f44bda1d2ea",
-      "bytes": 1890
+      "sha256": "7e278f157670f1c4a9989c11bda38aa1833a07c248eb27b757f466072c2c6173",
+      "bytes": 1951
     },
     "hook-marketplace.html": {
       "sha256": "dd3e41f61db441cd6d5c5a2ae17922e49222ad88f7eaa092732510eec55ca573",
@@ -174421,5 +174425,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "2b058e9cbad198d022ad51aae3f8dd94cb540183ed898415cfdcc65b54fe0f87"
+  "contentDigest": "852582407a4b16c25eafa9fffa4d3c315cd76a72bc4b23225d018346a1259a98"
 }
