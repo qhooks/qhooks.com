@@ -1,3 +1,4 @@
+import{requireSafeProof,requireSafetyResult,WINDOW_COPY,SUPPLY_PAUSE}from'/qx-relaunch-safety.mjs';
 // /relaunch: relaunch an existing token on QHooks with a swap-and-burn migration, and swap old for new.
 // The contract (QRelaunch) only lets the old token's own team relaunch: its owner(), the wallet that deployed it, the
 // creator/payout of its QHooks launch, or a wallet one of those signed for. This page finds which proof the connected
@@ -13,6 +14,8 @@ const SUPPLY = 10n ** 27n, MAX_BPS = 3000n;
 const STYLES = [[6, 'Flywheel'], [1, 'Fair'], [3, 'Community'], [5, 'Burn'], [4, 'Hours'], [0, 'No launch blocks']];
 const ZKEY = [ZERO, ZERO, '0', '0', ZERO];
 let cfg = null;
+async function freshSafety(){const owner=S.auth?.signer||hub.snapshot().current?.owner;if(!owner)return{state:'held',message:SUPPLY_PAUSE};const r=await fetch('/api/relaunch/check/'+S.chainId+'/'+S.old+'?owner='+encodeURIComponent(owner),{cache:'no-store'});if(!r.ok)throw Error('The safety check could not finish. Retry before signing.');return r.json();}
+
 const S = {chainId: qs.get('chain') || null, old: (qs.get('migrate') || qs.get('token') || '').toLowerCase(), deployTx: '', authCode: '',
   facts: null, proofs: null, auth: null, mig: null, busy: false, msg: '', tone: '', form: {name: '', symbol: '', about: '', style: 6, window: 30}};
 
@@ -39,7 +42,7 @@ function say(msg, tone = '') { S.msg = msg; S.tone = tone; render(); }
 
 // ---------- reads ----------
 async function loadFacts() {
-  S.facts = null; S.proofs = null; S.mig = null;
+  S.facts = null; S.proofs = null; S.mig = null; S.safety=null;
   if (!isAddr(S.old) || !C()) return;
   const t = S.old, c = C();
   const code = await rpc('eth_getCode', [t, 'latest']);
@@ -79,21 +82,14 @@ async function checkProofs() {
   const f = S.facts, conn = hub.snapshot().current;
   if (!f || f.error || f.migrator || !conn) return;
   const who = S.auth ? S.auth.signer : conn.owner, c = C();
+  S.safety=await freshSafety();if(S.safety?.state!=='eligible'){S.proofs={who,ok:null,reasons:[S.safety.message||SUPPLY_PAUSE]};return;}
   const team = async (kind, nonce, key) => word(await call(c.relaunch, SEL.isTeam + encodeTuple(['address', 'address', ['uint8', 'uint256', ['address', 'address', 'uint24', 'int24', 'address']]], [S.old, who, [kind, nonce, key]]))) === 1n;
   const out = {who, ok: null, reasons: []};
   // An authorization code carries the signer's own proof (e.g. a deployer nonce): check that first.
-  if (S.auth?.proof) { const p = S.auth.proof; if (await team(p.kind, p.nonce, p.key)) { out.ok = p; S.proofs = out; return; } }
+  if (S.auth?.proof) { const p = S.auth.proof; if (requireSafeProof(p,{owner:f.owner,who,launch:f.launch}) && await team(p.kind, p.nonce, p.key)) { out.ok = p; S.proofs = out; return; } }
   // 1) owner()
   if (f.owner && await team(1, 0, ZKEY)) out.ok = {kind: 1, nonce: '0', key: ZKEY, label: 'its owner'};
   else out.reasons.push(f.owner ? 'The token\'s owner is ' + short(f.owner) + ', not ' + short(who) + '.' : 'The token has no owner (renounced or never set).');
-  // 3) QHooks launch record
-  if (!out.ok) {
-    if (f.launch) {
-      const k = f.launch.key, key = [k.currency0, k.currency1, String(k.fee), String(k.tickSpacing), k.hooks];
-      if (await team(3, 0, key)) out.ok = {kind: 3, nonce: '0', key, label: 'its QHooks launch creator'};
-      else out.reasons.push('Its QHooks launch is recorded for ' + short(f.launch.creator) + ', not ' + short(who) + '.');
-    } else out.reasons.push('It is not a QHooks launch.');
-  }
   // 2) deployer, from the transaction that created it
   if (!out.ok) {
     if (/^0x[0-9a-fA-F]{64}$/.test(S.deployTx)) {
@@ -144,7 +140,7 @@ function reason(e) { const d = String(e?.data || ''); for (const [k, v] of Objec
 const guard = fn => async () => { if (S.busy) return; S.busy = true; say(''); try { await fn(); } catch (e) { say(/reject|denied|cancel/i.test(e?.message || '') ? 'Cancelled in your wallet. Nothing was sent.' : (e?.message || 'That did not go through.'), 'bad'); } finally { S.busy = false; render(); } };
 
 const doRelaunch = guard(async () => {
-  const p = S.proofs?.ok, f = S.form; if (!p) throw Error('This wallet is not eligible to relaunch this token.');
+  const p = S.proofs?.ok, f = S.form; requireSafetyResult(await freshSafety());requireSafeProof(p,{owner:S.facts?.owner,who:S.auth?.signer||hub.snapshot().current?.owner,launch:S.facts?.launch}); if (!p) throw Error('This wallet is not eligible to relaunch this token.');
   if (!f.name.trim() || !f.symbol.trim()) throw Error('Give the new token a name and a ticker.');
   const fee = word(await call(cfg.launcher, SEL.chain), 3);
   const salt = '0x' + [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -174,6 +170,7 @@ const doSignFor = guard(async () => {
   if (!conn) { hub.open(); return; }
   if (!p || S.auth) throw Error('Only a team wallet can authorize another wallet.');
   if (!isAddr(to)) throw Error('Enter the wallet that will relaunch.');
+  requireSafetyResult(await freshSafety());requireSafeProof(p,{owner:S.facts?.owner,who:conn.owner,launch:S.facts?.launch});
   const deadline = Math.floor(Date.now() / 1000) + 7 * 86400;
   const typed = {types: {EIP712Domain: [{name: 'name', type: 'string'}, {name: 'version', type: 'string'}, {name: 'chainId', type: 'uint256'}, {name: 'verifyingContract', type: 'address'}],
     Relaunch: [{name: 'oldToken', type: 'address'}, {name: 'newCreator', type: 'address'}, {name: 'deadline', type: 'uint256'}]},
@@ -210,6 +207,7 @@ async function render() {
   const live = C() && (await rpc('eth_getCode', [C().relaunch, 'latest']).catch(() => '0x')) !== '0x';
   if (!live) kids.push(el('p', {class: 'qrl-note'}, 'Relaunching is not set up on ' + (chainById(S.chainId)?.name || 'this chain') + ' yet.'));
   const f = S.facts;
+  kids.push(el('p',{class:'qrl-note'},WINDOW_COPY));
   if (f?.error) kids.push(el('p', {class: 'qrl-note', 'data-tone': 'bad'}, f.error));
   else if (f && f.migrator && S.mig) kids.push(migrateCard());
   else if (f && live) kids.push(...relaunchCards(conn));
@@ -219,6 +217,7 @@ async function render() {
 
 function relaunchCards(conn) {
   const f = S.facts, out = [];
+  if(S.safety&&S.safety.state!=='eligible'){out.push(el('p',{class:'qrl-note',role:'status','data-tone':'bad'},S.safety.message||SUPPLY_PAUSE));return out;}
   out.push(el('dl', {}, el('dt', {}, 'Token'), el('dd', {}, (f.name || '?') + ' (' + (f.symbol || '?') + ')'),
     el('dt', {}, 'Total supply'), el('dd', {}, units(f.supply, f.decimals)),
     el('dt', {}, 'Owner'), el('dd', {}, f.owner || 'none'),

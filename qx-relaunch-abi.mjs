@@ -1,3 +1,4 @@
+import{requireSafeProof}from'/qx-relaunch-safety.mjs';
 // Minimal ABI encoder for QRelaunch calls (static words, bytes, string, nested tuples incl. dynamic ones), plus the
 // function selectors the relaunch page uses. Values: addresses/bytes32/bytes as 0x hex, numbers as bigint/decimal strings,
 // bool as boolean, tuples as arrays in field order.
@@ -44,5 +45,6 @@ export const PROOF = [ 'uint8', 'uint256', ['address', 'address', 'uint24', 'int
 export const AUTH = [ 'address', 'uint256', 'bytes' ];
 export const LAUNCH = [ 'string', 'string', 'string', 'uint8', 'uint24', 'bytes32', 'uint32' ];
 export function relaunchCalldata(selector, oldToken, proof, auth, launch, windowDays) {
+  requireSafeProof({kind:proof?.[0]});
   return selector + encodeTuple(['address', PROOF, AUTH, LAUNCH, 'uint16'], [oldToken, proof, auth, launch, windowDays]);
 }

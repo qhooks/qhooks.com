@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "a82427a9-c4f3-44ab-bfc3-c2bae85c54f0",
+  "releaseId": "0a2fa527-81ee-4175-840c-3b35e4025f6b",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -172537,16 +172537,32 @@
       "bytes": 5137
     },
     "qx-relaunch-abi.mjs": {
-      "sha256": "8c00976e1f95a41c84a3f8b7d2f090e0caf6934f0a7f98ddc03f4eb2a5952695",
-      "bytes": 3283
+      "sha256": "6a5468f65181558214d2da4f511ea49c22bd4d8bf49b459552cd675279516170",
+      "bytes": 3377
+    },
+    "qx-relaunch-abi.relaunch-ffeadb2cca.mjs": {
+      "sha256": "d48ff2041852f9fd2fe301954247bc6580ed3a144e98fd1751a06ac14c049192",
+      "bytes": 3397
     },
     "qx-relaunch-badge.mjs": {
       "sha256": "de7535c42c316ef5eec8c931b8464c68dce184c7b5d707718fea1e2760fdf60e",
       "bytes": 4357
     },
+    "qx-relaunch-safety.mjs": {
+      "sha256": "17ba0c61e91af14ed272ef642818a2b194a54d8e2486e673c66b21ab5ac83379",
+      "bytes": 929
+    },
+    "qx-relaunch-safety.relaunch-43d4d62c18.mjs": {
+      "sha256": "17ba0c61e91af14ed272ef642818a2b194a54d8e2486e673c66b21ab5ac83379",
+      "bytes": 929
+    },
     "qx-relaunch.mjs": {
-      "sha256": "4c7d1dc3444478e8354bada44b422c445f2a9a45354ff56d2ba32b1a8bb2a53b",
-      "bytes": 24709
+      "sha256": "355f7a6fd4a8ea7323b43cea52b78023ec433a49fcc2364f67a486091984dce8",
+      "bytes": 25402
+    },
+    "qx-relaunch.relaunch-2423606523.mjs": {
+      "sha256": "0661ec6f1658aba208867d858f275b22e0159f99d647b50f380c128f94f99807",
+      "bytes": 25442
     },
     "qx-relay-wallet.mjs": {
       "sha256": "d9c9677453b4cc922088249e7bf35e621c8f33e8f672a19e30b0d679e1d228e4",
@@ -173705,8 +173721,8 @@
       "bytes": 7083
     },
     "relaunch.html": {
-      "sha256": "78fc8b8422716b360968189dce96db6d610cd85199d1e6f3852de1a82b77f753",
-      "bytes": 6416
+      "sha256": "5bf36e0f8114861a23d951987a492d16c85a548a1d3dc4c8cf5323a022bd1ce4",
+      "bytes": 6470
     },
     "rewards-budget.mjs": {
       "sha256": "a8922f26ab82d23757f3f153844527623485271a877c8b5a8e6d0c6a03dc0aee",
@@ -174405,5 +174421,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "3e5f075fce6ffc97e9f7818f047dabf065163af610c09b2114c3aca23d8e038f"
+  "contentDigest": "2b058e9cbad198d022ad51aae3f8dd94cb540183ed898415cfdcc65b54fe0f87"
 }
