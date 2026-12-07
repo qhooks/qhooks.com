@@ -10,6 +10,11 @@ def allowed(root,name):
  # This one exact artifact is separate from the Apache bundle pin policy; path bans remain unconditional.
  if relative=='qx-terminal.mjs':
   return file.stat().st_size==150337 and hashlib.sha256(file.read_bytes()).hexdigest()=='ccd454104da94ee362d47de9dbd9e161e9d4e94cb393f1e7936f97c7a0fe09c9'
+ # Exact Orders-authored outputs, reviewed with parsed-comment evidence. No family wildcard.
+ authored_orders={"qx-terminal.orders-618cb71b6a.mjs":[150409,"42c182e66e3bc4e582c135e9d6380fa762600e7381097722316ba226f0ba7966"]}
+ if relative in authored_orders:
+  size,pin=authored_orders[relative]
+  return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
  if not relative.startswith(('b/','app/assets/')):return False
  policy=json.loads((root/'.ci/lwc-bundle-allowlist.json').read_text())
  expected=policy['bundles'].get(relative)

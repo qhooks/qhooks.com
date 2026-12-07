@@ -25,14 +25,14 @@ export function orderRequestAllowed({method,params}={},chain,owner,now=Date.now(
   const tx=params?.[0],data=String(tx?.data||'').toLowerCase();let value;try{value=BigInt(tx?.value||0);}catch{return false;}
   if(!nonzero(tx?.to)||value!==0n||tx.from&&!same(tx.from,owner)||tx.chainId!==undefined&&Number(tx.chainId)!==Number(id))return false;
   if(/^0x095ea7b30{24}[0-9a-f]{104}$/.test(data)){const spender='0x'+data.slice(34,74),amount=BigInt('0x'+data.slice(74));return same(spender,PERMIT2)||same(spender,LEGACY_TRIGGER)&&amount>0n&&amount<(1n<<128n);}
-  // Existing escrow TP/SL only: pinned contract, place selector, canonical static ABI. Cancel/execute stay outside a press.
-  if(!same(tx.to,LEGACY_TRIGGER)||!/^0x953a6fc6[0-9a-f]{896}$/.test(data))return false;
-  const word=i=>BigInt('0x'+data.slice(10+i*64,74+i*64));return word(0)>0n&&word(0)<(1n<<160n)&&word(6)<=1n&&word(7)>0n&&word(7)<(1n<<128n)&&word(8)<(1n<<160n)&&word(9)<(1n<<128n)&&word(10)<(1n<<160n)&&word(11)<(1n<<128n)&&word(12)>BigInt(Math.floor(now/1000))&&word(12)<=BigInt(Math.floor(now/1000)+30*86400+60)&&[10n,30n,100n].includes(word(13));
+  return false; // New legacy escrow placement is paused; revocations remain separate.
+
  }
  if(method!=='eth_signTypedData_v4'||params?.length!==2||typeof params[1]!=='string'||!same(params[0],owner))return false;
  try{
   const v3 = !!EXECUTOR_V3[id] && same(JSON.parse(params[1])?.message?.spender,EXECUTOR_V3[id]);
-  const expected=v3?ORDER_FIELDS_V3:ORDER_FIELDS;
+  if(!v3)return false;
+  const expected=ORDER_FIELDS_V3;
   const d=typeof params[1]==='string'?JSON.parse(params[1]):params[1];if(!keys(d,['domain','types','primaryType','message'])||d.primaryType!=='PermitWitnessTransferFrom')return false;
   const types=d.types;if(!keys(types,['EIP712Domain','PermitWitnessTransferFrom','TokenPermissions','Order'])||!fields(types.EIP712Domain,DOMAIN)||!fields(types.PermitWitnessTransferFrom,PERMIT)||!fields(types.TokenPermissions,TOKEN)||!fields(types.Order,expected))return false;
   if(!keys(d.domain,['name','chainId','verifyingContract'])||d.domain.name!=='Permit2'||Number(d.domain.chainId)!==Number(id)||!same(d.domain.verifyingContract,PERMIT2))return false;

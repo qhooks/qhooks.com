@@ -1,5 +1,7 @@
+import{safeCapabilities,placePrepared,prepareBracket,revokeRows}from'./qx-orders-safe-actions.mjs';
+import{requireSafeOrder,ORDERS_SAFETY_PAUSED,CANCELLED_HERE,nonceRevocations,revokeKnownOrders}from'./qx-order-safety.mjs';
 import {readOwnedOrders as myOrders} from './qx-orders-read.mjs';
-import {EXECUTOR,PERMIT2,ORDER_FIELDS} from './qx-order-policy.mjs';
+import {EXECUTOR,PERMIT2,ORDER_FIELDS,orderRequestAllowed} from './qx-order-policy.mjs';
 export {EXECUTOR,PERMIT2};
 import {ensureOrderAllowance,prepareOrderWallet} from './qx-order-approval.mjs';
 import {orderApprovalControl} from './qx-order-approval-ui.mjs';
@@ -28,19 +30,8 @@ import { keccak_256 } from '/full-launch/prototypes/qpools/client/vendor/hashes/
 const ZERO = '0x' + '0'.repeat(40), ZERO32 = '0x' + '0'.repeat(64), SCALE = 10n ** 36n, KEEPER_BPS = 30;
 
 /// The EIP-712 payload the wallet signs: Permit2 PermitWitnessTransferFrom with the order as witness.
-export function typedOrder(chainId, o) {
-  return {
-    domain: { name: 'Permit2', chainId: Number(chainId), verifyingContract: PERMIT2 },
-    primaryType: 'PermitWitnessTransferFrom',
-    types: {
-      EIP712Domain: [{ name: 'name', type: 'string' }, { name: 'chainId', type: 'uint256' }, { name: 'verifyingContract', type: 'address' }],
-      PermitWitnessTransferFrom: [{ name: 'permitted', type: 'TokenPermissions' }, { name: 'spender', type: 'address' }, { name: 'nonce', type: 'uint256' }, { name: 'deadline', type: 'uint256' }, { name: 'witness', type: 'Order' }],
-      TokenPermissions: [{ name: 'token', type: 'address' }, { name: 'amount', type: 'uint256' }],
-      Order: ORDER_FIELDS.map(([name, type]) => ({ name, type }))
-    },
-    message: { permitted: { token: o.tokenIn, amount: o.amountIn }, spender: EXECUTOR, nonce: o.nonce, deadline: o.deadline, witness: o }
-  };
-}
+export function typedOrder(chainId,o){requireSafeOrder(chainId,o);throw Error('Use the server-prepared typed order.');}
+
 /// Net minimum out per unit in (×1e36) for a target price `price` (quote per whole token, a decimal string).
 /// Buy: spend quote, get ≥ amount / price tokens. Sell: spend tokens, get ≥ amount × price quote.
 export function rateFor(side, price, tdec, qdec) {
@@ -84,7 +75,7 @@ async function orderBalance(chainId,token,owner){
 }
 async function post(path, body, method = 'POST') {
   const r = await fetch(path, { method, headers: { 'content-type': 'application/json', ...authHeaders() }, body: body ? JSON.stringify(body) : undefined });
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(j.error || 'request_failed'),{status:r.status}); return j;
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(j.message || j.error || 'request_failed'),{status:r.status}); return j;
 }
 
 /// What your open orders in `tokenIn` can take at most: each Permit2 nonce once (both legs of a TP/SL pair share one).
@@ -118,37 +109,13 @@ export function buildBracket({ market: m, owner, amountIn, tp, sl, floorPct, day
 /// nonce once). Refuses an exit that would only be fillable by taking tokens another open order is waiting to sell.
 export function freeToReserve(balance, orders, chainId, token) { const r = openAmount(orders, chainId, token); return balance > r ? balance - r : 0n; }
 const defaultDeps = () => ({ connectedAddress, erc20, myOrders, ensureAllowance:ensureOrderAllowance, signTypedData, post, savedReferrer, randomNonce, nowSec: () => Math.floor(Date.now() / 1000) });
+export async function revokeDisplayedOrders(rows,chain,owner,onStatus=()=>{}){return revokeRows(rows,chain,owner,{connectedAddress,send,onStatus});}
 /// Places a bracket for `owner` on `market`. Every wallet step re-checks that the same wallet is still connected (a stale
 /// context never signs for another wallet). If the second leg is refused after the first was placed, the first stands alone
 /// (it is a complete order) and the error says so.
-export async function placeBracket(input,deps){try{if(input.allowOneClick===false||deps&&!getWalletHub(window).snapshot().current)return await placeBracketRequest(input,deps);return await orderPress(input.owner,input.market,'sell',input.amountIn,input.ticketConfirmed,assertPress=>placeBracketRequest({...input,assertContext:()=>{input.assertContext?.();assertPress();}},deps),{ticket:orderTicket({...input,kind:'bracket'}),assert:input.assertContext});}catch(error){throw asOrderError(error);}}
-async function placeBracketRequest({ market: m, owner, amountIn, tp, sl, floorPct, days, onStatus = () => {}, assertContext=()=>{} }, deps = {}) {
-  const d = { ...defaultDeps(), ...deps },initial=getWalletHub(window).snapshot().current,provider=initial?.owner?.toLowerCase()===owner?initial.entry?.provider:null;
-  const same = () => { assertContext(); if (!owner || d.connectedAddress() !== owner || provider&&getWalletHub(window).snapshot().current?.entry?.provider!==provider) throw Error('Reconnect the wallet that started this order.'); };
-  same();
-  const legs = buildBracket({ market: m, owner, amountIn, tp, sl, floorPct, days, ref: d.savedReferrer() || '', nonce: d.randomNonce(), nowSec: d.nowSec() });
-  const bal = deps?.erc20 ? (await d.erc20(m.chainId,m.token,owner)).balance : await orderBalance(m.chainId,m.token,owner), orders = await d.myOrders(owner,{required:true});
-  if (bal < amountIn) throw Error('Your wallet has ' + formatUnits(bal, m.tdec) + ' ' + m.symbol + ' on ' + (chainById(m.chainId)?.name || 'this chain') + '.');
-  const free = freeToReserve(bal, orders, m.chainId, m.token);
-  if (free < amountIn) throw Error('Your open orders already reserve ' + formatUnits(bal - free, m.tdec, 4) + ' ' + m.symbol + '. Withdraw one first, or set this on ' + formatUnits(free, m.tdec, 4) + ' or less.');
-  same();
-  await d.ensureAllowance(m.chainId, m.token, PERMIT2, openAmount(orders, m.chainId, m.token) + amountIn, onStatus,same);
-  const placed = [];
-  for (const leg of legs) {
-    try {
-    same();
-    onStatus((silentActive()?'Signing the ':'Sign the ') + (leg.kind === 'stop' ? 'stop' : 'take-profit') + (legs.length > 1 ? ' (' + (placed.length + 1) + ' of 2)' : '') + (silentActive()?'…':' in your wallet. It costs nothing and moves nothing until it fills.'));
-      const signature = await d.signTypedData(m.chainId, typedOrder(m.chainId, leg.order));
-      same();
-      placed.push(await d.post('/api/orders', { chainId: m.chainId, kind: leg.kind, order: leg.order, signature, hops: leg.hops }));
-    } catch (e) {
-      if (!placed.length) throw e;
-      throw Object.assign(Error((placed[0].kind === 'stop' ? 'The stop' : 'The take-profit') + ' is set; the ' + (leg.kind === 'stop' ? 'stop' : 'take-profit') + ' was not (' + say(e) + ').'), { placed });
-    }
-  }
-  return placed;
-}
-/// The TP / SL tab's submit: a bracket on the open market for the connected wallet.
+export async function placeBracket(input,deps){try{await safeCapabilities(input.market.chainId,input.market.token,input.owner);if(input.allowOneClick===false||deps&&!getWalletHub(window).snapshot().current)return await placeBracketRequest(input,deps);return await orderPress(input.owner,input.market,'sell',input.amountIn,input.ticketConfirmed,assertPress=>placeBracketRequest({...input,assertContext:()=>{input.assertContext?.();assertPress();}},deps),{ticket:orderTicket({...input,kind:'bracket'}),assert:input.assertContext});}catch(error){throw asOrderError(error);}}
+async function placeBracketRequest(input,deps={}){const current=getWalletHub(window).snapshot().current,provider=current?.entry?.provider,same=()=>{input.assertContext?.();if(connectedAddress()!==input.owner||getWalletHub(window).snapshot().current?.entry?.provider!==provider)throw Error('Your wallet changed. Review this order again.');};return prepareBracket({...input,assertContext:same},{...defaultDeps(),...deps});}
+
 export async function placeExit({ amount, tp, sl, floorPct, days, ticketConfirmed=false,assertContext=()=>{} }) {
   const me = connectedAddress(); if (!me) throw Error('Connect your wallet first');
   const m = st.market, amountIn = parseUnits(amount, m.tdec); if (amountIn === 0n) throw new TypeError('Enter an amount');
@@ -169,7 +136,7 @@ function limitDraft({side,amount,price,days},m){
 }
 /// Places a limit order. With `funding` (a Relay quote from the funding row), the pay asset is first delivered to your own
 /// wallet on this chain (pro terminal X1: bridge at placement), then the order is signed for exactly what arrived.
-export async function placeOrder(input,options){try{const market=options?.market||st?.market,amount=market?limitDraft(input,market).amountIn:0n;return await orderPress(connectedAddress(),market,input.side,amount,options?.ticketConfirmed,assertPress=>placeOrderRequest(input,{...options,assertContext:()=>{options?.assertContext?.();assertPress();}}),{ticket:orderTicket(input),assert:options?.assertContext});}catch(error){throw asOrderError(error);}}
+export async function placeOrder(input,options){try{const market=options?.market||st?.market;await safeCapabilities(market?.chainId,market?.token,connectedAddress());const amount=market?limitDraft(input,market).amountIn:0n;return await orderPress(connectedAddress(),market,input.side,amount,options?.ticketConfirmed,assertPress=>placeOrderRequest(input,{...options,assertContext:()=>{options?.assertContext?.();assertPress();}}),{ticket:orderTicket(input),assert:options?.assertContext});}catch(error){throw asOrderError(error);}}
 async function placeOrderRequest({ side, amount, price, days, funding = null }, { market = st?.market, onStatus = s => { statusEl.textContent = s; }, assertContext=()=>{} } = {}) {
   const me = connectedAddress(); if (!me) throw Error('Connect your wallet first');
   const hub=getWalletHub(window),start=hub.snapshot().current,provider=start?.owner?.toLowerCase()===me?start.entry?.provider:null;
@@ -180,21 +147,8 @@ async function placeOrderRequest({ side, amount, price, days, funding = null }, 
   const ref = savedReferrer(), blocksPool = (BigInt(m.key.hooks) & 16383n) === 10956n;
   const hops = [{ key: m.key, zeroForOne: tokenIn === m.key.currency0.toLowerCase(), hookData: ref && blocksPool ? '0x' + ref.slice(2).padStart(64, '0') : '0x' }];
   const deadline = String(Math.floor(Date.now() / 1000) + days * 86400);
-  const submit = async amountIn => {
-    assertOwner();
-    const o = { trader: me, tokenIn, tokenOut, amountIn: amountIn.toString(), minOutPerIn: rate, triggerPool: ZERO32, triggerSqrtPriceX96: '0',
-      triggerBelow: false, feeOnInput: side === 'buy', keeperFeeBps: KEEPER_BPS, referrer: ref || ZERO, nonce: randomNonce(), deadline };
-    // Bounded mode reserves this order plus current open orders. Once mode requires the explicit token enable.
-    onStatus('Checking your open orders…');
-    const open = openAmount(await myOrders(me,{required:true}), m.chainId, tokenIn); assertOwner();
-    await ensureOrderAllowance(m.chainId, tokenIn, PERMIT2, open + amountIn, onStatus,assertOwner);
-    assertOwner();
-    onStatus(silentActive()?'Signing order…':'Sign the order in your wallet. It costs nothing and moves nothing until it fills.');
-    const signature = await signTypedData(m.chainId, typedOrder(m.chainId, o));
-    assertOwner();
-    onStatus('Checking the order…');
-    return post('/api/orders', { chainId: m.chainId, order: o, signature, hops });
-  };
+  const submit=amountIn=>placePrepared({market:m,owner:me,assertContext:assertOwner,onStatus,request:{kind:'limit',side,amount:{unit:'raw',value:String(amountIn)},trigger:{unit:'quote_price',value:String(price)},expiryDays:days,slippageBps:300}},defaultDeps());
+
   if (side === 'buy' && funding?.quote) {
     if (!funding.fresh()) throw Error('Refresh funding to review the current moving cost.');
     const q = funding.quote, wallet = await relayWallet();
@@ -314,7 +268,7 @@ function exitForm(m, tabs) {
   const tp = el('input', { class: 'qpo-in', inputmode: 'decimal', autocomplete: 'off', placeholder: 'Optional', 'aria-label': 'Take profit (' + m.quoteSymbol + ' per ' + m.symbol + ')', value: st.tp || '' });
   const sl = el('input', { class: 'qpo-in', inputmode: 'decimal', autocomplete: 'off', placeholder: 'Optional', 'aria-label': 'Stop (' + m.quoteSymbol + ' per ' + m.symbol + ')', value: st.sl || '' });
   const chipRow = (input, list) => el('div', { class: 'qpo-chips' }, ...list.map(p => el('button', { type: 'button', class: 'qpo-chip', onclick: () => { if (m.price) { input.value = plain(m.price * (1 + p / 100)); preview(); } } }, (p > 0 ? '+' : '') + p + '%')));
-  const floor = el('select', { class: 'qpo-in', 'aria-label': 'Stop sells at no less than' }, ...[[5, '5% under the stop'], [10, '10% under the stop'], [20, '20% under the stop']].map(([v, l]) => el('option', { value: String(v), selected: (st.floorPct || 10) === v }, l)));
+  const floor = el('select', { class: 'qpo-in', 'aria-label': 'Stop sells at no less than' }, ...[[3, '3% under the stop'],[5, '5% under the stop'], [10, '10% under the stop'], [20, '20% under the stop']].map(([v, l]) => el('option', { value: String(v), selected: (st.floorPct || 3) === v }, l)));
   const days = el('select', { class: 'qpo-in', 'aria-label': 'Open for' }, ...[[1, '1 day'], [7, '7 days'], [30, '30 days']].map(([d, l]) => el('option', { value: String(d), selected: (st.days || 7) === d }, l)));
   const out = el('p', { class: 'qpo-out', 'aria-live': 'polite' }), small = el('p', { class: 'qpo-small', 'aria-live': 'polite' });
   let smallTimer = null;
@@ -476,8 +430,8 @@ function instantForm(m, tabs) {
 }
 
 async function refreshOrders() { const me = connectedAddress(); st.orders = me ? await myOrders(me) : []; }
-const LABEL = { open: 'Open', sent: 'Filling', filled: 'Filled', cancelled: 'Withdrawn', expired: 'Expired', closed: 'Closed', failed: 'Stopped' };
-const NOTE = { pair_filled: 'its pair filled' };
+const LABEL = { open: 'Open', sent: 'Filling', filled: 'Filled', cancelled: CANCELLED_HERE, expired: 'Expired', closed: 'Closed', failed: 'Stopped' };
+const NOTE = { pair_filled: 'its pair filled',signature_exposed:'Signature exposed; revoke on chain' };
 function ordersView() {
   const list = el('ul', { class: 'qpo-orders' });
   const mine = (st.orders || []).filter(o => !st.market || o.chainId === st.market.chainId);
@@ -492,12 +446,12 @@ function ordersView() {
     const acts = el('div', { class: 'qpo-acts' });
     if (x.status === 'open') {
       const wd = el('button', { type: 'button', class: 'qpo-btn' }, 'Withdraw');
-      wd.addEventListener('click', async () => { wd.disabled = true; try { if (!boardSession()) await signIn(); await post('/api/orders/' + x.hash, null, 'DELETE'); await refreshOrders(); render(); statusEl.textContent = (pair ? 'Withdrawn, with its pair. ' : 'Withdrawn. ') + 'For a guarantee on chain, use Cancel on chain.'; } catch (e) { statusEl.textContent = say(e); wd.disabled = false; } });
+      wd.addEventListener('click', async () => { wd.disabled = true; try { if (!boardSession()) await signIn(); await post('/api/orders/' + x.hash, null, 'DELETE'); await refreshOrders(); render(); statusEl.textContent = CANCELLED_HERE; } catch (e) { statusEl.textContent = say(e); wd.disabled = false; } });
       acts.append(wd);
     }
-    if (['open', 'cancelled'].includes(x.status)) {
+    if (['open','sent','cancelled','failed'].includes(x.status)) {
       const oc = el('button', { type: 'button', class: 'qpo-btn' }, 'Cancel on chain');
-      oc.addEventListener('click', async () => { oc.disabled = true; try { const n = BigInt(o.nonce); await send(x.chainId, { to: PERMIT2, data: calldata('0x3ff9dcb1', ['uint256', 'uint256'], [n >> 8n, 1n << (n & 255n)]) }, s => statusEl.textContent = s); statusEl.textContent = 'Cancelled on chain. This order can never fill.'; } catch (e) { statusEl.textContent = say(e); oc.disabled = false; } });
+      oc.addEventListener('click', async () => { oc.disabled = true; try { await revokeDisplayedOrders([x],String(x.chainId),connectedAddress(),s=>statusEl.textContent=s); statusEl.textContent = 'Cancelled on chain. This order can never fill.'; } catch (e) { statusEl.textContent = say(e); oc.disabled = false; } });
       acts.append(oc);
     }
     // X1: funds from a funded buy that did not fill go back where they came from; sale proceeds can go home.
@@ -516,6 +470,7 @@ function ordersView() {
     list.append(el('li', { class: 'qpo-order' }, el('div', {}, el('b', {}, exit ? (x.kind === 'stop' ? 'Stop · ' : 'Take profit · ') + what + (pair ? ' (pair)' : '') : what), el('small', {}, (p ? 'at ' + priceText(p) + ' ' + (m?.quoteSymbol || '') + ' · ' : '') + (LABEL[x.status] || x.status) + (NOTE[x.note] ? ' · ' + NOTE[x.note] : ''))),
       x.tx && explorer ? el('a', { href: explorer + '/tx/' + x.tx, target: '_blank', rel: 'noopener', class: 'qpo-link' }, 'Fill') : null, acts));
   }
+  if(mine.length&&connectedAddress()){const all=el('button',{type:'button',class:'qpo-btn'},'Revoke all old orders');all.addEventListener('click',async()=>{all.disabled=true;const owner=connectedAddress();try{const groups=new Map();for(const row of mine.filter(r=>r.status!=='filled'))groups.set(String(row.chainId),[...(groups.get(String(row.chainId))||[]),row]);for(const[chain,rows]of groups)await revokeDisplayedOrders(rows,chain,owner,s=>statusEl.textContent=s);statusEl.textContent='All listed order nonces are revoked on chain.';}catch(e){statusEl.textContent=say(e);}finally{all.disabled=false;}});list.append(el('li',{class:'qpo-note'},'Includes every listed leg.',all));}
   return el('section', { class: 'qpo-mine', 'aria-label': 'Your orders' }, el('h3', {}, 'Your orders'), list);
 }
 

@@ -1,0 +1,45 @@
+{
+  "scope": "Exact Orders outputs: root terminal mentions are parsed comments; the bundled output retains two canonical Apache Lightweight Charts attribution strings. Advanced Charts path bans remain unconditional.",
+  "rows": [
+    {
+      "file": "qx-terminal.orders-618cb71b6a.mjs",
+      "kind": "authored-comments",
+      "bytes": 150409,
+      "sha256": "42c182e66e3bc4e582c135e9d6380fa762600e7381097722316ba226f0ba7966",
+      "parsed": true,
+      "mentions": [
+        {
+          "offset": 45214,
+          "comment": true
+        },
+        {
+          "offset": 45240,
+          "comment": true
+        },
+        {
+          "offset": 65963,
+          "comment": true
+        }
+      ],
+      "allBrandOccurrencesInComments": true
+    },
+    {
+      "file": "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.mjs",
+      "kind": "apache-lightweight-charts",
+      "bytes": 419994,
+      "sha256": "777145ce0375fbfce100387b3e3b94f2ea75d34fe0c81989dbdcc13961b1ad29",
+      "parsed": true,
+      "mentions": [
+        {
+          "offset": 226343,
+          "comment": false
+        },
+        {
+          "offset": 226443,
+          "comment": false
+        }
+      ],
+      "allBrandOccurrencesInComments": false
+    }
+  ]
+}
