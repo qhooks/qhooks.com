@@ -1,3 +1,4 @@
+import {qwalletChain} from './qwallet-stack/packages/chain-wallet/chain-policy.mjs';
 import {bindKeyBackupFeedback} from './key-backup-feedback.mjs';
 // UI orchestration only. Accepted wallet/signing modules load on explicit actions.
 import {discoverConnectedWallets as discoverWallets,passiveProvider,bindWalletWorkspace} from './wallet-hub-fresh.mjs';
@@ -16,6 +17,7 @@ export function bindQWalletPage({document:d=document,target=window,loadSetup,loa
  function connectionChanged(){epoch++;clearReview();clearSecrets();approved=false;workspace?.lock();render();}
  function format(raw,decimals){if(typeof raw!=='string'||!/^(0|[1-9][0-9]*)$/.test(raw))return '—';const s=raw.padStart(decimals+1,'0'),fraction=decimals?s.slice(-decimals).replace(/0+$/,''):'';return decimals?s.slice(0,-decimals)+(fraction?'.'+fraction:''):s;}
  function render(){
+  const cp=qwalletChain($('chain').value);const policy=d.getElementById('qw-token-policy');if(policy)policy.textContent='Supported additional contracts on '+cp.name+': '+(cp.tokens.join(', ')||'native currency only')+'.';
   if(dead)return;const c=connected(),s=setup?.snapshot(),w=state(),e=exec(),working=busy||s?.busy||w?.busy,held=pending(e),kind=$('kind').value;
   const on=(id,ok)=>{$(id).disabled=!ok;};
   $('chain').disabled=working||!!session;$('provider').disabled=working||!!session;$('tokens').disabled=working||!!setup;
@@ -40,7 +42,7 @@ export function bindQWalletPage({document:d=document,target=window,loadSetup,loa
   const recovery=s?.status==='recover-transaction-hash'?'setup':e?.status==='recover-transaction-hash'?'action':null;
   $('recovery').hidden=!recovery;on('recover',!!c&&!working&&!!recovery);$('hash').disabled=$('recover').disabled;
   $('connection').textContent=c?chain().name+' · '+c.owner:session?'Connection changed. Reconnect on the selected chain.':'Choose a chain and connect your installed EVM wallet.';
-  $('setup-summary').textContent=s?(s.pool?'QWallet ready: '+s.pool:s.verifier?'Verifier confirmed. Review QWallet deployment.':'Review verifier deployment.')+(s.saveFailed?' Progress could not be saved. Retry saving before proceeding.':''):'Choose the native asset and any additional supported token contracts before setup.';
+  $('setup-summary').textContent=s?(s.pool?'QWallet custody contract: '+s.pool+'. Add funds using Deposit below; do not transfer directly to this address.':s.verifier?'Verifier confirmed. Review QWallet deployment.':'Review verifier deployment.')+(s.saveFailed?' Progress could not be saved. Retry saving before proceeding.':''):'Choose the native asset and any additional supported token contracts before setup.';
   $('setup-review').textContent=s?.verifier?'Review QWallet deployment':'Review verifier deployment';
   $('key-status').textContent=w?.publicKeyHex?(w.locked?'Key locked. Restore your encrypted backup to approve withdrawals.':w.backupVerified?'Backup verified. Key is unlocked in this page only.':'Download and verify your encrypted backup before enrolling.'):'No quantum key loaded.';
   $('account-summary').textContent=w?.account?['Account: '+w.account.accountId,'Enrolled: '+(w.account.registered?'yes':'no'),'Protected balance: '+(units?.asset===w.account.asset?format(w.account.balance,units.decimals)+' '+units.label:w.account.balance+' smallest units'),'Transaction: '+(e?.status||'none')].join('\n'):'Open your QWallet and create or restore a key to load your account.';

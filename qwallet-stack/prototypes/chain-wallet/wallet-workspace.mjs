@@ -1,3 +1,4 @@
+import {qwalletChain} from '../../packages/chain-wallet/chain-policy.mjs';
 // New L65 asset-aware wallet workspace. Accepted signer is reused unchanged.
 // Lead-owned chain-scoped native account integration. No automatic signing or submission.
 import {createSigner,restoreSigner} from '../qpools/client/signer.mjs';
@@ -61,7 +62,7 @@ export async function createWalletWorkspace({chainId,provider,session,tokens,too
   lock:invalidate,
   refresh:(asset=ZERO)=>operation(async live=>{await inspect(live,asset);return snapshot();}),
   prepare:raw=>operation(async live=>{
-   const selected=parseWalletFields(raw);clear();const state=await inspect(live,selected.asset);
+   const selected=parseWalletFields(raw);if(['deposit','approve-token'].includes(selected.kind)&&selected.asset!==ZERO&&!qwalletChain(chainId).tokens.includes(selected.asset)&&selected.amount!=='0')throw new TypeError('This token is not admitted for new QWallet deposits. Existing balances can still be withdrawn.');clear();const state=await inspect(live,selected.asset);
    if(['deposit','approve-token'].includes(selected.kind))checkWalletFunding(state,selected);
    else requireKey();
    const candidate=['deposit','approve-token'].includes(selected.kind)?null:walletActionFromState(state,selected);

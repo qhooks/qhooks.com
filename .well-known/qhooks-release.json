@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "6c068de7-187b-4111-979a-652eed897311",
+  "releaseId": "a0b5fa3f-37a2-4fd9-a51d-75b56d952a18",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -168589,8 +168589,12 @@
       "bytes": 1267
     },
     "qwallet-remembered-page.mjs": {
-      "sha256": "a4e7b9ee1c7d5c3ad192981a7bf4ca5f0bd71d74e07ac4cad25610fc67af3db0",
-      "bytes": 20598
+      "sha256": "e4e26643556c326a49b94f817903708a2c3c7b827ceacfdb2e486459dd46a209",
+      "bytes": 20993
+    },
+    "qwallet-remembered-page.root2-qwallet-e4e2664355.mjs": {
+      "sha256": "dd87458451269a0d35162e04bf58fa8020d509527d627656bd41fa23e61618f0",
+      "bytes": 21018
     },
     "qwallet-stack/apps/marketplace-preview/mainnet-deploy.mjs": {
       "sha256": "56798862cf01c7a905138638cd789bdeb4e22eb822828ee95eb3fed19e849b34",
@@ -168600,17 +168604,41 @@
       "sha256": "1cf57aa6d2eebdf00dd41b1341d1533d7a5250b99bbab5a3c40a012e1ae72128",
       "bytes": 5364
     },
+    "qwallet-stack/packages/chain-wallet/chain-policy.mjs": {
+      "sha256": "e8f0f05b3b28763c9a26391fb856dc15142923c0b03fecaceac77c9b88d7aa5b",
+      "bytes": 1799
+    },
+    "qwallet-stack/packages/chain-wallet/chain-policy.root2-qwallet-e8f0f05b3b.mjs": {
+      "sha256": "e8f0f05b3b28763c9a26391fb856dc15142923c0b03fecaceac77c9b88d7aa5b",
+      "bytes": 1799
+    },
+    "qwallet-stack/packages/chain-wallet/deployment-proof.mjs": {
+      "sha256": "ce24ec4484fc76c6cc94b2a2ad981d271c477ab39be98c465ba4ae3a4f81c8c3",
+      "bytes": 1860
+    },
     "qwallet-stack/packages/chain-wallet/deployment.mjs": {
-      "sha256": "d6574e4c98a43607b29bd14ec60d850547fe77f2c75ce5309d90a29f4e8d620e",
-      "bytes": 10261
+      "sha256": "53d8b984764d8e1f3562e4228e0e3ffa7ed6729d6114cece1750a798b85dc23b",
+      "bytes": 10520
+    },
+    "qwallet-stack/packages/chain-wallet/deployment.root2-qwallet-53d8b98476.mjs": {
+      "sha256": "0e956c51749c7fd9f5a210a7ddee482c10871b6f98828a084eef97f8d6539acb",
+      "bytes": 10595
     },
     "qwallet-stack/packages/chain-wallet/fees.mjs": {
       "sha256": "d2aac6df6a9f44b18109da9328e485537f2605d0ecbfe2994f4857d0142b6d72",
       "bytes": 1960
     },
+    "qwallet-stack/packages/chain-wallet/fees.root2-qwallet-d2aac6df6a.mjs": {
+      "sha256": "be1326fd4df0f62bb01d7a31bd8e0c20ce4024007d43e01c93cf5005da9b92e6",
+      "bytes": 2010
+    },
     "qwallet-stack/packages/chain-wallet/wallet-assets.mjs": {
       "sha256": "35ac7b349ede2d3f2540b62aef5ca013d36f863804def819624682fa49de4342",
       "bytes": 473
+    },
+    "qwallet-stack/packages/chain-wallet/wallet-assets.root2-qwallet-35ac7b349e.mjs": {
+      "sha256": "6de1727e37e4a35ce565a7ce78c9fb69834c4b20ec22e0c7f41b13f0d8bfca91",
+      "bytes": 498
     },
     "qwallet-stack/packages/crosschain/decimal-amount.mjs": {
       "sha256": "ce8cea454a21353aeae018f2fee52c0a00f0c7727ddcb476615fd9696a2870aa",
@@ -168633,16 +168661,24 @@
       "bytes": 1528
     },
     "qwallet-stack/packages/multichain/fees.mjs": {
-      "sha256": "7b745a48c2b7a0dcd214e50ebf3cc4df618409e78cdd3e41a414dd051da13029",
-      "bytes": 5976
+      "sha256": "5f641226ed54ad34d7bb9bc924156f544b7a25a9551c498d2dba4212887c6d68",
+      "bytes": 6018
+    },
+    "qwallet-stack/packages/multichain/fees.root2-qwallet-5f641226ed.mjs": {
+      "sha256": "a6ecebf8df8e686ed3c83cabffcb8ea572c7f3949fa7025e995dbb02fa621b4c",
+      "bytes": 6043
     },
     "qwallet-stack/packages/multichain/priority-fee.mjs": {
       "sha256": "42e602c676023f788795ea95ed90e3946bca3875787d4b6103170ac699a557d9",
       "bytes": 2126
     },
     "qwallet-stack/packages/multichain/profiles.mjs": {
-      "sha256": "76b02dc356aa12bb3ffa4baf30607c1976dfafe22813cd876133fe60f33c4092",
-      "bytes": 2035
+      "sha256": "b7e202309e64f34d67807301ee1f15da6d1de62e4fa8e0268e2926f8c14fac91",
+      "bytes": 2183
+    },
+    "qwallet-stack/packages/multichain/profiles.root2-qwallet-b7e202309e.mjs": {
+      "sha256": "b7e202309e64f34d67807301ee1f15da6d1de62e4fa8e0268e2926f8c14fac91",
+      "bytes": 2183
     },
     "qwallet-stack/packages/multichain/receipt-match.mjs": {
       "sha256": "ed7f73a527eb46166ee09ab5ec76932dc00663aca3f028b9a0f32cefa9cf2bc5",
@@ -168652,13 +168688,25 @@
       "sha256": "e09e0e4e008808f7cffdd83e1b7384a409f25b4369c16b854be5712d884441fa",
       "bytes": 1577
     },
+    "qwallet-stack/packages/token-launch/fees.root2-qwallet-e09e0e4e00.mjs": {
+      "sha256": "cd4c6c981069eb10cfc4133f1ccf0cc256489e9aab3cbdab6c6919a4f8fe635e",
+      "bytes": 1627
+    },
     "qwallet-stack/prototypes/chain-wallet/wallet-binding.mjs": {
       "sha256": "1859d476be5714b366a140bdaf73bc39b3f6bfbb6cc8ba9e205db48eeaf62a13",
       "bytes": 2949
     },
+    "qwallet-stack/prototypes/chain-wallet/wallet-binding.root2-qwallet-1859d476be.mjs": {
+      "sha256": "e584b9be5534ee4cc3eef35a24945b0f94e3b70ed31021db3ea4f5ac15c21898",
+      "bytes": 3049
+    },
     "qwallet-stack/prototypes/chain-wallet/wallet-calls.mjs": {
       "sha256": "d67fba1c0bba5a3333fa7050afebe66919ae4c33f0a2976881d4c8895fafd9fa",
       "bytes": 1705
+    },
+    "qwallet-stack/prototypes/chain-wallet/wallet-calls.root2-qwallet-d67fba1c0b.mjs": {
+      "sha256": "b8134671471956174fbf316a7742bba3833f2e58d498eeeebe6f553da3319a11",
+      "bytes": 1755
     },
     "qwallet-stack/prototypes/chain-wallet/wallet-fields.mjs": {
       "sha256": "52790c6736191afb2d4edee70b77c59a50849751fb5f6d150ae1e4e407ca026c",
@@ -168668,21 +168716,41 @@
       "sha256": "15237414b67e60ae526b46cd6a0c11da6aa19e12661f1e82ab8731f91b1ce7fa",
       "bytes": 1778
     },
+    "qwallet-stack/prototypes/chain-wallet/wallet-journal.root2-qwallet-15237414b6.mjs": {
+      "sha256": "37127044d52e6c47204df3b08d9b347b4dcd051755f72a702ddc1530fbedac88",
+      "bytes": 1803
+    },
     "qwallet-stack/prototypes/chain-wallet/wallet-outcome.mjs": {
       "sha256": "8c7f84d463f9f0227e86e21c01061c1fae47af0577fd7e9e3081d48f1af77770",
       "bytes": 2039
+    },
+    "qwallet-stack/prototypes/chain-wallet/wallet-outcome.root2-qwallet-8c7f84d463.mjs": {
+      "sha256": "a93c10993666860ccab826091c9e10777cc142df1acc67413a1fa0efbebcce08",
+      "bytes": 2089
     },
     "qwallet-stack/prototypes/chain-wallet/wallet-state.mjs": {
       "sha256": "8f334dae4e42ffe4a8a3e8df6d6f2b0ecfa9af420b11f10d071cad3d3d672c46",
       "bytes": 5828
     },
+    "qwallet-stack/prototypes/chain-wallet/wallet-state.root2-qwallet-8f334dae4e.mjs": {
+      "sha256": "4796ca3b2afa4d7e59ad94ee443e5a007d3ed3f25db4fa6448b2c6fdcce10409",
+      "bytes": 5878
+    },
     "qwallet-stack/prototypes/chain-wallet/wallet-transaction.mjs": {
       "sha256": "b7393ee9a54aa526c503b5295dd6f7c95288b28c326a83a12527d783767802f7",
       "bytes": 8656
     },
+    "qwallet-stack/prototypes/chain-wallet/wallet-transaction.root2-qwallet-b7393ee9a5.mjs": {
+      "sha256": "4fee6867e42cc15a1b5d948fa82a8ac1a22417f2183c778b650c950edfe4a2a2",
+      "bytes": 8681
+    },
     "qwallet-stack/prototypes/chain-wallet/wallet-workspace.mjs": {
-      "sha256": "bcab85ed970db57482b86d831103ba60d4afe08c6b787dd4b64b9bf001c18141",
-      "bytes": 10991
+      "sha256": "1a21811101cd6d68c15eb5d50e8527573001ec66fea9bca18430006f8bd00fc0",
+      "bytes": 11341
+    },
+    "qwallet-stack/prototypes/chain-wallet/wallet-workspace.root2-qwallet-1a21811101.mjs": {
+      "sha256": "21b82a73d4152a388e90049f0f7e3fb6934710d61fc2a873139ca681cc82e25c",
+      "bytes": 11566
     },
     "qwallet-stack/prototypes/mainnet-account/native-call-fees.mjs": {
       "sha256": "3ff09317f559abc2092634323e282b11b85e34654dc454a73a285593980a115d",
@@ -168877,12 +168945,16 @@
       "bytes": 1906
     },
     "qwallets.html": {
-      "sha256": "3bf6c92d8ccfadc961bae7e2a196b54ab32ec2251394de6c5f52f82d91765b35",
-      "bytes": 15862
+      "sha256": "617e0eb5c5e4d4082c51eca63cc66ee505af788be9486add279d406bd2792997",
+      "bytes": 16083
     },
     "qwallets.js": {
       "sha256": "a856a20915c5d91250e4bc1941fcb13d8aec453d04817e36aca2f8a9c8dd8296",
       "bytes": 999
+    },
+    "qwallets.root2-qwallet-a856a20915.js": {
+      "sha256": "d9ffa524fbee62954af6cc5d9a8360ca183c524a8f8d48eb52352a1b86269619",
+      "bytes": 1099
     },
     "qwerty-splitter.html": {
       "sha256": "61ed9796b407b70da86abc3eb2509fc6f6a9e35461b0708d2b38727b2b32d755",
@@ -173861,8 +173933,8 @@
       "bytes": 1519
     },
     "skill.md": {
-      "sha256": "aa5a275b7f35d4f897f25c750e5f2580b024114e60a8a23363d21a245df69a9a",
-      "bytes": 71327
+      "sha256": "c89a0a339767f1e06bda127d13ad912caa6f8228702deaecc7bfeea280469b5f",
+      "bytes": 72404
     },
     "sol-launch-setup.html": {
       "sha256": "1cf59551f44316e6f436b4996dc952bf1f8d83833837fc5acba25010b3fc652b",
@@ -174425,5 +174497,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "852582407a4b16c25eafa9fffa4d3c315cd76a72bc4b23225d018346a1259a98"
+  "contentDigest": "9ed7fed5079978472ce3bd7d2fe0941e8b1df52447e3d46a48695609d04259d7"
 }

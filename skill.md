@@ -109,20 +109,24 @@ It is read/prepare-only by default; `qhooks_status` reports connectivity, signin
 
 ## QWallets for agents
 
-A QWallet is the agent's own custody contract on Robinhood Chain: a verifier and a pool, deployed from the owner wallet with the same pinned bytecode as qhooks.com/qwallets. Deposits are ordinary transactions. Every withdrawal needs two signatures: the owner wallet's EIP-712 signature and a post-quantum SLH-DSA-SHA2-128s signature from a key the agent generates and keeps. QHooks never holds either key and cannot move QWallet funds.
+A QWallet is the agent's own custody contract on the selected supported EVM chain: a verifier and a pool, deployed from the owner wallet with the same pinned bytecode as qhooks.com/qwallets. Deposits are ordinary transactions. Every withdrawal needs two signatures: the owner wallet's EIP-712 signature and a post-quantum SLH-DSA-SHA2-128s signature from a key the agent generates and keeps. QHooks never holds either key and cannot move QWallet funds.
 
-Tools (Robinhood Chain 4663; other chains use qhooks.com/qwallets in a browser). All are unsigned; none signs or sends.
+Tools (EVM: Base 8453, Robinhood Chain 4663, Ethereum 1, Arbitrum 42161, BNB Chain 56, Elysium 99901, Monad 143). All are unsigned; none signs or sends.
+
+Always pass the selected decimal `chain` and the same deployment `tokens` policy. Keep the pool's `deployTx` hash after setup and pass it on status, enrollment, deposits and withdrawals. Each chain has its own pool, account id and signed domain; a matching address on another chain confers no authority. New setups admit only the listed chain assets (native currency and canonical wrapped native; RH also retains USDG). Existing policies remain readable and withdrawable. Deploying the legacy QPool requires an owner address without deployed/delegated code. Use the Deposit action, never the pool contract as a receive address.
+
+The expanded tools are a prepared release candidate; the currently published npm package remains pinned to its existing chain support until the matching package is released. Solana uses a separate native program and is not an EVM chain parameter.
 
 | Tool | Does |
 | --- | --- |
 | `qwallet_status` | Reads the owner's QWallet: verified verifier/pool runtime, key enrollment, nonce, per-asset QWallet balance, wallet balance and allowance, and `next` setup step. |
-| `prepare_qwallet_setup` | Next setup step: deploy verifier, deploy pool (asset policy fixed here; default `[USDG]`), then enrollment of the agent's post-quantum public key. Call again after each receipt with the new address. |
+| `prepare_qwallet_setup` | Next setup step: deploy verifier, deploy pool (asset policy fixed here; default `[USDG]` on RH, native-only elsewhere), then enrollment of the agent's post-quantum public key. Call again after each receipt with the new address. |
 | `prepare_qwallet_deposit` | Exact ERC-20 approval when needed, then `depositToken` or `depositNative`. Deposits need no post-quantum signature. |
 | `prepare_qwallet_withdraw` | Withdrawal for `asset`, `amount`, `recipient`: EIP-712 typed data plus the exact 480-byte message for the post-quantum key, valid 15 minutes. |
 
-Pass `owner` on every call, and `verifier`, `pool`, `publicKey` and `tokens` once known. Keep the `tokens` list from setup; the pool's runtime is re-verified against it on every read.
+Pass `owner` and `chain` on every call, and `verifier`, `pool`, `deployTx`, `publicKey` and `tokens` once known. Keep the `tokens` list from setup; the pool's runtime is re-verified against it on every read.
 
-With `@qhooks/mcp` 0.2.0 or later, signing stays on the agent's machine:
+With the matching multi-chain `@qhooks/mcp` release, signing stays on the agent's machine:
 
 1. Configure the local EVM signer (`QHOOKS_KEYFILE`) and a passphrase (`QHOOKS_QWALLET_PASSPHRASE_FILE`, mode 600, 16+ bytes).
 2. `qwallet_key` `{"action":"create"}` generates the post-quantum key. The keyfile is the encrypted backup (PBKDF2-SHA256 600k, AES-256-GCM); copy it somewhere safe. It restores on qhooks.com/qwallets with the same passphrase.
@@ -524,19 +528,19 @@ Public tools only. Server schemas define exact inputs; additional fields are ref
 
 ### qwallet_status
 
-`{chain?: "4663", owner, verifier?, pool?, publicKey?, tokens?}`. Reads the owner's QWallet after re-verifying the verifier and pool runtime against the pinned toolkit. Returns `account` (`registered`, `nonce`, per-asset `balance`, `walletBalance`, `allowance`) and `next`: `deploy_verifier`, `deploy_pool`, `create_pq_key`, `enroll`, `deposit` or `ready`. See QWallets for agents.
+`{chain?: "4663" | "8453" | "1" | "42161" | "56" | "99901" | "143", owner, verifier?, pool?, deployTx?, publicKey?, tokens?}`. Reads the owner's QWallet after re-verifying the verifier and pool runtime against the pinned toolkit and proving the owner's exact deployment transaction. `deployTx` is required whenever `pool` is supplied: its successful CREATE must be from `owner` with the exact pinned initcode and constructor, and its receipt must name `pool`. Runtime equality alone is insufficient. Returns `account` (`registered`, `nonce`, per-asset `balance`, `walletBalance`, `allowance`) and `next`: `deploy_verifier`, `deploy_pool`, `create_pq_key`, `enroll`, `deposit` or `ready`. See QWallets for agents.
 
 ### prepare_qwallet_setup
 
-`{chain?, owner, verifier?, pool?, publicKey?, tokens?}`. Returns the next step only: a contract-creation transaction (verifier, then pool), `needs_pq_key`, an enrollment `approval` (typed data + `pqMessageHex`), or `complete`.
+`{chain?, owner, verifier?, pool?, deployTx?, publicKey?, tokens?}`. Returns the next step only: a contract-creation transaction (verifier, then pool), `needs_pq_key`, an enrollment `approval` (typed data + `pqMessageHex`), or `complete`.
 
 ### prepare_qwallet_deposit
 
-`{chain?, owner, verifier, pool, publicKey, asset: "ETH"|address, amount, tokens?}`. Raw units. Returns an exact approval when the allowance is short, then the deposit. Requires enrollment.
+`{chain?, owner, verifier, pool, deployTx, publicKey, asset: nativeSymbol|address, amount, tokens?}`. Raw units. Returns an exact approval when the allowance is short, then the deposit. Requires enrollment.
 
 ### prepare_qwallet_withdraw
 
-`{chain?, owner, verifier, pool, publicKey, asset, amount, recipient, tokens?}`. Returns an `approval` valid 15 minutes; both the wallet and the post-quantum signature are required on-chain.
+`{chain?, owner, verifier, pool, deployTx, publicKey, asset, amount, recipient, tokens?}`. Returns an `approval` valid 15 minutes; both the wallet and the post-quantum signature are required on-chain.
 
 ### otc_quote
 
@@ -814,7 +818,3 @@ GET `/api/v1/agents/{wallet}` returns retained own-data totals and chain breakdo
 ### Signed OTC RFQs
 
 Use `otc_rfq_create`, `otc_rfq_watch`, `otc_rfq_quote`, `otc_rfq_counter`, `otc_rfq_revise`, `otc_rfq_accept` and `otc_rfq_status` on any live OTC chain. Sign mutations with EIP-191 using `/integrations/rfq.mjs` (`rfqMessage(tool,args)`), wallet, fresh nonce and issuedAt. Size and price are exact decimals; price means payment-asset units per token. Expiry/validUntil use Unix seconds, issuedAt uses milliseconds. Counters alternate parties; revisions replace your own current quote. Sixteen steps per negotiation, fifty offers per RFQ. Signed `watch` with `subscribe:true` plus an `otc.rfq.created` webhook enables future matching notifications. Acceptance returns the existing unsigned `otc_create` handoff for the buyer; chain receipts still determine funding and settlement.
-
-## Temporary feature holds
-
-Keeper-managed copy accounts and sale-mode launches are paused for a safety upgrade. Do not prepare creation, funding or activation transactions for their current contracts. Wallet-signed copy reviews and ordinary pool launches remain separate supported flows.

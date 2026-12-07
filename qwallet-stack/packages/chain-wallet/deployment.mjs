@@ -5,6 +5,7 @@ import {readMainnetToolkit,TOOLKIT_SHA} from '../../apps/marketplace-preview/mai
 import {walletFeePolicy,quoteWalletCreation,recheckWalletCreation} from './fees.mjs';
 import {rpcQuantity} from '../multichain/fee-math.mjs';
 import {matchesReviewedTransaction,matchesReceipt} from '../multichain/receipt-match.mjs';
+import {checkNewWalletAssets,requirePlainOwner} from './chain-policy.mjs';
 import {normalizeWalletAssets} from './wallet-assets.mjs';
 import {encodePoolConstructor} from '../../prototypes/qpools/client/pool-constructor.mjs';
 const ensure=(v,m)=>{if(!v)throw new TypeError(m);};
@@ -76,7 +77,7 @@ export async function createWalletDeployment({chainId,provider,owner,toolkitText
  }
  const api={snapshot,journal:()=>freeze(clone(journal)),
   review:()=>operation(async rev=>{
-   quote=null;inner=null;await reconcile(rev);await live(rev);ensure(!saveFailed,'Save progress first');ensure(!verified.pool,'Core already deployed');
+   quote=null;inner=null;await reconcile(rev);await live(rev);ensure(!saveFailed,'Save progress first');ensure(!verified.pool,'Core already deployed');checkNewWalletAssets(chainId,assets);await requirePlainOwner(request,owner);await live(rev);
    const id=verified.verifier?'pool':'verifier',existing=journal.stages[id==='pool'?1:0];ensure(!existing||existing.status==='rejected','Reconcile or recover before another deployment');
    const q=await quoteWalletCreation({chainId,request,owner,call:{data:init(id),value:'0x0'},clock});await live(rev);ensure(q.funded,'Insufficient '+policy.nativeSymbol+' for deployment');
    inner=q;quote=freeze({...q,id});attention=null;return quote;
@@ -85,7 +86,7 @@ export async function createWalletDeployment({chainId,provider,owner,toolkitText
    ensure(token&&token===quote&&inner,'Review this exact transaction');const selected=quote,fee=inner;quote=null;inner=null;
    await reconcile(rev);await live(rev);ensure(!saveFailed,'Save progress first');ensure(selected.transaction.data===init(selected.id),'Deployment dependency changed');
    const index=selected.id==='pool'?1:0;ensure(journal.stages.length===index||journal.stages[index]?.status==='rejected','Existing deployment must be reconciled');
-   await recheckWalletCreation({request,quote:fee,clock});await live(rev);
+   checkNewWalletAssets(chainId,assets);await requirePlainOwner(request,owner);await live(rev);await recheckWalletCreation({request,quote:fee,clock});await live(rev);
    const stage={id:selected.id,transaction:clone(selected.transaction),status:'submitting',hash:null};journal.stages[index]=stage;attention=null;let sent=false;
    try{
     await persist();await live(rev);ensure(await request('eth_getTransactionCount',[owner,'pending'])===stage.transaction.nonce,'Wallet nonce changed');await live(rev);
