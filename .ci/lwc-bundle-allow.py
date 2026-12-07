@@ -20,6 +20,11 @@ def allowed(root,name):
  if relative in authored_multi:
   size,pin=authored_multi[relative]
   return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
+ # Exact Safe/floor reference rewrite; three parsed comments and source parity attested.
+ authored_safe={'qx-terminal.orders-618cb71b6a.multi-021b8197d1.safe9-bd4ac95fd9.mjs': [150902, '60c76f5877774d81c3d182274c1f9f2f127bac776fb8d43b4e30b8e57421c1f5']}
+ if relative in authored_safe:
+  size,pin=authored_safe[relative]
+  return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
  if not relative.startswith(('b/','app/assets/')):return False
  policy=json.loads((root/'.ci/lwc-bundle-allowlist.json').read_text())
  expected=policy['bundles'].get(relative)

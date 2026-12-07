@@ -1,8 +1,5 @@
 // Hidden one-off page (2026-11-10, Randall's go via the main thread): set up the QHOOKS rising floor and its flywheel feeder.
-// Step 1 (any wallet): make the QHOOKS floor through the live QFloorMaker. Step 2 (any wallet): deploy the feeder, with or
-// without the one-time 0.07 WETH seed. Step 3 (the QHooks Safe, both owners): WETH.approve(feeder, 5 WETH), one owner
-// calls approveHash, the other sends execTransaction with both signatures in approved-hash form. The hash is always the
-// Safe's own getTransactionHash at its live nonce. Every send is simulated first; nothing is sent if code differs.
+// Any-wallet floor/feeder setup and status are retained. Safe allowances are read-only on this page.
 import {getWalletHub} from '/wallet-hub-fresh.mjs';
 import {chainById} from '/chains.mjs';
 
@@ -18,22 +15,18 @@ async function rpc(method, params) {
 }
 const call = (to, data, from) => rpc('eth_call', [{to, data, ...(from ? {from} : {})}, 'latest']);
 const sha256 = async hex => { const b = new Uint8Array(hex.slice(2).match(/../g).map(x => parseInt(x, 16))); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join(''); };
-/// getTransactionHash at nonce n: the nonce is the 10th head word of the template.
-const hashCall = (tpl, n) => { const o = 2 + 8 + 9 * 64; return tpl.slice(0, o) + n.toString(16).padStart(64, '0') + tpl.slice(o + 64); };
-
 async function read() {
   const floorCode = await rpc('eth_getCode', [art.floor.address, 'latest']);
   const lq = art.liquidity, c = await rpc('eth_getCode', [lq.address, 'latest']);
   const live = c === '0x' ? 'none' : (await sha256(c)) === lq.runtimeSha256 ? 'ok' : 'other';
   const nonce = BigInt(await call(art.safe, '0xaffed0e0'));
-  let aw = 0n, aq = 0n, hash = null, approved = [false, false];
+  let aw = 0n, aq = 0n;
   if (live === 'ok') {
     aw = BigInt(await call(art.weth, '0xdd62ed3e' + pad(art.safe) + pad(lq.address)));
     aq = BigInt(await call(art.qhooks, '0xdd62ed3e' + pad(art.safe) + pad(lq.address)));
-    hash = await call(art.safe, hashCall(art.liquidityApprove.getHash, nonce));
-    approved = await Promise.all(art.owners.map(o => call(art.safe, '0x7d832974' + pad(o) + hash.slice(2)).then(v => BigInt(v) !== 0n)));
+
   }
-  return {floor: floorCode !== '0x', live, nonce, aw, aq, hash, approved, done: live === 'ok' && aw >= BigInt(art.cap) && aq >= BigInt(art.capQhooks)};
+  return {floor: floorCode !== '0x', live, nonce, aw, aq, done: live === 'ok' && aw >= BigInt(art.cap) && aq >= BigInt(art.capQhooks)};
 }
 const say = (text, tone = '') => { status = {text, tone}; render(); };
 async function send(to, data, label) {
@@ -73,13 +66,7 @@ async function render() {
   else if (s.live === 'none') kids.push(el('p', {}, 'The feeder sends the flywheel\'s WETH share to the floor and pairs the buyback QHOOKS half with WETH into permanent liquidity.'),
     btn('Step 2: Deploy the flywheel feeder', () => send(art.liquidity.to, art.liquidity.data, 'Feeder deployed.')));
   else if (s.live === 'ok' && !s.done) {
-    const i = me ? art.owners.indexOf(me) : -1, j = 1 - i;
-    kids.push(el('p', {}, 'One Safe transaction approves both: up to ' + fmt(art.cap) + ' WETH and ' + fmt(art.capQhooks).split('.')[0] + ' QHOOKS.'),
-      el('p', {}, art.owners.map((o, k) => NAMES[o] + ': ' + (s.approved[k] ? 'approved' : 'not yet')).join(' · ')));
-    if (!me) kids.push(btn(conn ? 'Switch to a Safe owner wallet' : 'Connect a Safe owner wallet', () => hub.open()));
-    else if (s.approved[j]) kids.push(btn('Step 3: Approve WETH and QHOOKS for the feeder (completes it)', () => send(art.safe, art.liquidityApprove.exec, 'Done. The flywheel share now flows to the QHOOKS floor and into liquidity.')));
-    else if (s.approved[i]) kids.push(el('p', {}, 'Approved by ' + NAMES[me] + '. Open this page with ' + NAMES[art.owners[j]] + ' to finish.'));
-    else kids.push(btn('Step 3: Approve as ' + NAMES[me], () => send(art.safe, '0xd4d9bdcd' + s.hash.slice(2), 'Approved. Now open this page with ' + NAMES[art.owners[j]] + '.')));
+    kids.push(el('p',{},'Safe allowances are shown above.'));
   }
   if (s.done) kids.push(el('p', {}, 'Set up. Every hour the feeder moves the flywheel share: WETH to the QHOOKS floor, and the buyback QHOOKS paired with WETH into permanent liquidity. To stop it, the Safe sets either allowance to 0.'));
   kids.push(el('p', {class: 'qas-status', role: 'status', 'aria-live': 'polite', 'data-tone': status.tone || false}, status.text));

@@ -1,0 +1,25 @@
+{
+  "scope": "Two exact Safe/floor outputs only; current authored comments/reference parity and canonical Apache Lightweight Charts attribution/license verified. Advanced Charts path bans unchanged.",
+  "rows": [
+    {
+      "file": "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.xbuy-777145ce03.safe9-6db6c1dfce.mjs",
+      "bytes": 420299,
+      "sha256": "866f1b0493f1758812490652953675125ba9c0008215fc6dbe5e916f98dd357b",
+      "canonicalApacheAttributionAndLicenseVerified": true,
+      "exactHashOnly": true
+    },
+    {
+      "file": "qx-terminal.orders-618cb71b6a.multi-021b8197d1.safe9-bd4ac95fd9.mjs",
+      "bytes": 150902,
+      "sha256": "60c76f5877774d81c3d182274c1f9f2f127bac776fb8d43b4e30b8e57421c1f5",
+      "authoredComments": 3,
+      "sourceExactAfterReferenceRewrite": true,
+      "exactHashOnly": true
+    }
+  ],
+  "metadataFiles": [
+    ".ci/lwc-bundle-allow.py",
+    ".ci/lwc-bundle-allowlist.json",
+    ".ci/lwc-safe-r3-review.json"
+  ]
+}

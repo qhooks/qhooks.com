@@ -166,7 +166,7 @@ export function createWalletHub(target,{discover=discoverWallets,settle=()=>new 
   subscribe(fn){watchers.add(fn);fn(snapshot());return()=>watchers.delete(fn);},
   subscribeWallets(fn){walletWatchers.add(fn);fn(Object.freeze([...entries]));return()=>walletWatchers.delete(fn);},
   setOpen(fn){open=fn;},open(){open();},
-  dispose(){if(dead)return;dead=true;reset();unwake();discovery.stop();target.clearTimeout(timer);target.clearTimeout(restoreTimer);target.removeEventListener('storage',storageChanged);target.removeEventListener('focus',resumeView);target.removeEventListener('pageshow',resumeView);watchers.clear();walletWatchers.clear();}
+  dispose(){if(dead)return;dead=true;watchers.clear();walletWatchers.clear();reset();unwake();discovery.stop();target.clearTimeout(timer);target.clearTimeout(restoreTimer);target.removeEventListener('storage',storageChanged);target.removeEventListener('focus',resumeView);target.removeEventListener('pageshow',resumeView);watchers.clear();walletWatchers.clear();}
  });
 }
 export function getWalletHub(target){if(!hubs.has(target))hubs.set(target,createWalletHub(target));return hubs.get(target);}

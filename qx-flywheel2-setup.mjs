@@ -1,3 +1,4 @@
+import{assertApprovalSpender,assertNoRetiredApproval}from'./qx-retired-approvals.mjs';
 import {keccakHex, safeHashCall, safeExecData} from './qdrops-core.mjs';
 
 export const MANIFEST = '/full-launch/flywheel2-v1.json';
@@ -13,15 +14,15 @@ const bool = h => { const v = uint(h); if (v > 1n) throw Error('Incomplete boole
 const same = (a, b) => a?.toLowerCase() === b?.toLowerCase();
 export const SEL = Object.freeze(Object.fromEntries(['feed()', 'owedWeth()', 'owedQhooks()', 'keeper()', 'stalled()', 'manager()', 'lastProgress()', 'nonce()', 'getOwners()', 'getThreshold()'].map(s => [s.split('(')[0], selector(s)])));
 export const allowanceData = (owner, spender) => '0xdd62ed3e' + addressWord(owner) + addressWord(spender);
-export const approveData = (spender, amount) => '0x095ea7b3' + addressWord(spender) + word(amount);
+export const approveData = (spender, amount) => {assertApprovalSpender(spender);return '0x095ea7b3'+addressWord(spender)+word(amount);};
 export const approveHashData = hash => { if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error('Invalid Safe hash'); return '0xd4d9bdcd' + hash.slice(2); };
 export const approvedHashData = (owner, hash) => '0x7d832974' + addressWord(owner) + hash.slice(2);
-export function staticCallData(fn, args) {
+export function staticCallData(fn, args) {if(String(fn).replace(/\s/g,'')==='approve(address,uint256)')assertApprovalSpender(args?.[0]);
   const encode = x => Array.isArray(x) ? x.map(encode).join('') : typeof x === 'boolean' ? word(x ? 1 : 0) : /^0x[0-9a-f]{40}$/i.test(String(x)) ? addressWord(x) : word(BigInt(x) < 0n ? 2n ** 256n + BigInt(x) : x);
   return selector(fn) + args.map(encode).join('');
 }
 export function multiSendData(calls) {
-  const packed = calls.map(c => {
+  const packed = calls.map(c => {assertNoRetiredApproval(c.data);
     if (!/^0x(?:[0-9a-f]{2})*$/i.test(c.data)) throw Error('Invalid call bytes');
     return '00' + addressWord(c.to).slice(24) + word(c.value || 0) + word((c.data.length - 2) / 2) + c.data.slice(2);
   }).join('');

@@ -1,3 +1,4 @@
+import{assertNoRetiredApproval}from'./qx-retired-approvals.mjs';
 // QDrops core (2026-11-08): the leaf, tree and proof rules QDrops.sol checks, shared by the scorer cron, the claim
 // card and the public verify script. Pure, no network. Leaf = keccak256(keccak256(abi.encode(account, token,
 // cumulative))); tree = sorted-pair keccak (OpenZeppelin MerkleProof convention); leaves are sorted by hash so the
@@ -117,10 +118,10 @@ export function claimManyData(items) {
 /// approved-hash signatures (v=1, r=owner), sorted by owner address. Used by the one-tap /safe-drops page.
 const W = v => BigInt(v).toString(16).padStart(64, '0'), PADA = a => a.toLowerCase().replace(/^0x/, '').padStart(64, '0'), Z = '0'.repeat(64);
 const bytesTail = h => { const d = h.replace(/^0x/, ''); return W(d.length / 2) + d + '0'.repeat((64 - (d.length % 64)) % 64); };
-export function safeHashCall(tx, nonce) {
+export function safeHashCall(tx, nonce) {assertNoRetiredApproval(tx.data);
   return '0xd8d11f78' + PADA(tx.to) + W(tx.value || 0) + W(320) + W(tx.operation) + Z + Z + Z + Z + Z + W(nonce) + bytesTail(tx.data);
 }
-export function safeExecData(tx, owners) {
+export function safeExecData(tx, owners) {assertNoRetiredApproval(tx.data);
   const sigs = '0x' + [...owners].map(o => o.toLowerCase()).sort().map(o => PADA(o) + Z + '01').join('');
   const d = bytesTail(tx.data);
   return '0x6a761202' + PADA(tx.to) + W(tx.value || 0) + W(320) + W(tx.operation) + Z + Z + Z + Z + Z + W(320 + d.length / 2) + d + bytesTail(sigs);

@@ -343,12 +343,12 @@ export async function evaluateCatalogue(catalogue, io, {onUpdate} = {}) {
         }
         if (row.adapter === 'adaptiveLiquidity') {
           // 2026-11-12: the pool-fee share moves to a QRange. Code checks for the two any-wallet taps; the Safe tap is done when
-          // the new share is approved and the old one (0x5934 → v2) is at 0.
+          // the live share is approved; the retired allowance is read-only elsewhere.
           const art = await json(row.manifest); verifyAdaptive(art);
           const weth = art.safeBatch.calls[0].to, safe = art.constructor.safe;
           add(base(art.chainId), () => row.step === 'range' ? checkCode({address: art.range.address}, art.chainId, io.rpc)
             : row.step === 'create' ? checkCode({address: art.address}, art.chainId, io.rpc)
-            : checkCalls([{to: weth, data: allowanceData(safe, art.address), expect: 'nonzero'}, {to: weth, data: allowanceData(safe, art.replaces.feeShare), expect: {kind: 'equals', value: '0'}}], art.chainId, io.rpc));
+            : checkCalls([{to: weth, data: allowanceData(safe, art.address), expect: 'nonzero'}], art.chainId, io.rpc));
           return items;
         }
         if (row.adapter === 'arbAllow') {

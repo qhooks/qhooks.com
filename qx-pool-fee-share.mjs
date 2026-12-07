@@ -1,3 +1,4 @@
+import{verifyFeeShareDeployment}from'./qx-fee-share-plan.mjs';
 import {keccakHex, safeHashCall, safeExecData} from './qdrops-core.mjs';
 import {selector, word, addressWord, allowanceData, staticCallData, multiSendData, approveHashData, approvedHashData} from './qx-flywheel2-setup.mjs';
 
@@ -7,22 +8,7 @@ const bytes = h => Uint8Array.from(h.slice(2).match(/../g) || [], b => parseInt(
 const uint = h => { if (!/^0x[0-9a-f]{64}$/i.test(h)) throw Error('Incomplete integer read'); return BigInt(h); };
 const attempt = async fn => { try { return {status: 'ok', ...await fn()}; } catch (e) { return {status: 'unknown', reason: e.message || 'Refreshing'}; } };
 const SIM_FROM = '0x000000000000000000000000000000000000dEaD';
-export function verifyDeployment(art) {
-  if (String(art.chainId) !== '4663' || !/^0x[0-9a-f]{40}$/i.test(art.deployer) || !/^0x[0-9a-f]{64}$/i.test(art.salt) || !/^0x(?:[0-9a-f]{2}){33,}$/i.test(art.calldata)) throw Error('Invalid deployment details');
-  if (!same(art.calldata.slice(0, 66), art.salt)) throw Error('Deployment salt differs');
-  const initCodeHash = keccakHex(bytes('0x' + art.calldata.slice(66)));
-  if (!same(initCodeHash, art.initCodeHash)) throw Error('Deployment code hash differs');
-  const address = '0x' + keccakHex(bytes('0xff' + art.deployer.slice(2) + art.salt.slice(2) + initCodeHash.slice(2))).slice(-40);
-  if (!same(address, art.address)) throw Error('Deployment address differs');
-  const batch = art.safeBatch, stop = art.safeTap_stop;
-  if (!batch || !/^0x[0-9a-f]{40}$/i.test(batch.to) || batch.operation !== 1 || batch.value !== '0' || batch.signers !== 'both' || batch.calls?.length !== 2) throw Error('Safe batch details differ');
-  const [approve, transfer] = batch.calls;
-  if (approve.fn !== 'approve(address,uint256)' || approve.args?.length !== 2 || !same(approve.args[0], art.address) || BigInt(approve.args[1]) !== 10n ** 18n) throw Error('Safe approval details differ');
-  if (transfer.fn !== 'transfer(address,uint256)' || transfer.args?.length !== 2 || !same(transfer.to, approve.to) || !same(transfer.args[0], art.constructor.dest_v2) || BigInt(transfer.args[1]) !== 400000000000000000n) throw Error('Safe liquidity addition details differ');
-  if (stop.fn !== 'approve(address,uint256)' || stop.args?.length !== 2 || !same(stop.to, approve.to) || !same(stop.args[0], art.address) || BigInt(stop.args[1]) !== 0n) throw Error('Safe stop details differ');
-  if (!same(multiSendData(batch.calls.map(c => ({to: c.to, value: '0', data: staticCallData(c.fn, c.args)}))), batch.data)) throw Error('Safe batch data differs from its calls');
-  return {initCodeHash, address};
-}
+export function verifyDeployment(art){return verifyFeeShareDeployment(art);}
 export function revertReason(e) {
   const data = e?.data?.data || e?.data;
   if (typeof data === 'string' && data.startsWith('0x08c379a0')) {

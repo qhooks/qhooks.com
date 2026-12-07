@@ -1,7 +1,8 @@
+import{verifyAdaptivePlan}from'./qx-fee-share-plan.mjs';
 // /adaptive-liquidity (2026-11-12, Randall: "let's switch to adaptive liquidity now then"). Moves the QHOOKS pool-fee share
 // (50% of the Safe's pool-fee WETH) from QFlywheelLiquidity2 to a QRange: bands around the price that re-centre after big
 // moves. Three taps: make the range (any wallet), set up the fee share (any wallet), one Safe transaction (both owners) that
-// approves the new share for 1 WETH and sets the old share's approval to 0. Everything is read from the plan, checked here
+// approves only the live share for 1 WETH. The old allowance is read, never encoded as an approval. The plan is checked here
 // (CREATE2 addresses, init code hash, call bytes) and simulated before any wallet request.
 import {keccakHex, safeHashCall, safeExecData} from './qdrops-core.mjs';
 import {selector, addressWord, allowanceData, staticCallData, multiSendData, approveHashData, approvedHashData} from './qx-flywheel2-setup.mjs';
@@ -18,38 +19,10 @@ const SIM_FROM = '0x000000000000000000000000000000000000dEaD';
 const ONE = 10n ** 18n;
 const ZERO = '0x' + '0'.repeat(40);
 
-export function verifyPlan(art) {
-  if (String(art?.chainId) !== '4663' || !/^0x[0-9a-f]{40}$/i.test(art.deployer) || !/^0x[0-9a-f]{64}$/i.test(art.salt) || !/^0x(?:[0-9a-f]{2}){33,}$/i.test(art.calldata)) throw Error('Invalid setup details');
-  // The fee share: CREATE2 through the deterministic deployer.
-  if (!same(art.calldata.slice(0, 66), art.salt)) throw Error('Setup salt differs');
-  const initCodeHash = keccakHex(bytes('0x' + art.calldata.slice(66)));
-  if (!same(initCodeHash, art.initCodeHash)) throw Error('Setup code hash differs');
-  const address = '0x' + keccakHex(bytes('0xff' + art.deployer.slice(2) + art.salt.slice(2) + initCodeHash.slice(2))).slice(-40);
-  if (!same(address, art.address)) throw Error('Setup address differs');
-  // The constructor's destination is the range (last 9 words of the init code: safe, dest, launch, manager, key x5, lo, hi, share).
-  const tail = art.calldata.slice(-64 * 12).match(/.{64}/g);
-  if (!same('0x' + tail[0].slice(24), art.constructor.safe) || !same('0x' + tail[1].slice(24), art.range.address) || BigInt('0x' + tail[11]) !== BigInt(art.constructor.shareBps)) throw Error('Setup destination differs');
-  // The range: a clone of the maker's implementation at its CREATE2 address for (launch, id, no wallet, 10000).
-  const r = art.range;
-  if (!same(r.creatorWallet, ZERO) || r.rangeBps !== 10000 || !same(r.make.to, r.maker) || r.make.fn !== 'make(address,bytes32,address,uint16)') throw Error('Range details differ');
-  if (!same(r.make.data, staticCallData(r.make.fn, r.make.args)) || !same(r.make.args[0], r.launch) || !same(r.make.args[1], r.launchId) || !same(r.make.args[2], ZERO) || r.make.args[3] !== '10000') throw Error('Range call differs');
-  const rsalt = keccakHex(bytes('0x' + addressWord(r.launch) + r.launchId.slice(2) + addressWord(ZERO) + (10000).toString(16).padStart(64, '0')));
-  const clone = '0x3d602d80600a3d3981f3363d3d373d3d3d363d73' + r.implementation.slice(2).toLowerCase() + '5af43d82803e903d91602b57fd5bf3';
-  const raddr = '0x' + keccakHex(bytes('0xff' + r.maker.slice(2) + rsalt.slice(2) + keccakHex(bytes(clone)).slice(2))).slice(-40);
-  if (!same(raddr, r.address)) throw Error('Range address differs');
-  // The Safe batch: approve the new share for 1 WETH, the old share for 0. Nothing else.
-  const batch = art.safeBatch, stop = art.safeTap_stop;
-  if (!batch || batch.operation !== 1 || batch.value !== '0' || batch.signers !== 'both' || batch.calls?.length !== 2) throw Error('Safe batch details differ');
-  const [approve, revoke] = batch.calls;
-  if (approve.fn !== 'approve(address,uint256)' || !same(approve.args[0], art.address) || BigInt(approve.args[1]) !== ONE) throw Error('Safe approval details differ');
-  if (revoke.fn !== 'approve(address,uint256)' || !same(revoke.to, approve.to) || !same(revoke.args[0], art.replaces.feeShare) || BigInt(revoke.args[1]) !== 0n) throw Error('Safe stop-previous details differ');
-  if (stop.fn !== 'approve(address,uint256)' || !same(stop.to, approve.to) || !same(stop.args[0], art.address) || BigInt(stop.args[1]) !== 0n) throw Error('Safe stop details differ');
-  if (!same(multiSendData(batch.calls.map(c => ({to: c.to, value: '0', data: staticCallData(c.fn, c.args)}))), batch.data)) throw Error('Safe batch data differs from its calls');
-  return {address, range: raddr};
-}
+export function verifyPlan(art){return verifyAdaptivePlan(art);}
 
 const txFor = (art, id) => id === 'approve'
-  ? {to: art.safeBatch.to, value: art.safeBatch.value, operation: art.safeBatch.operation, data: art.safeBatch.data}
+  ? {to: art.safeBatch.calls[0].to,value:'0',operation:0,data:staticCallData(art.safeBatch.calls[0].fn,art.safeBatch.calls[0].args)}
   : {to: art.safeTap_stop.to, value: '0', operation: 0, data: staticCallData(art.safeTap_stop.fn, art.safeTap_stop.args)};
 const walletTx = (art, id, from) => id === 'range' ? {from, to: art.range.make.to, data: art.range.make.data, value: '0x0'} : {from, to: art.deployer, data: art.calldata, value: '0x0'};
 function decodeOwners(h) {
@@ -83,12 +56,11 @@ export async function readAdaptive(art, rpc, {from = SIM_FROM} = {}) {
   // The fee share's constructor needs the range to exist, so its simulation only means something after tap 1.
   if (create.status === 'ok' && !create.done) create.simError = create.rangeReady ? await simulate(walletTx(art, 'create', from)) : null;
   const allowOk = allowNew.status === 'ok' && allowOld.status === 'ok';
-  const approve = {status: allowOk ? 'ok' : 'unknown', done: allowOk && BigInt(allowNew.value) > 0n && BigInt(allowOld.value) === 0n};
+  const approve = {status: allowOk ? 'ok' : 'unknown', done: allowOk && BigInt(allowNew.value) > 0n};
   const stop = {status: allowNew.status, done: allowNew.status === 'ok' && BigInt(allowNew.value) === 0n};
   const share = create.status === 'ok' && create.done ? await attempt(async () => Object.fromEntries(await Promise.all(art.views_for_page.map(async fn => [fn.split('(')[0], uint(await call(art.address, selector(fn))).toString()])))) : {status: 'unknown'};
   const rangeView = range.status === 'ok' && range.done ? await attempt(async () => Object.fromEntries(await Promise.all(art.range_views_for_page.map(async fn => [fn.split('(')[0], (fn === 'center()' ? int : uint)(await call(art.range.address, selector(fn))).toString()])))) : {status: 'unknown'};
   const signatures = Object.fromEntries(await Promise.all(['approve', 'stop'].map(async id => [id, create.done && safe.status === 'ok' ? await attempt(async () => {
-    if (id === 'approve' && !(await code(art.safeBatch.to))) throw Error('MultiSendCallOnly is not available');
     const tx = txFor(art, id), hash = await call(safeAddr, safeHashCall(tx, safe.nonce)); uint(hash);
     const approved = await Promise.all(safe.owners.map(owner => call(safeAddr, approvedHashData(owner, hash)).then(v => uint(v) > 0n)));
     const approvalErrors = await Promise.all(safe.owners.map((o, i) => approved[i] ? null : simulate({from: o, to: safeAddr, value: '0x0', data: approveHashData(hash)})));
@@ -136,7 +108,7 @@ export function formatReadout(s) {
     out.push(`Added to liquidity so far: ${wethText(v.totalKept0)}`, `Waiting for the next add: ${wethText(v.held0)}`);
     if (BigInt(v.lastRecenter) > 0n) out.push(`Last re-centre: ${when(v.lastRecenter)}`);
   }
-  if (s?.allowNew.status === 'ok') out.push(`Safe allowance: ${wethText(s.allowNew.value)}`);
+  if (s?.allowNew.status === 'ok') out.push(`Safe allowance: ${wethText(s.allowNew.value)}`);if(s?.allowOld.status==='ok'&&BigInt(s.allowOld.value)>0n)out.push('The retired fee share still has a Safe allowance. Review it in your Safe.');
   return out.length ? out : ['Refreshing'];
 }
 
@@ -150,12 +122,12 @@ export function mountAdaptive({document: doc, hub, io, pollMs = 30000}) {
     focusKey = doc.activeElement?.getAttribute?.('data-focus') || focusKey;
     root.setAttribute('aria-busy', String(reading || busy));
     if (!art) { root.replaceChildren(el('p', {role: 'status'}, message || 'Refreshing'), button('Refresh status', refresh)); return; }
-    const cards = [['range', '1 · Make the QHOOKS range'], ['create', '2 · Set up the fee share'], ['approve', '3 · Safe: switch the fee share'], ['stop', 'Stop']].map(([id, title]) => {
+    const cards = [['range', '1 · Make the QHOOKS range'], ['create', '2 · Set up the fee share'], ['approve', '3 · Safe: live fee-share allowance'], ['stop', 'Stop']].map(([id, title]) => {
       const view = stepAction(art, state, id, hub.snapshot().current?.owner);
       const card = el('section', {class: 'qpfs-step' + (id === 'stop' ? ' qpfs-stop' : ''), 'aria-labelledby': 'qal-' + id, 'data-step': id}, el('h2', {id: 'qal-' + id}, title));
       if (id === 'range') card.append(el('p', {}, 'Any wallet. Bands around the price that re-centre after big moves.'), el('p', {class: 'qpfs-address'}, art.range.address));
       if (id === 'create') card.append(el('p', {}, 'Any wallet. Sends 50% of the pool\'s WETH fees to the range.'), el('p', {class: 'qpfs-address'}, art.address));
-      if (id === 'approve') card.append(el('ul', {}, el('li', {}, 'Approve up to 1 WETH for the new fee share'), el('li', {}, 'Stop the previous fee share (approval set to 0)')), el('p', {}, 'One Safe transaction. Both owners approve, then one executes.'), el('p', {class: 'qal-permanent'}, PERMANENT));
+      if (id === 'approve') card.append(el('ul', {}, el('li', {}, 'Approve up to 1 WETH for the new fee share'), el('li', {}, 'The retired fee share receives no approval from this page')), el('p', {}, 'Approve the live fee share only. Both owners approve, then one executes.'), el('p', {class: 'qal-permanent'}, PERMANENT));
       if (id === 'stop') card.append(el('p', {class: 'qpfs-label'}, 'Remove the Safe WETH approval. Both owners approve, then one executes.'));
       card.append(el('p', {class: 'qpfs-state', role: 'status'}, reading ? 'Refreshing' : view.text));
       if ((id === 'approve' || id === 'stop') && state?.create.done) {
@@ -166,7 +138,7 @@ export function mountAdaptive({document: doc, hub, io, pollMs = 30000}) {
       return card;
     });
     root.replaceChildren(el('p', {class: 'qpfs-address'}, 'Safe · 2 of 2 · ' + art.constructor.safe), cards[0], cards[1], cards[2],
-      el('section', {class: 'qpfs-step', 'aria-label': 'Live adaptive liquidity'}, el('h2', {}, 'Adaptive liquidity'), ...formatReadout(state).map(text => el('p', {}, text))),
+      el('section', {class: 'qpfs-step', 'aria-label': 'Live adaptive liquidity'}, el('h2', {}, 'Adaptive liquidity'), ...formatReadout(state).map(text => el('p', {}, text)),...(state?.allowNew?.status==='ok'&&BigInt(state.allowNew.value)<100000000000000000n?[el('p',{role:'status',class:'qal-permanent'},'Safe allowance is below 0.1 WETH.')]:[])),
       cards[3], el('p', {class: 'qas-status', role: 'status', 'aria-live': 'polite'}, message), button('Refresh status', refresh));
     if (!reading && !busy && focusKey) root.querySelector?.('[data-focus="' + focusKey + '"]')?.focus();
   }
