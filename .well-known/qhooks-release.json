@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "b9d6c863-a35c-4a3b-af8a-ab8e8b119a05",
+  "releaseId": "eae63d95-39d9-452d-a3da-3594e4e4be9a",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -168072,6 +168072,18 @@
       "sha256": "4ea71c52760348772810553db8bba122cf3123b95dac1b210d10f759346b0e8d",
       "bytes": 4496
     },
+    "qdrops-safety-core.mjs": {
+      "sha256": "9a58c39f7b08a35863d852ea95dcdc405957855210552b16c63157913d1e3469",
+      "bytes": 8453
+    },
+    "qdrops-safety-page.mjs": {
+      "sha256": "5af14ab34636ef66afe01cc255f6c2c830b963d6148360078c798ff874a3556c",
+      "bytes": 6656
+    },
+    "qdrops-safety-read.mjs": {
+      "sha256": "5b1d8044e709c00fbacdf9597c4ef21136785dfa477b1ca46edf13f307e39b70",
+      "bytes": 2056
+    },
     "qhooks-logo-128.jpg": {
       "sha256": "e583b85245627a80dbcd6be4772006ebfff06a8e09d228af1d7fbf5ac7f193bb",
       "bytes": 3225
@@ -173704,6 +173716,14 @@
       "sha256": "4fff5b891e7711f26a4afba50992e340b3dc52bf0f54c9644eb8b1d9ddb74e51",
       "bytes": 6480
     },
+    "safe-drops/cancel.html": {
+      "sha256": "0ac1d8252d9cafb035c4302a1599b15695c844f3f20093a531b6c84d0134c646",
+      "bytes": 3071
+    },
+    "safe-drops/harden.html": {
+      "sha256": "15d47a6c1e673a503c633a9dee007658631910ed2f69c9c14d57b0cc79b3ff71",
+      "bytes": 3927
+    },
     "safe-exec.html": {
       "sha256": "855f6d48e4ddd424fa6c9fa85786595edcdfb02df22da35fd3b3439fbbf686ce",
       "bytes": 16649
@@ -174365,5 +174385,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "136f2a77590e12c9745db5b45b6fc31df9a978d94ad6f99c36711179ac54c46a"
+  "contentDigest": "a2baffa73d81d208036da89e66066f4799c2cf3ddd20499949ded9fb5ac60de7"
 }
