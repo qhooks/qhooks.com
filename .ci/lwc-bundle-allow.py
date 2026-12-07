@@ -15,6 +15,11 @@ def allowed(root,name):
  if relative in authored_orders:
   size,pin=authored_orders[relative]
   return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
+ # Exact Multi-authored output, reviewed with parsed-comment evidence. No family wildcard.
+ authored_multi={"qx-terminal.orders-618cb71b6a.multi-021b8197d1.mjs":[150426,"bd4ac95fd957adfe77860efe6b4a0d7800e36137193c581978c4fe7551822811"]}
+ if relative in authored_multi:
+  size,pin=authored_multi[relative]
+  return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
  if not relative.startswith(('b/','app/assets/')):return False
  policy=json.loads((root/'.ci/lwc-bundle-allowlist.json').read_text())
  expected=policy['bundles'].get(relative)

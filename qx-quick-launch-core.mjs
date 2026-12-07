@@ -1,3 +1,4 @@
+import {tableQuoteCode} from "./qx-table-quotes.mjs";
 import {requireLaunchTicker} from './qx-launch-ticker.mjs';
 import {LAUNCH_BUY_QUOTE,LAUNCH_BUY_QUOTE_CHAINS,TEAM_NATIVE_CHAINS,TEAM_BUY_LIVE,teamMeta} from './qx-team-buy-core.mjs';
 import {socialURL} from './qx-token-profile-core.mjs';
@@ -274,12 +275,8 @@ export function quickMeta({image='',banner='',description='',x='',telegram='',we
  return JSON.stringify({...(image?{image}:{}),...(banner?{banner}:{}),...(text?{description:text}:{}),...Object.fromEntries(Object.entries(links).filter(([,v])=>v)),...(teamMeta(teamBuy)?{team_buy:teamMeta(teamBuy)}:{}),launchedFrom:'create-quick'});
 }
 
-/// A quote is a table index or an ERC-20 address encoded as uint160 in uint256[].
-export function quoteCode(value) {
- let n;try { if(!['number','bigint','string'].includes(typeof value)||typeof value==='number'&&!Number.isSafeInteger(value)||typeof value==='string'&&!/^(?:0x[0-9a-f]{40}|[0-9]+)$/i.test(value))throw Error();n=BigInt(value); } catch { throw new TypeError('Choose a valid quote token.'); }
- if(n<0n||n>=(1n<<160n))throw new TypeError('Choose a valid quote token.');
- return n;
-}
+/// Only registered table indices are prepared through QHooks.
+export function quoteCode(value){return tableQuoteCode(value);}
 /// Calldata for QSimpleLaunch.launch from the card preset and the three typed fields.
 export function encodeQuickLaunch({name, symbol, image = '', banner = '', description = '', x = '', telegram = '', website = '', style, snipe = 15, salt, steps = 0, startCap = false, pq = false, pqKey = null, lockRoles = false, quoteIndex = 0, quotes = null, ticks = null, weights = null, buyQuote = 0n, minTokensOut = 0n, launchBuyQuote = LAUNCH_BUY_QUOTE, teamBuy = null}) {
  const multi = quotes !== null, codes = multi && Array.isArray(quotes) ? quotes.map(quoteCode) : [];

@@ -1,3 +1,4 @@
+import {TABLE_QUOTE_PAUSED} from "./qx-table-quotes.mjs";
 import {ARB_RECAPTURE_EXECUTOR,enabled as arbAvailable,mountArbOption,launchRecapture,floorCall,canonicalFloorState,ensureCanonicalFloor} from './qx-token-launch-options.mjs';
 import {LAUNCHBUY_COPY,firstBuyAvailable,parseLaunchBuy,launchBuyValue,readLaunchBuy,launchBuyApproval,launchBuyAllowanceCall,simulateLaunchBuy} from './qx-quick-launch-core.mjs';
 import {setGlossaryContext} from './qx-glossary-context.mjs';
@@ -320,7 +321,7 @@ async function stockUsd(p){const c=chainById(chainId),usdg=pairQuotes(chainId).f
 let extraPools=[],poolPrices=null,poolRun=0,poolReadKey='',poolDefaults=new Map(),anyQuotes=new Map(),anyPicker=null,anyPanel=null;
 const multiOn=()=>!!pick&&pick.style!=='flywheel'&&!isRangeKit()&&multiLive(chainId)&&extraPools.length>0;
 const isAddressPool=q=>typeof q.index==='string';
-const anyOnChain=()=>[...(anyQuotes.get(chainId)?.values()||[])].filter(q=>q.risk!=='stock'||stocksOk());
+const anyOnChain=()=>[];
 const allPoolQuotes=()=>[{index:0,...chainById(chainId).quote,risk:chainById(chainId).quote.wrapNative?'weth':'stable'},...offeredPairs(),...anyOnChain()];
 const poolKey=()=>[chainId,pairIdx,startSteps,stocksOk(),anyOnChain().map(q=>q.address).join(',')].join(':');
 const pricesFresh=()=>poolPrices?.key===poolKey()&&(!anyOnChain().length||Date.now()-poolPrices.at<600000);
@@ -333,13 +334,7 @@ function multiFields(){
  return {quotes:[pairIdx,...extraPools.map(i=>typeof i==='string'?BigInt(i):i)],ticks:[0,...extraPools.map(i=>poolPrices.rows.find(r=>r.index===i).tick)],weights:poolWeights(extraPools.length)};
 }
 function selectedAddresses(){const list=allPoolQuotes();return [mainQuote().address,...extraPools.map(i=>list.find(q=>q.index===i)?.address).filter(Boolean)];}
-async function addAnyPool(q){
- if(busy)throw Error('Finish this launch before adding a pool.');
- if(extraPools.length>=6)throw Error('The 70/30 split fits up to six extra pools.');
- if(extraPools.length+2>8)throw Error('Choose up to eight pools.');
- if(!anyQuotes.has(chainId))anyQuotes.set(chainId,new Map());anyQuotes.get(chainId).set(q.address,q);
- extraPools=[...extraPools,q.index];poolDefaults.set(poolChoice(),[...extraPools]);poolPrices=null;poolReadKey='';poolRun++;costRun++;cost=null;renderPair();renderPq();renderQuick();costSoon();
-}
+async function addAnyPool(q){throw Error(TABLE_QUOTE_PAUSED);}
 async function readAnyQuote(q){
  if(q.usd>0&&Date.now()-q.checkedAt<600000)return q.usd;
  const r=await fetch('/api/launch/quote-check?'+new URLSearchParams({chain:chainId,token:q.address}),{cache:'no-store'}),check=r.ok?await r.json():null;
@@ -377,7 +372,7 @@ function renderPools(){
   b.addEventListener('click',()=>{if(busy||!r?.ok||duplicate||full||!selected&&extraPools.length>=6)return;extraPools=selected?extraPools.filter(i=>i!==q.index):[...extraPools,q.index];poolDefaults.set(choice,[...extraPools]);costRun++;cost=null;renderPair();renderPq();renderQuick();costSoon();$('pools').querySelector?.('[data-extra-pool="'+q.index+'"]')?.focus();});
   return el('div',{class:'qq-pool-chip'},b,isAddressPool(q)?el('span',{class:'qq-start-note'},'Any token'):null,note?el('span',{class:'qq-start-note',id:'qq-pool-note-'+q.index},note):null,isAddressPool(q)?el('span',{class:'qq-start-note'},ANY_TOKEN_NOTE):null);});
  const single=el('button',{type:'button',class:'qq-pq-skip',disabled:busy},'Use one pool');single.addEventListener('click',()=>{if(busy)return;extraPools=[];poolDefaults.set(choice,[]);costRun++;cost=null;renderPair();renderPq();renderQuick();costSoon();});
- if(!anyPanel){anyPanel=el('div',{class:'qq-any-token'});anyPicker=mountAnyTokenPicker(anyPanel,{chainId:()=>chainId,stocksOk,selected:selectedAddresses,onAdd:addAnyPool,enabled:()=>!busy,doc:document,fetchImpl:(...a)=>fetch(...a)});}anyPicker.setChain(chainId);
+ if(!anyPanel)anyPanel=el('p',{class:'qq-start-note',role:'status'},TABLE_QUOTE_PAUSED);
  box.replaceChildren(el('p',{class:'qq-start-k'},'Pools'),el('p',{class:'qq-start-note'},'Open more pools for your token in the same launch. Your main pool keeps 70% of the supply; the others share 30%.'),el('div',{class:'qq-start-opts',role:'group','aria-label':'Extra pools'},...chips),...(extraPools.length?[single]:[]),...list.filter(q=>q.risk==='stock'&&extraPools.includes(q.index)).map(q=>el('p',{class:'qq-start-note qq-pair-risk'},RISK.stock(q.symbol))),anyPanel);
  if(!fresh&&poolReadKey!==poolKey())void readPoolPrices();
 }

@@ -1,3 +1,4 @@
+import {mountLaunchAuthority}from './qx-launch-authority-view.mjs';
 import {readLockIndex} from './qx-qlocks-index-read.mjs';
 const CHAINS={robinhood:'4663',base:'8453',ethereum:'1',arbitrum:'42161',bnb:'56',elysium:'99901'};
 const element=(doc,tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -5,10 +6,10 @@ const percent=(raw,supply)=>Number(BigInt(raw)*1000000n/BigInt(supply))/10000;
 const fmt=n=>(n<1?n.toFixed(2):n.toFixed(1)).replace(/\.0$/,'')+'%';
 export function renderHonestSupplySection(observations,subject,{document:doc=globalThis.document,read=readLockIndex}={}){
  if(['wallet','repository'].includes(subject?.type))return null;
- const section=element(doc,'section','qp-sec'),title=element(doc,'h3','qp-sec__h','Supply map');section.append(title);
+ const section=element(doc,'section','qp-sec'),title=element(doc,'h3','qp-sec__h','Supply map');section.append(title);const authority=mountLaunchAuthority(subject,{document:doc});if(authority)section.append(authority);
  const raw=(observations?.shares||[]).filter(x=>Number.isFinite(x.share)&&x.share>0),legend=element(doc,'ul','qp-legend-list');
  if(raw.length){const bar=element(doc,'div','qp-bar');bar.setAttribute('role','img');const labels=[];
-  for(const row of raw){const label=row.label==='Locked'?'Lock custody':row.label,cls=label==='Lock custody'?'contract':/Stak/.test(label)?'staked':/Burn/.test(label)?'burned':/wallet|Everyone/.test(label)?'wallets':'pool';const seg=element(doc,'i','qp-seg is-'+cls);seg.style.width=Math.max(0.6,row.share)+'%';seg.title=label+' '+fmt(row.share);bar.append(seg);labels.push(seg.title);const li=element(doc,'li'),sw=element(doc,'i','qp-sw is-'+cls);sw.setAttribute('aria-hidden','true');li.append(sw,element(doc,'span',null,label),element(doc,'b',null,fmt(row.share)));legend.append(li);}
+  for(const row of raw){const label=row.label==='Locked'?'Lock custody':row.label,cls=label==='Lock custody'?'contract':/Stak/.test(label)?'staked':/Burn/.test(label)?'burned':/wallet|Everyone/.test(label)?'wallets':'pool';const seg=element(doc,'i','qp-seg is-'+cls);seg.style.width=Math.max(0.6,row.share)+'%';seg.title=label+' '+fmt(row.share);bar.append(seg);labels.push(seg.title);const li=element(doc,'li'),sw=element(doc,'i','qp-sw is-'+cls);sw.setAttribute('aria-hidden','true');const amount=element(doc,'b',null,fmt(row.share));amount.style.whiteSpace='nowrap';amount.style.flexShrink='0';li.append(sw,element(doc,'span',null,label),amount);legend.append(li);}
   bar.setAttribute('aria-label','Supply: '+labels.join(', '));section.append(bar,legend);
  }else section.append(element(doc,'p','qp-p','No supply split was readable for this token.'));
  const chain=CHAINS[subject?.chain]||String(subject?.chain||''),token=subject?.address;if(!/^(4663|8453|1|42161|56|99901)$/.test(chain)||!/^0x[0-9a-f]{40}$/i.test(token||''))return section;
