@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "9ec73dad-dd6f-4f4b-9ac8-164c753eef1a",
+  "releaseId": "f231b053-6520-42b0-85b0-1296ed7fdce3",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -56225,12 +56225,12 @@
       "bytes": 10550
     },
     "app/index.html": {
-      "sha256": "08f5e3c58ed4e4ab22a5d9dcf5ad6b3194bc9d0c50dc69e74fe76d57015f04ee",
-      "bytes": 723
+      "sha256": "7d36e56861c39999092cdfbf7b2faccdc32c5ac868f591cf98226329e5573995",
+      "bytes": 840
     },
     "app/rate-sell.html": {
-      "sha256": "1c7eba5f352963e0ac340b7e2db43b67c490408ebb077404e96f87a4a4fc2e01",
-      "bytes": 698
+      "sha256": "fb5458813f2fddd425e1dd2d22017220a9139a73f01a2aaf0b5be68685f305d6",
+      "bytes": 815
     },
     "app/section-fallback.6c5bc2d4afc6.js": {
       "sha256": "6c5bc2d4afc65bd71c3a82e63a9202a8b90252822a8cbf0f50084031b8421392",
@@ -157945,8 +157945,8 @@
       "bytes": 2653
     },
     "create.html": {
-      "sha256": "b9e31acceffcfa5a06ba129c7eaeb34a69d844a4192c79111fddc467efc94592",
-      "bytes": 32326
+      "sha256": "e87fb771860bcbeded2eb7f8a4c704c260bf419702e271e8c8015c9a147e9143",
+      "bytes": 32443
     },
     "creator-draft.mjs": {
       "sha256": "8eb777c8f8c6096eecc35e6ddbe129f64a4b3d5dafe00adba9db05981194562b",
@@ -159401,8 +159401,8 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "7e278f157670f1c4a9989c11bda38aa1833a07c248eb27b757f466072c2c6173",
-      "bytes": 1951
+      "sha256": "19144bc213e5a4dc655cc1880df31db55401857ea32fb4776cbdfd5224d786fc",
+      "bytes": 2068
     },
     "hook-marketplace.html": {
       "sha256": "dd3e41f61db441cd6d5c5a2ae17922e49222ad88f7eaa092732510eec55ca573",
@@ -170872,6 +170872,14 @@
       "sha256": "ae985f2d010b8513d071f186356c890c5d615880b8102d240187a951c6187612",
       "bytes": 8887
     },
+    "qx-creator-earnings.css": {
+      "sha256": "d2386d4c3e9f33c90e62f000f6c5adbabdc4b151c5f5d5feb8eef1051f8cff60",
+      "bytes": 550
+    },
+    "qx-creator-earnings.mjs": {
+      "sha256": "c404d8c84647f795ef556c2135860c16ee4c1592f8bfeee286dd9eb6fbd653c6",
+      "bytes": 2721
+    },
     "qx-creator-income-core.mjs": {
       "sha256": "8d83293e437a29932eeec8c97ea4247588ce925febe8f508a0e47d45fe2b5bf0",
       "bytes": 5360
@@ -174497,5 +174505,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "9ed7fed5079978472ce3bd7d2fe0941e8b1df52447e3d46a48695609d04259d7"
+  "contentDigest": "2e84f62b7425bb20b622d042f554037468fb3c4d2f444e6072ce6bb977227bde"
 }
