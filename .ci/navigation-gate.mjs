@@ -93,6 +93,69 @@ for(const width of[390,1440])for(const token of[{chain:'4663',address:'0xadaab8e
  await context.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin!==origin||route.request().method()!=='GET')return route.abort();if(u.pathname.startsWith('/api/terminal/x/token/'))return route.fulfill({json:{chainId:token.chain,token:{address:token.address,symbol:'NAV',name:'Navigation token',decimals:token.chain==='solana'?9:18},priceUsd:1,liquidityUsd:100000}});if(u.pathname.startsWith('/api/'))return route.fulfill({json:{items:[],rows:[],tokens:[]}});if(live)return route.continue();const name=u.pathname==='/'?'home.html':decodeURIComponent(u.pathname).slice(1);try{return await route.fulfill({path:resolve(root,name)});}catch{return route.fulfill({status:404,body:'Fixture resource not found'});}});
  try{const hash='#/token/'+token.chain+'/'+token.address;await page.goto(origin+'/'+hash);await page.getByRole('heading',{name:'Navigation token',exact:true}).waitFor({timeout:20000});assert.equal(new URL(page.url()).pathname,'/');assert.equal(new URL(page.url()).hash,hash);assert.doesNotMatch(await page.locator('body').innerText(),/Page not found/);results.push({width,kind:'token-open',chain:token.chain,location:page.url().replace(origin,''),noPageNotFound:true});await page.screenshot({path:resolve(out,width+'-token-'+token.chain+'.png')});}finally{await context.close();}
 }
+// A directly opened token hash does not exercise the real Pulse row link.
+for (const width of [390, 1440]) {
+  const chain = '8453';
+  const address = '0x4200000000000000000000000000000000000006';
+  const pulseHash = '#/trade/pulse';
+  const tokenHash = '#/token/' + chain + '/' + address;
+  const tokenPath = '/api/terminal/x/token/' + chain + '/' + address;
+  const token = { address, symbol: 'PULSE-NAV', name: 'Pulse navigation fixture', decimals: 18 };
+  const row = { chainId: chain, token, priceUsd: 1, marketCapUsd: 123456, liquidityUsd: 100000 };
+  const context = await browser.newContext({
+    viewport: { width, height: 900 }, hasTouch: width === 390,
+    reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(20000);
+  const errors = [];
+  let pulseReads = 0;
+  let tokenReads = 0;
+  page.on('pageerror', error => errors.push(error.message));
+  await context.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== origin || request.method() !== 'GET') return route.abort();
+    if (url.pathname === '/api/terminal/pulse') {
+      pulseReads++;
+      return route.fulfill({ json: { version: 1, lists: { newPairs: [row] }, failed: [] } });
+    }
+    if (url.pathname === tokenPath) {
+      tokenReads++;
+      return route.fulfill({ json: row });
+    }
+    if (url.pathname.startsWith('/api/')) return route.fulfill({ json: { items: [], rows: [], tokens: [] } });
+    if (live) return route.continue();
+    const name = url.pathname === '/' ? 'home.html' : decodeURIComponent(url.pathname).slice(1);
+    const file = resolve(root, name);
+    if (!file.startsWith(root + sep)) return route.abort();
+    try {
+      if (!(await stat(file)).isFile()) throw Error();
+      return await route.fulfill({ path: file });
+    } catch { return route.fulfill({ status: 404, body: 'Fixture resource not found' }); }
+  });
+  try {
+    await page.goto(origin + '/' + pulseHash);
+    const link = page.getByRole('region', { name: 'Pulse', exact: true })
+      .getByRole('link', { name: 'PULSE-NAV, Base, open token', exact: true });
+    await link.waitFor({ state: 'visible' });
+    assert.ok(pulseReads > 0, 'rendered link comes from the Pulse fixture');
+    assert.equal(new URL(page.url()).hash, pulseHash, 'start on the actual Pulse route');
+    await Promise.all([
+      page.waitForURL(url => url.origin === origin && url.pathname === '/' && url.hash === tokenHash),
+      width === 390 ? link.tap() : link.click(),
+    ]);
+    await page.getByRole('heading', { name: token.name, exact: true }).waitFor();
+    assert.ok(tokenReads > 0, 'token route loaded its matching detail fixture');
+    assert.doesNotMatch(await page.locator('body').innerText(), /Page not found/i);
+    assert.deepEqual(errors, [], 'no page errors in the Pulse interaction');
+    results.push({ width, kind: 'pulse-token-tap', chain, input: pulseHash, location: '/' + tokenHash, noPageNotFound: true });
+    await page.screenshot({ path: resolve(out, width + '-pulse-token-tap.png') });
+  } catch (error) {
+    await page.screenshot({ path: resolve(out, 'FAIL-' + width + '-pulse-token-tap.png') }).catch(() => {});
+    throw error;
+  } finally { await context.close(); }
+}
 } finally { await browser.close(); }
 await writeFile(resolve(out, 'navigation.json'), JSON.stringify({ passed: true, live, cases: results.length, results }, null, 2) + '\n');
 console.log(`PASS navigation gate ${results.length} cold-load and navigation cases at 390 and 1440`);

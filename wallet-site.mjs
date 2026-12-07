@@ -1,9 +1,11 @@
 import {getWalletHub} from './wallet-hub.mjs';
 import {launchChains} from './chain-catalog.mjs';
 import {installOverlayDismissal} from './qx-overlays.mjs';
+const qhSiteBindings=new WeakMap();
 export function bindSiteWallet({document:d=document,target=window,hub=getWalletHub(target)}={}){
  installOverlayDismissal({document:d,window:target});
  const $=id=>d.getElementById('qhc-'+id),trigger=$('trigger'),dialog=$('dialog');if(!trigger||!dialog)return;
+ if(qhSiteBindings.has(target))return qhSiteBindings.get(target);
  const label=id=>launchChains.find(c=>c.id===id)?.name||'Chain '+id;
  let dead=false;
  // Phones have no wallet extensions: offer to reopen this page inside a wallet app's own browser, where the wallet is detected.
@@ -20,9 +22,15 @@ export function bindSiteWallet({document:d=document,target=window,hub=getWalletH
  function render(s){
   if(dead)return;const c=s.current;
   // walletpersist: a remembered wallet that has not announced or answered yet reads "Connecting…", not "Connect".
-  trigger.textContent=s.busy||s.restoring&&!c?'Connecting…':c?c.owner.slice(0,6)+'…'+c.owner.slice(-4):'Connect';
-  trigger.setAttribute('aria-label',c?'Wallet '+c.owner+' on '+label(c.chainId):'Connect');
-  trigger.disabled=false;$('account').hidden=!c;$('choices').hidden=!!c;
+  const login=target.qhooksPrivySignerControls?.state,pair=login?.authenticated&&login.pair;
+  if(pair?.evm||pair?.solana){
+   const evm=d.createElement('span'),sol=d.createElement('span');
+   evm.textContent=pair.evm?'EVM '+pair.evm.slice(0,6)+'…'+pair.evm.slice(-4):'Creating EVM wallet…';
+   sol.textContent=pair.solana?'SOL '+pair.solana.slice(0,4)+'…'+pair.solana.slice(-4):'Creating Solana wallet…';
+   trigger.replaceChildren(evm,sol);trigger.style.display='inline-grid';trigger.style.fontSize='11px';trigger.style.lineHeight='1.35';trigger.style.minHeight='44px';trigger.style.maxWidth='155px';
+  }else{trigger.textContent=login?.authenticated?'Opening QHooks wallets…':s.busy||s.restoring&&!c?'Restoring login…':'Sign in';}
+  trigger.setAttribute('aria-label',pair?.evm&&pair?.solana?'QHooks login, EVM '+pair.evm+', Solana '+pair.solana:login?.authenticated?'QHooks wallet setup':'Sign in to QHooks');
+  trigger.disabled=false;$('forget').textContent='Sign out';$('account').hidden=!c;$('choices').hidden=!!c;
   $('address').textContent=c?.owner||'';$('chain').textContent=c?label(c.chainId):'';
   $('remembered').textContent=c?(s.remembered?'Connection remembered on this browser. Your wallet must stay unlocked and authorized.':'Connected for this page. This wallet or browser does not support remembering this selection.') :'';
   $('wallets').replaceChildren();
@@ -31,12 +39,12 @@ export function bindSiteWallet({document:d=document,target=window,hub=getWalletH
  }
  function show(){hub.scan();$('status').textContent='';if(!dialog.open)dialog.showModal();}
  function close(){dialog.close();}
- function forget(){const cleared=hub.disconnect();$('status').textContent=cleared?'Disconnected. This site has forgotten your wallet selection. Public transaction progress is preserved.':'Disconnected here. Browser storage is locked; clear site data to forget the saved selection permanently.';}
+ async function forget(){if(target.qhooksLogout){await target.qhooksLogout();return;}const cleared=hub.disconnect();$('status').textContent=cleared?'Disconnected. This site has forgotten your wallet selection. Public transaction progress is preserved.':'Disconnected here. Browser storage is locked; clear site data to forget the saved selection permanently.';}
  trigger.addEventListener('click',show);$('close').addEventListener('click',close);$('forget').addEventListener('click',forget);$('rescan').addEventListener('click',()=>{hub.scan();$('status').textContent='Wallet detection refreshed.';});
- hub.setOpen(show);const unsubscribe=hub.subscribe(render);
+ hub.setOpen(show);const unsubscribe=hub.subscribe(render),loginChanged=()=>render(hub.snapshot());target.addEventListener('qhooks:login-state',loginChanged);
  // wallet-early.js opened the dialog for taps made before this module was ready; take over from here.
  target.__qhcReady=true;if(dialog.open)hub.scan();
- function dispose(){if(dead)return;dead=true;unsubscribe();hub.dispose();target.removeEventListener('pagehide',dispose);}
- target.addEventListener('pagehide',dispose);return Object.freeze({dispose});
+ function dispose(){if(dead)return;dead=true;unsubscribe();target.removeEventListener('qhooks:login-state',loginChanged);qhSiteBindings.delete(target);hub.dispose();target.removeEventListener('pagehide',dispose);}
+ target.addEventListener('pagehide',dispose);const binding=Object.freeze({dispose});qhSiteBindings.set(target,binding);return binding;
 }
 if(typeof document!=='undefined')bindSiteWallet();

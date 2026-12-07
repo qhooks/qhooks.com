@@ -25,6 +25,11 @@ def allowed(root,name):
  if relative in authored_safe:
   size,pin=authored_safe[relative]
   return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
+ # Exact R6 session import rewrite: non-import bytes identical after static/dynamic import normalization, all three mentions parsed comments.
+ authored_session={"qx-terminal.orders-618cb71b6a.multi-021b8197d1.safe9-bd4ac95fd9.session-a09aa8c66f9b.mjs":[151487,"da28a02966b8056d012955119a6b86d1d0147191ce12b854fd3d7f6aa753940a"]}
+ if relative in authored_session:
+  size,pin=authored_session[relative]
+  return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
  if not relative.startswith(('b/','app/assets/')):return False
  policy=json.loads((root/'.ci/lwc-bundle-allowlist.json').read_text())
  expected=policy['bundles'].get(relative)

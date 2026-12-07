@@ -5,7 +5,7 @@ import {visibleChains} from './chains.mjs';
 const launchChains=visibleChains().map(c=>Object.freeze({id:c.id,name:c.name,gas:c.native}));
 import './qx-confirm-top.mjs';
 import {readPrivyAppConfig,PRIVY_PUBLIC_APP} from './qx-privy-app-config.mjs';
-import {solWallets,onSolChange} from './qx-solana.mjs';
+import {detectedSolWallets as solWallets,onSolChange,clearLoginSolana,syncLoginSolana} from './qx-solana.mjs';
 import {createSolanaPrivyHandoff} from './qx-solana-privy.mjs';
 
 const DROP_GRACE_MS=1500;
@@ -45,9 +45,11 @@ export function solanaWalletLinks(url,origin=new URL(url).origin){
 }
 export function loginMethods(inApp,x){return inApp?(x?['email','twitter']:['email']):(x?['email','google','twitter']:['email','google']);}
 export function loginLabel(inApp,x){return inApp?(x?'Continue with email or X':'Continue with email'):(x?'Continue with email, Google or X':'Continue with email or Google');}
-export function bindWalletLogin({target=window,document:d=document,hub=getWalletHub(target),load=()=>import('/privy/entry.js')}={}){
+const qhLoginBindings=new WeakMap();
+export function bindWalletLogin({target=window,document:d=document,hub=getWalletHub(target),load=()=>import('/privy/entry.orders-b0bf07fa58.session-735dc26adc95.js')}={}){
  const $=id=>d.getElementById('qhc-'+id),button=$('email-login');if(!button)return;
- const bridge=embeddedWalletProvider(target);
+ if(qhLoginBindings.has(target))return qhLoginBindings.get(target);
+ const bridge=embeddedWalletProvider(target,{uuid:EMBEDDED_UUID,name:'QHooks login',rdns:EMBEDDED_RDNS});
  // Any phone wallet through WalletConnect (Privy pairs it: wallet-app list on a phone, QR on desktop).
  const phoneBridge=embeddedWalletProvider(target,{uuid:PHONE_UUID,name:'WalletConnect · phone wallet',rdns:PHONE_RDNS});let wantPhone=false;let sdk=null,loading=null,state={ready:false,authenticated:false,hasWallet:false},wanted=false,hasProvider=false,providerChain=null,wantedChain=null,dead=false,switchTimer=null,dropTimer=null,walletAddress=null,openTimer=null;
  const status=text=>{$('login-status').textContent=text;};
@@ -84,26 +86,22 @@ export function bindWalletLogin({target=window,document:d=document,hub=getWallet
  }
  // newcomerA (2026-11-12): on a token page the sheet follows the token's chain family. Email/Google/X stays first; then
  // EVM wallet apps for an EVM token, Solana wallet apps only for a Solana token; the other family moves under
- // "I have a wallet app" (or to the end of the sheet when there is no expander). Opened from a buy, it reads "Connect to buy".
+ // "I have a wallet app" (or to the end of the sheet when there is no expander). Opened from a buy, it reads "Sign in to buy".
  const parked=[];
  const park=(node,parent,before=null)=>{if(!node||!parent||node.parentNode===parent&&node.nextSibling===before)return;if(!parked.some(p=>p.node===node))parked.push({node,parent:node.parentNode,next:node.nextSibling});parent.insertBefore(node,before);};
  const unparkAll=()=>{for(const p of parked.splice(0).reverse())if(p.parent?.isConnected)p.parent.insertBefore(p.node,p.next&&p.next.parentNode===p.parent?p.next:null);};
  const tokenFamily=()=>{const m=/^#(?:m|t)=(solana|\d+):/.exec(String(target.location?.hash||''));return m?(m[1]==='solana'?'solana':'evm'):null;};
- function arrange(){
-  if(dead)return;const fam=tokenFamily(),dialog=$('dialog'),more=$('more-wallets'),apps=$('apps'),empty=$('empty');const direct=$('evm-wallet-login');if(direct)direct.hidden=fam==='solana';
-  if(fam!=='evm'){unparkAll();return;}
-  if(more){park(apps,more.parentNode,more);if(apps&&empty)apps.hidden=empty.hidden;park(solButton,more);park(solApps,more);}
-  else{const foot=dialog?.querySelector('.qhc-footnote');if(foot){park(solButton,foot.parentNode,foot);park(solApps,foot.parentNode,foot);}}
- }
+ function arrange(){if(dead)return;unparkAll();const direct=$('evm-wallet-login');if(direct)direct.hidden=false;}
+
  let buyTap=0;const BUY_TAP='.qxt-signin,.qxt-go,.qxt-qb,.qa-dock,.qxt-quick,#qxt-ticket,#qxt-trade,#qxt-main';
  d.addEventListener?.('click',e=>{const b=e.isTrusted&&e.target?.closest?.('button,a');if(b&&b.closest(BUY_TAP)&&/\bbuy\b/i.test((b.textContent||'')+' '+(b.title||'')))buyTap=Date.now();},true);
  const titleEl=$('title');let buyMode=false;const MO=target.MutationObserver||globalThis.MutationObserver;
- const paintTitle=()=>{if(!titleEl)return;const want=buyMode&&!hub.snapshot().current?'Connect to buy':null;if(want&&titleEl.textContent!==want)titleEl.textContent=want;};
+ const paintTitle=()=>{if(!titleEl)return;const want=buyMode&&!hub.snapshot().current?'Sign in to buy':null;if(want&&titleEl.textContent!==want)titleEl.textContent=want;};
  if(titleEl&&MO)new MO(paintTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
- if($('dialog')&&MO)new MO(()=>{const dlg=$('dialog');if(dlg.open){buyMode=Date.now()-buyTap<2500;arrange();paintTitle();}else if(buyMode){buyMode=false;if(titleEl&&titleEl.textContent==='Connect to buy')titleEl.textContent=hub.snapshot().current?'Account':'Connect a wallet';}}).observe($('dialog'),{attributes:true,attributeFilter:['open']});
+ if($('dialog')&&MO)new MO(()=>{const dlg=$('dialog');if(dlg.open){buyMode=Date.now()-buyTap<2500;arrange();paintTitle();}else if(buyMode){buyMode=false;if(titleEl&&titleEl.textContent==='Sign in to buy')titleEl.textContent=hub.snapshot().current?'Account':'Sign in to QHooks';}}).observe($('dialog'),{attributes:true,attributeFilter:['open']});
  target.addEventListener?.('hashchange',arrange);
  const show=()=>{if(!dead&&!$('dialog').open)$('dialog').showModal();};
- function render(){button.disabled=!!loading&&!state.ready;button.textContent=!state.authenticated?loginLabel(inApp,xOn):state.hasWallet?'Use my QHooks wallet':'Create my EVM wallet';$('email-logout').hidden=!state.authenticated;const c=hub.snapshot().current;$('email-network').hidden=c?.entry.rdns!==EMBEDDED_RDNS;if(c?.entry.rdns===EMBEDDED_RDNS&&!wantedChain)$('embedded-chain').value=c.chainId;renderSolana();arrange();}
+ function render(){button.disabled=!!loading&&!state.ready;button.textContent=!state.authenticated?loginLabel(inApp,xOn):state.sessionReady?'Use my QHooks wallets':state.setupBusy?'Creating your QHooks wallets…':'Continue QHooks wallet setup';$('email-logout').hidden=!state.authenticated;const c=hub.snapshot().current;$('email-network').hidden=c?.entry.rdns!==EMBEDDED_RDNS;if(c?.entry.rdns===EMBEDDED_RDNS&&!wantedChain)$('embedded-chain').value=c.chainId;renderSolana();arrange();void maybeRestoreNative();}
  appConfig.then(config=>{
   if(dead)return;solOn=solanaLoginVisible(config);
   if(solOn)for(const item of solanaWalletLinks(target.location.href,target.location.origin)){
@@ -128,15 +126,28 @@ export function bindWalletLogin({target=window,document:d=document,hub=getWallet
    const container=d.createElement('div');container.id='qhooks-privy-root';d.body.append(container);
    let readyResolve;const ready=new Promise(resolve=>{readyResolve=resolve;});
    const remembered=hub.preference(),chainId=(remembered?.rdns===EMBEDDED_RDNS?remembered.chainId:null)||new URLSearchParams(target.location.search).get('chain')||remembered?.chainId||'8453';
-   trace('mount','chain '+chainId);sdk=mountPrivy({container,chainId,onState:next=>{if(dead)return;trace('state',(next.ready?'ready':'loading')+' auth:'+next.authenticated+' wallet:'+next.hasWallet);const firstReady=!state.ready&&next.ready;state=next;render();if(next.ready){readyResolve();if(firstReady)status('');}void solanaHandoff.update(next);},onWallet:wallet=>{if(dead)return;trace('wallet',wallet?'provider '+(wallet.chainId||''):'none');
+   trace('mount','chain '+chainId);sdk=mountPrivy({container,chainId,onState:next=>{
+    if(dead)return;const firstReady=!state.ready&&next.ready;state=next;
+    if(next.ready&&!next.authenticated||next.authenticated&&walletAddress&&next.pair?.evm?.toLowerCase()!==walletAddress){
+     hasProvider=false;providerChain=null;walletAddress=null;bridge.revoke();clearLoginSolana();
+     if(hub.snapshot().current?.entry.rdns===EMBEDDED_RDNS)hub.disconnect();
+    }
+    const selected=hub.snapshot().current;
+    if(next.authenticated&&next.pair?.evm&&(!selected||selected.entry.rdns!==EMBEDDED_RDNS||selected.owner!==next.pair.evm.toLowerCase()))wanted=true;
+    render();if(next.ready){readyResolve();if(firstReady)status('');}
+    void solanaHandoff.update(next);syncLoginSolana();
+    target.dispatchEvent(new CustomEvent('qhooks:login-state'));if(!next.authenticated)stopNativeWake();else void maybeRestoreNative();
+    if(next.setupError)status(next.setupError);void connect();
+   },onWallet:wallet=>{if(dead)return;trace('wallet',wallet?'provider '+(wallet.chainId||''):'none');
     // The SDK drops and re-issues its provider when the wallet changes network. Hold the session briefly so a
     // network switch from any page keeps the same connection instead of signing the wallet out.
-    if(!wallet){if(hasProvider&&!dropTimer)dropTimer=target.setTimeout(()=>{dropTimer=null;hasProvider=false;providerChain=null;walletAddress=null;bridge.set(null);render();},DROP_GRACE_MS);return;}
+    if(!wallet){if(state.authenticated)return;hasProvider=false;providerChain=null;walletAddress=null;bridge.revoke();render();return;}
     const address=wallet.address?.toLowerCase()||null,same=hasProvider&&address===walletAddress,prevChain=providerChain;target.clearTimeout(dropTimer);dropTimer=null;
     hasProvider=true;walletAddress=address;providerChain=wallet.chainId?.replace(/^eip155:/,'')||null;
     // The SDK also re-issues the same wallet on the same network (re-renders after sign-in); only a real network change is announced.
     if(same)bridge.swap(wallet.provider,providerChain!==prevChain?providerChain:null);else bridge.set(wallet.provider);void connect();},onPhone:phone=>{if(dead)return;trace('phone',phone?'provider '+(phone.chainId||''):'none');phoneBridge.set(phone?.provider||null);
-    if(phone&&wantPhone){wantPhone=false;hub.connect(PHONE_UUID).then(()=>{trace('phone-connected');status('Phone wallet connected. No transaction was requested.');$('dialog').close();}).catch(e=>{status('Could not connect the phone wallet'+(e?.message?' ('+e.message+')':'')+'. Pair it again.');show();});}},onError:message=>{trace('error',message);status(message+' (Privy)');if(wanted)show();}});
+    // WalletConnect belongs to the same QHooks login and canonical EVM bridge.
+   },onError:message=>{trace('error',message);status(message+' (Privy)');if(wanted)show();}});
    let timer;try{await Promise.race([ready,new Promise((_,reject)=>{timer=target.setTimeout(()=>reject(Error('Sign-in took too long. Please try again.')),30000);})]);}finally{target.clearTimeout(timer);}
    return sdk;
   })().catch(error=>{if(!dead){sdk?.dispose();sdk=null;d.getElementById('qhooks-privy-root')?.remove();state={ready:false,authenticated:false,hasWallet:false};hasProvider=false;providerChain=null;bridge.set(null);}throw error;}).finally(()=>{loading=null;if(!dead)render();});
@@ -145,17 +156,48 @@ export function bindWalletLogin({target=window,document:d=document,hub=getWallet
  // Profiles can prepare the existing SDK for wallet sign-in without opening login or selecting another wallet.
  const ensurePrivyControls=async()=>{if(dead)throw Error('Page closed');await(loading||initialize());if(dead)throw Error('Page closed');return target.qhooksPrivySignerControls||null;};
  target.qhooksEnsurePrivyControls=ensurePrivyControls;
+ target.qhooksOpenLogin=()=>{hub.open();};
+ let nativeLoginInProgress=false,nativeRestoreBusy=false,nativeWake=null;
+ const stopNativeWake=()=>{nativeWake?.provider.removeListener?.('accountsChanged',nativeWake.changed);nativeWake=null;};
+ async function maybeRestoreNative(){
+  if(dead||nativeLoginInProgress||nativeRestoreBusy||hasProvider||!sdk?.state?.authenticated||sdk.state.pair?.kind!=='injected'||!sdk.restoreLoginWallet)return;
+  const pair=sdk.state.pair,userId=sdk.state.userId;let saved;try{saved=JSON.parse(target.localStorage.getItem('qhooks:session:evm-provider:'+userId)||'null');}catch{}
+  if(saved?.owner?.toLowerCase()!==pair.evm?.toLowerCase()||typeof saved.rdns!=='string')return;
+  const matches=hub.snapshot().wallets.filter(e=>e.rdns===saved.rdns);if(matches.length!==1)return;const entry=matches[0];
+  if(nativeWake?.provider!==entry.provider){stopNativeWake();const changed=()=>{void maybeRestoreNative();};entry.provider.on?.('accountsChanged',changed);nativeWake={provider:entry.provider,changed};}
+  nativeRestoreBusy=true;try{await sdk.restoreLoginWallet({address:pair.evm,provider:entry.provider});}catch{}finally{nativeRestoreBusy=false;}
+ }
+ const waitForCanonical=()=>new Promise((resolve,reject)=>{
+  let done=false,stop=()=>{};const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);stop();error?reject(error):resolve(value);};
+  const check=()=>{const current=hub.snapshot().current,pair=sdk?.state?.pair;if(current&&current.entry.rdns===EMBEDDED_RDNS&&current.owner===pair?.evm?.toLowerCase())finish(null,current);};
+  const timer=setTimeout(()=>finish(Error('Finish your QHooks login, then continue.')),30000);
+  stop=hub.subscribe(()=>queueMicrotask(check));queueMicrotask(check);
+ });
+ target.qhooksLoginWithWallet=async entry=>{
+  await initialize();
+  if(sdk.state?.authenticated){if(!sdk.state.hasWallet)await sdk.finishSetup();wanted=!hub.snapshot().current;await connect();return waitForCanonical();}
+  const accounts=await entry.provider.request({method:'eth_requestAccounts'}),address=accounts?.[0];
+  if(!/^0x[0-9a-f]{40}$/i.test(address||''))throw Error('Choose the wallet for your QHooks login.');
+  wanted=true;nativeLoginInProgress=true;
+  try{await sdk.loginWithWallet({address,signMessage:message=>{
+   const bytes=new TextEncoder().encode(message),hex='0x'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+   return entry.provider.request({method:'personal_sign',params:[hex,address]});
+  }});
+  if(sdk.state?.pair?.kind==='injected'&&sdk.state.pair.evm?.toLowerCase()===address.toLowerCase()){try{target.localStorage.setItem('qhooks:session:evm-provider:'+sdk.state.userId,JSON.stringify({owner:address.toLowerCase(),rdns:entry.rdns}));}catch{}await sdk.restoreLoginWallet({address,provider:entry.provider});}
+  return await waitForCanonical();}finally{nativeLoginInProgress=false;}
+ };
  target.dispatchEvent?.(new CustomEvent('qhooks:privy-loader-ready'));
  async function login(){
   if(dead)return;try{await initialize();wanted=true;wantedChain=null;
    if(!state.authenticated){intent(target,'save');$('dialog').close();sdk.login(loginMethods(inApp,xOn));}
-   else if(!state.hasWallet){status('Creating your EVM wallet…');$('dialog').close();await sdk.create();}
+   else if(!state.sessionReady){status('Finishing your QHooks wallet setup…');$('dialog').close();await sdk.finishSetup();}
    else{trace('open','has provider:'+hasProvider);status('Opening your QHooks wallet…');await connect();
     // Say where it stopped instead of leaving "Opening…" forever.
     if(wanted&&!hasProvider){target.clearTimeout(openTimer);openTimer=target.setTimeout(()=>{if(dead||!wanted||hasProvider)return;status('Your QHooks wallet has not opened yet: signed in '+(state.authenticated?'yes':'no')+', wallet '+(state.hasWallet?'yes':'no')+', wallet connection not received from Privy. Try again, or sign out and sign back in.');show();},12000);}}
-  }catch(error){wanted=false;intent(target,'clear');status(error?.message||'Could not open sign-in. You can still connect an existing wallet.');show();}render();
+  }catch(error){wanted=false;intent(target,'clear');status(error?.message||'QHooks sign-in could not open. Please try again.');show();}render();
  }
- async function logout(){wanted=false;wantedChain=null;target.clearTimeout(switchTimer);target.clearTimeout(dropTimer);dropTimer=null;intent(target,'clear');hasProvider=false;providerChain=null;walletAddress=null;bridge.revoke();if(hub.snapshot().current?.entry.rdns===EMBEDDED_RDNS)hub.disconnect();try{await sdk?.logout();status('Signed out of your QHooks wallet.');}catch{status('Sign-out could not finish. Please retry.');}render();}
+ async function logout(){wanted=false;wantedChain=null;target.clearTimeout(switchTimer);target.clearTimeout(dropTimer);dropTimer=null;intent(target,'clear');hasProvider=false;providerChain=null;walletAddress=null;bridge.revoke();hub.disconnect();stopNativeWake();clearLoginSolana();try{await sdk?.logout();status('Signed out of QHooks.');}catch{status('Sign-out could not finish. Please retry.');}render();}
+ target.qhooksLogout=logout;
  button.addEventListener('click',login);
  // "Buy crypto with a card" for the email/Google wallet, shown only when the Privy app has card funding switched on.
  const network=d.getElementById('qhc-email-network');
@@ -169,9 +211,7 @@ export function bindWalletLogin({target=window,document:d=document,hub=getWallet
  if(mobile&&!d.getElementById('qhc-phone-login')){
   const phoneButton=d.createElement('button');phoneButton.type='button';phoneButton.id='qhc-phone-login';phoneButton.className='qhc-choice';phoneButton.textContent='Any phone wallet (WalletConnect)';
   const connectPhone=async()=>{
-   try{wantPhone=true;status('Loading WalletConnect…');await initialize();status('');
-    if(phoneBridge.provider&&hub.snapshot().wallets.some(w=>w.uuid===PHONE_UUID)){wantPhone=false;await hub.connect(PHONE_UUID);$('dialog').close();return;}
-    $('dialog').close();await sdk.connectPhone();}
+   try{wantPhone=false;status('Opening QHooks wallet sign-in…');await initialize();status('');$('dialog').close();await sdk.connectPhone();}
    catch(error){wantPhone=false;status(error?.message||'WalletConnect could not open. Please try again.');show();}
   };
   phoneButton.addEventListener('click',connectPhone);
@@ -181,15 +221,16 @@ export function bindWalletLogin({target=window,document:d=document,hub=getWallet
  }$('email-logout').addEventListener('click',logout);
  for(const c of launchChains){const option=d.createElement('option');option.value=c.id;option.textContent=c.name+' · '+c.gas;$('embedded-chain').append(option);}
  $('embedded-switch').addEventListener('click',async()=>{
-  if(dead||wantedChain)return;const id=$('embedded-chain').value;if(!launchChains.some(c=>c.id===id))return;
-  wanted=true;wantedChain=id;status('Switching your QHooks wallet network…');
-  switchTimer=target.setTimeout(()=>{if(!wantedChain)return;wanted=false;wantedChain=null;status('Network switch did not finish. Choose your wallet again.');show();render();},15000);
-  try{await sdk.switchChain(id);if(providerChain===id)await connect();}catch{wanted=false;wantedChain=null;target.clearTimeout(switchTimer);status('Could not switch networks. Choose your wallet again.');show();}render();
+  if(dead||hub.snapshot().busy)return;const id=$('embedded-chain').value;if(!launchChains.some(c=>c.id===id))return;
+  wantedChain=id;status('Switching network…');
+  try{await hub.switchChain(id);status('Network switched.');}catch(error){status(error?.message||'The network switch could not finish.');}
+  finally{wantedChain=null;render();}
  });
  const unsubscribe=hub.subscribe(render),params=new URLSearchParams(target.location.search),returned=params.has('privy_oauth_state')||params.has('privy_oauth_provider');
  if(returned)wanted=intent(target,'consume');
- if(returned||[EMBEDDED_RDNS,PHONE_RDNS].includes(hub.preference()?.rdns))void initialize().then(()=>connect()).catch(error=>{wanted=false;status(error.message);show();});
- function dispose(){if(dead)return;dead=true;wanted=false;target.clearTimeout(switchTimer);target.clearTimeout(dropTimer);target.clearTimeout(openTimer);target.clearTimeout(solScanTimer);stopSolChange();solanaHandoff.dispose();unsubscribe();bridge.dispose();phoneBridge.dispose();sdk?.dispose();if(target.qhooksEnsurePrivyControls===ensurePrivyControls)delete target.qhooksEnsurePrivyControls;target.removeEventListener('pagehide',dispose);}
- target.addEventListener('pagehide',dispose);return Object.freeze({dispose});
+ let rememberedLogin=false;try{rememberedLogin=!!target.localStorage.getItem('qhooks:session:last-user');}catch{}
+ if(returned||rememberedLogin||[EMBEDDED_RDNS,PHONE_RDNS].includes(hub.preference()?.rdns))void initialize().then(()=>connect()).catch(error=>{wanted=false;status(error.message);show();});
+ function dispose(){if(dead)return;dead=true;wanted=false;target.clearTimeout(switchTimer);target.clearTimeout(dropTimer);target.clearTimeout(openTimer);target.clearTimeout(solScanTimer);stopSolChange();solanaHandoff.dispose();unsubscribe();bridge.dispose();phoneBridge.dispose();sdk?.dispose();if(target.qhooksEnsurePrivyControls===ensurePrivyControls){delete target.qhooksEnsurePrivyControls;delete target.qhooksLoginWithWallet;delete target.qhooksOpenLogin;delete target.qhooksLogout;}stopNativeWake();qhLoginBindings.delete(target);target.removeEventListener('pagehide',dispose);}
+ target.addEventListener('pagehide',dispose);const binding=Object.freeze({dispose});qhLoginBindings.set(target,binding);return binding;
 }
 if(typeof document!=='undefined')bindWalletLogin();

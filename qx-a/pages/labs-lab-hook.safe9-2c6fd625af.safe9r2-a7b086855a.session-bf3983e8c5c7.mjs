@@ -1,0 +1,8 @@
+import {mountLabs} from "/qx-a/pages/labs-workspace.safe9-bd1096a9ef.safe9r2-d2bcd53f4d.session-f06a5047b868.mjs";
+mountLabs({
+  "kind": "deployed",
+  "title": "Deployed hook",
+  "fields": {
+    "title": "#lh-title"
+  }
+});

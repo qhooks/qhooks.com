@@ -1,21 +1,2 @@
-import {connectSol} from './qx-solana.mjs';
-
-// One connection attempt per published wallet/account, including while the connection is pending.
-// Privy publishes public metadata only; the Wallet Standard wallet keeps its provider and signing permissions.
-export function createSolanaPrivyHandoff({connect = connectSol, onError = () => {}} = {}) {
-  let key = null, pending = null, dead = false;
-  return Object.freeze({
-    update(state) {
-      if (dead) return Promise.resolve(null);
-      const wallet = state?.solanaWallet;
-      if (!wallet?.name || !wallet?.address) { key = null; pending = null; return Promise.resolve(null); }
-      const next = JSON.stringify([wallet.name, wallet.address]);
-      if (key === next) return pending;
-      key = next;
-      pending = Promise.resolve().then(() => dead || key !== next ? null : connect(wallet.name, {silent: true, address: wallet.address}))
-        .catch(error => { if (!dead && key === next) onError(error); return null; });
-      return pending;
-    },
-    dispose() { dead = true; key = null; pending = null; }
-  });
-}
+import{syncLoginSolana,clearLoginSolana}from'./qx-solana.mjs';
+export function createSolanaPrivyHandoff({onError=()=>{}}={}){let dead=false;return Object.freeze({update(state){if(dead)return Promise.resolve(null);try{if(!state?.authenticated){clearLoginSolana();return Promise.resolve(null);}return Promise.resolve(syncLoginSolana());}catch(error){onError(error);return Promise.resolve(null);}},dispose(){dead=true;}});}

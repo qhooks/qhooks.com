@@ -85,7 +85,7 @@ export function createWalletHub(target,{discover=discoverWallets,settle=()=>new 
  // An explicit Disconnect still forgets at once.
  function rejoin(){reset();attempted=null;retries=0;target.clearTimeout(timer);timer=target.setTimeout(()=>{void restore();},300);}
  async function restore(){
-  if(dead||busy||current||!allowRestore)return;const preference=stored();if(!preference)return;
+  if(dead||busy||current||!allowRestore)return;const preference=stored();if(!preference)return;if(preference.rdns!=='io.qhooks.privy')return;
   const matches=entries.filter(e=>e.rdns===preference.rdns);if(matches.length!==1)return;const entry=matches[0];
   // A flag-named window.ethereum entry: give the wallet's own EIP-6963 announcement a moment to arrive first.
   if(entry.inferred&&graceLeft()>0){target.clearTimeout(timer);timer=target.setTimeout(()=>{void restore();},graceLeft()+20);return;}
@@ -161,7 +161,7 @@ export function createWalletHub(target,{discover=discoverWallets,settle=()=>new 
  }
  return Object.freeze({
   snapshot,preference:stored,restore,switchChain,scan:()=>discovery.scan(),
-  connect(uuid){const entry=entries.find(e=>e.uuid===uuid);if(!entry)return Promise.reject(Error('Select an installed EVM wallet'));allowRestore=true;forget();return establish(entry);},
+  connect(uuid){const entry=entries.find(e=>e.uuid===uuid);if(!entry)return Promise.reject(Error('Select an installed EVM wallet'));if(entry.rdns!=='io.qhooks.privy'){if(typeof target.qhooksLoginWithWallet!=='function')return Promise.reject(Error('Open QHooks sign-in to use this wallet.'));return target.qhooksLoginWithWallet(entry);}allowRestore=true;forget();return establish(entry);},
   disconnect(){const rdns=current?.entry.rdns||stored()?.rdns;allowRestore=false;attempted=null;const result=reset({forgetSelection:true});if(rdns&&typeof target.CustomEvent==='function')target.dispatchEvent(new target.CustomEvent('qhooks:wallet-disconnected',{detail:{rdns}}));return result;},
   subscribe(fn){watchers.add(fn);fn(snapshot());return()=>watchers.delete(fn);},
   subscribeWallets(fn){walletWatchers.add(fn);fn(Object.freeze([...entries]));return()=>walletWatchers.delete(fn);},
@@ -202,7 +202,7 @@ export function bindWalletWorkspace({target,connectButton,disconnectButton,provi
   if(!entry){hub.open();note('No EVM wallet detected. Open qhooks.com in your wallet-enabled browser.');return;}
   try{attempt=null;await hub.connect(entry.uuid);}catch(error){note(error?.message||'Wallet connection was declined.',true);}render();
  }
- function disconnect(){if(dead||busy())return;const forgotten=hub.disconnect();if(hasSession())onDisconnect();attempt=null;render();if(!forgotten)note('Disconnected here. Browser storage is locked; clear site data to forget the saved selection permanently.',true);}
+ async function disconnect(){if(dead||busy())return;if(target.qhooksLogout){await target.qhooksLogout();if(hasSession())onDisconnect();attempt=null;render();return;}const forgotten=hub.disconnect();if(hasSession())onDisconnect();attempt=null;render();if(!forgotten)note('Disconnected here. Browser storage is locked; clear site data to forget the saved selection permanently.',true);}
  const preference=hub.preference();if(preference&&!new URLSearchParams(target.location?.search||'').has('chain'))selectChain?.(preference.chainId);
  connectButton.addEventListener('click',connect);disconnectButton.addEventListener('click',disconnect);
  const unsubscribe=hub.subscribe(update);

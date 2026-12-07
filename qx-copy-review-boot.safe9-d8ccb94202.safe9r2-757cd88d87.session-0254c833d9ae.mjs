@@ -1,0 +1,1 @@
+import {bootCopyReview} from "/qx-copy-review.safe9-74773a93bc.safe9r2-bab5a1173b.session-bb18cc49ce86.mjs";void bootCopyReview().catch(()=>{const root=document.getElementById('copy-review');if(root)root.textContent='Copy settings are refreshing. Reload to try again.';});

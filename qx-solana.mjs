@@ -17,40 +17,44 @@ if (typeof window !== 'undefined') {
   try { window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: { register } })); } catch {}
 }
 
-export const solWallets = () => [...wallets].map(w => ({ name: w.name, icon: w.icon }));
-export const solAddress = () => current?.account?.address || null;
+export const detectedSolWallets = () => [...wallets].filter(w=>!w.isPrivyWallet).map(w=>({name:w.name,icon:w.icon}));
+// Trading starts or resumes the whole QHooks login, never a separate family connection.
+export const solWallets = () => [{name:'QHooks login',icon:'/qhooks-logo.jpg'}];
+export function clearLoginSolana(){if(!current)return;selection++;current=null;try{localStorage.removeItem(KEY);}catch{}notify();}
+export function syncLoginSolana(){
+ const controls=globalThis.qhooksPrivySignerControls,state=controls?.state,bound=controls?.getSolanaSession?.();
+ if(!state?.authenticated||!state?.pair?.solana||!bound?.isCurrent?.()||bound.account?.address!==state.pair.solana){clearLoginSolana();return null;}
+ if(current?.wallet===bound.wallet&&current.account.address===bound.account.address){current.loginCurrent=bound.isCurrent;return current.account.address;}
+ selection++;current={wallet:bound.wallet,account:bound.account,loginCurrent:bound.isCurrent};try{localStorage.removeItem(KEY);}catch{}notify();return current.account.address;
+}
+const walletPrompt=run=>globalThis.qhooksConfirmTop?.hold?globalThis.qhooksConfirmTop.hold(run):run();
+function assertLogin(session){if(!session?.loginCurrent?.())throw Error('Your QHooks login changed. Review this action again.');}
+
+export const solAddress = () => syncLoginSolana();
 export function onSolChange(f) { listeners.add(f); return () => listeners.delete(f); }
 
-async function restore() {
-  if (current || restoring) return;
-  let name = null; try { name = localStorage.getItem(KEY); } catch {}
-  const w = name && [...wallets].find(x => x.name === name); if (!w) return;
-  restoring = true; const version = selection;
-  try { const r = await w.features['standard:connect'].connect({ silent: true }); if (version === selection && r?.accounts?.[0]) { current = { wallet: w, account: r.accounts[0] }; notify(); } } catch {}
-  restoring = false;
+async function restore(){/* QHooks restores the authenticated pair; no Wallet Standard connect call. */}
+
+export async function connectSol(_name,{silent=false}={}){
+ const present=syncLoginSolana();if(present)return present;
+ let controls=globalThis.qhooksPrivySignerControls;
+ if(!controls&&globalThis.qhooksEnsurePrivyControls)controls=await globalThis.qhooksEnsurePrivyControls();
+ if(controls?.state?.authenticated){await controls.finishSetup?.();const address=syncLoginSolana();if(address)return address;throw Error('Continue wallet setup from your QHooks login.');}
+ if(silent)return null;
+ if(!globalThis.qhooksOpenLogin)throw Error('Sign in to QHooks to use your wallets.');
+ globalThis.qhooksOpenLogin();
+ return new Promise((resolve,reject)=>{
+  const finish=(error,address)=>{clearTimeout(timer);globalThis.removeEventListener('qhooks:login-state',changed);error?reject(error):resolve(address);};
+  const changed=()=>{const address=syncLoginSolana();if(address)finish(null,address);};
+  const timer=setTimeout(()=>finish(Error('Finish your QHooks login, then continue.')),60000);
+  globalThis.addEventListener('qhooks:login-state',changed);changed();
+ });
 }
 
-export async function connectSol(name, {silent = false, address = null} = {}) {
-  // A sign-in handoff must use the named wallet and exact account; ordinary manual connections keep their defaults.
-  const w = [...wallets].find(x => x.name === name) || (!address && [...wallets][0]);
-  if (!w) throw new Error('No Solana wallet found. Install Phantom, Solflare or Backpack.');
-  const version = ++selection;
-  const stillSelected = () => { if (version !== selection) throw new Error('The wallet connection changed. Choose your Solana wallet again.'); };
-  if (silent && current?.wallet === w && (!address || current.account.address === address)) return current.account.address;
-  const pick = r => address ? r?.accounts?.find(a => a.address === address) : r?.accounts?.[0];
-  let account;
-  if (silent) { try { account = pick(await w.features['standard:connect'].connect({silent: true})); } catch {} }
-  stillSelected();
-  if (!account) account = pick(await w.features['standard:connect'].connect());
-  stillSelected();
-  if (!account) throw new Error(address ? 'Choose the Solana account you signed in with.' : 'The wallet did not share an account');
-  current = { wallet: w, account }; try { localStorage.setItem(KEY, w.name); } catch {}
-  notify(); return account.address;
-}
-export async function disconnectSol() {
-  selection++;
-  try { await current?.wallet.features['standard:disconnect']?.disconnect(); } catch {}
-  current = null; try { localStorage.removeItem(KEY); } catch {} notify();
+export async function disconnectSol(){
+ if(globalThis.qhooksLogout)return globalThis.qhooksLogout();
+ if(globalThis.qhooksPrivySignerControls?.logout)return globalThis.qhooksPrivySignerControls.logout();
+ clearLoginSolana();
 }
 
 const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -60,30 +64,30 @@ function walletError(error) {
   if (error?.code === 4001 || /user (?:rejected|denied)|request rejected|cancelled|canceled/i.test(error?.message || '')) return Object.assign(new Error('Wallet approval cancelled.'), {code:4001});
   return error;
 }
-async function signWithWallet(session, transaction) {
+async function signWithWallet(session, transaction) {assertLogin(session);
   if (!supports(session, 'solana:signTransaction')) throw new Error('This wallet cannot sign this transaction. Use another Solana wallet.');
   try {
-    const [out] = await session.wallet.features['solana:signTransaction'].signTransaction({account:session.account, transaction, chain:'solana:mainnet'});
+    const [out] = await walletPrompt(()=>session.wallet.features['solana:signTransaction'].signTransaction({account:session.account, transaction, chain:'solana:mainnet'}));
     if (!(out?.signedTransaction instanceof Uint8Array) || !out.signedTransaction.length) throw new Error('The wallet did not sign');
-    return out.signedTransaction;
+    assertLogin(session);return out.signedTransaction;
   } catch (error) { throw walletError(error); }
 }
 /// Signs a base64 transaction (Jupiter's order) with the connected wallet and returns it signed, base64.
 export async function signSol(base64) {
-  if (!current) throw new Error('Connect a Solana wallet first');
+  syncLoginSolana();if(!current)throw Error('Sign in to QHooks first.');
   return toB64(await signWithWallet(current, fromB64(base64)));
 }
 
 // Shared submission path. A co-signer requires wallet-first signing on the returned
 // transaction; sign-and-send cannot collect another signature after broadcasting.
 export async function sendSol(base64, {owner=solAddress(), coSign, send}={}) {
-  const session=current;
+  syncLoginSolana();const session=current;assertLogin(session);
   if (!session || session.account.address!==owner) throw new Error('The wallet changed. Review again.');
   const transaction=fromB64(base64);
-  if (!coSign && supports(session, 'solana:signAndSendTransaction')) {
+  if (!coSign && !('privy:' in session.wallet.features) && supports(session, 'solana:signAndSendTransaction')) {
     let out;
     try {
-      [out]=await session.wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({account:session.account, transaction, chain:'solana:mainnet', options:{skipPreflight:false, preflightCommitment:'confirmed', maxRetries:2}});
+      [out]=await walletPrompt(()=>session.wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({account:session.account, transaction, chain:'solana:mainnet', options:{skipPreflight:false, preflightCommitment:'confirmed', maxRetries:2}}));
     } catch (error) { throw walletError(error); }
     if (!(out?.signature instanceof Uint8Array) || out.signature.length!==64) throw new Error('The wallet did not return a transaction signature.');
     // Submission already happened: return the signature even if the user changed
@@ -91,7 +95,7 @@ export async function sendSol(base64, {owner=solAddress(), coSign, send}={}) {
     return base58Encode(out.signature);
   }
   let signed=await signWithWallet(session, transaction);
-  const checkWallet=()=>{if(current!==session || solAddress()!==owner)throw new Error('The wallet changed. Review again.');};
+  const checkWallet=()=>{assertLogin(session);if(current!==session || solAddress()!==owner)throw new Error('The wallet changed. Review again.');};
   checkWallet();
   if (coSign) signed=await coSign(signed);
   checkWallet();
@@ -99,23 +103,23 @@ export async function sendSol(base64, {owner=solAddress(), coSign, send}={}) {
 }
 
 /// A fresh, scoped rewards signature. It never signs a transfer or authorizes trading.
-export async function signSolMessage(message) {
+export async function signSolMessage(message) {syncLoginSolana();const signingSession=current;assertLogin(signingSession);
   const feature=current?.wallet?.features?.['solana:signMessage'];
   if(!current||!feature)throw new Error('This wallet cannot sign rewards messages. Use a Solana wallet with message signing.');
-  const bytes=new TextEncoder().encode(message),[result]=await feature.signMessage({account:current.account,message:bytes});
-  if(!result?.signature||result.signature.length!==64||!result.signedMessage||result.signedMessage.length!==bytes.length||result.signedMessage.some((b,i)=>b!==bytes[i]))throw new Error('The wallet did not sign the exact rewards message.');
+  const bytes=new TextEncoder().encode(message),[result]=await walletPrompt(()=>feature.signMessage({account:current.account,message:bytes}));
+  assertLogin(signingSession);if(!result?.signature||result.signature.length!==64||!result.signedMessage||result.signedMessage.length!==bytes.length||result.signedMessage.some((b,i)=>b!==bytes[i]))throw new Error('The wallet did not sign the exact rewards message.');
   const chars='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let n=0n;for(const b of result.signature)n=n*256n+BigInt(b);let encoded='';while(n){encoded=chars[Number(n%58n)]+encoded;n/=58n;}let zero=0;while(zero<result.signature.length&&result.signature[zero]===0)zero++;return '1'.repeat(zero)+encoded;
 }
 
 // Wallet Standard's variadic signing operation is its signAllTransactions path.
 // This adds no broadcast or change to the existing single-transaction trade flow.
 export async function signAllSolTransactions(base64s,{owner=solAddress()}={}){
- const session=current;
+ syncLoginSolana();const session=current;assertLogin(session);
  if(!session||session.account.address!==owner)throw Error('The wallet changed. Review again.');
  if(!Array.isArray(base64s)||!base64s.length||!supports(session,'solana:signTransaction'))throw Error('This wallet cannot sign a transaction batch. Choose a wallet with batch signing.');
  let outputs;
- try{outputs=await session.wallet.features['solana:signTransaction'].signTransaction(...base64s.map(base64=>({account:session.account,transaction:fromB64(base64),chain:'solana:mainnet'})));}catch(error){throw walletError(error);}
- if(current!==session||solAddress()!==owner)throw Error('The wallet changed. Review again.');
+ try{outputs=await walletPrompt(()=>session.wallet.features['solana:signTransaction'].signTransaction(...base64s.map(base64=>({account:session.account,transaction:fromB64(base64),chain:'solana:mainnet'}))));}catch(error){throw walletError(error);}
+ assertLogin(session);if(current!==session||solAddress()!==owner)throw Error('The wallet changed. Review again.');
  if(!Array.isArray(outputs)||outputs.length!==base64s.length||outputs.some(o=>!(o?.signedTransaction instanceof Uint8Array)||!o.signedTransaction.length))throw Error('The wallet did not sign the complete batch.');
  return outputs.map(o=>o.signedTransaction);
 }
