@@ -35,10 +35,17 @@ jobs:
         shell: bash
         run: |
           npm install --prefix "$RUNNER_TEMP/qhooks-navigation" --no-audit --no-fund playwright@1.62.1
-          "$RUNNER_TEMP/qhooks-navigation/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/qhooks-navigation/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Five section navigation and cold loads
         shell: bash
         env:
           NAV_REPORT_DIR: ${{ runner.temp }}/navigation-evidence
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/qhooks-navigation/node_modules/playwright
         run: node .ci/navigation-gate.mjs .
+
+      - name: Real Privy login stays tappable on mobile WebKit
+        shell: bash
+        env:
+          PRIVY_REPORT_DIR: ${{ runner.temp }}/privy-login-evidence
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/qhooks-navigation/node_modules/playwright
+        run: node .ci/privy-login-gate.mjs .
