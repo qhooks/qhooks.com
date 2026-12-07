@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "eae63d95-39d9-452d-a3da-3594e4e4be9a",
+  "releaseId": "a82427a9-c4f3-44ab-bfc3-c2bae85c54f0",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -146236,6 +146236,10 @@
       "sha256": "08bfcad3ac431d2a117d34c8fa917c3aeb65dc7c8e8be42d00ffaeddca7d77d3",
       "bytes": 45075
     },
+    "b/terminal/c.SHHLZIIU.orders-1504f88cd5.xbuy-002aa5696c.mjs": {
+      "sha256": "002aa5696c2fdf864e65d106ecde0b5839ca80929e0e59149c2cdd45431cf08c",
+      "bytes": 45273
+    },
     "b/terminal/c.SKEMBVB4.mjs": {
       "sha256": "076d992da24cbe7f0ccc65598138d0b108210993260554546b28edee11d2d7ca",
       "bytes": 34215
@@ -147132,6 +147136,10 @@
       "sha256": "6221a5b6729317d8e88c58af35dbfdce4c691a851a4d3e1a71db9f4e69ef83ed",
       "bytes": 1263
     },
+    "b/terminal/qx-pro-orders.MNMAJE35.orders-8c452f0815.xbuy-6221a5b672.mjs": {
+      "sha256": "14a7a31d36894626bd5398ffb43536bb23284a775fc35fb16ecbd4f28d301415",
+      "bytes": 1279
+    },
     "b/terminal/qx-pro-orders.T74ASKVD.mjs": {
       "sha256": "ac85e676703c4502136ce692ce288d5a809bc3ad7f2e67e55a7464aa846a7611",
       "bytes": 1160
@@ -147323,6 +147331,10 @@
     "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.mjs": {
       "sha256": "777145ce0375fbfce100387b3e3b94f2ea75d34fe0c81989dbdcc13961b1ad29",
       "bytes": 419994
+    },
+    "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.xbuy-777145ce03.mjs": {
+      "sha256": "6db6c1dfce140dddb7ad002f558d4d91274c3648ec21ee60affd5ee9d608af89",
+      "bytes": 420010
     },
     "b/terminal/qx-terminal.UXMIJ5DN.mjs": {
       "sha256": "afd54345375ec68cbf63ba19288fa141adaa9793bde41f8e4775a85cb4923af0",
@@ -172233,8 +172245,8 @@
       "bytes": 6243
     },
     "qx-pro-orders.mjs": {
-      "sha256": "b13cedc0d6755568da4f3f69a051e033189dd57ab4e10ffb27d9320682e6be5c",
-      "bytes": 54522
+      "sha256": "ddd3afd7533d2e7c2a455827f9ecd48810b110c2ff17667841a6269ee686aa6b",
+      "bytes": 54725
     },
     "qx-pro-orders.orders-2e17b22a1f.mjs": {
       "sha256": "ce9437975aa2a037c227ba85ba1daf9c9bc486910d4089a7527c0bf6d8ffec0b",
@@ -173656,6 +173668,14 @@
       "sha256": "cb09a0b1f82585beac51e90490bd62e623a174c684c05b0b6f6dcac2c65f2367",
       "bytes": 3585
     },
+    "qx-xbuy-direct.mjs": {
+      "sha256": "229964d2c10ff286f944db3877703dd0dc6e8c18b8a45d3db09e08e80030bcb3",
+      "bytes": 748
+    },
+    "qx-xbuy-guard.mjs": {
+      "sha256": "ae758a7f155fde364616559184af66a181abbebd8aa684e4658ee9346edf7deb",
+      "bytes": 3004
+    },
     "qx-xchain-gate.mjs": {
       "sha256": "274af0a84d2d57ae9b1032a595d7968a8ebfeda258429d648a736209f2e34f3b",
       "bytes": 3296
@@ -173893,8 +173913,8 @@
       "bytes": 6884
     },
     "terminal.html": {
-      "sha256": "44865f619d41242cee2f3fd9d6935c101a6763ea0e137e81fa4500d7d620f440",
-      "bytes": 27905
+      "sha256": "914178b0f02714fbb0e19252482e645dac0b9f81c23bf2880c8de5d218867b66",
+      "bytes": 27953
     },
     "terms.html": {
       "sha256": "8e0b5313aa60754a8527107d378de2029e061720aa61b9a34c91dbbeb77d96da",
@@ -174385,5 +174405,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "a2baffa73d81d208036da89e66066f4799c2cf3ddd20499949ded9fb5ac60de7"
+  "contentDigest": "3e5f075fce6ffc97e9f7818f047dabf065163af610c09b2114c3aca23d8e038f"
 }

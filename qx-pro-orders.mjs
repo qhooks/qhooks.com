@@ -1,3 +1,4 @@
+import{directFundingForm as __xbuyDirect}from"/qx-xbuy-direct.mjs";
 import{safeCapabilities,placePrepared,prepareBracket,revokeRows}from'./qx-orders-safe-actions.mjs';
 import{requireSafeOrder,ORDERS_SAFETY_PAUSED,CANCELLED_HERE,nonceRevocations,revokeKnownOrders}from'./qx-order-safety.mjs';
 import {readOwnedOrders as myOrders} from './qx-orders-read.mjs';
@@ -374,7 +375,7 @@ async function smallNote(node, m, valueInQuote, stop) {
 // ---- Instant (X2): pay on another chain, buy here in one signature. Relay delivers the native coin and calls QXReceiver,
 // which buys through QFeeRouter for you (1% fee, 30% cashback) or reverts so Relay refunds you on the chain you paid from.
 const ORIGINS = [8453, 42161, 56, 4663, 99901, 1];
-function instantForm(m, tabs) {
+function instantForm(m, tabs) {if(String(m.chainId)!=="4663")return __xbuyDirect(m,tabs);
   const c = chainById(m.chainId), wrapped = String(c?.wrappedNative || '').toLowerCase(), nativeIn = m.key.currency0 === '0x' + '0'.repeat(40) && m.quote === '0x' + '0'.repeat(40);
   const usable = nativeIn || m.quote === wrapped;
   const box = el('form', { class: 'qpo-form' }, tabs);
@@ -409,7 +410,7 @@ function instantForm(m, tabs) {
         quote = q; plan = { min: minOut };
         const d = q.details || {}, fee = Object.values(q.fees || {}).reduce((t, f) => t + (Number(f?.amountUsd) || 0), 0) - (Number(q.fees?.app?.amountUsd) || 0);
         out.textContent = 'Costs ' + (d.currencyIn?.amountFormatted ? Number(d.currencyIn.amountFormatted).toPrecision(5) : '?') + ' ' + (chainById(from.value)?.native || '') + ' on ' + (chainById(from.value)?.name || '') +
-          ' · moving cost ≈ $' + fee.toFixed(2) + ' · arrives in about ' + (d.timeEstimate ?? 20) + ' s · you get at least ' + formatUnits(minOut, m.tdec, 4) + ' ' + m.symbol + '.';
+          ' · moving cost ≈ $' + fee.toFixed(2) + ' · arrives in about ' + (d.timeEstimate ?? 20) + ' s · you get at least ' + formatUnits(minOut, m.tdec, 4) + ' ' + m.symbol + '.' + (q.xbuy?.pointsGoToBridge?' Launch points go to the bridge.':'');
         statusEl.textContent = ''; go.textContent = 'Buy now';
       } else {
         const q = quote; quote = null;
@@ -417,7 +418,7 @@ function instantForm(m, tabs) {
         try {
           statusEl.textContent = 'Confirm in your wallet on ' + (chainById(from.value)?.name || 'the chain you pay from') + '…';
           await relayExecute(q, wallet, { onUpdate: u => { if (u.status === 'pending' || u.status === 'submitted') statusEl.textContent = 'Moving and buying…'; } });
-          statusEl.textContent = 'Bought. Your ' + m.symbol + ' and cashback are in your wallet on ' + c.name + '.'; reset();
+          statusEl.textContent = 'Bought. Your ' + m.symbol + ' are in your wallet; cashback is claimable on ' + c.name + '.'; reset();
         } catch (err) {
           statusEl.textContent = /refund/.test(String(err?.code)) ? 'The price moved before it arrived, so nothing was bought. Relay refunded you on ' + (chainById(from.value)?.name || 'the chain you paid from') + '.' : say(err);
           reset();
