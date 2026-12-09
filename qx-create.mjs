@@ -1,3 +1,4 @@
+import {poolFees} from './qx-pool-fee.mjs';
 import {contextFromBlockConfig,setGlossaryContext} from './qx-glossary-context.mjs';
 import {guidedSplitPreview,splitPreviewNode} from './qx-create-split-preview.mjs';
 import {mountCreateTrends,mountTrendDraftApply} from './qx-news-trends.mjs';
@@ -79,7 +80,7 @@ async function saveRecord(){saveLaunchRecord(localStorage,record);localStorage.s
 let quantumControl=null,quantumReady=false;
 function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=el('a',{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 const reviewGate=createLaunchReviewGate({getState:()=>({config,connection:hub.snapshot().current,signer,cost,record,busy,backupConfirmed:quantumReady}),onInvalidate:message=>{if($('review').open)$('review').close();note(message,true);}});
-const inputKeys=['chainId','name','symbol','supply','liquidity','stakers','referrals','antiSnipe','quantum'];
+const inputKeys=['chainId','name','symbol','supply','liquidity','lpFeePpm','stakers','referrals','antiSnipe','quantum'];
 let publishedControl=null,sharedRecord=null,assistedPanel=null,launchReadiness=null,lastProgressStatus=null;
 function adoptProfile(){
  config=adoptCreateProfile({config,profileScope,hasActiveRecord:!!record},{readProfile:editableTokenProfileDraft,writeProfile:setTokenProfileDraft});
@@ -168,7 +169,7 @@ function renderChainNote(){
   n.replaceChildren(el('p',{},'Guided Create isn’t on '+(c?.name||'this chain')+' yet. '),a);n.firstChild.append(a);n.hidden=false;return;}
  n.replaceChildren();n.hidden=true;
 }
-function render(){startControl?.refresh();if(solCreate?.active){solCreate.render();return;}renderChainNote();
+function render(){const feeSelect=$('lpFeePpm');const fees=poolFees(config.chainId);if(!record&&!fees.includes(Number(config.lpFeePpm)))config.lpFeePpm='10000';feeSelect.replaceChildren(...fees.map(v=>el('option',{value:String(v)},v/10000+'%')));feeSelect.value=String(config.lpFeePpm||'10000');startControl?.refresh();if(solCreate?.active){solCreate.render();return;}renderChainNote();
  const liquidity=liquidityStatus();if(!record&&liquidity.blocked)reviewGate.invalidate(liquidity.message);
  reviewGate.check();
  for(let n=1;n<=3;n++)$('screen-'+n).hidden=screen!==n;for(const b of document.querySelectorAll('[data-screen]')){if(Number(b.dataset.screen)===screen)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.disabled=busy||!record&&liquidity.blocked&&Number(b.dataset.screen)>screen;b.title=b.disabled&&!busy?liquidity.message:'';}

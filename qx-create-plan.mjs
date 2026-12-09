@@ -1,3 +1,4 @@
+import {checkedPoolFee} from './qx-pool-fee.mjs';
 // Public configuration only. No wallet, DOM, storage, key material or network.
 import {chainById} from './chains.mjs';
 import {normalizeTokenProfile} from './qx-token-profile-core.mjs';
@@ -41,7 +42,7 @@ export function validateAllocations(rows,supply,limits=QLOCKS_LIMITS) {
  }
  return true;
 }
-export const defaultConfig = () => ({chainId:'8453',name:'',symbol:'',supply:'1000000000',image:'',banner:'',description:'',x:'',discord:'',telegram:'',website:'',style:'none',stakers:0,referrals:0,antiSnipe:0,quantum:true,allocations:[],allocationPreset:'none',liquidity:'0',startTier:'standard',startSteps:'0'});
+export const defaultConfig = () => ({chainId:'8453',name:'',symbol:'',supply:'1000000000',image:'',banner:'',description:'',x:'',discord:'',telegram:'',website:'',style:'none',stakers:0,referrals:0,antiSnipe:0,quantum:true,allocations:[],allocationPreset:'none',liquidity:'0',lpFeePpm:'10000',startTier:'standard',startSteps:'0'});
 export function presetRules(id) {const p=CREATE_STYLES.find(p=>p.id===id);ensure(p,'Choose a launch style.');return {stakers:p.stakers||0,referrals:p.set?.referralShareBps||0,antiSnipe:p.guardMin||0};}
 // The budget only sizes automatic block settings; it never initializes a pool or requires a deposit.
 export function blockQuoteBudget(value,wrapNative){return Number(value)>0?String(value):wrapNative?'0.02':'50';}
@@ -66,7 +67,7 @@ export function makeBlocks(config,owner) {
  return normalizeBlocks(blocksText(c));
 }
 export function validateConfig(c,owner,{quantumRequired=true}={}) {
- const chain=chainById(c.chainId);ensure(chain,'Choose a supported chain.');
+ const chain=chainById(c.chainId);ensure(chain,'Choose a supported chain.');checkedPoolFee(c.lpFeePpm,c.chainId);
  ensure(typeof c.name==='string'&&c.name.isWellFormed()&&c.name.trim().length>0&&new TextEncoder().encode(c.name.trim()).length<=64,'Enter a token name, up to 64 UTF-8 bytes.');
  ensure(/^[A-Za-z0-9]{1,10}$/.test(c.symbol),'Use 1–10 letters or digits for the ticker.');ensure(units(c.supply)>0n&&units(c.supply)<(1n<<128n),'Supply must fit the token engine.');
  ensure(units(c.liquidity||'0',chain.quote.decimals)>=0n,'Enter optional liquidity.');
@@ -77,7 +78,7 @@ export function validateConfig(c,owner,{quantumRequired=true}={}) {
  validateAllocations(c.allocations,c.supply);makeBlocks(c,owner);return true;
 }
 export const profileFromConfig = c => normalizeTokenProfile({description:c.description||'',image:c.image||'',banner:c.banner||'',links:{x:c.x||'',discord:c.discord||'',telegram:c.telegram||'',website:c.website||''}});
-export function workspaceFields(c,owner) {const a=allocationAmounts(c.supply,c.allocations);return {tokenName:c.name.trim(),symbol:c.symbol.toUpperCase(),decimals:'18',totalSupply:a.total,notice:'604800',lpFeePpm:'10000',tokenAmount:human(a.pool),quoteAmount:c.liquidity||'0',...(c.startTier?{startTier:c.startTier,startSteps:String(c.startSteps||'0'),...(c.startUsd!==undefined?{startUsd:c.startUsd}:{})}:{ }),graduationMode:'1',threshold:'0',destinationFeePpm:'3000',blocks:makeBlocks(c,owner)};}
+export function workspaceFields(c,owner) {const a=allocationAmounts(c.supply,c.allocations);return {tokenName:c.name.trim(),symbol:c.symbol.toUpperCase(),decimals:'18',totalSupply:a.total,notice:'604800',lpFeePpm:checkedPoolFee(c.lpFeePpm,c.chainId),tokenAmount:human(a.pool),quoteAmount:c.liquidity||'0',...(c.startTier?{startTier:c.startTier,startSteps:String(c.startSteps||'0'),...(c.startUsd!==undefined?{startUsd:c.startUsd}:{})}:{ }),graduationMode:'1',threshold:'0',destinationFeePpm:'3000',blocks:makeBlocks(c,owner)};}
 export function engineFor(config,targets=SIMPLE_LAUNCH) {return !config.quantum&&config.allocations.length===0&&targets[String(config.chainId)]?'simple':'multi';}
 export const ENGINE_STAGES = Object.freeze([['token','Create token',1000000],['verifier','Deploy verifier',2000000],['collector','Deploy fee collector',1000000],['blocks','Deploy launch blocks',9000000],['controller','Deploy launch controller',12000000],['funding','Fund liquidity',160000],['bootstrap','Launch pool',7000000]]);
 export function plan(config,targets=SIMPLE_LAUNCH) {

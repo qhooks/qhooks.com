@@ -278,7 +278,7 @@ export function quickMeta({image='',banner='',description='',x='',telegram='',we
 /// Only registered table indices are prepared through QHooks.
 export function quoteCode(value){return tableQuoteCode(value);}
 /// Calldata for QSimpleLaunch.launch from the card preset and the three typed fields.
-export function encodeQuickLaunch({name, symbol, image = '', banner = '', description = '', x = '', telegram = '', website = '', style, snipe = 15, salt, steps = 0, startCap = false, pq = false, pqKey = null, lockRoles = false, quoteIndex = 0, quotes = null, ticks = null, weights = null, buyQuote = 0n, minTokensOut = 0n, launchBuyQuote = LAUNCH_BUY_QUOTE, teamBuy = null}) {
+export function encodeQuickLaunch({name, symbol, image = '', banner = '', description = '', x = '', telegram = '', website = '', style, snipe = 15, salt, steps = 0, startCap = false, pq = false, pqKey = null, lockRoles = false, quoteIndex = 0, quotes = null, ticks = null, weights = null, buyQuote = 0n, minTokensOut = 0n, launchBuyQuote = LAUNCH_BUY_QUOTE, teamBuy = null, lpFeePpm = QUICK_PRESET.fee}) {
  const multi = quotes !== null, codes = multi && Array.isArray(quotes) ? quotes.map(quoteCode) : [];
  if (multi && (!pq || !startCap || !Array.isArray(quotes) || quotes.length < 1 || quotes.length > 8 || new Set(codes.map(String)).size !== quotes.length || !Array.isArray(ticks) || ticks.length !== quotes.length || ticks.some((t,i) => !Number.isInteger(t) || t % 200 || Math.abs(t) > 887200 || codes[i]>=256n&&t===0))) throw new TypeError('Choose valid pools and starting prices.');
  if (multi && (!Array.isArray(weights) || weights.length !== quotes.length || weights.some(w => !Number.isInteger(w) || w < 500 || w > 10000) || weights.reduce((sum, w) => sum + w, 0) !== 10000)) throw new TypeError('Pool weights must add up to 10000, with at least 500 per pool.');
@@ -303,7 +303,8 @@ export function encodeQuickLaunch({name, symbol, image = '', banner = '', descri
  const tails = [stringTail(v.name), stringTail(v.symbol), stringTail(v.meta)], head = (pq ? 13 : 11) * 32;
  const offsets = [head, head + tails[0].length / 2, head + (tails[0].length + tails[1].length) / 2];
  const p = QUICK_PRESET;
- const tuple = offsets.map(word).join('') + word(SIMPLE_STYLE_IDS[style]) + word(p.fee) + salt.slice(2).toLowerCase() + word(buy) + word(launchBuyQuote ? checkedMinimum(minTokensOut) : p.minTokensOut) +
+ const fee=Number(lpFeePpm);if(![10000,20000,30000,40000,50000].includes(fee))throw new TypeError('Choose a pool fee from 1% to 5%.');
+ const tuple = offsets.map(word).join('') + word(SIMPLE_STYLE_IDS[style]) + word(fee) + salt.slice(2).toLowerCase() + word(buy) + word(launchBuyQuote ? checkedMinimum(minTokensOut) : p.minTokensOut) +
   word(st * 65536 + Number(snipe)) + word(0) + word(p.reserveBps) + (pq ? (key ? key.slice(2) : word(0)) + word(lockRoles ? 1 : 0) : '') + tails.join('');
  if (multi) {
   const qs = word(codes.length) + codes.map(word).join(''), ts = word(ticks.length) + ticks.map(t => word(BigInt.asUintN(256, BigInt(t)))).join(''), ws = word(weights.length) + weights.map(word).join('');

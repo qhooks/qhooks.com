@@ -1,3 +1,4 @@
+import {quickPoolFee,renderQuickPoolFee} from './qx-pool-fee.mjs';
 import {TABLE_QUOTE_PAUSED} from "./qx-table-quotes.mjs";
 import {ARB_RECAPTURE_EXECUTOR,enabled as arbAvailable,mountArbOption,launchRecapture,floorCall,canonicalFloorState,ensureCanonicalFloor} from './qx-token-launch-options.mjs';
 import {LAUNCHBUY_COPY,firstBuyAvailable,parseLaunchBuy,launchBuyValue,readLaunchBuy,launchBuyApproval,launchBuyAllowanceCall,simulateLaunchBuy} from './qx-quick-launch-core.mjs';
@@ -502,7 +503,7 @@ const costKey=v=>JSON.stringify(v,(_k,value)=>typeof value==='bigint'?value.toSt
 // Team buy: the first buy is part of the launch call's value and of the total shown.
 const withBuy=(c,buy)=>({...c,buyWei:buy.toString(),totalWei:(BigInt(c.totalWei)+(buyIsToken()?0n:buy)).toString(),valueWei:(BigInt(c.valueWei)+(buyIsToken()?0n:buy)).toString()});
 const buyText=buy=>buyIsToken()?String(Number(BigInt(buy))/10**buyQuoteNow().decimals)+' '+buyQuoteNow().symbol:ethText(buy)+' '+chainById(chainId).native;
-function fields(){return {name:$('name').value,symbol:$('symbol').value,image,banner,description:$('description')?.value||'',x:$('x')?.value||'',telegram:$('telegram')?.value||'',website:$('website')?.value||'',buyQuote:firstBuyWei(),teamBuy:teamDraft(),...(suiteActive()?{launchOptions:createOptions.snapshot()}:{}),...(suiteActive()?{recapture:arbOn()}:{} )};}
+function fields(){return {name:$('name').value,symbol:$('symbol').value,image,banner,description:$('description')?.value||'',x:$('x')?.value||'',telegram:$('telegram')?.value||'',website:$('website')?.value||'',lpFeePpm:quickPoolFee(chainId,{factory:launchFactory(),capped:roundCreate.on}),buyQuote:firstBuyWei(),teamBuy:teamDraft(),...(suiteActive()?{launchOptions:createOptions.snapshot()}:{}),...(suiteActive()?{recapture:arbOn()}:{} )};}
 function quickReadinessHost(){let host=$('readiness');if(!host){host=el('div',{id:'qq-readiness',class:'qq-readiness',role:'status','aria-live':'polite','aria-atomic':'true'});$('launch').before(host);$('launch').setAttribute('aria-describedby','qq-readiness');}return host;}
 function renderQuick(){
  renderArbOption();
@@ -518,7 +519,9 @@ function renderQuick(){
  const expired=!!cost?.live&&Number(cost.quote?.expiresAt)<=Date.now(),bound=!!cost?.live&&cost.owner===conn?.owner&&cost.key===reviewKey&&!expired;
  const displayCost=cost&&(!cost.live||bound)?cost:null;
  const feeView=feePresentation.observe({key:feeKey,generation:costRun,available:!!displayCost,error:expired?'Fee estimate expired. Retry.':costError,errorCurrent:expired,expiresAt:displayCost?.live?Number(displayCost.quote.expiresAt):0,busy});
- const preview=evmPreview();preview?.update(evmModel({chain:c,card:pick,baseFee:QUICK_PRESET.fee,antiSnipe:pick.blocks?.some(b=>b.id==='antiSnipe')}));preview?.setFeeStatus(feeView,retryFeePreview);
+ const preview=evmPreview();preview?.update(evmModel({chain:c,card:pick,baseFee:fields().lpFeePpm,antiSnipe:pick.blocks?.some(b=>b.id==='antiSnipe')}));preview?.setFeeStatus(feeView,retryFeePreview);
+ renderQuickPoolFee({chainId,factory:launchFactory(),busy,capped:roundCreate.on,onChange:()=>{costRun++;cost=null;costError='';renderQuick();costSoon();}});
+ box.dataset.poolFeePpm=String(fields().lpFeePpm);
  if(!displayCost)box.replaceChildren(el('p',{class:'qq-total'},feeView.message));
  else{const line=(k,v)=>el('div',{class:'qxc-summary-line'},el('span',{},k),el('b',{class:'qxc-number'},v));
   const rangeWei=isRangeKit()&&cost.gasPriceWei?BigInt(RANGE_GAS.make+(pqOnChain()&&pqKeyHex()?RANGE_GAS.pointPq:RANGE_GAS.point))*BigInt(cost.gasPriceWei):0n,totalWei=BigInt(cost.totalWei)+rangeWei;
@@ -526,6 +529,7 @@ function renderQuick(){
   box.replaceChildren(el('p',{class:'qq-total qxc-number'},ethText(totalWei)+' '+c.native+dollars),
    line('Launch fee',ethText(cost.feeWei)+' '+c.native),...(BigInt(cost.buyWei||0)>0n?[line('First buy',buyText(cost.buyWei))]:[]),line('Network gas · up to',ethText(cost.networkWei)+' '+c.native),...(rangeWei?[line('Range setup gas · about',ethText(rangeWei)+' '+c.native)]:[]),
    ...(cost.live&&!cost.quote.funded?[el('p',{class:'qxc-fine qq-short','data-error':'true'},'Add '+ethText(BigInt(cost.quote.requiredBalance)-BigInt(cost.quote.balance))+' '+c.native+' on '+c.name+' to launch.')]:[]),el('p',{class:'qxc-fine'},isRangeKit()?(cost.live?'Priced for this launch from your wallet’s estimate. ':'Planning estimate. Connect a wallet for this launch’s own estimate. ')+'Launch, create its range, point its LP fees there: one approval where your wallet can batch, otherwise three.':guardedBuy()&&erc20Buy()?LAUNCHBUY_COPY.approvalNote:cost.live?'Priced for this launch from your wallet’s estimate. One transaction, one confirmation.':'Planning estimate. Connect a wallet for this launch’s own estimate. One transaction, one confirmation.'));}
+ box.append(el('p',{class:'qxc-fine','data-pool-fee-review':''},'Creator LP fee: '+fields().lpFeePpm/10000+'%. Protocol pool fee: '+fields().lpFeePpm/50000+'%.'));
  appendArbRecaptureLine(box,c,pick.blocks||[],launchFactory());
  if(!suiteActive())box.append(splitPreviewNode(quickSplitPreview(isRangeKit()?rangeBps:0),{quick:true}));
  for(const id of ['name','symbol','image','banner','description','x','telegram','website'])if($(id))$(id).disabled=busy;
