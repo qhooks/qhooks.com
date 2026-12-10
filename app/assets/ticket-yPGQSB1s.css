@@ -1,0 +1,179 @@
+/* Trade actions carry direction; navigation keeps the shared gold palette. */
+.ticket[data-side='buy'] {
+  --ticket-action: var(--up);
+}
+.ticket[data-side='sell'] {
+  --ticket-action: var(--dn);
+}
+.ticket[data-side] .ticket-swipe {
+  background: var(--ticket-action);
+  border-color: var(--ticket-action);
+  color: var(--bg);
+}
+/* Each side tab keeps its own direction colour: Buy is always green, Sell always red. */
+.ticket .ticket-side button:first-child {
+  --side-color: var(--up);
+}
+.ticket .ticket-side button:last-child {
+  --side-color: var(--dn);
+}
+.ticket[data-side] .ticket-side button[aria-pressed='true'] {
+  background: var(--side-color);
+  border-color: var(--side-color);
+  color: var(--bg);
+}
+/* Quick amounts are inputs, not actions: neutral, so green/red stays reserved for Buy/Sell and the swipe. */
+.ticket[data-side] .ticket-presets button {
+  background: var(--s2);
+  border-color: var(--line);
+  color: var(--tx);
+}
+.ticket[data-side] .ticket-presets button[aria-pressed='true'] {
+  border-color: var(--ticket-action);
+}
+.ticket[data-side] .ticket-swipe-thumb {
+  background: var(--bg);
+  color: var(--ticket-action);
+}
+.ticket[data-side] .ticket-side button {
+  border-color: var(--side-color);
+  color: var(--side-color);
+}
+.ticket[data-side] .ticket-side button[aria-pressed='true'] {
+  color: var(--bg);
+}
+.ticket[data-side] .ticket-bottom {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  z-index: 1;
+}
+.move-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 340px;
+}
+.move-ticket label {
+  display: grid;
+  gap: 6px;
+}
+.move-ticket input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 12px;
+  color: var(--tx);
+}
+.move-ticket pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.ticket[data-side] .ticket-side button[data-trade-side='buy'] {
+  color: var(--up);
+  border-color: var(--up);
+}
+.ticket[data-side] .ticket-side button[data-trade-side='sell'] {
+  color: var(--dn);
+  border-color: var(--dn);
+}
+.ticket[data-side] .ticket-side button[data-trade-side='buy'][aria-pressed='true'] {
+  background: var(--up);
+  color: var(--bg);
+}
+.ticket[data-side] .ticket-side button[data-trade-side='sell'][aria-pressed='true'] {
+  background: var(--dn);
+  color: var(--bg);
+}
+
+.ticket .ticket-connect {
+  padding: 0 10px;
+}
+/* Advanced order controls stay inside Details and use the existing ticket palette. */
+[data-testid="orders-panel"] { min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+[data-testid="orders-panel"] summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+[data-testid="orders-panel"] label { display: grid; gap: 6px; margin: 10px 0; }
+[data-testid="orders-panel"] input:not([type="checkbox"]), [data-testid="orders-panel"] select { width: 100%; min-width: 0; max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--tx); background: var(--s2); font: inherit; }
+[data-testid="orders-panel"] button:not(.ticket-swipe), [data-testid="orders-list"] button, [data-testid="escrow-orders"] button { min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--s2); color: var(--tx); font: inherit; cursor: pointer; }
+[data-testid="orders-panel"] button:disabled, [data-testid="orders-list"] button:disabled { opacity: .45; cursor: default; }
+[data-testid="orders-panel"] dl > div { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr); gap: 8px; }
+[data-testid="orders-panel"] dd { margin: 0; }
+[data-testid="orders-list"] .pf-data-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; }
+.order-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.ticket-detail-value { margin-top: 4px; color: var(--tx); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* TICKET-CLEAN: the funding number stays stable while the quote changes. */
+.ticket-spend{display:flex;flex-direction:column;gap:3px;padding:6px 0;min-width:0;font-size:12px;line-height:1.35}
+.ticket-spend small{color:var(--muted,#aaa);font-size:11px;overflow-wrap:anywhere}
+.ticket-spend>span{font-weight:600}
+.ticket-impact-amber{color:#e6b951!important}
+.ticket-spend-skeleton{height:16px;width:70%;background:#252525}
+.ticket-impact{font-size:12px}
+
+.ticket[data-side] .ticket-swipe.ticket-impact-amber{background:#332916;border-color:#cfa94b;color:#ffe0a0!important}
+.ticket-bottom>.ticket-impact-amber{display:block;font-size:12px;margin-bottom:4px}
+.ticket-source{background:none;border:0;padding:2px 0;text-align:left;color:var(--muted,#aaa);text-decoration:underline;font-size:11px}
+
+.ticket-source{min-height:24px}
+
+.ticket-review-notice{color:var(--gold,#d2ad72);font-size:12px;line-height:1.4;margin:8px 0;overflow-wrap:anywhere}
+/* Keep order identities, trigger details and finality messages readable on every ticket route. */
+[data-testid="orders-list"] .pf-data-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px 16px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.5; }
+[data-testid="orders-list"] .pf-data-row > span { min-width: 0; }
+[data-testid="orders-list"] .pf-data-row small { display: block; margin-top: 4px; color: var(--muted,var(--tx)); line-height: 1.5; }
+[data-testid="orders-list"] .pf-data-row > button { justify-self: start; max-width: 100%; white-space: normal; }
+/* Quick limit (2026-12-10): Market | Limit at the top of the ticket, then one trigger row. Neutral controls; the
+   side colour stays on Buy/Sell and the swipe. */
+.order-mode { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 8px 0; }
+.order-mode button { min-height: 40px; border: 0; background: none; color: var(--mut); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.order-mode button[aria-selected='true'] { background: var(--s2); color: var(--tx); box-shadow: inset 0 -2px 0 var(--ticket-action, var(--gold, #d2ad72)); }
+.quick-limit { display: grid; gap: 8px; margin-top: 8px; }
+.quick-limit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.quick-limit-when { font-size: 13px; color: var(--mut); }
+.quick-limit-unit { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.quick-limit-unit button { min-height: 32px; padding: 0 10px; border: 0; background: none; color: var(--mut); font: inherit; font-size: 12px; cursor: pointer; }
+.quick-limit-unit button[aria-selected='true'] { background: var(--s2); color: var(--tx); }
+.quick-limit-input { display: flex; align-items: center; gap: 4px; background: var(--s2); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font-size: 20px; }
+.quick-limit-input input { flex: 1; min-width: 0; min-height: 46px; background: none; border: 0; color: var(--tx); font: inherit; font-variant-numeric: tabular-nums; }
+.quick-limit-input span { color: var(--mut); }
+.quick-limit-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.quick-limit-chips button { min-height: 36px; border: 1px solid var(--line); border-radius: 6px; background: var(--s2); color: var(--tx); font: inherit; font-size: 13px; cursor: pointer; }
+.quick-limit-chips button[aria-pressed='true'] { border-color: var(--ticket-action, var(--gold, #d2ad72)); }
+.quick-limit-hint { margin: 0; font-size: 12px; color: var(--mut); min-height: 1.2em; }
+.quick-limit-summary { margin: 0; font-size: 13px; line-height: 1.4; color: var(--tx); }
+.quick-limit-settings-toggle { justify-self: start; border: 0; background: none; padding: 0; color: var(--mut); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.quick-limit-settings { display: grid; gap: 8px; font-size: 12px; color: var(--mut); }
+.quick-limit-settings > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.quick-limit-settings > div > span { min-width: 70px; }
+.quick-limit-settings button { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--s2); color: var(--tx); font: inherit; font-size: 12px; cursor: pointer; }
+.quick-limit-settings button[aria-pressed='true'] { border-color: var(--ticket-action, var(--gold, #d2ad72)); }
+.quick-limit-settings p { margin: 0; }
+.quick-limit-done { margin: 0; font-size: 13px; color: var(--up); }
+.quick-limit-amount { display: flex; align-items: baseline; justify-content: center; gap: 2px; font-size: clamp(32px, 9vw, 52px); letter-spacing: -1px; }
+.quick-limit-amount input { max-width: 70vw; min-width: 0; background: none; border: 0; color: var(--tx); font: inherit; text-align: center; font-variant-numeric: tabular-nums; }
+.ticket-sheet .trade-sheet-amount:has(.quick-limit-amount) { padding: 14px 0; }
+.order-mode { grid-template-columns: repeat(3, 1fr); }
+.quick-limit-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.quick-limit-kinds button { min-height: 36px; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--mut); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.quick-limit-kinds button[aria-selected='true'] { background: var(--s2); color: var(--tx); border-color: var(--ticket-action, var(--gold, #d2ad72)); }
+.quick-limit-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quick-limit-pair > div { display: grid; gap: 6px; min-width: 0; }
+.quick-limit-pair .quick-limit-input { font-size: 18px; }
+.quick-limit-pair .quick-limit-chips button { font-size: 12px; min-height: 32px; }
+.quick-limit-chips-4 { flex: 1; margin-left: 8px; }
+.quick-limit-chips-4 button { font-size: 11px; }
+.quick-limit-slippage { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mut); }
+.quick-limit-slippage > span { margin-right: auto; }
+.quick-limit-slippage button { min-height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--s2); color: var(--tx); font: inherit; font-size: 12px; cursor: pointer; }
+.quick-limit-slippage button[aria-pressed='true'] { border-color: var(--ticket-action, var(--gold, #d2ad72)); }
+.quick-limit { min-width: 0; max-width: 100%; }
+.quick-limit-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.quick-limit-input input { width: 100%; }
+.quick-limit-pair .quick-limit-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.quick-limit-pair .quick-limit-chips button { padding: 0 2px; font-size: 11px; }
+.quick-limit-protect { display: grid; gap: 6px; }
+.quick-limit-protect .quick-limit-chips button { font-size: 12px; }
