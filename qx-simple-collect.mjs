@@ -18,6 +18,7 @@ const aw = a => lc(a).slice(2).padStart(64, '0');
 export const FACTORIES = chainMap(c => [c.simpleLaunch, c.simpleLaunchNext?.address, c.simpleLaunchClean?.address, c.simpleLaunchPairs?.address, c.simpleLaunchMulti?.address].filter(a => ADDR.test(a || '')).map(lc));
 const QUOTES = chainMap(c => [c.quote?.address, ...(c.simpleLaunchMulti?.quotes || []).map(q => q[2]), ...(c.simpleLaunchPairs?.quotes || []).map(q => q[2])].filter(a => ADDR.test(a || '')).map(lc));
 const RPC = chainMap(c => c.rpc);
+export const LAUNCH_FEES = Object.freeze([10000, 30000, 20000, 40000, 50000]);
 export const supported = chainId => (FACTORIES[String(chainId)] || []).length > 0;
 
 export function sortKey(token, quote, fee, tickSpacing, hooks) {
@@ -73,9 +74,11 @@ export async function findLaunch(chainId, token, {rpc = makeRpc(chainId), pools 
     cands.push({factory: hooks, quote: lc(p.quoteAddress), id});
   }
   if (!cands.length) for (const f of facs) for (const q of QUOTES[chainId] || []) cands.push({factory: f, quote: q, id: null});
-  for (const c of cands) {
-    // Quick launches open their pool at a 1% fee, tick spacing 200 (server/simple-launch.mjs poolKeyOf).
-    const hit = await readLaunch(rpc, chainId, token, c.factory, c.quote, 10000, 200);
+  for (const c of cands) for (const fee of LAUNCH_FEES) {
+    // Quick launches open their pool at tick spacing 200 with the creator's chosen pool fee, 1-5% since the
+    // pool-fee picker (2026-12): 1% first (the old default), then 3%, 2%, 4%, 5%. RATCHET (RH, 3%) was not found
+    // before 2026-12-10 because only 1% was tried.
+    const hit = await readLaunch(rpc, chainId, token, c.factory, c.quote, fee, 200);
     if (hit && (!c.id || c.id === hit.poolId)) {
       if (dividendsFlagOn()) { try { hit.dividend = await readDividendVault(hit, rpc); } catch (e) { hit.dividendReadError = e.message || DIVIDEND_COPY.readError; } }
       return hit;
