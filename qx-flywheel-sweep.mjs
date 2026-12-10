@@ -1,0 +1,199 @@
+export const CHAIN_ID = '4663';
+export const FLYWHEEL = '0xb85E67cf7728572033A9d36aEe3218DadF85bAA2';
+export const SAFE = '0x2b1Cf7c4071A98A59709166DFA73C7acb7E83E71';
+export const WETH = '0x0bd7d308f8e1639fab988df18a8011f41eacad73';
+// findLaunch in qx-simple-collect only looks up a supplied token; it has no enumeration API.
+export const TOKENS = Object.freeze([
+  {address: '0x1ec194f06bbafc3e815464d2adde3647c84679e6', symbol: 'RATCHET'},
+  {address: '0xe7f2fd9c17ec5488358d41b44e5526f748e0063a', symbol: 'WATT'},
+]);
+const addressWord = address => {
+  if (!/^0x[0-9a-f]{40}$/i.test(address)) throw Error('Invalid token address');
+  return address.slice(2).toLowerCase().padStart(64, '0');
+};
+export const distributeData = token => '0x63453ae1' + addressWord(token);
+export const destination = token => token.toLowerCase() === WETH ? '75% Safe / 25% QHOOKS liquidity' : '100% to Safe';
+export const transactionUrl = hash => {
+  if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error('Invalid transaction hash');
+  return 'https://robinhoodchain.blockscout.com/tx/' + hash;
+};
+export function buttonState(row, connected, busy) {
+  return {
+    disabled: busy || row.balance == null || row.balance === 0n || !connected || !!row.hash,
+    label: row.balance === 0n ? 'Nothing to send' : row.hash ? 'Transaction submitted' : 'Send to Safe',
+  };
+}
+export function formatBalance(balance, decimals) {
+  const base = 10n ** BigInt(decimals);
+  const whole = (balance / base).toLocaleString('en-US');
+  const fraction = decimals ? (balance % base).toString().padStart(decimals, '0').replace(/0+$/, '') : '';
+  return whole + (fraction ? '.' + fraction : '');
+}
+export function usdValue(row) {
+  if (row.balance == null || row.price == null) return 'USD price unavailable';
+  const value = Number(row.balance) / 10 ** row.decimals * row.price;
+  return Number.isFinite(value) ? value.toLocaleString('en-US', {style: 'currency', currency: 'USD'}) : 'USD value unavailable';
+}
+export async function readToken(rpc, token) {
+  const call = data => rpc('eth_call', [{to: token.address, data}, 'latest']);
+  const [balanceHex, decimalsHex] = await Promise.all([
+    call('0x70a08231' + addressWord(FLYWHEEL)),
+    call('0x313ce567'),
+  ]);
+  const balance = BigInt(balanceHex);
+  const decimals = Number(BigInt(decimalsHex));
+  if (balance < 0n || !Number.isInteger(decimals) || decimals < 0 || decimals > 255) throw Error('Invalid token data');
+  return {balance, decimals};
+}
+export async function sitePrice(token, fetcher = fetch) {
+  try {
+    const response = await fetcher('/api/terminal/x/token/' + CHAIN_ID + '/' + token.address, {cache: 'no-store'});
+    if (!response.ok) return null;
+    const body = await response.json();
+    const price = Number(body?.priceUsd);
+    return body?.priceUsd != null && Number.isFinite(price) && price > 0 ? price : null;
+  } catch {
+    return null;
+  }
+}
+
+// send resolves only after the shared wallet flow has verified a successful receipt.
+export function createSweep(io) {
+  const rows = TOKENS.map(token => ({...token, balance: null, decimals: 18, price: null, status: '', hash: null}));
+  let busy = false;
+  const notify = () => io.render?.(rows, busy);
+  async function refresh() {
+    await Promise.all(rows.map(async row => {
+      try {
+        Object.assign(row, await readToken(io.rpc, row));
+        row.error = '';
+      } catch (error) {
+        row.balance = null;
+        row.error = error.message || 'Balance unavailable';
+      }
+    }));
+    notify();
+  }
+  async function sweep(row) {
+    if (!rows.includes(row) || buttonState(row, io.address(), busy).disabled) return;
+    busy = true;
+    row.status = 'Checking transaction…';
+    notify();
+    const from = io.address();
+    const assert = () => {
+      if (io.address() !== from) throw Error('Your wallet changed. Review this action again.');
+    };
+    const tx = {to: FLYWHEEL, data: distributeData(row.address), value: '0x0'};
+    let confirmed = false;
+    try {
+      await io.rpc('eth_call', [{...tx, from}, 'latest']);
+      assert();
+      const receipt = await io.send(tx, status => {
+        row.status = status;
+        notify();
+      }, assert, hash => {
+        row.hash = hash;
+        notify();
+      });
+      if (receipt?.status !== '0x1') throw Error('Transaction did not confirm successfully');
+      row.hash = receipt.transactionHash || row.hash;
+      confirmed = true;
+      row.status = 'Confirmed. Balances refreshed.';
+      await refresh();
+      row.hash = null;
+      row.confirmedHash = receipt.transactionHash;
+    } catch (error) {
+      row.status = error.message || 'Transaction did not go through';
+      if (error.code === 'transaction_reverted') row.hash = null;
+      if (confirmed) row.status = 'Confirmed. Refresh balances to check the latest amounts.';
+    } finally {
+      busy = false;
+      notify();
+    }
+  }
+  return {rows, refresh, sweep, redraw: notify};
+}
+
+export function mountSweep(root, io, doc = document) {
+  const nodes = new Map();
+  const make = (tag, text) => {
+    const node = doc.createElement(tag);
+    if (text) node.textContent = text;
+    return node;
+  };
+  const controller = createSweep({...io, render(rows, busy) {
+    for (const row of rows) {
+      const n = nodes.get(row.address);
+      n.balance.textContent = row.balance == null ? 'Balance unavailable' : formatBalance(row.balance, row.decimals) + ' ' + row.symbol;
+      n.usd.textContent = usdValue(row);
+      const state = buttonState(row, io.address(), busy);
+      n.button.disabled = state.disabled;
+      n.button.textContent = state.label;
+      n.status.textContent = row.error || row.status;
+      const hash = row.hash || row.confirmedHash;
+      n.link.hidden = !hash;
+      if (hash) n.link.href = transactionUrl(hash);
+    }
+  }});
+  for (const row of controller.rows) {
+    const card = make('article');
+    card.className = 'sweep-row';
+    const title = make('h2', row.symbol);
+    const tokenLink = make('a', row.address);
+    tokenLink.className = 'address';
+    tokenLink.href = 'https://robinhoodchain.blockscout.com/token/' + row.address;
+    const balance = make('p', 'Reading balance…');
+    balance.className = 'balance';
+    const usd = make('p');
+    const button = make('button', 'Send to Safe');
+    button.type = 'button';
+    button.disabled = true;
+    button.setAttribute('aria-label', 'Send ' + row.symbol + ' to Safe');
+    button.addEventListener('click', () => controller.sweep(row));
+    const status = make('p');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    const link = make('a', 'View transaction');
+    link.hidden = true;
+    card.append(title, tokenLink, balance, usd, make('p', destination(row.address)), button, status, link);
+    nodes.set(row.address, {balance, usd, button, status, link});
+    root.append(card);
+  }
+  return controller;
+}
+
+async function boot() {
+  const [{connectedAddress, onWalletChange, send}, {makeRpc}, {getWalletHub}] = await Promise.all([
+    import('/qx-chain.mjs'), import('/qx-simple-collect.mjs'), import('/wallet-hub.mjs'),
+  ]);
+  const rpc = makeRpc(CHAIN_ID);
+  const controller = mountSweep(document.getElementById('sweep-rows'), {
+    rpc, address: connectedAddress,
+    send: (tx, status, assert, onSubmitted) => send(CHAIN_ID, tx, status, assert, {
+      onSubmitted,
+      receipt: {rpc: (_chain, method, params) => rpc(method, params)},
+    }),
+  });
+  const hub = getWalletHub(window);
+  const connection = document.getElementById('sweep-wallet');
+  const update = () => {
+    connection.textContent = connectedAddress() ? 'Connected: ' + connectedAddress() : 'Connect any wallet to send. You pay only gas.';
+    controller.redraw();
+  };
+  document.getElementById('sweep-connect').addEventListener('click', () => hub.open());
+  onWalletChange(update);
+  update();
+  const refresh = document.getElementById('sweep-refresh');
+  refresh.addEventListener('click', async () => {
+    refresh.disabled = true;
+    try { await controller.refresh(); } finally { refresh.disabled = false; }
+  });
+  await controller.refresh();
+  await Promise.all(controller.rows.map(async row => { row.price = await sitePrice(row); }));
+  controller.redraw();
+}
+if (typeof document !== 'undefined' && document.getElementById('sweep-rows')) {
+  boot().catch(() => {
+    document.getElementById('sweep-wallet').textContent = 'Wallet tools could not load. Reload this page to try again.';
+  });
+}

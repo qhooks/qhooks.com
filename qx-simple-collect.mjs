@@ -130,7 +130,9 @@ export function fmt(n, decimals) {
 }
 export const short = a => a.slice(0, 6) + '…' + a.slice(-4);
 /// The connected wallet may collect when it is the creator or the payout.
-export const canCollect = (launch, me, {enabled = dividendsFlagOn()} = {}) => !!(launch && me && !(enabled && launch.dividendReadError) && (enabled && launch.dividend ? dividendEligible(launch.dividend, me) : (lc(me) === lc(launch.creator) || lc(me) === lc(launch.payout))));
+export const canCollect = (launch, me, {enabled = dividendsFlagOn()} = {}) => !!(launch && me && !(enabled && launch.dividendReadError) && (enabled && launch.dividend ? dividendEligible(launch.dividend, me) : true));
+// COLLECTANY (2026-12-10): collect(key) is permissionless and always pays launch.payout, so any connected wallet may
+// press it (the panel says who is paid). The RATCHET creator's wallet was not recognised on /creator and he could not claim.
 
 /// Renders the panel into `el`. io: {address(), send(tx, onStatus) -> Promise, onChange(cb)}.
 export function mountCollect(el, launch, io) {

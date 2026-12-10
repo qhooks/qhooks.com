@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Send fees to Safe | QHooks</title>
+<meta name="description" content="Move launch-token fees from QFlywheel to the QHooks Safe on Robinhood Chain.">
+<link rel="icon" href="/qhooks-logo.jpg">
+<link rel="stylesheet" href="/wallet-site.css">
+<style>
+:root { color-scheme: dark; font-family: Arial, sans-serif; background: #090b0a; color: #f1f2ed; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main, header { max-width: 880px; margin: auto; padding: 24px; }
+header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #30352e; }
+a { color: #d3ecb3; text-underline-offset: 4px; }
+header a { color: inherit; font-weight: 700; text-decoration: none; }
+.eyebrow { color: #b1b9aa; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-top: 32px; }
+h1 { font-size: clamp(36px, 7vw, 58px); line-height: 1.05; letter-spacing: -.045em; margin: 16px 0; }
+.intro { max-width: 570px; color: #b8beb3; line-height: 1.6; }
+.safe { margin: 28px 0; padding: 18px; border-left: 2px solid #d3ecb3; background: #121611; }
+.safe p { margin: 0 0 8px; }
+.address { overflow-wrap: anywhere; font: 12px/1.6 monospace; }
+.toolbar { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin: 24px 0; }
+.toolbar p { font-size: 13px; color: #b8beb3; overflow-wrap: anywhere; }
+#sweep-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sweep-row { padding: 24px; border: 1px solid #343a30; background: #111410; }
+h2 { margin: 0 0 8px; font-size: 20px; }
+.balance { font-size: 24px; line-height: 1.4; overflow-wrap: anywhere; margin-bottom: 8px; }
+.sweep-row p { color: #b8beb3; line-height: 1.5; }
+.sweep-row .balance { color: #f1f2ed; }
+button { min-height: 48px; padding: 12px 18px; border: 1px solid #46503f; background: #1c2318; color: #f1f2ed; cursor: pointer; }
+.sweep-row button { width: 100%; margin-top: 16px; background: #d3ecb3; color: #12180d; font-size: 15px; font-weight: 700; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #e6ffba; outline-offset: 4px; }
+[hidden] { display: none !important; }
+footer { margin: 32px 0; font-size: 13px; line-height: 1.6; color: #b8beb3; }
+@media (max-width: 600px) {
+  #sweep-rows { grid-template-columns: 1fr; }
+  main, header { padding: 20px; }
+  .toolbar { align-items: flex-start; }
+  .toolbar button { flex-shrink: 0; }
+}
+</style>
+</head>
+<body>
+<header><a href="/">QHooks</a><button id="qhc-trigger" type="button" aria-haspopup="dialog">Connect wallet</button></header>
+<main id="main">
+<p class="eyebrow">Robinhood Chain / QFlywheel</p>
+<h1>Send fees to Safe.</h1>
+<p class="intro">Move launch-token fees held by QFlywheel into the QHooks Safe. Any wallet can send them. You pay only gas.</p>
+<div class="safe">
+<p>Destination Safe</p>
+<a class="address" href="https://robinhoodchain.blockscout.com/address/0x2b1Cf7c4071A98A59709166DFA73C7acb7E83E71"
+>0x2b1Cf7c4071A98A59709166DFA73C7acb7E83E71</a>
+</div>
+<button id="sweep-connect" type="button">Connect or change wallet</button>
+<div class="toolbar">
+<p id="sweep-wallet" role="status">Loading wallet tools. If this persists, reload the page.</p>
+<button id="sweep-refresh" type="button">Refresh balances</button>
+</div>
+<section id="sweep-rows" aria-label="Launch-token fees"></section>
+<noscript>Enable JavaScript to read balances and connect your wallet.</noscript>
+<footer>
+<p>Each send is checked before your wallet asks you to confirm. RATCHET and WATT go 100% to the Safe.</p>
+<p>WETH distributions send 75% to the Safe and 25% to QHOOKS liquidity.</p>
+<p>Platform wallet <a class="address"
+href="https://robinhoodchain.blockscout.com/address/0xb85E67cf7728572033A9d36aEe3218DadF85bAA2"
+>0xb85E67cf7728572033A9d36aEe3218DadF85bAA2</a></p>
+</footer>
+</main>
+<dialog id="qhc-dialog" class="qhc-dialog" aria-labelledby="qhc-title">
+ <div class="qhc-heading">
+<h2 id="qhc-title">Your wallet</h2>
+<button id="qhc-close" type="button" aria-label="Close wallet dialog">×</button>
+</div>
+ <section class="qhc-login">
+<button id="qhc-email-login" type="button" class="qhc-choice">Continue with email or Google</button>
+<p>No wallet extension needed. Your QWallet quantum key stays separate.</p>
+<button id="qhc-email-logout" type="button" class="qhc-secondary" hidden>Sign out of QHooks login</button>
+<p id="qhc-login-status" role="status" aria-live="polite">
+</p>
+</section>
+<section class="qhc-mobile">
+ <label for="qhc-mobile-chain">Mobile wallet network</label>
+<select id="qhc-mobile-chain">
+</select>
+ <button id="qhc-mobile-login" type="button" class="qhc-choice">MetaMask Mobile</button>
+ <p id="qhc-mobile-status" role="status" aria-live="polite">Connect your phone with a QR code.</p>
+ <button id="qhc-mobile-disconnect" type="button" class="qhc-secondary" hidden>Disconnect mobile session</button>
+ <p class="qhc-sdk-notice">Uses MetaMask Connect, copyright ConsenSys. <a href="/metamask/LICENSE.txt" target="_blank" rel="noopener">License</a>
+</p>
+</section>
+<div id="qhc-choices">
+  <p>Choose an EVM wallet.</p>
+  <div id="qhc-wallets" class="qhc-wallets">
+</div>
+  <div id="qhc-empty">
+<p>No wallet detected in this browser.</p>
+<p>Open <strong>qhooks.com</strong> in Chrome with your wallet extension enabled, or in your wallet app’s built-in browser.</p>
+<p>The in-app preview cannot access Chrome’s wallet extensions. Use MetaMask Mobile above to pair your phone.</p>
+</div>
+  <button id="qhc-rescan" type="button" class="qhc-secondary">Detect wallets again</button>
+ </div>
+ <div id="qhc-account" hidden>
+<p id="qhc-address" class="qhc-address">
+</p>
+<p id="qhc-chain">
+</p>
+<p id="qhc-remembered">
+</p>
+<button id="qhc-forget" type="button" class="qhc-secondary">Disconnect and forget</button>
+</div>
+ <div id="qhc-email-network" hidden>
+<label for="qhc-embedded-chain">Embedded wallet network</label>
+<select id="qhc-embedded-chain">
+</select>
+<button id="qhc-embedded-switch" type="button" class="qhc-secondary">Switch network</button>
+</div>
+<p id="qhc-status" role="status" aria-live="polite">
+</p>
+ <p class="qhc-footnote">Connecting does not authorize spending. Every signature and transaction needs your approval. Never enter your recovery phrase here.</p>
+</dialog>
+<script src="/wallet-early.js"></script>
+<script type="module" src="/wallet-site.mjs"></script>
+<script type="module" src="/wallet-login.walletpoll-62436E2E.mjs"></script>
+<script type="module" src="/l121-mobile-login.mjs"></script>
+<script type="module" src="/qx-flywheel-sweep.71c9c446f7dd.collectany-71C9C446.mjs"></script>
+</body>
+</html>

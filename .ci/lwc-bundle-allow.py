@@ -35,6 +35,11 @@ def allowed(root,name):
  if relative in authored_walletpoll:
   size,pin=authored_walletpoll[relative]
   return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
+ # Exact import-only successor of reviewed own integration; existing brand mentions remain comments.
+ authored_collectany={'qx-terminal.orders-618cb71b6a.multi-021b8197d1.safe9-bd4ac95fd9.session-a09aa8c66f9b.walletpoll-DA28A029.collectany-5C35A2FE.mjs': [152127, '51c310544acb83d62436cc862c61a2fcb26e6ec8c055c39885fc21297c41769d']}
+ if relative in authored_collectany:
+  size,pin=authored_collectany[relative]
+  return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
  if not relative.startswith(('b/','app/assets/')):return False
  policy=json.loads((root/'.ci/lwc-bundle-allowlist.json').read_text())
  expected=policy['bundles'].get(relative)

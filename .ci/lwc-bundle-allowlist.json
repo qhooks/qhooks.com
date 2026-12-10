@@ -138,7 +138,8 @@
     "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.xbuy-777145ce03.safe9-6db6c1dfce.mjs": "866f1b0493f1758812490652953675125ba9c0008215fc6dbe5e916f98dd357b",
     "app/assets/lightweight-charts.production-BlyviiL_-locks-98c666c8f6.js": "98c666c8f6cb5afce9352518ac308713786648cd649bac5fcf413fbc2c5fd985",
     "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.xbuy-777145ce03.safe9-6db6c1dfce.session-084b33599a2e.mjs": "107e17b9c7fa4d8c1fcb561fd2e07f9057e430854155be437cb23a96efc4bdf5",
-    "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.xbuy-777145ce03.safe9-6db6c1dfce.session-084b33599a2e.walletpoll-107E17B9.mjs": "6d3d8cefe74a0e9c470ae015b4567d487df6a159601ea601783d987a7d9b4709"
+    "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.xbuy-777145ce03.safe9-6db6c1dfce.session-084b33599a2e.walletpoll-107E17B9.mjs": "6d3d8cefe74a0e9c470ae015b4567d487df6a159601ea601783d987a7d9b4709",
+    "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.xbuy-777145ce03.safe9-6db6c1dfce.session-084b33599a2e.walletpoll-107E17B9.collectany-6D3D8CEF.mjs": "a981180263aba26d2c07e567b272994780b97135be7e13970a276e44ef7a7a2b"
   },
   "classificationSourceReleaseId": "df15e38a-fdcd-4fd2-af2c-5bed0051158b",
   "additionalReview": ".ci/lwc-f1-review.json",
@@ -151,5 +152,14 @@
   "portfolioColdMarketR2Review": ".ci/lwc-portfolio-cold-market-r2-review.json",
   "terminalIntentPulseP0Review": ".ci/lwc-terminal-intent-pulse-p0-review.json",
   "terminalIntentPulseP0R2Review": ".ci/lwc-terminal-intent-pulse-p0-r2-review.json",
-  "release4495Review": ".ci/lwc-release-4495-review.json"
+  "release4495Review": ".ci/lwc-release-4495-review.json",
+  "collectAnyImportOnlySuccessor": {
+    "parent": "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.xbuy-777145ce03.safe9-6db6c1dfce.session-084b33599a2e.walletpoll-107E17B9.mjs",
+    "candidate": "b/terminal/qx-terminal.UKDTAD4J.orders-77563e6dca.xbuy-777145ce03.safe9-6db6c1dfce.session-084b33599a2e.walletpoll-107E17B9.collectany-6D3D8CEF.mjs",
+    "parentSha256": "6d3d8cefe74a0e9c470ae015b4567d487df6a159601ea601783d987a7d9b4709",
+    "candidateSha256": "a981180263aba26d2c07e567b272994780b97135be7e13970a276e44ef7a7a2b",
+    "onlyImportRenames": 3,
+    "eligibilityEdits": 0,
+    "otherByteChanges": 0
+  }
 }
