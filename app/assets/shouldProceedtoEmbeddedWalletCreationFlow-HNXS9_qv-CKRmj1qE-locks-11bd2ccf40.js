@@ -1,0 +1,1 @@
+import{l as o,d as r}from"./Privy-BCsY0z25-locks-f34c4b4232.js";const a=(e,n)=>o(e,n.ethereum.createOnLogin)||r(e,n.solana.createOnLogin);export{a as s};
