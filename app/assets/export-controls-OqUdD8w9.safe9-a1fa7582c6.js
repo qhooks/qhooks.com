@@ -1,0 +1,1 @@
+import{r as e}from"./index-B4i02g6f.safe9-3a3e7c89ec.js";let s;const t=new Set;function p(o){s=o,t.forEach(r=>r())}const n=o=>(t.add(o),()=>{t.delete(o)}),c=()=>s,l=()=>e.useSyncExternalStore(n,c,()=>{});export{p,l as u};
