@@ -1,0 +1,2 @@
+import{syncLoginSolana,clearLoginSolana}from"/qx-solana.session-2f3d93e5d2b1.walletpoll-3F4A408A.mjs";
+export function createSolanaPrivyHandoff({onError=()=>{}}={}){let dead=false;return Object.freeze({update(state){if(dead)return Promise.resolve(null);try{if(!state?.authenticated){clearLoginSolana();return Promise.resolve(null);}return Promise.resolve(syncLoginSolana());}catch(error){onError(error);return Promise.resolve(null);}},dispose(){dead=true;}});}

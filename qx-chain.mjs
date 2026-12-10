@@ -145,6 +145,10 @@ export function onWalletChange(cb) {
   let last = connectedAddress();
   const fire = () => { const now = connectedAddress(); if (now !== last) { last = now; cb(now); } };
   try { getWalletHub(window).subscribe?.(fire); } catch {}
+  // Backstop (2026-12-10): a creator connected on /creator and the page stayed on "Connect wallet" although the
+  // connect button already showed his address, so a change can slip past the hub and line signals. Re-check once a
+  // second while the page is visible; it reads only in-memory state and the DOM (no network).
+  setInterval(() => { if (document.visibilityState === 'visible') fire(); }, 1000);
   const el = connectionLine(); if (!el) return;
   new MutationObserver(fire).observe(el, { childList: true, subtree: true, characterData: true });
 }

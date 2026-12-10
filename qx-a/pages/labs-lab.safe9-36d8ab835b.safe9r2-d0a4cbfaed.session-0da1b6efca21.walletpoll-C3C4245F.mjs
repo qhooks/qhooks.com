@@ -1,0 +1,31 @@
+import {mountLabs} from "/qx-a/pages/labs-workspace.safe9-bd1096a9ef.safe9r2-d2bcd53f4d.session-f06a5047b868.walletpoll-C11B3678.mjs";
+mountLabs({
+  "kind": "catalog",
+  "title": "Hook Lab",
+  "fields": {
+    "family": "#qx-lab-catalog select[name=\"template\"]",
+    "chain": "#qx-lab-catalog select[name=\"catalogChain\"]",
+    "projectName": "#qx-lab-catalog input[name=\"projectName\"]"
+  },
+  "contexts": [
+    {
+      "selector": "#lab-form",
+      "kind": "creator",
+      "fields": {
+        "template": "#lab-form [name=\"template\"]",
+        "feeBps": "#lab-form [name=\"feeBps\"]",
+        "poolFee": "#lab-form [name=\"poolFee\"]",
+        "tickSpacing": "#lab-form [name=\"tickSpacing\"]"
+      }
+    },
+    {
+      "selector": "#qx-lab-catalog",
+      "kind": "catalog",
+      "fields": {
+        "family": "#qx-lab-catalog select[name=\"template\"]",
+        "chain": "#qx-lab-catalog select[name=\"catalogChain\"]",
+        "projectName": "#qx-lab-catalog input[name=\"projectName\"]"
+      }
+    }
+  ]
+});
