@@ -16,77 +16,6 @@ const el = (tag, attrs = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
-// Direct MetaMask: the owner accounts connect to the page itself, never through QHooks sign-in.
-let direct = null;
-const current = () => direct || hub.snapshot().current;
-const isMetaMaskProvider = (p) => !!p && typeof p.request === "function" && p.isMetaMask === true && !p.isRabby && !p.isBraveWallet && !p.isPhantom && !p.isCoinbaseWallet && !p.isOkxWallet && !p.isTrust;
-function metaMaskProvider() {
-  const announced = hub.snapshot().wallets.find((w) => /^io\.metamask(\.mobile|\.flask)?$/.test(String(w?.rdns)) && w.provider);
-  if (announced) return announced.provider;
-  const e = window.ethereum;
-  return (Array.isArray(e?.providers) ? e.providers : [e]).find(isMetaMaskProvider) || null;
-}
-const watched = new WeakSet();
-async function directConnect(provider, pick = false) {
-  if (pick) await provider.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
-  const accounts = await provider.request({ method: pick ? "eth_accounts" : "eth_requestAccounts" });
-  const chain = await provider.request({ method: "eth_chainId" });
-  if (!accounts?.[0]) throw Error("MetaMask did not share an account.");
-  direct = { entry: { provider, rdns: "io.metamask", name: "MetaMask" }, owner: String(accounts[0]).toLowerCase(), chainId: Number(BigInt(chain)) };
-  if (!watched.has(provider) && typeof provider.on === "function") {
-    watched.add(provider);
-    const changed = () => {
-      if (busy && !promptStarted) {
-        revision++;
-        dialog.close();
-        say("The owner wallet changed. Review again.");
-      }
-      render();
-    };
-    provider.on("accountsChanged", (a) => {
-      if (direct?.entry.provider !== provider) return;
-      direct = a?.[0] ? { ...direct, owner: String(a[0]).toLowerCase() } : null;
-      changed();
-    });
-    provider.on("chainChanged", (c) => {
-      if (direct?.entry.provider !== provider) return;
-      direct = { ...direct, chainId: Number(BigInt(c)) };
-      // Arriving on Robinhood Chain is the switch this page asked for; the owner check re-reads it before any prompt.
-      if (direct.chainId === 4663) render();
-      else changed();
-    });
-  }
-}
-async function directSwitch() {
-  const provider = direct.entry.provider;
-  try {
-    await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x1237" }] });
-  } catch (e) {
-    if (e?.code === 4902 || /unrecognized|not added|4902/i.test(e?.message || "")) throw Error("Add Robinhood Chain to MetaMask, then review again.");
-    throw e;
-  }
-  direct = { ...direct, chainId: Number(BigInt(await provider.request({ method: "eth_chainId" }))) };
-  return direct;
-}
-async function useMetaMask(pick = false) {
-  if (busy || selecting) return false;
-  const provider = metaMaskProvider();
-  if (!provider) return false;
-  selecting = true;
-  choices = [];
-  render();
-  try {
-    await directConnect(provider, pick);
-    status = "";
-  } catch (e) {
-    say(/reject|denied|cancel|4001/i.test(e?.message || "") ? "MetaMask connection cancelled." : e?.message || "MetaMask did not connect.");
-  } finally {
-    selecting = false;
-    render();
-    if (!busy) refresh();
-  }
-  return true;
-}
 function say(s) {
   status = s;
   document.getElementById("review-status").textContent = s;
@@ -114,10 +43,9 @@ async function select(entry) {
     render();
   }
 }
-async function connect() {
+function connect() {
   if (busy || selecting) return;
   hub.scan();
-  if (await useMetaMask()) return;
   choices = hub.snapshot().wallets.filter(isMetaMaskEntry);
   if (choices.length === 1) {
     void select(choices[0]);
@@ -134,9 +62,8 @@ async function connect() {
 }
 document.getElementById("safe-metamask-switch").addEventListener("click", () => {
   if (!busy && !selecting) {
-    if (direct) void useMetaMask(true);
-    else if (isMetaMaskEntry(hub.snapshot().current?.entry)) hub.open();
-    else void connect();
+    if (isMetaMaskEntry(hub.snapshot().current?.entry)) hub.open();
+    else connect();
   }
 });
 async function refresh() {
@@ -178,7 +105,7 @@ dialog.addEventListener("cancel", (e) => {
   closeReview();
 });
 async function ownerCheck(conn) {
-  requireMetaMask(conn, current());
+  requireMetaMask(conn, hub.snapshot().current);
   const [chain, accounts] = await Promise.all([conn.entry.provider.request({ method: "eth_chainId" }), conn.entry.provider.request({ method: "eth_accounts" })]);
   if (BigInt(chain) !== 4663n || String(accounts?.[0]).toLowerCase() !== String(conn.owner).toLowerCase()) throw Error("Your wallet account or network changed. Review again.");
 }
@@ -216,14 +143,14 @@ async function confirmPending(before) {
 confirm.addEventListener("click", async () => {
   if (busy || !reviewKind || !dialog.open || !state || pending) return;
   const kind = reviewKind, token = ++revision, reviewed = state;
-  let conn = current();
+  let conn = hub.snapshot().current;
   busy = true;
   promptStarted = false;
   render();
   try {
     requireMetaMask(conn);
     if (String(conn.chainId) !== "4663") {
-      conn = direct ? await directSwitch() : await hub.switchChain("4663");
+      conn = await hub.switchChain("4663");
       if (!conn) throw Error("Switch to Robinhood Chain, then review again.");
     }
     await ownerCheck(conn);
@@ -267,7 +194,7 @@ async function checkPending() {
   }
 }
 function render() {
-  const conn = current(), mm = isMetaMaskEntry(conn?.entry), i = INTENT.owners.indexOf(String(conn?.owner).toLowerCase());
+  const conn = hub.snapshot().current, mm = isMetaMaskEntry(conn?.entry), i = INTENT.owners.indexOf(String(conn?.owner).toLowerCase());
   const header = document.getElementById("safe-metamask-switch");
   header.textContent = mm ? "MetaMask \xB7 " + conn.owner.slice(0, 6) + "\u2026" + conn.owner.slice(-4) : "Use MetaMask";
   header.disabled = busy || selecting;
@@ -288,8 +215,8 @@ function render() {
     note = "A transaction was submitted. Check it before making any new request.";
   } else if (mm && i < 0) {
     label = "Choose a Safe owner";
-    action = () => (direct ? void useMetaMask(true) : hub.open());
-    note = "This account is not one of the two designated Safe owners. Switch accounts in MetaMask.";
+    action = () => hub.open();
+    note = "This account is not one of the two designated Safe owners.";
   } else if (mm && i === 0) {
     if (state.approved[0]) {
       disabled = true;
