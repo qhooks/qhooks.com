@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "b13df1ac-0b41-4bd4-9653-73c8ac8ad4d1",
+  "releaseId": "591e7bdd-86b6-4270-9401-b4be1846fd2d",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -243180,6 +243180,10 @@
       "sha256": "c2d0a1c6a0b8ed15e1b65aa6c8a2dd8597de461815a8190341b302df9bb9b17c",
       "bytes": 46852
     },
+    "full-launch/chain-setup-qpairs-v1.json": {
+      "sha256": "c0509ec98385b07e2b2543ec5e002b78baa395f545723c11b1e8bc159be8101c",
+      "bytes": 1006550
+    },
     "full-launch/chain-setup-qwerty-splitter-v1.json": {
       "sha256": "16ba643389664d6e417a2f5fe4392f733becacf14cfd11a9bddba1184421edc8",
       "bytes": 27720
@@ -266529,5 +266533,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "a49789a1cc490f04ba78e9c97efa0f12671dffb35c4ed4e80713cf60e2f40c7f"
+  "contentDigest": "7f43c080df15e3e394d0d7a2b3c5f1c63c3ec026d4d3c82f55a537e43a839ce7"
 }
