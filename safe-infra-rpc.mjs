@@ -1,14 +1,44 @@
 const allowed = /* @__PURE__ */ new Set(["eth_chainId", "eth_getBlockByNumber", "eth_getBalance", "eth_getCode", "eth_getStorageAt", "eth_call", "eth_getLogs", "eth_getTransactionReceipt", "eth_getTransactionByHash", "eth_estimateGas", "eth_simulateV1"]);
-function makeRpc(fetcher = fetch) {
+function makeRpc(fetcher = fetch, pause = (ms) => new Promise((r) => setTimeout(r, ms))) {
   let queue = [], scheduled = false, id = 0;
+  // The public RPC intermittently answers with a duplicated CORS header, which browsers report as a failed fetch.
+  // Reads are safe to retry: try the batch, then each request on its own, each with a few short retries.
+  async function once(body) {
+    let last;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt) await pause(250 * attempt);
+      let response;
+      try {
+        response = await fetcher("https://rpc.mainnet.chain.robinhood.com", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15e3) });
+      } catch (e) {
+        last = e;
+        continue;
+      }
+      if (!response.ok) throw Error("Live Robinhood Chain reads are unavailable. Nothing new was sent.");
+      return response.json();
+    }
+    throw last?.name === "TimeoutError" || !last ? Error("Live Robinhood Chain reads are unavailable. Nothing new was sent.") : Error("Live Robinhood Chain reads are unavailable. Nothing new was sent.");
+  }
+  async function post(requests) {
+    try {
+      return await once(requests);
+    } catch (e) {
+      if (requests.length < 2) throw e;
+    }
+    const out = [];
+    for (const r of requests) {
+      const one = await once([r]);
+      if (!Array.isArray(one) || one.length !== 1) throw Error("The network response is incomplete. Nothing new was sent.");
+      out.push(one[0]);
+    }
+    return out;
+  }
   async function flush() {
     scheduled = false;
     const jobs = queue;
     queue = [];
     try {
-      const response = await fetcher("https://rpc.mainnet.chain.robinhood.com", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(jobs.map((j) => j.request)), signal: AbortSignal.timeout(15e3) });
-      if (!response.ok) throw Error("Live Robinhood Chain reads are unavailable. Nothing new was sent.");
-      const raw = await response.json();
+      const raw = await post(jobs.map((j) => j.request));
       if (!Array.isArray(raw) || raw.length !== jobs.length) throw Error("The network response is incomplete. Nothing new was sent.");
       const ids = new Set(raw.map((x) => x.id));
       if (ids.size !== jobs.length || jobs.some((j) => !ids.has(j.request.id)) || raw.some((x) => x.error || x.result === void 0 || x.result === null && jobs.find((j) => j.request.id === x.id)?.request.method !== "eth_getTransactionReceipt")) throw Error("A live network read failed. Refresh before continuing.");
