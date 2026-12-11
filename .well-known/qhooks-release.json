@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "1add387f-ba49-4ec4-b123-3dbf7bb7eb4d",
+  "releaseId": "452ce775-3b09-4df9-944e-4246a82e45c5",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -260244,6 +260244,30 @@
       "sha256": "2282c7b0e5a5cd64239d67fe54caf93a729db45cdd969ef5814492bb1508d214",
       "bytes": 11897
     },
+    "safe-infra-core.mjs": {
+      "sha256": "d57b618bb2d643edec6cfa77d830bcb5fcce253ee127b881815a776b530d89a9",
+      "bytes": 15406
+    },
+    "safe-infra-rpc.mjs": {
+      "sha256": "ed01b6893adfea656af4bc8135e509a5f12c1e96e4932210729f6f11c8573967",
+      "bytes": 1872
+    },
+    "safe-infra-send.css": {
+      "sha256": "c1af725d1ff499375716d9be8268c99b76c05e6aaa4c0611750598f382eac5f2",
+      "bytes": 1588
+    },
+    "safe-infra-send.html": {
+      "sha256": "9d9d7056441a1ef33d701201b4d00a64d70a5691e291c4ac82b4de8c2556db2e",
+      "bytes": 6017
+    },
+    "safe-infra-send.json": {
+      "sha256": "97fb6431623e4f6b39e3bce81ab6200bb66fee18163570f3bf92f88f988b36dd",
+      "bytes": 5505
+    },
+    "safe-infra-send.mjs": {
+      "sha256": "950ef44e5594edde73c97013af7e00ba0cf355a3ad360154c0b719b0f9d7a691",
+      "bytes": 13445
+    },
     "safe-lock-action.mjs": {
       "sha256": "ee686735277c99818a1bdb9da8dab353dfaa6a541d538f4f6fd74898bac75413",
       "bytes": 2268
@@ -261149,5 +261173,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "19a884dd0d98b48c77383e85e40fd78072e001935a9f0840b7c05effa116c294"
+  "contentDigest": "67f7960bd5d653ec5c9acc0997d65c49ccd76308462b56c5d94c36f9486e9660"
 }

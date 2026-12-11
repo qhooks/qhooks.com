@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101512"><title>Send infra funds | QHooks Safe</title><link rel="icon" href="/app-icons/icon-192.png"><link rel="stylesheet" href="/qx-a/tokens.css"><link rel="stylesheet" href="/qx-a/components.css"><link rel="stylesheet" href="/messier-safe-v2.css"><link rel="stylesheet" href="/safe-infra-send.css"></head>
+<body data-safe-owner="metamask"><a class="skip-link" href="#main">Skip to transfer</a><header><a class="brand" href="/"><img src="/app-icons/icon-192.png" width="32" height="32" alt="">QHooks</a><button id="qhc-trigger" class="connect" type="button" hidden>Wallet connection</button><button id="safe-metamask-switch" class="connect" type="button">Use MetaMask</button></header>
+<main id="main"><p class="eyebrow">ROBINHOOD CHAIN · SAFE NONCE 21</p><h1>Send infra<br>funds.</h1><p class="intro">Qhooks 1 approves. Qhooks2 executes one fixed Safe transaction.</p>
+<section class="transfer" aria-label="Fixed transfer"><p class="label">SEND TO THE INFRA WALLET</p><div class="infra-amounts"><p class="amount">0.96 <span>ETH</span></p></div><p>0.77 WETH unwrapped first.</p><code class="address recipient">0xFe557b21e6a5E7bED4e0dacE7881429098aD3321</code><p class="hint">One batch. Fixed amount and recipient. No token allowance.</p><p class="irreversible">This transfer cannot be undone.</p></section>
+<section id="safe-state" class="state" aria-busy="true"><p role="status">Checking the live Safe…</p></section>
+<details><summary>Transfer details</summary><dl><dt>From Safe</dt><dd>0x2b1Cf7c4071A98A59709166DFA73C7acb7E83E71</dd><dt>Network</dt><dd>Robinhood Chain · 4663</dd><dt>WETH</dt><dd>0x0bd7d308f8e1639fab988df18a8011f41eacad73</dd><dt>Reserve check</dt><dd>Stops if less than 0.19 ETH + WETH would remain. About 0.20 ETH + WETH remains at the reviewed balances.</dd><dt>Execution</dt><dd>Two CALLs through the pinned MultiSendCallOnly contract. No Safe gas refund; the owner pays network gas.</dd><dt>MultiSendCallOnly</dt><dd>0x9641d764fc13c8B624c04430C7356C1C7C8102e2</dd></dl></details>
+<dialog id="infra-review" aria-labelledby="review-title"><div class="qhc-heading"><h2 id="review-title">Review fixed send</h2><button id="review-close" type="button" aria-label="Close review">×</button></div><p id="review-step"></p><p class="review-amount">0.96 ETH (0.77 WETH unwrapped first)</p><p>To</p><code class="address recipient">0xFe557b21e6a5E7bED4e0dacE7881429098aD3321</code><p id="review-reserve"></p><p class="irreversible">This transfer cannot be undone.</p><p class="hint">Only this fixed batch at Safe nonce 21 is authorized. Each owner pays their own network gas.</p><button id="review-confirm" class="go" type="button">Continue in MetaMask</button><p id="review-status" role="status" aria-live="polite"></p></dialog>
+</main><footer>For the next generation</footer>
+<dialog id="qhc-dialog" class="qhc-dialog" aria-labelledby="qhc-title">
+ <div class="qhc-heading"><h2 id="qhc-title">Connect MetaMask</h2><button id="qhc-close" type="button" aria-label="Close wallet dialog">×</button></div>
+ <section class="qhc-login"><button id="qhc-email-login" type="button" class="qhc-choice">Continue with email or Google</button><p>No wallet extension needed. Your QWallet quantum key stays separate.</p><button id="qhc-email-logout" type="button" class="qhc-secondary" hidden>Sign out of QHooks login</button><p id="qhc-login-status" role="status" aria-live="polite"></p></section><section class="qhc-mobile">
+ <label for="qhc-mobile-chain">Mobile wallet network</label><select id="qhc-mobile-chain"></select>
+ <button id="qhc-mobile-login" type="button" class="qhc-choice">MetaMask Mobile</button>
+ <p id="qhc-mobile-status" role="status" aria-live="polite">Connect your phone with a QR code.</p>
+ <button id="qhc-mobile-disconnect" type="button" class="qhc-secondary" hidden>Disconnect mobile session</button>
+ <p class="qhc-sdk-notice">Uses MetaMask Connect, copyright ConsenSys. <a href="/metamask/LICENSE.txt" target="_blank" rel="noopener">License</a></p>
+</section>
+<div id="qhc-choices">
+  <p>Choose an EVM wallet.</p>
+  <div id="qhc-wallets" class="qhc-wallets"></div>
+  <div id="qhc-empty"><p>No wallet detected in this browser.</p><p>Open <strong>qhooks.com</strong> in Chrome with your wallet extension enabled, or in your wallet app’s built-in browser.</p><p>The in-app preview cannot access Chrome’s wallet extensions. Use MetaMask Mobile above to pair your phone.</p></div>
+  <button id="qhc-rescan" type="button" class="qhc-secondary">Detect wallets again</button>
+ </div>
+ <div id="qhc-account" hidden><p id="qhc-address" class="qhc-address"></p><p id="qhc-chain"></p><p id="qhc-remembered"></p><button id="qhc-forget" type="button" class="qhc-secondary">Disconnect and forget</button></div>
+ <div id="qhc-email-network" hidden><label for="qhc-embedded-chain">Embedded wallet network</label><select id="qhc-embedded-chain"></select><button id="qhc-embedded-switch" type="button" class="qhc-secondary">Switch network</button></div><p id="qhc-status" role="status" aria-live="polite"></p>
+ <p class="qhc-footnote">Connecting does not authorize spending. Every signature and transaction needs your approval. Never enter your recovery phrase here.</p>
+</dialog><script src="/wallet-early.js"></script>
+<script type="module" src="/wallet-site.safe9-ff9ec81535.session-2323e043d6c4.mjs"></script><script type="module" src="/wallet-page-resume.mjs"></script><script type="module" src="/wallet-login.safe9-f15fb18683.session-03abea735dd0.walletpoll-AC3D45A1.mjs"></script><script type="module" src="/l121-mobile-login.safe9-e15f1d88ee.session-eb79978d42a7.mjs"></script>
+
+
+
+<script type="module" src="/safe-infra-send.mjs"></script><script type="module" src="/qx-session-ui.793a216ba0b9.walletpoll-793A216B.mjs"></script></body></html>
