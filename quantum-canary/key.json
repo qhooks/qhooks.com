@@ -1,0 +1,11 @@
+{
+  "schema": "qhooks-quantum-canary-key-v1",
+  "domain": "QHooks Quantum Canary v1",
+  "counter": "1",
+  "counterEncoding": "uint256 big-endian, 32 bytes; starts at zero",
+  "candidate": "keccak256(UTF8(domain) || counter); reject x >= p or non-residue; choose even y",
+  "x": "0xfef8bb518fe515b825156c4c1f9fa39ec783aac0adfa9b4ee4a1fbcff694a977",
+  "y": "0x54ee3cfe2c168d4ba7b25e2b603a2a1d57f8a37f4d9695f1b4f53ddfb9885c0a",
+  "publicKey": "0x04fef8bb518fe515b825156c4c1f9fa39ec783aac0adfa9b4ee4a1fbcff694a97754ee3cfe2c168d4ba7b25e2b603a2a1d57f8a37f4d9695f1b4f53ddfb9885c0a",
+  "address": "0xCf227678683353f92350Ef1711156aEB96A90394"
+}

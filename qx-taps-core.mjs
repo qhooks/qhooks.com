@@ -233,6 +233,7 @@ export function setupHref(set, steps) {
   if (set) parts.push('set=' + encodeURIComponent(set));
   parts.push('chains=' + chains.join(','), 'go=' + chains.join(','));
   if (factory.length) parts.push('factory=' + factory.join(','));
+  if (set === 'qpairs') return '/qpairs-setup?chain=' + chains[0] + '&go=' + chains.join(',');
   return '/chain-setup?' + parts.join('&');
 }
 const describe = (name, chains) => `${name} on ${chains.map(c => c.name).join(', ')}.`;

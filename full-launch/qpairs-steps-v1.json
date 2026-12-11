@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "kind": "qhooks-qpairs-setup",
+  "chains": {
+    "1": {
+      "network": {
+        "id": "1",
+        "name": "ethereum",
+        "chainId": 1,
+        "native": "ETH",
+        "rpc": "https://ethereum-rpc.publicnode.com"
+      },
+      "steps": [
+        {
+          "id": "library",
+          "group": "Q-tokens",
+          "name": "QPairTradeLogic",
+          "address": "0xB1ECEd5FDC562F475518f6c09affaa73ec72Ac16",
+          "runtimeSha256": "9f5b057d3245aefe0fc8029f12a2c63a4fae57a3190ac8414b72da27d2a46ecd",
+          "gas": "2455129"
+        },
+        {
+          "id": "slh",
+          "group": "Q-tokens",
+          "name": "QHooksSlhDsaProbe",
+          "address": "0xd116c5AbbFE45765acCB13Db4aFb82AAEd3e78B0",
+          "runtimeSha256": "79475542fbff81d5de31907e56484d058ea661f6deea1e35f2807239dc3d0676",
+          "gas": "1324599"
+        },
+        {
+          "id": "lean",
+          "group": "Q-tokens",
+          "name": "QHooksLeanSphincsVerifier",
+          "address": "0xE598F3b676853631817B05086C3c29ed3dB9692c",
+          "runtimeSha256": "01efe36b95f572996b5d240e1c55be8498dc07254f83fe528fe513e49896ad1b",
+          "gas": "457293"
+        },
+        {
+          "id": "qwalletFactory",
+          "group": "Q-tokens",
+          "name": "QAccountFactory",
+          "address": "0xf2B3EE1566aEEE4fC48B70c67058A38E7b6c268C",
+          "runtimeSha256": "4bb040caccd4fcad749490da088cd59f1caae0c584856a3e6c8170c539dd9653",
+          "gas": "5790362"
+        },
+        {
+          "id": "factory",
+          "group": "Q-tokens",
+          "name": "QPairFactory",
+          "address": "0x7BDd4731BF0B3C150Ac369215dcDB7118a4e1Aa1",
+          "runtimeSha256": "0feebd9a6a36213a44837a17e0d28a24a60bc8cf5f546ae7caab64d842120a46",
+          "gas": "12473834"
+        }
+      ]
+    },
+    "56": {
+      "network": {
+        "id": "56",
+        "name": "bnb",
+        "chainId": 56,
+        "native": "BNB",
+        "rpc": "https://bsc-dataseed.bnbchain.org"
+      },
+      "steps": [
+        {
+          "id": "library",
+          "group": "Q-tokens",
+          "name": "QPairTradeLogic",
+          "address": "0xB1ECEd5FDC562F475518f6c09affaa73ec72Ac16",
+          "runtimeSha256": "9f5b057d3245aefe0fc8029f12a2c63a4fae57a3190ac8414b72da27d2a46ecd",
+          "gas": "2455129"
+        },
+        {
+          "id": "slh",
+          "group": "Q-tokens",
+          "name": "QHooksSlhDsaProbe",
+          "address": "0xd116c5AbbFE45765acCB13Db4aFb82AAEd3e78B0",
+          "runtimeSha256": "79475542fbff81d5de31907e56484d058ea661f6deea1e35f2807239dc3d0676",
+          "gas": "1324599"
+        },
+        {
+          "id": "lean",
+          "group": "Q-tokens",
+          "name": "QHooksLeanSphincsVerifier",
+          "address": "0xE598F3b676853631817B05086C3c29ed3dB9692c",
+          "runtimeSha256": "01efe36b95f572996b5d240e1c55be8498dc07254f83fe528fe513e49896ad1b",
+          "gas": "457293"
+        },
+        {
+          "id": "qwalletFactory",
+          "group": "Q-tokens",
+          "name": "QAccountFactory",
+          "address": "0xf2B3EE1566aEEE4fC48B70c67058A38E7b6c268C",
+          "runtimeSha256": "4bb040caccd4fcad749490da088cd59f1caae0c584856a3e6c8170c539dd9653",
+          "gas": "5790362"
+        },
+        {
+          "id": "factory",
+          "group": "Q-tokens",
+          "name": "QPairFactory",
+          "address": "0x7BDd4731BF0B3C150Ac369215dcDB7118a4e1Aa1",
+          "runtimeSha256": "0feebd9a6a36213a44837a17e0d28a24a60bc8cf5f546ae7caab64d842120a46",
+          "gas": "12473834"
+        }
+      ]
+    },
+    "4663": {
+      "network": {
+        "id": "4663",
+        "name": "robinhood",
+        "chainId": 4663,
+        "native": "ETH",
+        "rpc": "https://rpc.mainnet.chain.robinhood.com"
+      },
+      "steps": [
+        {
+          "id": "library",
+          "group": "Q-tokens",
+          "name": "QPairTradeLogic",
+          "address": "0xB1ECEd5FDC562F475518f6c09affaa73ec72Ac16",
+          "runtimeSha256": "9f5b057d3245aefe0fc8029f12a2c63a4fae57a3190ac8414b72da27d2a46ecd",
+          "gas": "2455129"
+        },
+        {
+          "id": "slh",
+          "group": "Q-tokens",
+          "name": "QHooksSlhDsaProbe",
+          "address": "0xd116c5AbbFE45765acCB13Db4aFb82AAEd3e78B0",
+          "runtimeSha256": "79475542fbff81d5de31907e56484d058ea661f6deea1e35f2807239dc3d0676",
+          "gas": "1324599"
+        },
+        {
+          "id": "lean",
+          "group": "Q-tokens",
+          "name": "QHooksLeanSphincsVerifier",
+          "address": "0xE598F3b676853631817B05086C3c29ed3dB9692c",
+          "runtimeSha256": "01efe36b95f572996b5d240e1c55be8498dc07254f83fe528fe513e49896ad1b",
+          "gas": "457293"
+        },
+        {
+          "id": "qwalletFactory",
+          "group": "Q-tokens",
+          "name": "QAccountFactory",
+          "address": "0xf2B3EE1566aEEE4fC48B70c67058A38E7b6c268C",
+          "runtimeSha256": "4bb040caccd4fcad749490da088cd59f1caae0c584856a3e6c8170c539dd9653",
+          "gas": "5790362"
+        },
+        {
+          "id": "factory",
+          "group": "Q-tokens",
+          "name": "QPairFactory",
+          "address": "0x7BDd4731BF0B3C150Ac369215dcDB7118a4e1Aa1",
+          "runtimeSha256": "0feebd9a6a36213a44837a17e0d28a24a60bc8cf5f546ae7caab64d842120a46",
+          "gas": "12473834"
+        }
+      ]
+    },
+    "8453": {
+      "network": {
+        "id": "8453",
+        "name": "base",
+        "chainId": 8453,
+        "native": "ETH",
+        "rpc": "https://mainnet.base.org"
+      },
+      "steps": [
+        {
+          "id": "library",
+          "group": "Q-tokens",
+          "name": "QPairTradeLogic",
+          "address": "0xB1ECEd5FDC562F475518f6c09affaa73ec72Ac16",
+          "runtimeSha256": "9f5b057d3245aefe0fc8029f12a2c63a4fae57a3190ac8414b72da27d2a46ecd",
+          "gas": "2455129"
+        },
+        {
+          "id": "slh",
+          "group": "Q-tokens",
+          "name": "QHooksSlhDsaProbe",
+          "address": "0xd116c5AbbFE45765acCB13Db4aFb82AAEd3e78B0",
+          "runtimeSha256": "79475542fbff81d5de31907e56484d058ea661f6deea1e35f2807239dc3d0676",
+          "gas": "1324599"
+        },
+        {
+          "id": "lean",
+          "group": "Q-tokens",
+          "name": "QHooksLeanSphincsVerifier",
+          "address": "0xE598F3b676853631817B05086C3c29ed3dB9692c",
+          "runtimeSha256": "01efe36b95f572996b5d240e1c55be8498dc07254f83fe528fe513e49896ad1b",
+          "gas": "457293"
+        },
+        {
+          "id": "qwalletFactory",
+          "group": "Q-tokens",
+          "name": "QAccountFactory",
+          "address": "0xf2B3EE1566aEEE4fC48B70c67058A38E7b6c268C",
+          "runtimeSha256": "4bb040caccd4fcad749490da088cd59f1caae0c584856a3e6c8170c539dd9653",
+          "gas": "5790362"
+        },
+        {
+          "id": "factory",
+          "group": "Q-tokens",
+          "name": "QPairFactory",
+          "address": "0x7BDd4731BF0B3C150Ac369215dcDB7118a4e1Aa1",
+          "runtimeSha256": "0feebd9a6a36213a44837a17e0d28a24a60bc8cf5f546ae7caab64d842120a46",
+          "gas": "12473834"
+        }
+      ]
+    },
+    "42161": {
+      "network": {
+        "id": "42161",
+        "name": "arbitrum",
+        "chainId": 42161,
+        "native": "ETH",
+        "rpc": "https://arb1.arbitrum.io/rpc"
+      },
+      "steps": [
+        {
+          "id": "library",
+          "group": "Q-tokens",
+          "name": "QPairTradeLogic",
+          "address": "0xB1ECEd5FDC562F475518f6c09affaa73ec72Ac16",
+          "runtimeSha256": "9f5b057d3245aefe0fc8029f12a2c63a4fae57a3190ac8414b72da27d2a46ecd",
+          "gas": "2455129"
+        },
+        {
+          "id": "slh",
+          "group": "Q-tokens",
+          "name": "QHooksSlhDsaProbe",
+          "address": "0xd116c5AbbFE45765acCB13Db4aFb82AAEd3e78B0",
+          "runtimeSha256": "79475542fbff81d5de31907e56484d058ea661f6deea1e35f2807239dc3d0676",
+          "gas": "1324599"
+        },
+        {
+          "id": "lean",
+          "group": "Q-tokens",
+          "name": "QHooksLeanSphincsVerifier",
+          "address": "0xE598F3b676853631817B05086C3c29ed3dB9692c",
+          "runtimeSha256": "01efe36b95f572996b5d240e1c55be8498dc07254f83fe528fe513e49896ad1b",
+          "gas": "457293"
+        },
+        {
+          "id": "qwalletFactory",
+          "group": "Q-tokens",
+          "name": "QAccountFactory",
+          "address": "0xf2B3EE1566aEEE4fC48B70c67058A38E7b6c268C",
+          "runtimeSha256": "4bb040caccd4fcad749490da088cd59f1caae0c584856a3e6c8170c539dd9653",
+          "gas": "5790362"
+        },
+        {
+          "id": "factory",
+          "group": "Q-tokens",
+          "name": "QPairFactory",
+          "address": "0x7BDd4731BF0B3C150Ac369215dcDB7118a4e1Aa1",
+          "runtimeSha256": "0feebd9a6a36213a44837a17e0d28a24a60bc8cf5f546ae7caab64d842120a46",
+          "gas": "12473834"
+        }
+      ]
+    },
+    "99901": {
+      "network": {
+        "id": "99901",
+        "name": "elysium",
+        "chainId": 99901,
+        "native": "HYPE",
+        "rpc": "https://rpc.elysium.kinetiq.xyz"
+      },
+      "steps": [
+        {
+          "id": "library",
+          "group": "Q-tokens",
+          "name": "QPairTradeLogic",
+          "address": "0xB1ECEd5FDC562F475518f6c09affaa73ec72Ac16",
+          "runtimeSha256": "9f5b057d3245aefe0fc8029f12a2c63a4fae57a3190ac8414b72da27d2a46ecd",
+          "gas": "2455129"
+        },
+        {
+          "id": "slh",
+          "group": "Q-tokens",
+          "name": "QHooksSlhDsaProbe",
+          "address": "0xd116c5AbbFE45765acCB13Db4aFb82AAEd3e78B0",
+          "runtimeSha256": "79475542fbff81d5de31907e56484d058ea661f6deea1e35f2807239dc3d0676",
+          "gas": "1324599"
+        },
+        {
+          "id": "lean",
+          "group": "Q-tokens",
+          "name": "QHooksLeanSphincsVerifier",
+          "address": "0xE598F3b676853631817B05086C3c29ed3dB9692c",
+          "runtimeSha256": "01efe36b95f572996b5d240e1c55be8498dc07254f83fe528fe513e49896ad1b",
+          "gas": "457293"
+        },
+        {
+          "id": "qwalletFactory",
+          "group": "Q-tokens",
+          "name": "QAccountFactory",
+          "address": "0xf2B3EE1566aEEE4fC48B70c67058A38E7b6c268C",
+          "runtimeSha256": "4bb040caccd4fcad749490da088cd59f1caae0c584856a3e6c8170c539dd9653",
+          "gas": "5790362"
+        },
+        {
+          "id": "factory",
+          "group": "Q-tokens",
+          "name": "QPairFactory",
+          "address": "0x7BDd4731BF0B3C150Ac369215dcDB7118a4e1Aa1",
+          "runtimeSha256": "0feebd9a6a36213a44837a17e0d28a24a60bc8cf5f546ae7caab64d842120a46",
+          "gas": "12473834"
+        }
+      ]
+    }
+  }
+}

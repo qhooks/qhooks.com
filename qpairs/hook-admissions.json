@@ -1,0 +1,26 @@
+[
+  {
+    "chainId": 4663,
+    "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+    "runtimeHash": "0x568f73712885b559ea66c512c0da390f6ef24441fd7f5de7a43202c1aedac288",
+    "hookDataMovesValue": false,
+    "review": "work/qhooks-qpairs-hook-0x34ac-CLAUDE-ADMISSION.md",
+    "policy": "QSimpleLaunch-none-v1",
+    "poolIds": [
+      "0x063e3f6393c19ce684368a552dcbcbe9f3f5e14d716bc002c7680ed15732bad8"
+    ],
+    "maxFee": 10000
+  },
+  {
+    "chainId": 8453,
+    "address": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc",
+    "runtimeHash": "0x568f73712885b559ea66c512c0da390f6ef24441fd7f5de7a43202c1aedac288",
+    "hookDataMovesValue": false,
+    "review": "work/qhooks-qpairs-hook-0x34ac-CLAUDE-ADMISSION.md",
+    "policy": "QSimpleLaunch-none-v1",
+    "poolIds": [
+      "0xa46bccf74008ec99d82feb3fc05bc6c19aa86cf506403dfe047804314f091aa2"
+    ],
+    "maxFee": 10000
+  }
+]

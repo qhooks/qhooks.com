@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "at": "2026-12-07T00:28:56.436Z",
+  "chains": [
+    {
+      "name": "robinhood",
+      "chainId": 4663,
+      "file": "robinhood.json",
+      "phase": "first"
+    },
+    {
+      "name": "base",
+      "chainId": 8453,
+      "file": "base.json",
+      "phase": "first"
+    },
+    {
+      "name": "ethereum",
+      "chainId": 1,
+      "file": "ethereum.json",
+      "phase": "first"
+    },
+    {
+      "name": "arbitrum",
+      "chainId": 42161,
+      "file": "arbitrum.json",
+      "phase": "first"
+    },
+    {
+      "name": "bnb",
+      "chainId": 56,
+      "file": "bnb.json",
+      "phase": "first"
+    },
+    {
+      "name": "elysium",
+      "chainId": 99901,
+      "file": "elysium.json",
+      "phase": "first"
+    },
+    {
+      "name": "monad",
+      "chainId": 143,
+      "file": "monad.json",
+      "phase": "tomorrow"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {guardQuantumWithdrawal} from '../../../quantum-canary/guard.mjs';
 import {qwalletChain} from '../../packages/chain-wallet/chain-policy.mjs';
 // New L65 asset-aware wallet workspace. Accepted signer is reused unchanged.
 // Lead-owned chain-scoped native account integration. No automatic signing or submission.
@@ -41,7 +42,7 @@ export async function createWalletWorkspace({chainId,provider,session,tokens,too
  async function inspect(live,asset=fields?.asset||ZERO){ensure(publicKey,'Create or restore an account key');account=await readWalletAccount({provider,binding,owner:connected.owner,publicKey,asset,live});return account;}
  async function currentAction(live){
   const state=await inspect(live);ensure(prepared&&state.fingerprint===prepared.fingerprint,'Account changed; prepare again');
-  if(action){requireKey();validateWalletAction(action,{binding,owner:connected.owner,publicKey});const t=BigInt(seconds());ensure(BigInt(state.timestamp)>=action.validAfter&&BigInt(state.timestamp)<action.validUntil&&t>=action.validAfter&&t<action.validUntil,'Approval window expired');}
+  if(action){requireKey();if(fields?.kind==='withdraw')await guardQuantumWithdrawal({publicKey});validateWalletAction(action,{binding,owner:connected.owner,publicKey});const t=BigInt(seconds());ensure(BigInt(state.timestamp)>=action.validAfter&&BigInt(state.timestamp)<action.validUntil&&t>=action.validAfter&&t<action.validUntil,'Approval window expired');}
   else checkWalletFunding(state,fields);
   return state.fingerprint;
  }
@@ -65,6 +66,7 @@ export async function createWalletWorkspace({chainId,provider,session,tokens,too
    const selected=parseWalletFields(raw);if(['deposit','approve-token'].includes(selected.kind)&&selected.asset!==ZERO&&!qwalletChain(chainId).tokens.includes(selected.asset)&&selected.amount!=='0')throw new TypeError('This token is not admitted for new QWallet deposits. Existing balances can still be withdrawn.');clear();const state=await inspect(live,selected.asset);
    if(['deposit','approve-token'].includes(selected.kind))checkWalletFunding(state,selected);
    else requireKey();
+   if(selected.kind==='withdraw')await guardQuantumWithdrawal({publicKey});
    const candidate=['deposit','approve-token'].includes(selected.kind)?null:walletActionFromState(state,selected);
    fields=selected;action=candidate;prepared=state;anchor={wall:now(),timestamp:state.timestamp};
    if(action)approver=createPoolApprover({provider,session,signer:leasePoolSigner(master),clock:seconds});

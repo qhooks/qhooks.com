@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "777cfbce-46a0-42cd-82f0-49b7af2be13f",
+  "releaseId": "b13df1ac-0b41-4bd4-9653-73c8ac8ad4d1",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -131485,8 +131485,8 @@
       "bytes": 10550
     },
     "app/index.html": {
-      "sha256": "3c6e6c9c5ca2611b67f3dc919c0162fc4e4205c6bb42e5fdfc32b50bbe994af1",
-      "bytes": 785
+      "sha256": "b71aaed385e67be6711b463352c33e41eb1f0f6529082eb1e301aaf5fcfcd624",
+      "bytes": 906
     },
     "app/rate-sell.html": {
       "sha256": "d169f48b8a057974af40fbdade1a471f66a0668cf345653af6a804fdef68bc9e",
@@ -242460,6 +242460,10 @@
       "sha256": "d7b8ca325047c5cbb1d87e388c9f01a316eedc4653bc8d5b84cb37f228accb3a",
       "bytes": 6810
     },
+    "canary.html": {
+      "sha256": "cd5f24e59a39b07543f5e6ba3d66566d740d1585f7d2df4cb3c6d34f4eff7fcf",
+      "bytes": 3073
+    },
     "catalog.mjs": {
       "sha256": "e2f4bdb29916d7655806b863cfb997d4da3852e6047a62b722001b890989b333",
       "bytes": 36643
@@ -244012,6 +244016,10 @@
       "sha256": "8aad8796da1e98122e4b52bbe7518e16f331e74bcaf630bc6807e43979b195e0",
       "bytes": 89967
     },
+    "full-launch/qpairs-steps-v1.json": {
+      "sha256": "6a9f36d3e8460b0e69326ed840ecc27a03a07ae68dc3c7b335874dda95e03b0d",
+      "bytes": 10599
+    },
     "full-launch/range-v1.json": {
       "sha256": "359c8f50bb038bb0113eb747a58cb1e0bd0e950d23a445b3b5a330346e4abe98",
       "bytes": 2662
@@ -244037,8 +244045,8 @@
       "bytes": 38023
     },
     "full-launch/taps-steps-v1.json": {
-      "sha256": "57fa76989f716f5dde38ff549716a34169bd71b9ac92484a4f1a51390b950ea5",
-      "bytes": 14281
+      "sha256": "2f0b0c09a4934d44f284a840c3d4951ac2954a5a8e04974f1d3a1aba648e5caa",
+      "bytes": 20195
     },
     "full-launch/token.json": {
       "sha256": "965d97a7ba8b71e64a0b6a0acb30d027d925fe9238b85f5021bebb4e96915fdd",
@@ -244401,8 +244409,8 @@
       "bytes": 772
     },
     "home.html": {
-      "sha256": "2075dcccf27b37c1f8ee31646dcb6cc9a637c67726382247a918f293c8f36dbd",
-      "bytes": 2013
+      "sha256": "71e94c1f18c2f97a8cf878bb1ee8fca2830be49af19fe84bb0b1fe40d9c5d709",
+      "bytes": 2134
     },
     "hook-marketplace.html": {
       "sha256": "fb2e0c316e87f343f92758ddcc45230c35815361db55180fbbe7d1a072c0264e",
@@ -244437,8 +244445,8 @@
       "bytes": 18218
     },
     "index.html": {
-      "sha256": "b11274e1a5d430e06623489a8d044d453fb70f46a81d33336ed6e1a1423703d4",
-      "bytes": 30248
+      "sha256": "5879bee658aeada912dcf50c54e9b22a92164053a454cd40d5449b30c846cf5a",
+      "bytes": 30369
     },
     "inspect.html": {
       "sha256": "a24955b431605f418edf27ff22ae6f0ce399f86870eb95943e428b67a85998de",
@@ -247121,8 +247129,8 @@
       "bytes": 7977
     },
     "new/index.html": {
-      "sha256": "fb047c935efc7f2ab52e3c15a8ac2a49a6224370c9abc8c951d9b8df00f62a5e",
-      "bytes": 334
+      "sha256": "1dab9c82858008954824b716d610ccda3b0ad9fe4edc303288829cb4a3d5a638",
+      "bytes": 455
     },
     "new/js/amount-convert.mjs": {
       "sha256": "36e976b9f141b762c4760b39515ec855d976bd4f89ac2dec30e5683541d3e6f1",
@@ -253628,6 +253636,170 @@
       "sha256": "fef90414575e98b630ac9b75ec7a482265f314f6ab0f39e94d6965c8c31c7910",
       "bytes": 7960
     },
+    "qpairs-session-signer.html": {
+      "sha256": "3a6c8061ceceaaaa3a6bc87e6f9f97322389d472eb5aca314b1d4dd42c624e89",
+      "bytes": 2303
+    },
+    "qpairs-setup.html": {
+      "sha256": "d2ffc196e3451ca619e5c12b0c5819d24565e49eba5f47c58654f7aad94d960b",
+      "bytes": 2631
+    },
+    "qpairs-token-demo.html": {
+      "sha256": "6919557a49cb737fa7985d0185e500ff95751c5144a90c16640830c0f4901765",
+      "bytes": 760
+    },
+    "qpairs.css": {
+      "sha256": "e5f6adc977bc9aef92a25137a55a8e87f8353896815dbd82477e75c451e62d21",
+      "bytes": 6064
+    },
+    "qpairs/abis.json": {
+      "sha256": "ed142cf302f7a2e204e26308696ceed51adf3fe85673f39cd5321ba764d782d3",
+      "bytes": 80401
+    },
+    "qpairs/arbitrum.json": {
+      "sha256": "d86807b35ea93c76b5ce05b3c5614a907e09a2b0911282c302b50104873ff41a",
+      "bytes": 173315
+    },
+    "qpairs/base.json": {
+      "sha256": "c7035a610266e4534a9ddc20b161b8da0ad234a879a259d4f864ca996b06b5f2",
+      "bytes": 173301
+    },
+    "qpairs/bnb.json": {
+      "sha256": "c7c109913512819db6f941a06560c34fbf24ca9aaba8d284a48ec302dbe0cc43",
+      "bytes": 173314
+    },
+    "qpairs/elysium.json": {
+      "sha256": "225b3eb417e1c5cfd8277ca5cf41581b5dfe3b69299dc979565741637eaad2bb",
+      "bytes": 173325
+    },
+    "qpairs/encrypted-key.mjs": {
+      "sha256": "6e6624cfd09ecbf741a51cfe517d3090d80bd68003d5cf8ba6b066660c4da84a",
+      "bytes": 3656
+    },
+    "qpairs/ethereum.json": {
+      "sha256": "05dd3c12769067b01d74d89c6b9fce9fa5183835e6c40bf1e2741f2922405557",
+      "bytes": 173321
+    },
+    "qpairs/hook-admissions.json": {
+      "sha256": "7a87117e56e4b9f8df59aff5f5711fcf2457632cc8f70024802a763e8b87e1b1",
+      "bytes": 881
+    },
+    "qpairs/index.json": {
+      "sha256": "f623a2a3ebf15409466df6d20a2dde03d0b42d47d2d499a64c8684514bcc73dc",
+      "bytes": 859
+    },
+    "qpairs/live-actions.mjs": {
+      "sha256": "d2ece22048bd36b63b9d36beeabebe3a41b285d7869be4cd27d45de67c723551",
+      "bytes": 4131
+    },
+    "qpairs/monad.json": {
+      "sha256": "0ebf7bbcdeb5598cb32cd6114faa8f568b99d36153275fc1defd299e1db4c6a7",
+      "bytes": 194081
+    },
+    "qpairs/plan-hashes.mjs": {
+      "sha256": "841210de2307a95c2babf408b14f570afacc7f9c43cf09762edd49a193553d5f",
+      "bytes": 664
+    },
+    "qpairs/prepare-core.mjs": {
+      "sha256": "709fdf065fd86bc0806be5b592cf7fd7c2ec5ae997f600eed34bcce56cb02036",
+      "bytes": 13872
+    },
+    "qpairs/robinhood.json": {
+      "sha256": "f69d5170997f19e2cab9bf7bab2212a62174270660d30f0c0da35e8b10675974",
+      "bytes": 173326
+    },
+    "qpairs/safe-gate.mjs": {
+      "sha256": "55c1b6e11d3b6fdf91a507f768216c896db255d6c93a07a89d9943f496e9891d",
+      "bytes": 2167
+    },
+    "qpairs/session-review.mjs": {
+      "sha256": "9b0e2490c081223483632c017daa7701e6e1cc687195186dc9c587bd126af68e",
+      "bytes": 10457
+    },
+    "qpairs/session-signer-page.mjs": {
+      "sha256": "cdfac2819e21781dfd5d21977723a3a91829cf4eb1e5c79f4d54882b01ec05ce",
+      "bytes": 3177
+    },
+    "qpairs/session-summary.mjs": {
+      "sha256": "a516827f266e21e4477b78683516d7d622f6ae7efba039a577ea8668d1769a10",
+      "bytes": 1955
+    },
+    "qpairs/setup-page.mjs": {
+      "sha256": "281da3860ae24dea136118848b934509e74cc5c94aaf48b7555acaeab3687de2",
+      "bytes": 6133
+    },
+    "qpairs/signer/backup-envelope.mjs": {
+      "sha256": "53f8fa0f12cd06dd7b1504e42652764d33e5c34cf445e0a152a2281f343fecca",
+      "bytes": 1867
+    },
+    "qpairs/signer/lean-sphincs.mjs": {
+      "sha256": "bacaba83e824886b5ca4de17c2fa4b39752e735062ad1941ae6442ef21f6e87d",
+      "bytes": 9920
+    },
+    "qpairs/signer/vendor/NOTICE": {
+      "sha256": "0881d2b9565ba5f5dea64295a381fb3ef67f08035a26f82923ffec9871e59506",
+      "bytes": 527
+    },
+    "qpairs/signer/vendor/curves/utils.js": {
+      "sha256": "721216668546d48385b5bca2f28b235ac21186cf12084f63e62e8411aa13ab7e",
+      "bytes": 23217
+    },
+    "qpairs/signer/vendor/hashes/LICENSE": {
+      "sha256": "3239e134eb6e6d64538ca76498c7fcb08a395249dd9d4af9927bf6d0169ee429",
+      "bytes": 1110
+    },
+    "qpairs/signer/vendor/hashes/_md.js": {
+      "sha256": "60cf3010fda89e3e4d3f0e7ff1ce249e9c467f34b4fd41b6fd6101d9f69be763",
+      "bytes": 9175
+    },
+    "qpairs/signer/vendor/hashes/_u64.js": {
+      "sha256": "b09da8c07fe8187c07649494cdb7cd0bcf13df90b506a9473d19e4d5f8c2e102",
+      "bytes": 4794
+    },
+    "qpairs/signer/vendor/hashes/hmac.js": {
+      "sha256": "fec9f8f3aeda785ea2de91cc4c059d54ef98196261c026c43f48341007ae52c9",
+      "bytes": 3118
+    },
+    "qpairs/signer/vendor/hashes/sha2.js": {
+      "sha256": "471746bba6ec4c6238ca41358d1d3b40b6ff31cf3363f0b4d550c649c1a8e83b",
+      "bytes": 18997
+    },
+    "qpairs/signer/vendor/hashes/sha3.js": {
+      "sha256": "9a81e1edb24eae27b335533220167609cfb58008c5690e140ce478acdc669f32",
+      "bytes": 17469
+    },
+    "qpairs/signer/vendor/hashes/utils.js": {
+      "sha256": "037ad49adb78168b6b699598fd33f85f7877456b1d28b4d032e2a1a16807947c",
+      "bytes": 26035
+    },
+    "qpairs/signer/vendor/post-quantum/LICENSE": {
+      "sha256": "9e69f6f0a43b93006bf85768c3d433b463a67b60ae5f1f7d58adb1c26a444845",
+      "bytes": 1110
+    },
+    "qpairs/signer/vendor/post-quantum/slh-dsa.js": {
+      "sha256": "807cac651bfd432f9d3b7cbf0aed45a40c823ed029595f14eabda8b0d6c01a63",
+      "bytes": 39820
+    },
+    "qpairs/signer/vendor/post-quantum/utils.js": {
+      "sha256": "081d259b2f9d77537d098e11d13ccad035723f0129651b130e8ecc3031ad9caf",
+      "bytes": 22309
+    },
+    "qpairs/signing-core.mjs": {
+      "sha256": "ccbe47ed8ae7417904e0f2e2b2c95545227f74827ae8900ade2d8329cec88e0d",
+      "bytes": 8542
+    },
+    "qpairs/token-entry.mjs": {
+      "sha256": "599317ba953fe39ed53d71e9b1dbba07aa51f82e8027c95f930d0d6381c3cc1e",
+      "bytes": 4777
+    },
+    "qpairs/token-flow.mjs": {
+      "sha256": "a4cf911fc99d85eb617c014fac6f9e1d7ff222aab282de8023170f5b05e8a921",
+      "bytes": 9661
+    },
+    "qpairs/token-profiles.json": {
+      "sha256": "8756a1fe2078ee252861e46cf1fd39443ddc72928c99f0a49594ebb579482db8",
+      "bytes": 4049
+    },
     "qproof-check-display-copy.mjs": {
       "sha256": "48506dfbe75470a57ee7250dbcee6c4f7827c8e2f693c13398ac83927f434f70",
       "bytes": 5754
@@ -253715,6 +253887,70 @@
     "quantum-b-participants.mjs": {
       "sha256": "0e7e34052c67ce680a8ad2c83281dc134dacbd3b43af9e9cbd98b875787e2bc6",
       "bytes": 15596
+    },
+    "quantum-canary/abi.json": {
+      "sha256": "988933fef69b881b562a6fc545b3d23c8180d453771d1f614bd517af2c54e50d",
+      "bytes": 4142
+    },
+    "quantum-canary/banner.mjs": {
+      "sha256": "b095434b6c81648d37ddac73e2d33cfafc2ec6c350c768f8de32b93eab0a584d",
+      "bytes": 1468
+    },
+    "quantum-canary/canary.css": {
+      "sha256": "46e00c869913a53f7583f8cba7b273fe950f4b02f857a8efb88d86ace9a98359",
+      "bytes": 4474
+    },
+    "quantum-canary/derive.mjs": {
+      "sha256": "cb5d5f80a4f62fc57ca83d45169203c9f76dfb4df1358de26f3daa54f182938b",
+      "bytes": 1146
+    },
+    "quantum-canary/guard.mjs": {
+      "sha256": "cd460150dbb32bba612ed72d6e09427b6717c44c1bb66d18850cc72b632c33f2",
+      "bytes": 916
+    },
+    "quantum-canary/key.json": {
+      "sha256": "fecd0e9df833b929227a819f1ee8e700b2130a075b5d945de013bed5eee8dba8",
+      "bytes": 636
+    },
+    "quantum-canary/page.mjs": {
+      "sha256": "b4ac9a9fbe639ae2fe68f160535022cde86e664ef5e15e7d7218f683b37ac75f",
+      "bytes": 3628
+    },
+    "quantum-canary/profiles.mjs": {
+      "sha256": "e3c6c39f16d02c2297164313bcd4cb7765096de0aab5748846fdb1aa40bd2ef3",
+      "bytes": 1457
+    },
+    "quantum-canary/state.mjs": {
+      "sha256": "81b60a808c5fb4937080eaa37af1b0553f962f366eba96ec561e376e715120ae",
+      "bytes": 5454
+    },
+    "quantum-canary/vendor/LICENSE": {
+      "sha256": "3239e134eb6e6d64538ca76498c7fcb08a395249dd9d4af9927bf6d0169ee429",
+      "bytes": 1110
+    },
+    "quantum-canary/vendor/_md.js": {
+      "sha256": "60cf3010fda89e3e4d3f0e7ff1ce249e9c467f34b4fd41b6fd6101d9f69be763",
+      "bytes": 9175
+    },
+    "quantum-canary/vendor/_u64.js": {
+      "sha256": "b09da8c07fe8187c07649494cdb7cd0bcf13df90b506a9473d19e4d5f8c2e102",
+      "bytes": 4794
+    },
+    "quantum-canary/vendor/hmac.js": {
+      "sha256": "fec9f8f3aeda785ea2de91cc4c059d54ef98196261c026c43f48341007ae52c9",
+      "bytes": 3118
+    },
+    "quantum-canary/vendor/sha2.js": {
+      "sha256": "471746bba6ec4c6238ca41358d1d3b40b6ff31cf3363f0b4d550c649c1a8e83b",
+      "bytes": 18997
+    },
+    "quantum-canary/vendor/sha3.js": {
+      "sha256": "9a81e1edb24eae27b335533220167609cfb58008c5690e140ce478acdc669f32",
+      "bytes": 17469
+    },
+    "quantum-canary/vendor/utils.js": {
+      "sha256": "037ad49adb78168b6b699598fd33f85f7877456b1d28b4d032e2a1a16807947c",
+      "bytes": 26035
     },
     "quantum-captures/01d4dc12c83915ea3767bf6cc8008cfe6a38858120f093a95303fcdc91026059.json": {
       "sha256": "bcd66eef194e30b6307ad88279562c337bbdbb4a23f547545e9a618ffe26f33f",
@@ -254277,8 +254513,12 @@
       "bytes": 8681
     },
     "qwallet-stack/prototypes/chain-wallet/wallet-workspace.mjs": {
-      "sha256": "1a21811101cd6d68c15eb5d50e8527573001ec66fea9bca18430006f8bd00fc0",
-      "bytes": 11341
+      "sha256": "b82f596ca6c64e47548e96cfaab326afc22cebccb455bd490760c035e2e173ef",
+      "bytes": 11562
+    },
+    "qwallet-stack/prototypes/chain-wallet/wallet-workspace.quantum-canary-fee9bbcf4c.mjs": {
+      "sha256": "fee9bbcf4c4a0db9cba6d98d339d67f55a5b4c3e7302d0e343574f1f5b106e9a",
+      "bytes": 11787
     },
     "qwallet-stack/prototypes/chain-wallet/wallet-workspace.root2-qwallet-1a21811101.mjs": {
       "sha256": "21b82a73d4152a388e90049f0f7e3fb6934710d61fc2a873139ca681cc82e25c",
@@ -254477,12 +254717,16 @@
       "bytes": 1906
     },
     "qwallets.html": {
-      "sha256": "c5ae586d2f256b76e319ec17f0efec9ef63f6eb932a13f0eb305bf9c26164a48",
-      "bytes": 16786
+      "sha256": "9497adec70198fc563aa3147c170d8418bf0d21d3cd614530170943921a40654",
+      "bytes": 16787
     },
     "qwallets.js": {
       "sha256": "a856a20915c5d91250e4bc1941fcb13d8aec453d04817e36aca2f8a9c8dd8296",
       "bytes": 999
+    },
+    "qwallets.quantum-canary-eee88e900b.js": {
+      "sha256": "eee88e900b93aaf81993c969a2777a45cfd8639c7dd45d203401084e7932cae1",
+      "bytes": 1100
     },
     "qwallets.root2-qwallet-a856a20915.js": {
       "sha256": "d9ffa524fbee62954af6cc5d9a8360ca183c524a8f8d48eb52352a1b86269619",
@@ -263569,8 +263813,8 @@
       "bytes": 1046
     },
     "qx-taps-core.mjs": {
-      "sha256": "a983d52ef0da0e946bed8d50cfe7fc6fab5f07d151792b7773c8e09d7136b15e",
-      "bytes": 29686
+      "sha256": "366196c7073eebde151be212daf0e85a28443053a8e4d7f4636c5e937e9c7c72",
+      "bytes": 29781
     },
     "qx-taps-core.safe9-2471f9c2bb.mjs": {
       "sha256": "bc3d2f032f8cf1979d895cbd9d9ea679c0dc59a7511863910b47c44383d2a1a4",
@@ -265945,8 +266189,12 @@
       "bytes": 2276
     },
     "trade.html": {
-      "sha256": "b1af2c93ad0b9f448dc90042101b894395955ae16873e6f0cd8e788fe90ec02d",
-      "bytes": 14629
+      "sha256": "b6103324a0d04dbbf3e3a89e5369da26b23401eb3786868e4f52d10b404fe78b",
+      "bytes": 14797
+    },
+    "transparency.html": {
+      "sha256": "d54edbff1c285f5fe4c7ef54b8a1fa68ae3ffa72efc500ec6c62cfe3c53f4a61",
+      "bytes": 658
     },
     "trust-hub.css": {
       "sha256": "43e95512eebdabf53ac8a183a13b7914a85f085f2d15c9635b77886c13b1a9c6",
@@ -266004,6 +266252,10 @@
       "sha256": "7f08c63bd9b9e3d6b222e0716f67b90724defd22beb208552d496fc8201213e7",
       "bytes": 13732
     },
+    "vendor/ETHERS-LICENSE.md": {
+      "sha256": "44eea86637405118248327fbe9d9fa95d04c7a57221c7e8c155f736db9f1b612",
+      "bytes": 1075
+    },
     "vendor/damm.mjs": {
       "sha256": "1f5fbfa241aa8cda1322baf93a25b936431677f532d780a3134b69aeb21d1321",
       "bytes": 789145
@@ -266011,6 +266263,10 @@
     "vendor/dbc.mjs": {
       "sha256": "4f678426ef2429563ebe5d8dc78df9dce310699e5727145fdaf56952675762d7",
       "bytes": 1100844
+    },
+    "vendor/ethers.mjs": {
+      "sha256": "2cf48c79d5f9136499527d43e5dc662071d41a000fd822de105533ab7502e950",
+      "bytes": 517594
     },
     "vendor/hyperliquid/LICENSE": {
       "sha256": "ca17f432492cdf8504fa7505b63aef8f385c440d13d14df5c71930b6b056c888",
@@ -266273,5 +266529,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "d8cea3a8179d5b0ec320f147bb89b1c9c6de89a4381d25dcb2e6b40d63e659d5"
+  "contentDigest": "a49789a1cc490f04ba78e9c97efa0f12671dffb35c4ed4e80713cf60e2f40c7f"
 }

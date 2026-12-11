@@ -1,0 +1,135 @@
+{
+  "robinhood": {
+    "underlyings": [
+      "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+      "0xe7f2fd9c17ec5488358d41b44e5526f748e0063a"
+    ],
+    "pools": [
+      {
+        "key": {
+          "currency0": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+          "currency1": "0xe7f2fd9c17ec5488358d41b44e5526f748e0063a",
+          "fee": 10000,
+          "tickSpacing": 200,
+          "hooks": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc"
+        }
+      }
+    ],
+    "evidence": "R2 same-pool fork and exact-delta wrap tests",
+    "hookAdmission": "reviewed-profiled-pool-only-live-blocks-zero-fee-cap"
+  },
+  "base": {
+    "underlyings": [
+      "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "0xe319336506857ed9293eb06014d79026c9aedf13"
+    ],
+    "pools": [
+      {
+        "key": {
+          "currency0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "currency1": "0xe319336506857ed9293eb06014d79026c9aedf13",
+          "fee": 10000,
+          "tickSpacing": 200,
+          "hooks": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc"
+        }
+      }
+    ],
+    "evidence": "R2 same-pool fork and exact-delta wrap tests",
+    "hookAdmission": "reviewed-profiled-pool-only-live-blocks-zero-fee-cap"
+  },
+  "ethereum": {
+    "underlyings": [
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    ],
+    "pools": [
+      {
+        "key": {
+          "currency0": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+          "currency1": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "fee": 500,
+          "tickSpacing": 10,
+          "hooks": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "evidence": "R2 same-pool fork and exact-delta wrap tests",
+    "hookAdmission": "hookless"
+  },
+  "arbitrum": {
+    "underlyings": [
+      "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+      "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+    ],
+    "pools": [
+      {
+        "key": {
+          "currency0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+          "currency1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+          "fee": 500,
+          "tickSpacing": 10,
+          "hooks": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "evidence": "R2 same-pool fork and exact-delta wrap tests",
+    "hookAdmission": "hookless"
+  },
+  "bnb": {
+    "underlyings": [
+      "0x55d398326f99059ff775485246999027b3197955",
+      "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
+    ],
+    "pools": [
+      {
+        "key": {
+          "currency0": "0x55d398326f99059ff775485246999027b3197955",
+          "currency1": "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
+          "fee": 500,
+          "tickSpacing": 10,
+          "hooks": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "evidence": "R2 same-pool fork and exact-delta wrap tests",
+    "hookAdmission": "hookless"
+  },
+  "elysium": {
+    "underlyings": [
+      "0xadaab8e4c0048d230dd67c9db920f23c7bf8eb43",
+      "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65"
+    ],
+    "pools": [
+      {
+        "key": {
+          "currency0": "0xadaab8e4c0048d230dd67c9db920f23c7bf8eb43",
+          "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+          "fee": 90001,
+          "tickSpacing": 900,
+          "hooks": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "evidence": "R2 same-pool fork and exact-delta wrap tests",
+    "hookAdmission": "hookless"
+  },
+  "monad": {
+    "underlyings": [
+      "0x4c1ae29c159838fc1b224636e28e086eb69101f7",
+      "0x754704bc059f8c67012fed69bc8a327a5aafb603"
+    ],
+    "pools": [
+      {
+        "key": {
+          "currency0": "0x4c1ae29c159838fc1b224636e28e086eb69101f7",
+          "currency1": "0x754704bc059f8c67012fed69bc8a327a5aafb603",
+          "fee": 100,
+          "tickSpacing": 1,
+          "hooks": "0x0000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "evidence": "R2 same-pool fork and exact-delta wrap tests",
+    "hookAdmission": "hookless"
+  }
+}
