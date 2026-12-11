@@ -380,7 +380,7 @@ function draw(){
  root.replaceChildren(...(many&&ids.length>1?[allBar()]:[]),...ids.map(id=>section(id,many)));
 }
 async function start(){
- M=await fetch(SET?'/full-launch/chain-setup-'+SET+'-v1.json':'/full-launch/chain-setup-v1.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+ M=await fetch(SET==='round2'?'/full-launch/chain-setup-round-v2.json':SET?'/full-launch/chain-setup-'+SET+'-v1.json':'/full-launch/chain-setup-v1.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
  if(!M){root.textContent=SET?'This setup list is not available.':'Could not load the setup list. Refresh to try again.';return;}
  draw();
  await Promise.all(chainIds().map(refresh));

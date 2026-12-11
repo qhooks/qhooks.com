@@ -40,6 +40,11 @@ def allowed(root,name):
  if relative in authored_collectany:
   size,pin=authored_collectany[relative]
   return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
+ # Exact Round v2 import-only successor of reviewed own integration; brand mentions are unchanged comments.
+ authored_round2={'qx-terminal.orders-618cb71b6a.multi-021b8197d1.safe9-bd4ac95fd9.session-a09aa8c66f9b.walletpoll-DA28A029.collectany-5C35A2FE.round2-51c310544acb.mjs': [152167, '33538af29f226bb5f3790880c267ff4d46e300e9d091a5b419d28d58fe256761']}
+ if relative in authored_round2:
+  size,pin=authored_round2[relative]
+  return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
  if not relative.startswith(('b/','app/assets/')):return False
  policy=json.loads((root/'.ci/lwc-bundle-allowlist.json').read_text())
  expected=policy['bundles'].get(relative)

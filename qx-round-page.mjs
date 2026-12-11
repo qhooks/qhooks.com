@@ -6,12 +6,12 @@
 // Every send is simulated (eth_call) and estimated first; nothing is sent from any wallet but the connected one.
 import {getWalletHub} from '/wallet-hub-fresh.mjs';
 import {chainById} from '/chains.mjs';
-import {ROUND_TEXT as T, ROUND_FACTORY, roundChain, call, SEL, projectRound, vestedAt, toUnits, fromUnits, pct, keccakText} from '/qx-round-core.mjs';
+import {ROUND_TEXT as T, ROUND_FACTORY, ROUND2_FACTORY, roundFactories, roundReadChain, call, SEL, projectRound, vestedAt, toUnits, fromUnits, pct, keccakText} from '/qx-round-core.mjs';
 import {readRound, rpcBatch} from '/qx-round-read.mjs';
 
 const root = document.getElementById('qrp-root'), hub = getWalletHub(window), q = new URLSearchParams(location.search);
 const chainId = String(q.get('chain') || ''), round = String(q.get('round') || '').toLowerCase(), hint = /^\d{1,12}$/.test(q.get('b') || '') ? q.get('b') : null;
-const rpcUrl = id => String(id) === '4663' ? '/api/rpc/4663' : chainById(id)?.rpc;
+const rpcUrl = id => ['4663','99901','143'].includes(String(id)) ? '/api/rpc/'+id : chainById(id)?.rpc;
 const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat().filter(x => x != null && x !== false)); return n; };
 const dl = (...pairs) => el('dl', {}, ...pairs.filter(Boolean).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
 let R = null, meta = null, metaRead = false, busy = false, msg = {text: '', tone: ''}, amountText = '', claimTo = '', loaded = false;
@@ -29,9 +29,9 @@ function rel(s) {
 const say = (text, tone = '') => { msg = {text, tone}; draw(); };
 
 async function load() {
-  if (!roundChain(chainId) || !/^0x[0-9a-f]{40}$/.test(round) || !rpcUrl(chainId)) { R = null; loaded = true; draw(); return; }
+  if (!roundFactories(chainId).length || !/^0x[0-9a-f]{40}$/.test(round) || !rpcUrl(chainId)) { R = null; loaded = true; draw(); return; }
   const owner = hub.snapshot().current?.owner || null;
-  try { const r = await readRound({batch: rpcBatch(rpcUrl(chainId)), chainId, round, account: owner}); R = r.ok ? r : null; }
+  try { const r = await readRound({batch: rpcBatch(rpcUrl(chainId)), chainId, round, account: owner, factory:[ROUND_FACTORY,ROUND2_FACTORY].includes(q.get('factory'))?q.get('factory'):null}); R = r.ok ? r : null; }
   catch { R = null; }
   loaded = true;
   if (R && R.status === 'Ready' && !metaRead) await readMeta();
@@ -41,7 +41,7 @@ async function load() {
 async function readMeta() {
   metaRead = true;
   try {
-    const j = await fetch('/api/v1/rounds/' + chainId + '/round/' + round + (hint ? '?b=' + hint : '')).then(r => r.ok ? r.json() : null);
+    const j = await fetch('/api/v1/rounds/' + chainId + '/round/' + round + '?'+new URLSearchParams({...hint?{b:hint}:{},...R?.factory===ROUND2_FACTORY?{factory:ROUND2_FACTORY}:{}})).then(r => r.ok ? r.json() : null);
     meta = typeof j?.meta === 'string' && keccakText(j.meta) === R.metaHash.toLowerCase() ? j.meta : null;
   } catch { meta = null; }
 }
@@ -53,6 +53,10 @@ async function send(data, value = 0n, label = 'Confirm in your wallet…') {
   busy = true; say('');
   try {
     if (conn.chainId !== chainId) { say('Switching your wallet to ' + net().name + '…'); conn = await hub.switchChain(chainId); if (conn?.chainId !== chainId) throw Error('Switch your wallet to ' + net().name + ', then try again.'); }
+    if(typeof data==='string'&&data.startsWith(SEL.sweepExcess)) {
+      const fresh=await readRound({batch:rpcBatch(rpcUrl(chainId)),chainId,round,factory:R.factory});
+      if(!fresh.ok||fresh.version!==2||!fresh.canSweep||data!==call.sweepExcess(fresh.quote))throw Error('There are no launch-block fees to move right now.');
+    }
     const from = conn.owner, tx = {from, to: data.to || round, data: data.data || data, value: '0x' + BigInt(value).toString(16)};
     try { await rpc('eth_call', [tx, 'latest']); tx.gas = '0x' + (BigInt(await rpc('eth_estimateGas', [tx])) * 13n / 10n).toString(16); }
     catch { throw Error('This would fail right now (often: the round moved on, or not enough in the wallet on this chain). Nothing was sent.'); }
@@ -76,16 +80,17 @@ function overview() {
   return el('section', {class: 'qcs-chainset qrp-overview'},
     el('h2', {}, R.name + ' (' + R.symbol + ')'),
     el('p', {}, T.statusLine[R.status] || R.status),
+    R.version===2&&R.settled?el('p',{class:'qxc-fine'},'First-buy pool fee returned to contributors: '+amt(R.feeRebated)+'. Fee refunds can be claimed before token vesting unlocks.'):null,
     // The setup shell folds a list of 6+ rows into "Review transaction details", so the money rows stay in short lists.
     dl([T.pot, amt(R.pot)], [T.min, amt(R.minRaise)], [T.max, amt(R.maxRaise)],
       [T.deadline, when(R.deadline) + ' (' + rel(R.deadline) + ')'],
       !R.settled && !R.cancelled && [T.grace, when(R.graceEnd) + ' (' + rel(R.graceEnd) + ')']),
-    dl([T.poolFee, T.feeLine(R.fee)], ['Reserve', T.reserveLine(R.reserveBps)],
+    dl([T.poolFee, R.version===2?(R.fee/10000)+'%. '+T.fee2:T.feeLine(R.fee)], ['Reserve', T.reserveLine(R.reserveBps)],
       ['Vesting', T.vestLine(+(R.vestCliff / 86400).toFixed(2), +(R.vestDuration / 86400).toFixed(2))], ['Chain', c.name]),
     R.settled ? dl(['Settled', when(R.settledAt)], tokenLink && ['Token', tokenLink],
       R.totalSupply && ['Round holds', pct(Number(R.tokensReceived * 1000000n / R.totalSupply) / 1e6, 2) + ' of supply']) : null,
     el('details', {class: 'setup-facts'}, el('summary', {}, 'Contracts'), dl(['Creator', R.creator], ['Round contract', R.round], ['Launch contract', R.launchFactory],
-      ['Source code', el('a', {href: 'https://repo.sourcify.dev/' + chainId + '/' + ROUND_FACTORY, target: '_blank', rel: 'noopener'}, 'Verified on Sourcify')])));
+      ['Source code', el('a', {href: 'https://repo.sourcify.dev/' + chainId + '/' + R.factory, target: '_blank', rel: 'noopener'}, 'Verified on Sourcify')])));
 }
 function projection(potAfter = null) {
   const p = projectRound({pot: R.pot, startCap: R.startCap, reserveBps: R.reserveBps});
@@ -99,7 +104,7 @@ function seatSchedule(s) {
   const vested = vestedAt(s.allocation, R.now, v), claimable = vested > s.claimed ? vested - s.claimed : 0n;
   const lines = [];
   if (R.vestDuration) {
-    if (R.vestCliff) lines.push('Nothing before ' + when(R.settledAt + R.vestCliff) + '.');
+    if (R.vestCliff) lines.push('Tokens unlock after ' + when(R.settledAt + R.vestCliff) + '.');
     lines.push('Fully unlocked ' + when(R.settledAt + R.vestDuration) + '.');
   } else lines.push('Everything is claimable now.');
   return {vested, claimable, lines};
@@ -148,6 +153,9 @@ function mine() {
 }
 function actions() {
   const kids = [], owner = hub.snapshot().current?.owner?.toLowerCase();
+  if(R.version===2&&R.canSweep) {
+    kids.push(el('p',{class:'qxc-fine'},'Launch-block fees above contributor amounts owed go to '+R.creator+'.'),button('Move launch-block fees to creator',()=>void send(call.sweepExcess(R.quote),0n)));
+  }
   if (R.status === 'Ready') {
     const fee = fromUnits(R.launchFee, 18) + ' ' + net().native;
     kids.push(el('h3', {}, T.settle), el('p', {class: 'qxc-fine'}, T.settleNote(fee)));

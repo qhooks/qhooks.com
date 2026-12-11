@@ -42,6 +42,8 @@ import {rangeKitReady,planRange,makeCall,pointCall,pointCallPq,checkPqMessage,pa
 import {ideaCards,ideaCard,visibleGroups,quickFactory,encodeQuickLaunch,validateQuick,launchFeeWei,quickCost,ethText,launchedToken,randomSalt,PLANNING_GAS,QUICK_PRESET} from './qx-quick-launch-core.mjs';
 import {mountTeamBuy} from './qx-team-buy-ui.mjs';
 import {TEAM_TEXT,LAUNCH_BUY_QUOTE,teamSplit} from './qx-team-buy-core.mjs';
+import {round2Chain} from './qx-round-core.mjs';
+import {roundLaunchChoice} from './qx-round-choice.mjs';
 import {mountRoundCreate} from './qx-round-create.mjs';
 import {SIMPLE_STYLE_IDS} from './qx-quick-launch-core.mjs';
 import {mountCreateOptions,buildCreateCall,validateCreateOptions,CREATE_OPTIONS_COPY,FEE_ROUTING_KITS,TEAM_KIT_COPY,kitsBlockedByTeam} from './qx-create-options.mjs';
@@ -259,8 +261,9 @@ function paintResetApproval(){
 // the launch's first buy at settle. Offered only for a single-pool launch to a known launch contract, and only where the
 // RoundFactory has code (the module reads it and stays hidden on any read error). The one-tap fields are its launch fields.
 const roundCreate=mountRoundCreate({hub,
- context:()=>{if(!pick||chainId==='solana'||curPair()||multiOn()||isRangeKit()||!CREATE_EXECUTION_ENABLED)return null;const f=launchFactory();if(!f)return null;
-  return {chainId:String(chainId),factory:String(f).toLowerCase(),steps:startCapOn()?startSteps:0,style:SIMPLE_STYLE_IDS[pick.style],snipe:pick.snipe,pqKey:!!(pqOn&&pqOnChain())};},
+ context:()=>{if(!pick||chainId==='solana'||suiteActive()||divOn||arbOn()||((curPair()||multiOn())&&!round2Chain(chainId))||isRangeKit()||!CREATE_EXECUTION_ENABLED)return null;const f=launchFactory();if(!f)return null;
+  const selected=roundLaunchChoice({chainId,factory:f,type:multiOn()?'multi':curPair()?'paired':'standard',quoteIndex:curPair()?.index??0,style:SIMPLE_STYLE_IDS[pick.style]});
+  return {chainId:String(chainId),...selected,fee:quickPoolFee(chainId,{factory:f,capped:roundCreate.on&&!round2Chain(chainId),round2:roundCreate.on&&!!round2Chain(chainId)}),steps:startCapOn()?startSteps:0,style:SIMPLE_STYLE_IDS[pick.style],snipe:pick.snipe,pqKey:!!(pqOn&&pqOnChain())};},
  prepare:async conn=>{const f=fields(),v=validateQuick(f);if(priceBlocked())throw Error('Refreshing price… The starting market cap needs a live price. Try again in a moment, or choose Standard.');
   try{await assertTickerFree({symbol:f.symbol,chainId,creator:conn.owner});}catch(e){if(e instanceof TickerTaken){showTaken(e.result);throw Error('That ticker is taken. Choose another.');}throw e;}
   if(await uploadTokenBanner(bannerData)!==f.banner)throw Error('Your banner changed. Review your launch again.');return v;},
@@ -503,7 +506,7 @@ const costKey=v=>JSON.stringify(v,(_k,value)=>typeof value==='bigint'?value.toSt
 // Team buy: the first buy is part of the launch call's value and of the total shown.
 const withBuy=(c,buy)=>({...c,buyWei:buy.toString(),totalWei:(BigInt(c.totalWei)+(buyIsToken()?0n:buy)).toString(),valueWei:(BigInt(c.valueWei)+(buyIsToken()?0n:buy)).toString()});
 const buyText=buy=>buyIsToken()?String(Number(BigInt(buy))/10**buyQuoteNow().decimals)+' '+buyQuoteNow().symbol:ethText(buy)+' '+chainById(chainId).native;
-function fields(){return {name:$('name').value,symbol:$('symbol').value,image,banner,description:$('description')?.value||'',x:$('x')?.value||'',telegram:$('telegram')?.value||'',website:$('website')?.value||'',lpFeePpm:quickPoolFee(chainId,{factory:launchFactory(),capped:roundCreate.on}),buyQuote:firstBuyWei(),teamBuy:teamDraft(),...(suiteActive()?{launchOptions:createOptions.snapshot()}:{}),...(suiteActive()?{recapture:arbOn()}:{} )};}
+function fields(){return {name:$('name').value,symbol:$('symbol').value,image,banner,description:$('description')?.value||'',x:$('x')?.value||'',telegram:$('telegram')?.value||'',website:$('website')?.value||'',lpFeePpm:quickPoolFee(chainId,{factory:launchFactory(),capped:roundCreate.on&&!round2Chain(chainId),round2:roundCreate.on&&!!round2Chain(chainId)}),buyQuote:firstBuyWei(),teamBuy:teamDraft(),...(suiteActive()?{launchOptions:createOptions.snapshot()}:{}),...(suiteActive()?{recapture:arbOn()}:{} )};}
 function quickReadinessHost(){let host=$('readiness');if(!host){host=el('div',{id:'qq-readiness',class:'qq-readiness',role:'status','aria-live':'polite','aria-atomic':'true'});$('launch').before(host);$('launch').setAttribute('aria-describedby','qq-readiness');}return host;}
 function renderQuick(){
  renderArbOption();
@@ -520,7 +523,7 @@ function renderQuick(){
  const displayCost=cost&&(!cost.live||bound)?cost:null;
  const feeView=feePresentation.observe({key:feeKey,generation:costRun,available:!!displayCost,error:expired?'Fee estimate expired. Retry.':costError,errorCurrent:expired,expiresAt:displayCost?.live?Number(displayCost.quote.expiresAt):0,busy});
  const preview=evmPreview();preview?.update(evmModel({chain:c,card:pick,baseFee:fields().lpFeePpm,antiSnipe:pick.blocks?.some(b=>b.id==='antiSnipe')}));preview?.setFeeStatus(feeView,retryFeePreview);
- renderQuickPoolFee({chainId,factory:launchFactory(),busy,capped:roundCreate.on,onChange:()=>{costRun++;cost=null;costError='';renderQuick();costSoon();}});
+ renderQuickPoolFee({chainId,factory:launchFactory(),busy,capped:roundCreate.on&&!round2Chain(chainId),round2:roundCreate.on&&!!round2Chain(chainId),onChange:()=>{costRun++;cost=null;costError='';renderQuick();costSoon();}});
  box.dataset.poolFeePpm=String(fields().lpFeePpm);
  if(!displayCost)box.replaceChildren(el('p',{class:'qq-total'},feeView.message));
  else{const line=(k,v)=>el('div',{class:'qxc-summary-line'},el('span',{},k),el('b',{class:'qxc-number'},v));

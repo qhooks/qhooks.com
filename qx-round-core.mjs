@@ -7,6 +7,20 @@ import {keccak_256} from './full-launch/prototypes/qpools/client/vendor/hashes/s
 /// RoundFactory through the deterministic deployer (salt 0): the same address on every chain once Randall's
 /// /chain-setup?set=round tap lands. Nothing shows anywhere until this address has code on the chain.
 export const ROUND_FACTORY = '0x88d24518427333fe324561b3b985b01956e3a4b7';
+export const ROUND2_FACTORY = '0xe616c6fbc23c07b153d692472bf5d49639ab270c';
+export const ROUND2_RUNTIME_SHA256 = '56622de3d53d4c605b07ec1b2a7ea1ba8677f155655a84b732355a56e4dd200e';
+// Admission stays empty until a reviewed readback pins BOTH runtime hash and deployment block.
+export const ROUND2_LIVE = Object.freeze(new Set([]));
+export const ROUND2_DEPLOYS = Object.freeze({});
+export const roundVersion = factory => String(factory).toLowerCase() === ROUND2_FACTORY ? 2 : String(factory).toLowerCase() === ROUND_FACTORY ? 1 : 0;
+export function round2Chain(id) {
+  const d=ROUND2_DEPLOYS[String(id)];
+  return ROUND2_LIVE.has(String(id)) && d?.runtimeSha256===ROUND2_RUNTIME_SHA256 && Number.isSafeInteger(d.from) && d.from>0 ? d : null;
+}
+export const roundFactoryFor = id => round2Chain(id) ? ROUND2_FACTORY : roundChain(id) ? ROUND_FACTORY : null;
+export const roundReadChain = (id, factory=ROUND_FACTORY) => roundVersion(factory)===2 ? round2Chain(id) : roundVersion(factory)===1 ? roundChain(id) : null;
+export const roundFactories = id => [roundChain(id)&&ROUND_FACTORY,round2Chain(id)&&ROUND2_FACTORY].filter(Boolean);
+
 /// Chains with a round deploy step. `from`: no RoundCreated log can be older than this block (the head when the
 /// manifest was made, 2026-11-21; raise it to the deploy block after the tap). Log windows for the Worker's meta lookup:
 /// Robinhood's public RPC answers address+topic eth_getLogs over 5M blocks (checked 2026-11-21); Base/BNB stay at 10k.
@@ -38,6 +52,28 @@ export function knownLaunch(chainId, factory) {
   if (f === KNOWN_LAUNCH.original && String(chainId) === '4663') return {known: true, pq: false};
   return {known: false, pq: false};
 }
+// v2's reviewed KnownFactories list. Contract code presence is still read before a round is offered.
+export const KNOWN_LAUNCH2 = Object.freeze({
+  ...KNOWN_LAUNCH, multi:'0x3fcf7693f799da31134970787f9f35578d0f60cc', paired:'0xefe39a5632212911fe8e3ddcb07f08e5e220e0cc',
+  elysiumClean:'0xc7faaf2e1b01e5e2cae4f967a020b49b290ca0cc',elysiumNext:'0x8223f9ce8998fb436fc32bdf541cc34d668420cc',monad:'0x0f73962ed759b0abdb92cbecbc3ef2bf462a20cc',
+});
+export function knownLaunch2(chainId,factory) {
+  const f=String(factory||'').toLowerCase();
+  if ([KNOWN_LAUNCH.next,KNOWN_LAUNCH.clean,KNOWN_LAUNCH2.elysiumClean,KNOWN_LAUNCH2.elysiumNext].includes(f)) return {known:true,pq:true,paired:false};
+  if ([KNOWN_LAUNCH2.multi,KNOWN_LAUNCH2.paired,KNOWN_LAUNCH2.monad].includes(f)) return {known:true,pq:true,paired:true};
+  return {...knownLaunch(chainId,factory),paired:false};
+}
+export const launchKind = (chainId,factory,version=1) => version===2 ? knownLaunch2(chainId,factory) : {...knownLaunch(chainId,factory),paired:false};
+export function checkQuoteIndex(chainId,factory,index=0,style=0,version=1) {
+  const k=launchKind(chainId,factory,version),q=Number(index),max=String(factory).toLowerCase()===KNOWN_LAUNCH2.paired ? 6 : 1;
+  if (!Number.isInteger(q)||q<0||(!k.paired&&q!==0)||(k.paired&&q>max)||(q!==0&&Number(style)===6)) throw new TypeError('This quote asset is not supported for this round.');
+  return q;
+}
+export function assertRoundSend(tx,{factory,owner}) {
+  const version=roundVersion(factory),selector=version===2?CREATE_ROUND2_SELECTOR:SEL.createRound;
+  if (!version||String(tx?.to).toLowerCase()!==factory||BigInt(tx.value??0)!==0n||!new RegExp('^'+selector+'[0-9a-f]+$','i').test(tx.data)||String(tx.from).toLowerCase()!==String(owner).toLowerCase()) throw Error('Review this round again.');
+  return true;
+}
 /// ContributorRound constants.
 export const ROUND = Object.freeze({maxWallets: 8, maxRoundSeconds: 30 * 86400, settleGrace: 3 * 86400, maxVesting: 4 * 365 * 86400,
   maxReserveBps: 3000, maxFee: 10000, maxShareBps: 5000, maxStartSteps: 161, maxMetaBytes: 4096, snipe: Object.freeze([0, 15, 60, 300, 600])});
@@ -56,8 +92,12 @@ const addrWord = a => { if (!isAddr(a)) throw new TypeError('bad address'); retu
 const strTail = s => { const b = enc.encode(s), h = hexOf(b); return W(b.length) + h.padEnd(Math.ceil(h.length / 64) * 64, '0'); };
 export const ROUND_CREATED_TOPIC = keccakText('RoundCreated(address,address,address,string)');
 export const SETTLED_TOPIC = keccakText('Settled(address,bytes32,uint256,uint256,uint256,uint256,bool)');
+export const SETTLED2_TOPIC = keccakText('Settled(address,bytes32,uint256,uint256,uint256,uint256,uint256)');
+export const CREATE_ROUND2_SIG = 'createRound((address,string,string,string,uint8,uint24,bytes32,uint16,uint16,uint16,address[],uint256[],uint256,uint64,uint64,uint64,uint8))';
+export const CREATE_ROUND2_SELECTOR = sel(CREATE_ROUND2_SIG);
 export const CREATE_ROUND_SIG = 'createRound((address,string,string,string,uint8,uint24,bytes32,uint16,uint16,uint16,address[],uint256[],uint256,uint64,uint64,uint64))';
 export const SEL = Object.freeze({
+  feeRebated:sel('feeRebated()'),paired:sel('paired()'),quoteIndex:sel('quoteIndex()'),owed:sel('owed(address)'),sweepExcess:sel('sweepExcess(address)'),pairQuote:sel('pairQuote(uint8)'),pairStartAt:sel('pairStartAt(uint8,uint256)'),
   createRound: sel(CREATE_ROUND_SIG), isRound: sel('isRound(address)'),
   status: sel('status()'), wallets: sel('wallets()'), seat: sel('seat(address)'), claimable: sel('claimable(address)'), refundsOpen: sel('refundsOpen()'),
   pot: sel('pot()'), minRaise: sel('minRaise()'), maxRaise: sel('maxRaise()'), deadline: sel('deadline()'), startCap: sel('startCap()'), fee: sel('fee()'),
@@ -70,6 +110,7 @@ export const SEL = Object.freeze({
   chain: '0xc763e5a1', startAt: '0xf691877e', approve: '0x095ea7b3', allowance: '0xdd62ed3e', balanceOf: '0x70a08231', decimals: '0x313ce567', totalSupply: '0x18160ddd',
 });
 export const call = {
+  owed:asset=>SEL.owed+addrWord(asset),sweepExcess:asset=>SEL.sweepExcess+addrWord(asset),pairQuote:q=>SEL.pairQuote+W(q),pairStartAt:(q,steps)=>SEL.pairStartAt+W(q)+W(steps),
   isRound: round => SEL.isRound + addrWord(round),
   seat: w => SEL.seat + addrWord(w), claimable: w => SEL.claimable + addrWord(w),
   contribute: amount => SEL.contribute + W(amount), claim: to => SEL.claim + addrWord(to), claimFor: w => SEL.claimFor + addrWord(w),
@@ -92,24 +133,26 @@ export function decodeLaunchChain(h) { return {manager: dA(h, 0), quote: dA(h, 1
 
 /// RoundFactory.createRound(Config) calldata. Checks every rule the constructor checks that needs no chain read.
 export function encodeCreateRound(c, opts = {}) {
-  const t = checkConfig(c, opts);
+  const version=opts.version??1,t = checkConfig(c, opts);
   const dyn = [strTail(t.name), strTail(t.symbol), strTail(t.meta), W(t.wallets.length) + t.wallets.map(addrWord).join(''), W(t.caps.length) + t.caps.map(W).join('')];
-  const head = 16 * 32, off = []; let at = head; for (const d of dyn) { off.push(at); at += d.length / 2; }
+  const head = (version===2?17:16) * 32, off = []; let at = head; for (const d of dyn) { off.push(at); at += d.length / 2; }
   const tuple = addrWord(t.launchFactory) + W(off[0]) + W(off[1]) + W(off[2]) + W(t.style) + W(t.fee) + t.salt.slice(2) + W(t.snipeSeconds) + W(t.startSteps) +
-    W(t.reserveBps) + W(off[3]) + W(off[4]) + W(t.minRaise) + W(t.deadline) + W(t.vestCliff) + W(t.vestDuration) + dyn.join('');
-  return SEL.createRound + W(32) + tuple;
+    W(t.reserveBps) + W(off[3]) + W(off[4]) + W(t.minRaise) + W(t.deadline) + W(t.vestCliff) + W(t.vestDuration) + (version===2?W(t.quoteIndex):'') + dyn.join('');
+  return (version===2?CREATE_ROUND2_SELECTOR:SEL.createRound) + W(32) + tuple;
 }
 const bad = m => { throw Object.assign(new TypeError(m), {code: 'round_invalid'}); };
 /// Normalized Config or a plain sentence. `now` (seconds) bounds the deadline as the contract does at creation.
-export function checkConfig(c, {now = Math.floor(Date.now() / 1000)} = {}) {
-  const {known, pq} = knownLaunch(c.chainId ?? '4663', c.launchFactory);
+export function checkConfig(c, {now = Math.floor(Date.now() / 1000),version=1} = {}) {
+  if (![1,2].includes(version)) bad('Unknown round version.');
+  const {known,pq,paired}=launchKind(c.chainId??'4663',c.launchFactory,version);
   if (!known) bad('Contributor rounds launch through the standard QHooks launch contract on this chain.');
   const name = String(c.name ?? ''), symbol = String(c.symbol ?? ''), meta = String(c.meta ?? '');
   if (!name || enc.encode(name).length > 64 || !symbol || enc.encode(symbol).length > 16) bad('Enter a token name and ticker first.');
   if (enc.encode(meta).length > ROUND.maxMetaBytes) bad('Choose a smaller image.');
   const style = Number(c.style), fee = Number(c.fee ?? ROUND.maxFee), snipe = Number(c.snipeSeconds ?? 0), steps = Number(c.startSteps ?? 0), reserveBps = Number(c.reserveBps ?? 0);
   if (!Number.isInteger(style) || style < 0 || style > 6) bad('Choose a launch idea.');
-  if (!Number.isInteger(fee) || fee < 1 || fee > ROUND.maxFee) bad('A round launches with a pool fee of at most 1%.');
+  if (!Number.isInteger(fee) || fee < 1 || fee > (version===2?50000:ROUND.maxFee)) bad(version===2?'A round launches with a pool fee of at most 5%.':'A round launches with a pool fee of at most 1%.');
+  const quoteIndex=checkQuoteIndex(c.chainId??'4663',c.launchFactory,c.quoteIndex??0,style,version);
   if (!ROUND.snipe.includes(snipe)) bad('Choose a supported anti-snipe length.');
   if (!Number.isInteger(steps) || steps < 0 || steps > ROUND.maxStartSteps || (steps && !pq)) bad('This starting market cap needs the newer launch contract on this chain.');
   if (!Number.isInteger(reserveBps) || reserveBps < 0 || reserveBps > ROUND.maxReserveBps) bad('Keep the reserve between 0% and 30%.');
@@ -127,7 +170,7 @@ export function checkConfig(c, {now = Math.floor(Date.now() / 1000)} = {}) {
   const deadline = Number(c.deadline), cliff = Number(c.vestCliff ?? 0), duration = Number(c.vestDuration ?? 0);
   if (!Number.isSafeInteger(deadline) || deadline <= now || deadline > now + ROUND.maxRoundSeconds) bad('Set a deadline within the next 30 days.');
   if (!Number.isSafeInteger(cliff) || !Number.isSafeInteger(duration) || cliff < 0 || cliff > duration || duration > ROUND.maxVesting) bad('The cliff can’t be longer than the vesting, and vesting is at most 4 years.');
-  return {launchFactory: String(c.launchFactory).toLowerCase(), pq, name, symbol, meta, style, fee, salt: String(c.salt).toLowerCase(), snipeSeconds: snipe, startSteps: steps, reserveBps,
+  return {launchFactory: String(c.launchFactory).toLowerCase(), pq, paired, quoteIndex, name, symbol, meta, style, fee, salt: String(c.salt).toLowerCase(), snipeSeconds: snipe, startSteps: steps, reserveBps,
     wallets, caps, minRaise, maxRaise: sum, deadline, vestCliff: cliff, vestDuration: duration};
 }
 
@@ -180,7 +223,7 @@ export function parseRoundCreated(log, factory = ROUND_FACTORY) {
   return {round: '0x' + log.topics[1].slice(26).toLowerCase(), creator: '0x' + log.topics[2].slice(26).toLowerCase(), launchFactory: '0x' + log.topics[3].slice(26).toLowerCase(),
     meta: dString(log.data), block: log.blockNumber != null ? Number(BigInt(log.blockNumber)) : null, tx: log.transactionHash || null};
 }
-export const roundPath = (chainId, round, block = null) => '/round?chain=' + encodeURIComponent(String(chainId)) + '&round=' + String(round).toLowerCase() + (block ? '&b=' + Number(block) : '');
+export const roundPath = (chainId, round, block = null, factory = ROUND_FACTORY) => '/round?chain=' + encodeURIComponent(String(chainId)) + '&round=' + String(round).toLowerCase() + (block ? '&b=' + Number(block) : '') + (factory===ROUND2_FACTORY?'&factory='+ROUND2_FACTORY:'');
 
 // Draft user-facing strings (Contributor round). Money and fee wording goes to Randall through the lead before release.
 export const ROUND_TEXT = Object.freeze({
@@ -200,7 +243,8 @@ export const ROUND_TEXT = Object.freeze({
   vest: 'Vesting (optional)',
   cliff: 'Cliff, days',
   duration: 'Vesting length, days',
-  vestNote: 'Nothing can be claimed before the cliff, then tokens unlock in a straight line until the end. Counted from settle.',
+  vestNote: 'Tokens unlock after the cliff, then in a straight line until the end. Counted from settle.',
+  fee2: "The first buy's pool fee goes back to contributors.",
   fee: 'Pool fee 1%. The pot’s first buy pays it too, to your payout, like every trade.',
   total: (sum, unit) => 'Caps add up to ' + sum + ' ' + unit + '. This is the largest possible pot.',
   limit: (max, unit) => 'Largest pot this start allows: ' + max + ' ' + unit + ' (the round may hold at most half the supply).',
