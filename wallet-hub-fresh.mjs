@@ -17,15 +17,23 @@ export function passiveProvider(provider){
 }
 export function createWalletHub(target,{discover=discoverWallets,settle=()=>new Promise(resolve=>setTimeout(resolve,750))}={}){
  let entries=[],current=null,session=null,busy=false,dead=false,epoch=0,automatic=false,timer=null,attempted=null,remembered=false,allowRestore=true;
- let requestedSwitch=null;
- // Only chain events matching our own switch bypass the original session reset.
- // A short grace also covers Privy's same-chain provider re-issue after the switch.
+ let requestedSwitch=null,rejoinTimer=null,rejoinPending=false;
+ // Privy may re-emit the chain after a switch or restore. Keep the last
+ // reported chain per provider across session replacements; only duplicates
+ // are ignored. Actual changes still invalidate, and refresh still reads RPC.
+ const reportedChains=new WeakMap();
+ const chainKey=value=>{try{return typeof value==='string'&&/^0x[1-9a-f][0-9a-f]*$/i.test(value)&&value.length<=66?BigInt(value).toString():null;}catch{return null;}};
  function sessionProvider(provider){
   const listeners=new Map();
-  return {request:args=>passiveProvider(provider).request(args),on(event,fn){
+  return {request:async args=>{
+   const value=await passiveProvider(provider).request(args);
+   if(args?.method==='eth_chainId'){const id=chainKey(value);if(id)reportedChains.set(provider,id);}
+   return value;
+  },on(event,fn){
    const wrapped=event==='chainChanged'?value=>{
-    let id;try{id=BigInt(value).toString();}catch{}
-    if(requestedSwitch?.provider===provider&&requestedSwitch.id===id&&Date.now()<requestedSwitch.until)return;
+    const id=chainKey(value),same=id&&reportedChains.get(provider)===id;
+    if(id)reportedChains.set(provider,id);
+    if(same||requestedSwitch?.provider===provider&&requestedSwitch.id===id&&Date.now()<requestedSwitch.until)return;
     fn(value);
    }:fn;
    if(!listeners.has(event))listeners.set(event,new Map());listeners.get(event).set(fn,wrapped);provider.on(event,wrapped);
@@ -83,7 +91,11 @@ export function createWalletHub(target,{discover=discoverWallets,settle=()=>new 
  // (eth_accounts, never a popup) rejoins when the wallet still shares the same account. If it shares another account the
  // restore fails and forgets the choice; if it shares none (locked, not ready) the choice stays (walletpersist, above).
  // An explicit Disconnect still forgets at once.
- function rejoin(){reset();attempted=null;retries=0;target.clearTimeout(timer);timer=target.setTimeout(()=>{void restore();},300);}
+ function rejoin(){
+  if(dead||rejoinPending)return;
+  rejoinPending=true;reset();attempted=null;retries=0;target.clearTimeout(timer);
+  rejoinTimer=target.setTimeout(()=>{rejoinTimer=null;rejoinPending=false;void restore();},300);
+ }
  async function restore(){
   if(dead||busy||current||!allowRestore)return;const preference=stored();if(!preference)return;if(preference.rdns!=='io.qhooks.privy')return;
   const matches=entries.filter(e=>e.rdns===preference.rdns);if(matches.length!==1)return;const entry=matches[0];
@@ -166,7 +178,7 @@ export function createWalletHub(target,{discover=discoverWallets,settle=()=>new 
   subscribe(fn){watchers.add(fn);fn(snapshot());return()=>watchers.delete(fn);},
   subscribeWallets(fn){walletWatchers.add(fn);fn(Object.freeze([...entries]));return()=>walletWatchers.delete(fn);},
   setOpen(fn){open=fn;},open(){open();},
-  dispose(){if(dead)return;dead=true;watchers.clear();walletWatchers.clear();reset();unwake();discovery.stop();target.clearTimeout(timer);target.clearTimeout(restoreTimer);target.removeEventListener('storage',storageChanged);target.removeEventListener('focus',resumeView);target.removeEventListener('pageshow',resumeView);watchers.clear();walletWatchers.clear();}
+  dispose(){if(dead)return;dead=true;watchers.clear();walletWatchers.clear();reset();unwake();discovery.stop();target.clearTimeout(rejoinTimer);target.clearTimeout(timer);target.clearTimeout(restoreTimer);target.removeEventListener('storage',storageChanged);target.removeEventListener('focus',resumeView);target.removeEventListener('pageshow',resumeView);watchers.clear();walletWatchers.clear();}
  });
 }
 export function getWalletHub(target){if(!hubs.has(target))hubs.set(target,createWalletHub(target));return hubs.get(target);}

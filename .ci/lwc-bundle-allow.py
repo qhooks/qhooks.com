@@ -45,6 +45,11 @@ def allowed(root,name):
  if relative in authored_round2:
   size,pin=authored_round2[relative]
   return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
+ # Exact wallet-loop import-only successor; byte proof preserves the reviewed comments.
+ authored_walletloop={'qx-terminal.orders-618cb71b6a.multi-021b8197d1.safe9-bd4ac95fd9.session-a09aa8c66f9b.walletpoll-DA28A029.collectany-5C35A2FE.round2-51c310544acb.walletloop-33538af29f22.mjs': [152839, '11a69a82a05cb9aaababf482d40dbc23f3e2a628b86e7ca62414cccf036ac221']}
+ if relative in authored_walletloop:
+  size,pin=authored_walletloop[relative]
+  return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
  if not relative.startswith(('b/','app/assets/')):return False
  policy=json.loads((root/'.ci/lwc-bundle-allowlist.json').read_text())
  expected=policy['bundles'].get(relative)

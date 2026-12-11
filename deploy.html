@@ -2,10 +2,10 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<link rel="modulepreload" href="/qx-a/shell.safe9-2b43f62fdc.safe9r2-08bf016ae8.session-e5419023e9a3.walletpoll-4FD2FE9B.mjs" data-qx-preload>
+<link rel="modulepreload" href="/qx-a/shell.safe9-2b43f62fdc.safe9r2-08bf016ae8.session-e5419023e9a3.walletpoll-4FD2FE9B.walletloop-9a2abc35ff73.mjs" data-qx-preload>
 <link rel="modulepreload" href="/qx-a/components.mjs" data-qx-preload>
-<link rel="modulepreload" href="/qx-a/pages/hooks-lane.safe9-5ca4d103ca.safe9r2-ac72fda6ca.session-cb7322e76f95.walletpoll-81F7E60B.mjs" data-qx-preload><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>QWallet | QHooks</title><script src="./theme.walletpoll-5F71AAA6.js"></script>
+<link rel="modulepreload" href="/qx-a/pages/hooks-lane.safe9-5ca4d103ca.safe9r2-ac72fda6ca.session-cb7322e76f95.walletpoll-81F7E60B.walletloop-efe78b326f08.mjs" data-qx-preload><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QWallet | QHooks</title><script src="./theme.walletpoll-5F71AAA6.walletloop-5e02b677676a.js"></script>
 <link rel="preload" href="/qx-a/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/qx-a/tokens.css">
 <link rel="stylesheet" href="/qx-a/components.css">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="/qx-a/pages/hooks-lane.css">
 <link rel="stylesheet" href="/qx-a/pages/hooks-deploy.css">
 <link rel="icon" href="/qhooks-logo.jpg" type="image/jpeg">
-<link rel="modulepreload" href="/wallet-site.safe9-ff9ec81535.session-2323e043d6c4.mjs"><link rel="modulepreload" href="/wallet-hub.safe9-80a4cfcd97.session-7cfaf673e279.mjs"><link rel="modulepreload" href="/wallet-hub-fresh.safe9-195abb319b.session-474a9853ae08.mjs"><link rel="modulepreload" href="/full-launch/prototypes/qwallet/client/wallet-session.mjs"><link rel="modulepreload" href="/wallet-discovery.mjs"><link rel="modulepreload" href="/wallet-preference.mjs"><link rel="modulepreload" href="/wallet-rpc-compat.mjs"><link rel="modulepreload" href="/chain-catalog.mjs"><link rel="modulepreload" href="/wallet-login.safe9-f15fb18683.session-03abea735dd0.walletpoll-AC3D45A1.mjs"><link rel="modulepreload" href="/embedded-wallet-provider.mjs"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="QHooks"><meta name="theme-color" content="#090B0A">
+<link rel="modulepreload" href="/wallet-site.safe9-ff9ec81535.session-2323e043d6c4.walletloop-519850597b70.mjs"><link rel="modulepreload" href="/wallet-hub.safe9-80a4cfcd97.session-7cfaf673e279.walletloop-4be472de037d.mjs"><link rel="modulepreload" href="/wallet-hub-fresh.safe9-195abb319b.session-474a9853ae08.walletloop-b80e46034cb3.mjs"><link rel="modulepreload" href="/full-launch/prototypes/qwallet/client/wallet-session.mjs"><link rel="modulepreload" href="/wallet-discovery.mjs"><link rel="modulepreload" href="/wallet-preference.mjs"><link rel="modulepreload" href="/wallet-rpc-compat.mjs"><link rel="modulepreload" href="/chain-catalog.mjs"><link rel="modulepreload" href="/wallet-login.safe9-f15fb18683.session-03abea735dd0.walletpoll-AC3D45A1.walletloop-7cc1cd314f55.mjs"><link rel="modulepreload" href="/embedded-wallet-provider.mjs"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="QHooks"><meta name="theme-color" content="#090B0A">
 <link data-qhooks-shared-theme rel="stylesheet" href="/b/site-theme/theme.e219782601b0.css"></head>
 <body class="qa" data-a-shell data-qa-active="">
 <a class="skip-link" href="#qwallet-page">Skip to content</a>
@@ -82,7 +82,7 @@
  </section></div>
  <details class="technical-notes"><summary>How QWallet protection works</summary><p>QWallet uses SLH-DSA-SHA2-128s post-quantum signatures alongside your connected EVM wallet. Protection applies to withdrawals from this custody contract, not your ordinary wallet, token transfers, chain consensus or assets in bridge transit. QHooks cannot reset either key.</p><p>Contracts are not independently audited. Tokens can have issuer controls, upgrades, transfer fees or blocklists; unsupported token behavior can cause a transaction to revert. QWallet does not provide yield. Use the deposit action, not a direct transfer to the contract.</p><p>Reviews expire after two minutes. Account or network changes lock your quantum key and invalidate approvals. Keep both your encrypted backup and public setup progress before moving this workspace to another site.</p></details>
 </main>
-<script type="module" src="qwallets.js"></script>
+<script type="module" src="./qwallets.walletloop-a856a20915c5.js"></script>
 <script type="module" src="chain-symbols.mjs"></script>
 <script type="module" src="crypto-product-ui.mjs"></script>
 <dialog id="qhc-dialog" class="qhc-dialog" aria-labelledby="qhc-title">
@@ -104,8 +104,8 @@
  <div id="qhc-email-network" hidden><label for="qhc-embedded-chain">Embedded wallet network</label><select id="qhc-embedded-chain"></select><button id="qhc-embedded-switch" type="button" class="qhc-secondary">Switch network</button></div><p id="qhc-status" role="status" aria-live="polite"></p>
  <p class="qhc-footnote">Connecting does not authorize spending. Every signature and transaction needs your approval. Never enter your recovery phrase here.</p>
 </dialog><script src="/wallet-early.js"></script>
-<script type="module" src="/wallet-site.safe9-ff9ec81535.session-2323e043d6c4.mjs"></script><script type="module" src="/wallet-page-resume.mjs"></script><script type="module" src="/wallet-login.safe9-f15fb18683.session-03abea735dd0.walletpoll-AC3D45A1.mjs"></script><script type="module" src="/l121-mobile-login.safe9-e15f1d88ee.session-eb79978d42a7.mjs"></script><script type="module" src="/qx-a/pages/hooks-lane.safe9-5ca4d103ca.safe9r2-ac72fda6ca.session-cb7322e76f95.walletpoll-81F7E60B.mjs"></script>
-<script type="module" src="/qx-shell.safe9-7e057b2092.safe9r2-09d546e7a3.session-c3f2e2f31f3e.walletpoll-3D2881EF.mjs"></script>
+<script type="module" src="/wallet-site.safe9-ff9ec81535.session-2323e043d6c4.walletloop-519850597b70.mjs"></script><script type="module" src="/wallet-page-resume.mjs"></script><script type="module" src="/wallet-login.safe9-f15fb18683.session-03abea735dd0.walletpoll-AC3D45A1.walletloop-7cc1cd314f55.mjs"></script><script type="module" src="/l121-mobile-login.safe9-e15f1d88ee.session-eb79978d42a7.walletloop-b974e78e7564.mjs"></script><script type="module" src="/qx-a/pages/hooks-lane.safe9-5ca4d103ca.safe9r2-ac72fda6ca.session-cb7322e76f95.walletpoll-81F7E60B.walletloop-efe78b326f08.mjs"></script>
+<script type="module" src="/qx-shell.safe9-7e057b2092.safe9r2-09d546e7a3.session-c3f2e2f31f3e.walletpoll-3D2881EF.walletloop-e5885c4b2046.mjs"></script>
 <script type="module" src="/qx-a/pages/file-pick.mjs"></script>
-<script type="module" src="/qx-session-ui.793a216ba0b9.walletpoll-793A216B.mjs"></script></body>
+<script type="module" src="/qx-session-ui.793a216ba0b9.walletpoll-793A216B.walletloop-bed884b64e7c.mjs"></script></body>
 </html>

@@ -1,0 +1,9 @@
+import {mountLabs} from "/qx-a/pages/labs-workspace.safe9-bd1096a9ef.safe9r2-d2bcd53f4d.session-f06a5047b868.walletpoll-C11B3678.walletloop-5f9d47056eb0.mjs";
+mountLabs({
+  "kind": "export",
+  "title": "Choose your hook",
+  "fields": {
+    "family": "#l141-family",
+    "chain": "#l141-chain"
+  }
+});
