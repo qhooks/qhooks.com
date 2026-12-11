@@ -1,3 +1,4 @@
+import {qualifySolanaTotal} from './qx-portfolio-status.mjs';
 import {portfolioPriceFields,allocatePortfolioValuation} from './qx-portfolio-pricing.mjs';
 import {portfolioTotals} from './qx-wallet-pnl.mjs';
 const KEY='qhooks:portfolio:last:v1:',MAX_AGE=7*86400000,FRESH=60000;
@@ -54,6 +55,7 @@ function assetMerge(input,old,now,at,oldAt,chainId){
  }
  return next;
 }
+
 export function reconcilePortfolio(report,previous,now=known(report?.at)?report.at:Date.now(),{inventoryPending=false}={}){
  if(previous&&address(/^0x/i.test(report.address)?'evm':'solana',report.address)!==address(/^0x/i.test(report.address)?'evm':'solana',previous.address))previous=null;
  const next=copy(report),prior=new Map((previous?.chains||[]).map(c=>[String(c.chainId),c]));
@@ -70,7 +72,7 @@ export function reconcilePortfolio(report,previous,now=known(report?.at)?report.
  });
  for(const c of prior.values())next.chains.push({...c,native:{...balanceClock(priced(c.native,previous?.at,now,c.chainId),previous?.at),balanceRefreshing:true},tokens:c.tokens.map(t=>({...balanceClock(priced(t,previous?.at,now,c.chainId),previous?.at),balanceRefreshing:true})),balancesRefreshing:true,error:c.error||'balances_unavailable'});
  next.partial=!!report.partial||inventoryPending||next.chains.some(c=>{const s=chainReadState(c);return s.balances||s.positions||s.prices;});
- allocatePortfolioValuation(next,{now});next.totals=portfolioTotals(next.chains);return next;
+ allocatePortfolioValuation(next,{now});next.totals=portfolioTotals(next.chains);return qualifySolanaTotal(next);
 }
 // PORTFOLIOPRICE (2026-11-28): the last pass over every portfolio answer, server and device alike. Each holding goes
 // through portfolioPriceFields (current only inside PORTFOLIO_LIVE_MS), its value follows its price, and the totals
