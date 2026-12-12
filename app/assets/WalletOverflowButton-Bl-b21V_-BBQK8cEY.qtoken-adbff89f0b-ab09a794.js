@@ -1,0 +1,1 @@
+import{j as s}from"./index-CNXn-Y1R.qtoken-adbff89f0b-92d0ac2a.js";import{af as a,a7 as t,ag as i}from"./Privy-CEeZ_WUr.qtoken-adbff89f0b-3580a85b.js";import{W as x}from"./wallet-SFbdYLEC.qtoken-adbff89f0b-035826fc.js";const n=({onClick:o,text:r})=>s.jsxs(a,{onClick:o,children:[s.jsx(t,{children:s.jsx(x,{})}),s.jsx(i,{children:r})]});export{n as a};

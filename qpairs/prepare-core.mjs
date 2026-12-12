@@ -17,6 +17,18 @@ export async function admitPools(pools,provider,hookRegistry=[],chainId){
   const k=p.key;A(k.currency0);A(k.currency1);A(k.hooks);need(BigInt(k.currency0)<BigInt(k.currency1),'Canonical pool currency order required');
   if(!eq(k.hooks,E.ZeroAddress)){
    const code=await provider.getCode(k.hooks);const hash=code==='0x'?null:E.keccak256(code);
+   // A separate, exact admission. The existing blocks-free policy below is unchanged.
+   const blocksRule=hookRegistry.find(r=>r.chainId===4663&&chainId===4663&&eq(r.address,k.hooks)&&eq(k.hooks,'0x023623568f41c032ec2f4bba368dbafc123160cc')&&r.runtimeHash===hash&&hash==='0x847f02702fef5d54a7377ab672b48059ab651af9d63c94de9e755adfa9f801fd'&&r.policy==='QSimpleLaunch-blocks-qhooks-v1'&&r.hookDataMovesValue===true&&r.maxFee===10000&&r.blocksImplCodehash==='0xa9edb5944529bafde8b99d08a8cc4dd1a843baeead35446baf16f3b22e3845dc');
+   if(blocksRule){
+    const id=poolId(k);need(eq(id,'0x007d77e43164a5d7d1251457f47f556c2be7f865942c7ec7a91c3cbbf50e53fe')&&blocksRule.poolIds?.some(v=>eq(v,id)),'Pool is outside the reviewed hook scope');
+    need(p.hookData==null||p.hookData==='0x','Reviewed pools require empty hookData');
+    const hook=new E.Contract(k.hooks,['function launchOf(bytes32) view returns(tuple(address token,int24 startTick,int24 targetTick,uint24 fee,bool tokenIs0,bool bonded,address blocks,address creator,address payout))'],provider),launch=await hook.launchOf(id);
+    need(eq(launch.token,'0x20429af7ca3b0ce4d99edbaa0693f26c5df05195')&&eq(launch.blocks,'0xf14965a00bb489b8cddfb31bf7687cc7babc5606'),'Launch blocks differ from the reviewed pool');
+    need(BigInt(launch.fee)<=10000n&&BigInt(k.fee)<=10000n,'Launch fee exceeds the reviewed 1% cap');
+    const clone=await provider.getCode(launch.blocks);need(eq(clone,'0x363d3d373d3d3d363d730fe8d8fb871f6d949ffe4c3f13d351e1b1ab2e945af43d82803e903d91602b57fd5bf3'),'Launch blocks implementation differs');
+    const impl=await provider.getCode('0x0Fe8d8Fb871F6D949fFe4C3F13d351E1B1Ab2E94');need(E.keccak256(impl)===blocksRule.blocksImplCodehash,'Launch blocks runtime differs');
+    continue;
+   }
    const rule=hookRegistry.find(r=>r.chainId===chainId&&eq(r.address,k.hooks)&&r.runtimeHash===hash&&r.hookDataMovesValue===false&&typeof r.review==='string'&&r.review.length>0);
    need(rule,'This hook needs a review showing hookData cannot move value');
    need(rule.policy==='QSimpleLaunch-none-v1'&&rule.maxFee===10000,'Unsupported hook admission policy');

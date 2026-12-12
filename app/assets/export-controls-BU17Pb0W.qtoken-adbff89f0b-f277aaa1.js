@@ -1,0 +1,1 @@
+import{r as e}from"./index-DdvrVydf.qtoken-adbff89f0b-54ddd74b.js";let s;const t=new Set;function p(o){s=o,t.forEach(r=>r())}const n=o=>(t.add(o),()=>{t.delete(o)}),c=()=>s,l=()=>e.useSyncExternalStore(n,c,()=>{});export{p,l as u};

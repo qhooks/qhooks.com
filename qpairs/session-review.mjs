@@ -1,6 +1,7 @@
 // Runs on the second-key device. Never accept a supplied operationHash as the operation.
 import * as E from '../vendor/ethers.mjs';
 import {poolId,admitPools} from './prepare-core.mjs';
+import {inspectDecodedAction} from './request-review.mjs';
 import {verifyRelease} from './signing-core.mjs';
 const abi=E.AbiCoder.defaultAbiCoder(),need=(v,m)=>{if(!v)throw Error(m);},eq=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
 const fields=['uint256 schemaVersion','uint256 chainId','address account','bytes32 moduleId','uint256 actionType','address owner','uint256 scheme','bytes32 publicKey','bytes32 policyHash','uint256 authEpoch','uint256 nonce','bytes32 operationHash','uint64 validAfter','uint64 validUntil'].map(s=>{const[type,name]=s.split(' ');return{type,name};});
@@ -34,7 +35,7 @@ export function decodeSessionRequest(request,{expectedAction,sessionEpoch,now=Ma
  need(eq(sign.proof.nonce,m.nonce)&&eq(sign.proof.validAfter,m.validAfter)&&eq(sign.proof.validUntil,m.validUntil),'Submission proof differs');
  return {operationHash:op,message,signingMessage,context,scheme,publicKey:m.publicKey,summary:{action:request.method,chain:request.chainId,account:request.account,sessionId:a[0],sessionKey:widen?(request.summary.sessionKey||'Unchanged (verified on device)'):a[2],sessionScheme:widen?(request.summary.sessionScheme||'Unchanged'):a[1],targets,caps:assets.map((asset,i)=>({asset,perTradeRaw:String(perTrade[i]),perUTCDayRaw:String(perDay[i])})),poolKeys:keys,poolIds:ids,referrer:grant.referrer,expiryUTC:new Date(Number(expiry)*1000).toISOString(),approvalUntilUTC:new Date(Number(m.validUntil)*1000).toISOString(),notice:'Raw token units. Daily caps reset at UTC midnight. Revoke the session to stop its key.'}};
 }
-export const HOOK_REGISTRY_SHA256='7a87117e56e4b9f8df59aff5f5711fcf2457632cc8f70024802a763e8b87e1b1';
+export const HOOK_REGISTRY_SHA256='f6aeffe2ad76a775c4bc9e28028db28f9ce75445e73b7cf5c20c846059f899c5';
 export async function reviewedHooks(raw){const bytes=new TextEncoder().encode(raw),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');need(hash===HOOK_REGISTRY_SHA256,'Hook registry differs from the reviewed release');const registry=JSON.parse(raw);need(Array.isArray(registry),'Hook registry unavailable');return registry;}
 export async function labelSessionPolicy(summary,{plan,provider,abis,hookRegistryRaw}){
  const registry=await reviewedHooks(hookRegistryRaw),factory=new E.Contract(plan.addresses.factory,abis.QPairFactory,provider);
@@ -45,7 +46,7 @@ export async function labelSessionPolicy(summary,{plan,provider,abis,hookRegistr
  const poolDetails=summary.poolKeys.map(key=>({...key,hookLabel:eq(key.hooks,E.ZeroAddress)?'No hook':'Reviewed hook · '+registry.find(r=>r.chainId===plan.chainId&&eq(r.address,key.hooks)).review}));
  return {...summary,targetDetails,caps,poolDetails,notice:'Amounts use on-chain token decimals; raw amounts are also shown. Daily caps reset at UTC midnight. Revoke the session to stop its key.'};
 }
-export async function inspectSessionRequest(request,{plan,provider,abis,hookRegistryRaw}){
+async function inspectGrantRequest(request,{plan,provider,abis,hookRegistryRaw}){
  await verifyRelease(plan,(m,p)=>provider.send(m,p));need(Number(request.chainId)===plan.chainId,'Wrong independently selected chain');
  const factory=new E.Contract(plan.addresses.factory,abis.QPairFactory,provider);need(await factory.isQWalletVault(request.account),'Unregistered QPair account');
  const account=new E.Contract(request.account,abis.QPairAccount,provider),state=await account.sessions(request.args[0]),widen=request.method==='widenSession';
@@ -57,6 +58,14 @@ export async function inspectSessionRequest(request,{plan,provider,abis,hookRegi
  if(widen){decoded.summary.sessionKey=state.publicKey;decoded.summary.sessionScheme=String(state.scheme);}
  decoded.summary=await labelSessionPolicy(decoded.summary,{plan,provider,abis,hookRegistryRaw});
  return decoded;
+}
+// Dispatch only known, independently decoded actions. Unknown methods fail closed.
+export async function inspectSessionRequest(request,options){
+ if(['openSession','widenSession'].includes(request?.method))return inspectGrantRequest(request,options);
+ const {plan,provider,abis,hookRegistryRaw}=options;
+ await verifyRelease(plan,(m,p)=>provider.send(m,p));need(Number(request?.chainId)===plan.chainId,'Wrong independently selected chain');
+ need(await new E.Contract(plan.addresses.factory,abis.QPairFactory,provider).isQWalletVault(request.account),'Unregistered QPair account');
+ return inspectDecodedAction(request,{...options,registry:await reviewedHooks(hookRegistryRaw)});
 }
 // A signer adapter receives only locally reconstructed bytes after an explicit decoded review.
 export async function approveSessionRequest(request,{plan,provider,abis,hookRegistryRaw,signer,confirm}){

@@ -2,7 +2,8 @@
   "robinhood": {
     "underlyings": [
       "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
-      "0xe7f2fd9c17ec5488358d41b44e5526f748e0063a"
+      "0xe7f2fd9c17ec5488358d41b44e5526f748e0063a",
+      "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195"
     ],
     "pools": [
       {
@@ -12,6 +13,15 @@
           "fee": 10000,
           "tickSpacing": 200,
           "hooks": "0x34ac8c4e6ca3d5b70a5321b648d0db9451c060cc"
+        }
+      },
+      {
+        "key": {
+          "currency0": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+          "currency1": "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+          "fee": 10000,
+          "tickSpacing": 200,
+          "hooks": "0x023623568f41c032ec2f4bba368dbafc123160cc"
         }
       }
     ],
