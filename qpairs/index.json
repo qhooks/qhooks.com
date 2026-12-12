@@ -1,48 +1,93 @@
 {
   "schema": 1,
-  "at": "2026-12-07T00:28:56.436Z",
+  "at": "2026-12-11T23:17:42.783943+00:00",
   "chains": [
     {
       "name": "robinhood",
       "chainId": 4663,
       "file": "robinhood.json",
-      "phase": "first"
+      "phase": "first",
+      "live": true,
+      "deployment": {
+        "verifiedAt": "2026-12-11T22:53:54.139459+00:00",
+        "manifestSha256": "c0509ec98385b07e2b2543ec5e002b78baa395f545723c11b1e8bc159be8101c",
+        "blocks": {
+          "library": 135881565,
+          "slh": 135881613,
+          "lean": 135882099,
+          "qwalletFactory": 135882154,
+          "factory": 135882217
+        }
+      }
     },
     {
       "name": "base",
       "chainId": 8453,
       "file": "base.json",
-      "phase": "first"
+      "phase": "first",
+      "live": true,
+      "deployment": {
+        "verifiedAt": "2026-12-11T23:12:49.876822+00:00",
+        "manifestSha256": "c0509ec98385b07e2b2543ec5e002b78baa395f545723c11b1e8bc159be8101c",
+        "blocks": {
+          "library": 69196844,
+          "slh": 69196949,
+          "lean": 69196971,
+          "qwalletFactory": 69196994,
+          "factory": 69197152
+        }
+      }
     },
     {
       "name": "ethereum",
       "chainId": 1,
       "file": "ethereum.json",
-      "phase": "first"
+      "phase": "first",
+      "live": false
     },
     {
       "name": "arbitrum",
       "chainId": 42161,
       "file": "arbitrum.json",
-      "phase": "first"
+      "phase": "first",
+      "live": true,
+      "deployment": {
+        "verifiedAt": "2026-12-11T23:17:04.998199+00:00",
+        "manifestSha256": "c0509ec98385b07e2b2543ec5e002b78baa395f545723c11b1e8bc159be8101c",
+        "blocks": {
+          "library": 532499464,
+          "slh": 532499485,
+          "lean": 532499506,
+          "qwalletFactory": 532499530,
+          "factory": 532499550
+        }
+      }
     },
     {
       "name": "bnb",
       "chainId": 56,
       "file": "bnb.json",
-      "phase": "first"
+      "phase": "first",
+      "live": false
     },
     {
       "name": "elysium",
       "chainId": 99901,
       "file": "elysium.json",
-      "phase": "first"
+      "phase": "first",
+      "live": false
     },
     {
       "name": "monad",
       "chainId": 143,
       "file": "monad.json",
-      "phase": "tomorrow"
+      "phase": "tomorrow",
+      "live": false
     }
+  ],
+  "QPAIRS_LIVE": [
+    "4663",
+    "8453",
+    "42161"
   ]
 }
