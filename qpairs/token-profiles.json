@@ -3,7 +3,9 @@
     "underlyings": [
       "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
       "0xe7f2fd9c17ec5488358d41b44e5526f748e0063a",
-      "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195"
+      "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195",
+      "0x39dbed3a2bd333467115de45665cc57f813c4571",
+      "0x5fc5360d0400a0fd4f2af552add042d716f1d168"
     ],
     "pools": [
       {
@@ -22,6 +24,15 @@
           "fee": 10000,
           "tickSpacing": 200,
           "hooks": "0x023623568f41c032ec2f4bba368dbafc123160cc"
+        }
+      },
+      {
+        "key": {
+          "currency0": "0x39dbed3a2bd333467115de45665cc57f813c4571",
+          "currency1": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "hooks": "0x0000000000000000000000000000000000000000"
         }
       }
     ],
