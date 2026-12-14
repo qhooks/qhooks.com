@@ -90,7 +90,7 @@ function overview() {
     R.settled ? dl(['Settled', when(R.settledAt)], tokenLink && ['Token', tokenLink],
       R.totalSupply && ['Round holds', pct(Number(R.tokensReceived * 1000000n / R.totalSupply) / 1e6, 2) + ' of supply']) : null,
     el('details', {class: 'setup-facts'}, el('summary', {}, 'Contracts'), dl(['Creator', R.creator], ['Round contract', R.round], ['Launch contract', R.launchFactory],
-      ['Source code', el('a', {href: 'https://repo.sourcify.dev/' + chainId + '/' + R.factory, target: '_blank', rel: 'noopener'}, 'Verified on Sourcify')])));
+      ['Source code', R.version===2 ? 'Verification pending' : el('a', {href: 'https://repo.sourcify.dev/' + chainId + '/' + R.factory, target: '_blank', rel: 'noopener'}, 'Verified on Sourcify')])));
 }
 function projection(potAfter = null) {
   const p = projectRound({pot: R.pot, startCap: R.startCap, reserveBps: R.reserveBps});

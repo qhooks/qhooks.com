@@ -3,6 +3,7 @@ import * as E from '../vendor/ethers.mjs';
 import {poolId,admitPools} from './prepare-core.mjs';
 import {inspectDecodedAction} from './request-review.mjs';
 import {verifyRelease} from './signing-core.mjs';
+import {profileAllows} from './auto-profile.mjs';
 const abi=E.AbiCoder.defaultAbiCoder(),need=(v,m)=>{if(!v)throw Error(m);},eq=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
 const fields=['uint256 schemaVersion','uint256 chainId','address account','bytes32 moduleId','uint256 actionType','address owner','uint256 scheme','bytes32 publicKey','bytes32 policyHash','uint256 authEpoch','uint256 nonce','bytes32 operationHash','uint64 validAfter','uint64 validUntil'].map(s=>{const[type,name]=s.split(' ');return{type,name};});
 const openTypes=['string','bytes32','uint8','bytes32','address[]','address[]','uint128[]','uint128[]','uint64','tuple(bytes32[] poolIds,address referrer)'];
@@ -37,16 +38,16 @@ export function decodeSessionRequest(request,{expectedAction,sessionEpoch,now=Ma
 }
 export const HOOK_REGISTRY_SHA256='f6aeffe2ad76a775c4bc9e28028db28f9ce75445e73b7cf5c20c846059f899c5';
 export async function reviewedHooks(raw){const bytes=new TextEncoder().encode(raw),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');need(hash===HOOK_REGISTRY_SHA256,'Hook registry differs from the reviewed release');const registry=JSON.parse(raw);need(Array.isArray(registry),'Hook registry unavailable');return registry;}
-export async function labelSessionPolicy(summary,{plan,provider,abis,hookRegistryRaw}){
- const registry=await reviewedHooks(hookRegistryRaw),factory=new E.Contract(plan.addresses.factory,abis.QPairFactory,provider);
- await admitPools(summary.poolKeys.map(key=>({key})),provider,registry,plan.chainId);
+export async function labelSessionPolicy(summary,{plan,provider,abis,hookRegistryRaw,tokenProfile}){
+ const currentProfile=typeof tokenProfile==='function'?await tokenProfile():tokenProfile,registry=await reviewedHooks(hookRegistryRaw),factory=new E.Contract(plan.addresses.factory,abis.QPairFactory,provider);
+ await admitPools(summary.poolKeys.map(key=>({key})),provider,registry,plan.chainId,currentProfile);
  const metaCache=new Map();async function metadata(asset){if(eq(asset,E.ZeroAddress))return {symbol:plan.nativeSymbol,decimals:18};if(metaCache.has(asset.toLowerCase()))return metaCache.get(asset.toLowerCase());const token=new E.Contract(asset,['function symbol() view returns(string)','function decimals() view returns(uint8)'],provider),symbol=await token.symbol(),decimals=Number(await token.decimals());need(typeof symbol==='string'&&/^[ -~]{1,32}$/.test(symbol)&&Number.isInteger(decimals)&&decimals>=0&&decimals<=36,'Token metadata cannot be reviewed');const meta={symbol,decimals};metaCache.set(asset.toLowerCase(),meta);return meta;}
- const targetDetails=[];for(const target of summary.targets){let label;if(eq(target,summary.account))label='QWallet';else if(eq(target,plan.router))label='QHooks router';else if(eq(target,plan.manager))label='PoolManager';else{try{const q=new E.Contract(target,abis.QPairToken,provider),underlying=await q.underlying();need(eq(await q.vaultRegistry(),plan.addresses.factory)&&eq(await factory.tokenForUnderlying(underlying),target)&&eq(await factory.predictQToken(underlying),target),'Not a factory-registered q-token');const meta=await metadata(target),base=await metadata(underlying);const resolved={...meta,symbol:'q'+base.symbol,underlying,underlyingSymbol:base.symbol};metaCache.set(target.toLowerCase(),resolved);label=resolved.symbol;}catch{throw Error('Unrecognized session target: '+target);}}targetDetails.push({address:target,label});}
+ const targetDetails=[];for(const target of summary.targets){let label;if(eq(target,summary.account))label='QWallet';else if(eq(target,plan.router))label='QHooks router';else if(eq(target,plan.manager))label='PoolManager';else{try{const q=new E.Contract(target,abis.QPairToken,provider),underlying=await q.underlying();need(profileAllows(currentProfile,underlying)&&eq(await q.vaultRegistry(),plan.addresses.factory)&&eq(await factory.tokenForUnderlying(underlying),target)&&eq(await factory.predictQToken(underlying),target),'Not a factory-registered q-token');const meta=await metadata(target),base=await metadata(underlying);const resolved={...meta,symbol:'q'+base.symbol,underlying,underlyingSymbol:base.symbol};metaCache.set(target.toLowerCase(),resolved);label=resolved.symbol;}catch{throw Error('Unrecognized session target: '+target);}}targetDetails.push({address:target,label});}
  const caps=[];for(const cap of summary.caps){const meta=await metadata(cap.asset);caps.push({...cap,...meta,perTrade:E.formatUnits(cap.perTradeRaw,meta.decimals),perUTCDay:E.formatUnits(cap.perUTCDayRaw,meta.decimals)});}
  const poolDetails=summary.poolKeys.map(key=>({...key,hookLabel:eq(key.hooks,E.ZeroAddress)?'No hook':'Reviewed hook · '+registry.find(r=>r.chainId===plan.chainId&&eq(r.address,key.hooks)).review}));
  return {...summary,targetDetails,caps,poolDetails,notice:'Amounts use on-chain token decimals; raw amounts are also shown. Daily caps reset at UTC midnight. Revoke the session to stop its key.'};
 }
-async function inspectGrantRequest(request,{plan,provider,abis,hookRegistryRaw}){
+async function inspectGrantRequest(request,{plan,provider,abis,hookRegistryRaw,tokenProfile}){
  await verifyRelease(plan,(m,p)=>provider.send(m,p));need(Number(request.chainId)===plan.chainId,'Wrong independently selected chain');
  const factory=new E.Contract(plan.addresses.factory,abis.QPairFactory,provider);need(await factory.isQWalletVault(request.account),'Unregistered QPair account');
  const account=new E.Contract(request.account,abis.QPairAccount,provider),state=await account.sessions(request.args[0]),widen=request.method==='widenSession';
@@ -56,7 +57,7 @@ async function inspectGrantRequest(request,{plan,provider,abis,hookRegistryRaw})
  need(BigInt(proof.nonce)===await account.nextNonce(),'Signing nonce changed');
  const decoded=decodeSessionRequest(request,{expectedAction,sessionEpoch:state.epoch,now:Number((await provider.getBlock('latest')).timestamp)});
  if(widen){decoded.summary.sessionKey=state.publicKey;decoded.summary.sessionScheme=String(state.scheme);}
- decoded.summary=await labelSessionPolicy(decoded.summary,{plan,provider,abis,hookRegistryRaw});
+ decoded.summary=await labelSessionPolicy(decoded.summary,{plan,provider,abis,hookRegistryRaw,tokenProfile});
  return decoded;
 }
 // Dispatch only known, independently decoded actions. Unknown methods fail closed.
@@ -68,12 +69,12 @@ export async function inspectSessionRequest(request,options){
  return inspectDecodedAction(request,{...options,registry:await reviewedHooks(hookRegistryRaw)});
 }
 // A signer adapter receives only locally reconstructed bytes after an explicit decoded review.
-export async function approveSessionRequest(request,{plan,provider,abis,hookRegistryRaw,signer,confirm}){
- const reviewed=await inspectSessionRequest(request,{plan,provider,abis,hookRegistryRaw});
+export async function approveSessionRequest(request,{plan,provider,abis,hookRegistryRaw,tokenProfile,signer,confirm}){
+ const reviewed=await inspectSessionRequest(request,{plan,provider,abis,hookRegistryRaw,tokenProfile});
  need(eq(signer.publicKey,reviewed.publicKey)&&Number(signer.scheme)===reviewed.scheme,'This is not the account owner’s second key');
  need(await confirm(structuredClone(reviewed.summary)),'Approval cancelled');
  // Re-read state after review to refuse stale nonces/expiry/epoch.
- const current=await inspectSessionRequest(request,{plan,provider,abis,hookRegistryRaw});
+ const current=await inspectSessionRequest(request,{plan,provider,abis,hookRegistryRaw,tokenProfile});
  need(current.operationHash===reviewed.operationHash&&current.signingMessage===reviewed.signingMessage&&JSON.stringify(current.summary)===JSON.stringify(reviewed.summary),'Session changed during review');
  return {pq:await signer.sign({message:current.message,signingMessage:current.signingMessage,context:current.context}),operationHash:current.operationHash};
 }

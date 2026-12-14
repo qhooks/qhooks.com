@@ -2,7 +2,7 @@ import {renderSessionSummary} from './session-summary.mjs';
 import {decodeSessionRequest} from './session-review.mjs';
 const el=(tag,text,attrs={})=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);return n;};
 export function mountQTokenFlow(root,{symbol='TOKEN',chain='Ethereum',mock=false,actions=null}={}){
- let mode='wrap',balance=0,underlying=1000,session=false,busy=false,prepared=null,limits={perTrade:100,perDay:300,spent:0,expiry:0};
+ let mode=actions?.wrapAdmission===false?'unwrap':'wrap',balance=0,underlying=1000,session=false,busy=false,prepared=null,limits={perTrade:100,perDay:300,spent:0,expiry:0};
  root.classList.add('qpair-grid');const panel=el('section',null,{class:'qpair-card'}),aside=el('aside',null,{class:'qpair-card'});root.replaceChildren(panel,aside);
  const status=el('p','',{class:'qpair-status',role:'status','aria-live':'polite'}),modes=['wrap','unwrap','session','trade','revoke'];
  const note=(s,error=false)=>{status.textContent=s;status.classList.toggle('error',error);};
@@ -10,7 +10,7 @@ export function mountQTokenFlow(root,{symbol='TOKEN',chain='Ethereum',mock=false
  function render(){
   panel.replaceChildren(el('p',mock?'Try q-tokens · demo':'Q-tokens',{class:'qpair-eyebrow'}),el('h2','Keep a second key on your tokens.'));
   panel.append(el('p','Wrap tokens into your QWallet. Trade through their existing pool with a session you can limit or revoke.'));
-  const tabs=el('div',null,{class:'qpair-tabs','aria-label':'Q-token actions'});for(const name of modes){const b=el('button',name==='session'?'Session':name[0].toUpperCase()+name.slice(1),{type:'button','aria-pressed':name===mode});b.disabled=busy||(!mock&&actions?.sessionAdmission===false&&['session','trade'].includes(name));b.onclick=()=>{mode=name;prepared=null;render();};tabs.append(b);}panel.append(tabs);
+  const tabs=el('div',null,{class:'qpair-tabs','aria-label':'Q-token actions'});for(const name of modes){const b=el('button',name==='session'?'Session':name[0].toUpperCase()+name.slice(1),{type:'button','aria-pressed':name===mode});b.disabled=busy||(!mock&&((actions?.sessionAdmission===false&&['session','trade'].includes(name))||(actions?.wrapAdmission===false&&name==='wrap')));b.onclick=()=>{mode=name;prepared=null;render();};tabs.append(b);}panel.append(tabs);
   let n,minimum,side,expiry,cap,day,pool,ref;
   if(['wrap','unwrap','trade'].includes(mode))n=field('Amount',mode==='trade'?'10':'100','number');
   if(mode==='session'){
@@ -35,7 +35,7 @@ export function mountQTokenFlow(root,{symbol='TOKEN',chain='Ethereum',mock=false
    }catch(e){note(e.shortMessage||e.message,true);}finally{busy=false;run.disabled=false;}
   };
   panel.append(el('div',null,{class:'qpair-actions'}));panel.lastChild.append(run);panel.append(status);
-  if(!mock&&actions?.sessionAdmission===false)panel.append(el('p','Wrap and unwrap are available. Sessions and trades need this pool’s hook review first.',{class:'qpair-note'}));
+  if(!mock&&actions?.sessionAdmission===false)panel.append(el('p',actions.admissionLabel||'Trading with a session opens for this pool soon.',{class:'qpair-note'}));
   if(!mock&&!actions)note('Select your QWallet and token to prepare an action.');
   aside.replaceChildren(el('p',chain,{class:'qpair-eyebrow'}),el('h2',`Your q-${symbol}`));const b=el('div',mock?balance.toFixed(2):'—',{class:'qpair-balance'});b.append(el('small',mock?'Demo balance in your QWallet':'Balance is checked before each prepared action'));aside.append(b,el('div',`${symbol}  →  q-${symbol}`,{class:'qpair-route'}));
   for(const [k,v]of [['Backing','1 token for 1 q-token'],['Pool','Existing underlying pool'],['Session',session?'Active · bounded':'Not active'],['Withdrawals','Both owner keys']]){const r=el('div',null,{class:'qpair-data'});r.append(el('span',k),el('strong',v));aside.append(r);}

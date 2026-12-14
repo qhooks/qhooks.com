@@ -1,6 +1,7 @@
 import * as E from '../vendor/ethers.mjs';
 import {mountQTokenFlow} from './token-flow.mjs';
 import {createLiveActions} from './live-actions.mjs';
+import {loadEffectiveProfile} from './auto-profile.mjs';
 let view,live;const root=document.getElementById('qpairs-flow'),query=new URLSearchParams(location.search);
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
 async function activate(context){live?.dispose();view?.destroy();live=await createLiveActions(context);view=mountQTokenFlow(root,{symbol:context.symbol,chain:context.chain,actions:live});}
@@ -18,12 +19,12 @@ else if(root){
  button.onclick=async()=>{button.disabled=true;try{
   const {getWalletHub}=await import('/wallet-hub-fresh.mjs'),hub=getWalletHub(window),c=hub.snapshot().current;if(!c)throw Error('Connect your wallet with the site’s Connect button first.');
   const chainId=Number(network.selectedOptions[0].dataset.chain);if(BigInt(c.chainId)!==BigInt(chainId))throw Error('Switch your wallet to the selected chain first.');
-  const profiles=await(await fetch('/qpairs/token-profiles.json')).json(),profile=profiles[network.value];if(!profile?.underlyings.some(a=>a.toLowerCase()===underlying.value.trim().toLowerCase()))throw Error('This token needs an exact-transfer profile before preparation.');
+  const profile=await loadEffectiveProfile(network.value).catch(()=>({underlyings:[],pools:[]}));
   const plan=await(await fetch(`/qpairs/${network.value}.json`)).json();if(plan.status==='recipient-required')throw Error('Monad needs its fee recipient and contracts first.');
   const p=new E.BrowserProvider(c.entry.provider),factory=new E.Contract(plan.addresses.factory,['function tokenForUnderlying(address) view returns(address)'],p),qToken=await factory.tokenForUnderlying(underlying.value.trim());if(qToken===E.ZeroAddress)throw Error('Create this q-token from the release kit first.');
-  const pool=profile.pools.find(x=>[x.key.currency0,x.key.currency1].some(a=>a.toLowerCase()===underlying.value.trim().toLowerCase()))?.key;if(!pool)throw Error('This token needs its own pool profile first.');const quote=pool.currency0.toLowerCase()===underlying.value.trim().toLowerCase()?pool.currency1:pool.currency0,under=new E.Contract(underlying.value.trim(),['function decimals() view returns(uint8)'],p),quoteToken=new E.Contract(quote,['function decimals() view returns(uint8)'],p);
+  const pool=profile.pools.find(x=>[x.key.currency0,x.key.currency1].some(a=>a.toLowerCase()===underlying.value.trim().toLowerCase()))?.key;const quote=pool?(pool.currency0.toLowerCase()===underlying.value.trim().toLowerCase()?pool.currency1:pool.currency0):E.ZeroAddress,under=new E.Contract(underlying.value.trim(),['function decimals() view returns(uint8)'],p),quoteToken=new E.Contract(quote,['function decimals() view returns(uint8)'],p);
   const quoteDecimals=quote===E.ZeroAddress?18:Number(await quoteToken.decimals()),decimals=Number(await under.decimals());
-  const hop=buy=>({key:pool,zeroForOne:buy?pool.currency0.toLowerCase()===quote.toLowerCase():pool.currency0.toLowerCase()===underlying.value.trim().toLowerCase(),hookData:'0x'}),route=buy=>({router:plan.router,manager:plan.manager,hops:[hop(buy)],wrapNative:E.ZeroAddress,feeOnInput:buy,feeBps:100});
+  const hop=buy=>({key:pool,zeroForOne:buy?pool.currency0.toLowerCase()===quote.toLowerCase():pool.currency0.toLowerCase()===underlying.value.trim().toLowerCase(),hookData:'0x'}),route=buy=>pool?({router:plan.router,manager:plan.manager,hops:[hop(buy)],wrapNative:E.ZeroAddress,feeOnInput:buy,feeBps:100}):null;
   await activate({chain:network.value,provider:c.entry.provider,account:account.value.trim(),qToken,sessionId:id.value.trim(),sessionPublicKey:key.value.trim(),scheme:Number(scheme.value),pool,buyRoute:route(true),sellRoute:route(false),decimals,quoteDecimals,symbol:'TOKEN'});status.textContent='QWallet selected. Review an action below.';
  }catch(e){status.textContent=e.shortMessage||e.message;}finally{button.disabled=false;}};
 

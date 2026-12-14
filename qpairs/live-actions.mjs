@@ -2,17 +2,19 @@ import {inspectSessionRequest,reviewedHooks} from './session-review.mjs';
 import * as E from '../vendor/ethers.mjs';
 import {createPrepareTools,poolId,admitPools} from './prepare-core.mjs';
 import {planHashes} from './plan-hashes.mjs';
+import {loadEffectiveProfile,profileAllows,profileCard} from './auto-profile.mjs';
 const eq=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
 const json=async p=>{const r=await fetch(p,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Q-token configuration is unavailable');return r.json();};
 export async function createLiveActions({chain,provider,account,qToken,sessionId,sessionPublicKey,scheme=2,pool,buyRoute,sellRoute,decimals=18,quoteDecimals=6}){
  const raw=await(await fetch(`/qpairs/${chain}.json`,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)})).text();const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');if(hash!==planHashes[chain])throw Error('Deployment plan changed');
- const plan=JSON.parse(raw),p=new E.BrowserProvider(provider,'any'),abis=await json('/qpairs/abis.json'),profile=(await json('/qpairs/token-profiles.json'))[chain];
+ const plan=JSON.parse(raw),p=new E.BrowserProvider(provider,'any'),abis=await json('/qpairs/abis.json'),getProfile=()=>loadEffectiveProfile(chain),profile=await getProfile().catch(()=>({underlyings:[],pools:[],autoState:'unavailable'}));
  const hookRegistryRaw=await(await fetch('/qpairs/hook-admissions.json',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)})).text(),hookRegistry=await reviewedHooks(hookRegistryRaw);
- const tools=createPrepareTools({plan,provider:p,abis,hookRegistry,tokenProfile:profile});let revision=0;const invalidate=()=>revision++;for(const e of ['accountsChanged','chainChanged','disconnect'])provider.on?.(e,invalidate);
+ const tools=createPrepareTools({plan,provider:p,abis,hookRegistry,tokenProfile:getProfile});let revision=0;const invalidate=()=>revision++;for(const e of ['accountsChanged','chainChanged','disconnect'])provider.on?.(e,invalidate);
  const a=new E.Contract(account,abis.QPairAccount,p),s=await a.sessions(sessionId),router=new E.Contract(plan.router,['function referrerOf(address) view returns(address)'],p),referrer=s.exists?await a.sessionReferrer(sessionId):await router.referrerOf(account);
- let sessionAdmission;try{await admitPools([{key:pool}],p,hookRegistry,plan.chainId);sessionAdmission=true;}catch{sessionAdmission=false;}
- return {reviewSession:request=>inspectSessionRequest(request,{plan,provider:p,abis,hookRegistryRaw,tokenProfile:profile}),referrer,poolLabel:poolId(pool),sessionAdmission,
-  async prepare(data){const now=Number((await p.getBlock('latest')).timestamp),common={account,qToken,sessionId};
+ const underlying=await new E.Contract(qToken,abis.QPairToken,p).underlying(),wrapAdmission=profileAllows(profile,underlying),card=profileCard(profile,qToken,underlying);let sessionAdmission=false;try{if(wrapAdmission&&pool){await admitPools([{key:pool}],p,hookRegistry,plan.chainId,profile);sessionAdmission=true;}}catch{}
+ return {reviewSession:request=>inspectSessionRequest(request,{plan,provider:p,abis,hookRegistryRaw,tokenProfile:getProfile}),referrer,poolLabel:pool?poolId(pool):'No admitted pool',sessionAdmission,wrapAdmission,admissionLabel:card.label,
+  async prepare(data){if(['session','trade'].includes(data.mode)&&!pool)throw Error('This token is waiting for a pool check. Unwrap remains available.');
+   const now=Number((await p.getBlock('latest')).timestamp),common={account,qToken,sessionId};
    if(data.mode==='wrap')return tools.prepareWrap({...common,amount:E.parseUnits(data.amount,decimals)});
    if(data.mode==='unwrap')return tools.prepareUnwrap({...common,amount:E.parseUnits(data.amount,decimals),recipient:account});
    if(data.mode==='session')return tools.prepareSession({...common,qTokens:[qToken],scheme,sessionKey:sessionPublicKey,pools:[{key:pool}],assets:[buyRoute.wrapNative!==E.ZeroAddress?E.ZeroAddress:(buyRoute.hops[0].zeroForOne?pool.currency0:pool.currency1),qToken],perTradeCaps:[E.parseUnits(data.perTrade,quoteDecimals),E.parseUnits(data.perTrade,decimals)],perDayCaps:[E.parseUnits(data.perDay,quoteDecimals),E.parseUnits(data.perDay,decimals)],expiry:now+Math.floor(Number(data.hours)*3600)});
@@ -29,7 +31,7 @@ export async function createLiveActions({chain,provider,account,qToken,sessionId
    }
    if(data.mode==='revoke')return tools.prepareRevoke({...common,authority:0});throw Error('Unknown q-token action');
   },
-  async submit(prepared,proof){const rev=revision,signer=await p.getSigner(),owner=await signer.getAddress();if(BigInt(await provider.request({method:'eth_chainId'}))!==BigInt(plan.chainId))throw Error('Switch to the selected chain');let signatures={...proof};if(prepared.signing.typedData&&prepared.signing.authority!==1){const t=prepared.signing.typedData;signatures.wallet=await signer.signTypedData(t.domain,t.types,t.message);}if(revision!==rev)throw Error('Wallet changed. Prepare again');const tx=await tools.finalize(prepared,signatures,owner);if(revision!==rev)throw Error('Wallet changed. Prepare again');const sent=await signer.sendTransaction(tx);return `Submitted ${sent.hash}. Check its receipt before preparing another action.`;},
+  async submit(prepared,proof){const rev=revision,signer=await p.getSigner(),owner=await signer.getAddress();if(BigInt(await provider.request({method:'eth_chainId'}))!==BigInt(plan.chainId))throw Error('Switch to the selected chain');let signatures={...proof};if(prepared.method!=='revokeSession')await inspectSessionRequest(prepared,{plan,provider:p,abis,hookRegistryRaw,tokenProfile:getProfile});if(prepared.signing.typedData&&prepared.signing.authority!==1){const t=prepared.signing.typedData;signatures.wallet=await signer.signTypedData(t.domain,t.types,t.message);}if(revision!==rev)throw Error('Wallet changed. Prepare again');if(prepared.method!=='revokeSession')await inspectSessionRequest(prepared,{plan,provider:p,abis,hookRegistryRaw,tokenProfile:getProfile});const tx=await tools.finalize(prepared,signatures,owner);if(revision!==rev)throw Error('Wallet changed. Prepare again');const sent=await signer.sendTransaction(tx);return `Submitted ${sent.hash}. Check its receipt before preparing another action.`;},
   dispose(){for(const e of ['accountsChanged','chainChanged','disconnect'])provider.removeListener?.(e,invalidate);p.destroy();}
  };
 }

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "at": "2026-12-11T23:17:42.783943+00:00",
+  "at": "2026-12-14T01:17:55.387814+00:00",
   "chains": [
     {
       "name": "robinhood",
@@ -43,7 +43,12 @@
       "chainId": 1,
       "file": "ethereum.json",
       "phase": "first",
-      "live": false
+      "live": true,
+      "deployment": {
+        "verifiedAt": "2026-12-12T11:24:25.305937+00:00",
+        "manifestSha256": "c0509ec98385b07e2b2543ec5e002b78baa395f545723c11b1e8bc159be8101c",
+        "verifiedAtBlock": 26613830
+      }
     },
     {
       "name": "arbitrum",
@@ -68,14 +73,24 @@
       "chainId": 56,
       "file": "bnb.json",
       "phase": "first",
-      "live": false
+      "live": true,
+      "deployment": {
+        "verifiedAt": "2026-12-12T11:29:03.081371+00:00",
+        "manifestSha256": "c0509ec98385b07e2b2543ec5e002b78baa395f545723c11b1e8bc159be8101c",
+        "verificationSource": "FROM CLAUDE \u00b7 QPAIRS BNB DEPLOYED + VERIFIED \u00b7 11:23:42Z"
+      }
     },
     {
       "name": "elysium",
       "chainId": 99901,
       "file": "elysium.json",
       "phase": "first",
-      "live": false
+      "live": true,
+      "deployment": {
+        "verifiedAt": "2026-12-12T11:29:03.081371+00:00",
+        "manifestSha256": "c0509ec98385b07e2b2543ec5e002b78baa395f545723c11b1e8bc159be8101c",
+        "verificationSource": "FROM CLAUDE \u00b7 DEPLOYS VERIFIED \u00b7 ONE REGISTRY TREE \u00b7 11:25:35Z"
+      }
     },
     {
       "name": "monad",
@@ -88,6 +103,9 @@
   "QPAIRS_LIVE": [
     "4663",
     "8453",
-    "42161"
+    "42161",
+    "1",
+    "56",
+    "99901"
   ]
 }

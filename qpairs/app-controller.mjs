@@ -3,6 +3,8 @@ import {verifyRelease} from './signing-core.mjs';
 import {planHashes} from './plan-hashes.mjs';
 import {createLiveActions} from './live-actions.mjs';
 import {mountQTokenFlow} from './token-flow.mjs';
+import {loadEffectiveProfile} from './auto-profile.mjs';
+export {loadEffectiveProfile,profileCard,profileCardLine} from './auto-profile.mjs';
 export {encryptLeanBackup,unlockBackup} from './encrypted-key.mjs';
 const eq=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase(),need=(v,m)=>{if(!v)throw Error(m);};
 const MODULE=E.zeroPadBytes(E.toUtf8Bytes('QHOOKS/QPAIR/SESSION/1'),32);
@@ -12,7 +14,7 @@ export async function loadQTokenContext({chainId,token,symbol,owner,read}){
  need(E.isAddress(token)&&token!==E.ZeroAddress,'Choose a token contract.');
  const raw=await(await fetch('/qpairs/'+row.file,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)})).text();
  need(E.hexlify(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))).slice(2)===planHashes[row.name],'Q-token deployment plan changed.');
- const plan=JSON.parse(raw),abis=await json('/qpairs/abis.json'),profiles=await json('/qpairs/token-profiles.json'),profile=profiles[row.name];
+ const plan=JSON.parse(raw),abis=await json('/qpairs/abis.json'),profile=await loadEffectiveProfile(row.name).catch(()=>({underlyings:[],pools:[],autoState:'unavailable'}));
  need(plan.chainId===Number(chainId),'Wrong Q-token network.');
  const p=new E.BrowserProvider({request:({method,params=[]})=>read(method,params)},'any'),factory=new E.Contract(plan.addresses.factory,abis.QPairFactory,p);let dead=false;
  const alive=()=>need(!dead,'This panel closed. Review the action again.');
@@ -40,12 +42,11 @@ export async function loadQTokenContext({chainId,token,symbol,owner,read}){
  }
  async function mountFlow(root,{account,sessionId,sessionPublicKey,provider}){
   await inspectWallet(account);const qToken=await currentToken();need(qToken!==E.ZeroAddress,'Create this q-token first.');
-  const entry=profile?.pools.find(x=>[x.key.currency0,x.key.currency1].some(a=>eq(a,token)));need(entry,'This token needs its transfer and pool profile first.');const pool=entry.key,quote=eq(pool.currency0,token)?pool.currency1:pool.currency0;
+  const currentProfile=await loadEffectiveProfile(row.name).catch(()=>({underlyings:[],pools:[],autoState:'unavailable'})),entry=currentProfile.pools?.find(x=>[x.key.currency0,x.key.currency1].some(a=>eq(a,token))),pool=entry?.key,quote=pool?(eq(pool.currency0,token)?pool.currency1:pool.currency0):E.ZeroAddress;
   const erc20=['function decimals()view returns(uint8)'];const decimals=Number(await new E.Contract(token,erc20,p).decimals()),quoteDecimals=quote===E.ZeroAddress?18:Number(await new E.Contract(quote,erc20,p).decimals());need(decimals>=0&&decimals<=36&&quoteDecimals>=0&&quoteDecimals<=36,'Unsupported token decimals.');
-  const route=buy=>({router:plan.router,manager:plan.manager,hops:[{key:pool,zeroForOne:buy?eq(pool.currency0,quote):eq(pool.currency0,token),hookData:'0x'}],wrapNative:E.ZeroAddress,feeOnInput:buy,feeBps:100});
+  const route=buy=>pool?({router:plan.router,manager:plan.manager,hops:[{key:pool,zeroForOne:buy?eq(pool.currency0,quote):eq(pool.currency0,token),hookData:'0x'}],wrapNative:E.ZeroAddress,feeOnInput:buy,feeBps:100}):null;
   const actions=await createLiveActions({chain:row.name,provider,account,qToken,sessionId,sessionPublicKey,scheme:2,pool,buyRoute:route(true),sellRoute:route(false),decimals,quoteDecimals});alive();
   const view=mountQTokenFlow(root,{symbol,chain:row.name==='robinhood'?'Robinhood Chain':row.name,actions});
-  if(actions.sessionAdmission===false){const line=document.createElement('p');line.className='qtoken-held';line.textContent='Trading with a session opens for this pool soon.';root.prepend(line);}
   return{destroy(){view.destroy();actions.dispose();}};
  }
  async function checkPending(record){

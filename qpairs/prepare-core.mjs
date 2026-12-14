@@ -1,6 +1,7 @@
 import {guardQuantumWithdrawal} from '../quantum-canary/guard.mjs';
 import * as E from '../vendor/ethers.mjs';
 import {verifyRelease} from './signing-core.mjs';
+import {profileAllows,autoPoolAllowed} from './auto-profile.mjs';
 const abi=E.AbiCoder.defaultAbiCoder(),need=(v,m)=>{if(!v)throw Error(m);};
 const eq=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
 const A=x=>{need(E.isAddress(x),'Address required');return E.getAddress(x);};
@@ -11,7 +12,7 @@ const actionFields=fields.map(x=>{const[type,name]=x.split(' ');return {type,nam
 const moduleId=E.zeroPadBytes(E.toUtf8Bytes('QHOOKS/QPAIR/SESSION/1'),32);
 export const poolId=key=>E.keccak256(abi.encode(['address','address','uint24','int24','address'],[key.currency0,key.currency1,key.fee,key.tickSpacing,key.hooks]));
 // Registry is release-owned, never supplied by an agent request. Admission is chain- and pool-scoped.
-export async function admitPools(pools,provider,hookRegistry=[],chainId){
+export async function admitPools(pools,provider,hookRegistry=[],chainId,tokenProfile){
  need(pools.length>0&&pools.length<=16,'Choose 1 to 16 pools');
  for(const p of pools){
   const k=p.key;A(k.currency0);A(k.currency1);A(k.hooks);need(BigInt(k.currency0)<BigInt(k.currency1),'Canonical pool currency order required');
@@ -33,7 +34,7 @@ export async function admitPools(pools,provider,hookRegistry=[],chainId){
    need(rule,'This hook needs a review showing hookData cannot move value');
    need(rule.policy==='QSimpleLaunch-none-v1'&&rule.maxFee===10000,'Unsupported hook admission policy');
    need(p.hookData==null||p.hookData==='0x','Reviewed pools require empty hookData');
-   need(rule.poolIds?.some(id=>eq(id,poolId(k))),'Pool is outside the reviewed hook scope');
+   need(rule.poolIds?.some(id=>eq(id,poolId(k)))||autoPoolAllowed(tokenProfile,poolId(k),k.hooks,Date.now(),chainId),'Pool is outside the reviewed hook scope');
    const hook=new E.Contract(k.hooks,['function launchOf(bytes32) view returns(tuple(address token,int24 startTick,int24 targetTick,uint24 fee,bool tokenIs0,bool bonded,address blocks,address creator,address payout))'],provider);
    const launch=await hook.launchOf(poolId(k));
    need(!eq(launch.token,E.ZeroAddress),'Unknown launch pool');
@@ -48,7 +49,8 @@ export function createPrepareTools({plan,provider,abis,hookRegistry=[],tokenProf
  const tokenAbi=abis.QPairToken,router=new E.Contract(plan.router,['function referrerOf(address) view returns(address)'],provider);
  const rpc=(m,p)=>provider.send(m,p);
  async function base(account){await verifyRelease(plan,rpc);A(account);need(await factory.isQWalletVault(account),'Use a registered QWallet');return new E.Contract(account,accountAbi,provider);}
- async function token(qToken){A(qToken);const q=new E.Contract(qToken,tokenAbi,provider),u=await q.underlying();need(eq(await q.vaultRegistry(),plan.addresses.factory)&&eq(await factory.tokenForUnderlying(u),qToken)&&eq(await factory.predictQToken(u),qToken),'Q-token registry or address differs');need(tokenProfile?.underlyings?.some(a=>eq(a,u)),'Underlying is outside the tested chain profile');need(await q.totalSupply()===await q.accountedBacking(),'Backing accounting differs');const t=new E.Contract(u,['function balanceOf(address) view returns(uint256)'],provider);need(await t.balanceOf(qToken)>=await q.accountedBacking(),'Backing is short');return {q,u};}
+ const profile=async()=>typeof tokenProfile==='function'?await tokenProfile():tokenProfile;
+ async function token(qToken,requireProfile=true,currentProfile){A(qToken);const q=new E.Contract(qToken,tokenAbi,provider),u=await q.underlying();need(eq(await q.vaultRegistry(),plan.addresses.factory)&&eq(await factory.tokenForUnderlying(u),qToken)&&eq(await factory.predictQToken(u),qToken),'Q-token registry or address differs');if(requireProfile)need(profileAllows(currentProfile||await profile(),u),'Underlying is outside the tested chain profile');need(await q.totalSupply()===await q.accountedBacking(),'Backing accounting differs');const t=new E.Contract(u,['function balanceOf(address) view returns(uint256)'],provider);need(await t.balanceOf(qToken)>=await q.accountedBacking(),'Backing is short');return {q,u};}
  async function window(p){const b=await provider.getBlock('latest'),after=Number(b.timestamp)-1,until=Number(p.validUntil||Number(b.timestamp)+600);need(until>b.timestamp&&until<=Number(b.timestamp)+1800,'Sign within 30 minutes');return {after,until,now:Number(b.timestamp)};}
  async function envelope(a,kind,operation,w,context,{calls,authority}={}){
   const nonce=await a.nextNonce(),values=Array.from(await a.action(kind,nonce,operation,w.after,w.until)).slice(0,14);if(kind!==1)values[3]=moduleId;
@@ -66,15 +68,15 @@ export function createPrepareTools({plan,provider,abis,hookRegistry=[],tokenProf
  async function referrer(account,requested,current){const recorded=await router.referrerOf(account);if(current!=null){need(requested==null||eq(requested,current),'Widen preserves the current session referrer');need(eq(recorded,E.ZeroAddress)||eq(recorded,current),'Router referrer and session referrer differ; review a new session');return current;}if(!eq(recorded,E.ZeroAddress)){need(requested==null||eq(requested,recorded),'Keep the router’s current referrer');return recorded;}return A(requested||E.ZeroAddress);}
  return {
   async prepareWrap(p){await base(p.account);const {q,u}=await token(p.qToken),n=amount(p.amount);return execute(p,[{target:u,value:'0',data:new E.Interface(['function approve(address,uint256)']).encodeFunctionData('approve',[p.qToken,0])},{target:u,value:'0',data:new E.Interface(['function approve(address,uint256)']).encodeFunctionData('approve',[p.qToken,n])},{target:p.qToken,value:'0',data:q.interface.encodeFunctionData('wrap',[n,p.account])},{target:u,value:'0',data:new E.Interface(['function approve(address,uint256)']).encodeFunctionData('approve',[p.qToken,0])}],`Wrap ${n} raw units into your QWallet. Both keys approve.`);},
-  async prepareUnwrap(p){await base(p.account);const {q}=await token(p.qToken),n=amount(p.amount);need(await q.balanceOf(p.account)>=n,'Not enough q-tokens');const prepared=await execute(p,[{target:p.qToken,value:'0',data:q.interface.encodeFunctionData('unwrap',[n,A(p.recipient||p.account)])}],`Unwrap ${n} raw units. Both keys approve.`);await guardQuantumWithdrawal({publicKey:prepared.signing.typedData.message.publicKey,scheme:prepared.signing.pq.scheme===2?'leanSPHINCS':'SLH-DSA-SHA2-128s'});return prepared;},
+  async prepareUnwrap(p){await base(p.account);const {q}=await token(p.qToken,false),n=amount(p.amount);need(await q.balanceOf(p.account)>=n,'Not enough q-tokens');const prepared=await execute(p,[{target:p.qToken,value:'0',data:q.interface.encodeFunctionData('unwrap',[n,A(p.recipient||p.account)])}],`Unwrap ${n} raw units. Both keys approve.`);await guardQuantumWithdrawal({publicKey:prepared.signing.typedData.message.publicKey,scheme:prepared.signing.pq.scheme===2?'leanSPHINCS':'SLH-DSA-SHA2-128s'});return prepared;},
   async prepareSession(p){
    const a=await base(p.account);need(eq(await a.QPAIR_MODULE(),moduleId),'Create a QPair-capable QWallet for sessions');
    const w=await window(p),widen=p.mode==='widen',s=await a.sessions(p.sessionId);need(widen?s.exists&&!s.revoked:!s.exists,'Session state differs');
-   const ids=await admitPools(p.pools,provider,hookRegistry,plan.chainId);const ref=await referrer(p.account,p.referrer,widen?await a.sessionReferrer(p.sessionId):null);
+   const currentProfile=await profile(),ids=await admitPools(p.pools,provider,hookRegistry,plan.chainId,currentProfile);const ref=await referrer(p.account,p.referrer,widen?await a.sessionReferrer(p.sessionId):null);
    const expiry=Number(p.expiry);need(expiry>w.now&&(!widen||expiry>=Number(s.expiry)),'Expiry must extend the session');
    need(p.assets?.length>0&&p.assets.length<=8&&p.assets.length===p.perTradeCaps.length&&p.assets.length===p.perDayCaps.length,'Provide matching asset caps');
    const assets=p.assets.map(A),caps=p.perTradeCaps.map(amount),days=p.perDayCaps.map(amount);need(new Set(assets.map(x=>x.toLowerCase())).size===assets.length,'Duplicate assets');need(caps.every((n,i)=>n<=days[i]),'Per-trade cap exceeds daily cap');
-   const qTokens=[...new Set(p.qTokens||[])];need(qTokens.length>0,'Choose q-tokens');for(const q of qTokens)await token(q);
+   const qTokens=[...new Set(p.qTokens||[])];need(qTokens.length>0,'Choose q-tokens');for(const q of qTokens)await token(q,true,currentProfile);
    const targets=[p.account,...qTokens,plan.router,plan.manager];need(targets.length<=8,'Too many targets');
    const grant={poolIds:ids,referrer:ref};let args,op;
    if(widen){args=[p.sessionId,targets,assets,caps,days,expiry,grant];op=E.keccak256(abi.encode(['string','bytes32','uint64','address[]','address[]','uint128[]','uint128[]','uint64','tuple(bytes32[] poolIds,address referrer)'],['QPAIR_WIDEN_SESSION_V1',p.sessionId,s.epoch,targets,assets,caps,days,expiry,grant]));}
@@ -83,8 +85,8 @@ export function createPrepareTools({plan,provider,abis,hookRegistry=[],tokenProf
   },
   async prepareTrade(p){
    const a=await base(p.account),s=await a.sessions(p.sessionId),w=await window(p);need(s.exists&&!s.revoked&&Number(s.expiry)>w.now,'Session ended');
-   const t={...p.trade,router:plan.router,manager:plan.manager,hops:p.trade.hops?.map(h=>({...h,hookData:h.hookData??'0x'}))};need(t.hops?.every(h=>h.hookData==='0x'),'Prepared trades require empty hookData');const {q}=await token(t.qToken);amount(t.amountIn);amount(t.minOut);need(t.hops?.length>0,'Pool route required');
-   const ids=await admitPools(t.hops,provider,hookRegistry,plan.chainId);for(const id of ids)need(await a.allowedPool(p.sessionId,id),'Pool is outside this session');
+   const t={...p.trade,router:plan.router,manager:plan.manager,hops:p.trade.hops?.map(h=>({...h,hookData:h.hookData??'0x'}))};need(t.hops?.every(h=>h.hookData==='0x'),'Prepared trades require empty hookData');const currentProfile=await profile(),{q}=await token(t.qToken,true,currentProfile);amount(t.amountIn);amount(t.minOut);need(t.hops?.length>0,'Pool route required');
+   const ids=await admitPools(t.hops,provider,hookRegistry,plan.chainId,currentProfile);for(const id of ids)need(await a.allowedPool(p.sessionId,id),'Pool is outside this session');
    t.referrer=await a.sessionReferrer(p.sessionId);await referrer(p.account,t.referrer);
    need(Number(t.deadline)>w.now&&Number(t.deadline)<=Number(s.expiry),'Trade deadline must be inside the session');
    const callData=a.interface.encodeFunctionData('executePairTrade',[t]);

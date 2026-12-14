@@ -10,8 +10,16 @@ export const ROUND_FACTORY = '0x88d24518427333fe324561b3b985b01956e3a4b7';
 export const ROUND2_FACTORY = '0xe616c6fbc23c07b153d692472bf5d49639ab270c';
 export const ROUND2_RUNTIME_SHA256 = '56622de3d53d4c605b07ec1b2a7ea1ba8677f155655a84b732355a56e4dd200e';
 // Admission stays empty until a reviewed readback pins BOTH runtime hash and deployment block.
-export const ROUND2_LIVE = Object.freeze(new Set([]));
-export const ROUND2_DEPLOYS = Object.freeze({});
+export const ROUND2_LIVE = Object.freeze(new Set(["4663", "8453", "42161", "1", "56", "143", "99901"]));
+export const ROUND2_DEPLOYS = Object.freeze({
+  '4663': Object.freeze({from: 136286171, logSpan: 5000000, logWindows: 6, runtimeSha256: ROUND2_RUNTIME_SHA256}),
+  '8453': Object.freeze({from: 69421392, logSpan: 10000, logWindows: 24, runtimeSha256: ROUND2_RUNTIME_SHA256}),
+  '42161': Object.freeze({from: 532655178, logSpan: 25000, logWindows: 24, runtimeSha256: ROUND2_RUNTIME_SHA256}),
+  '1': Object.freeze({from: 26613839, logSpan: 2000, logWindows: 24, runtimeSha256: ROUND2_RUNTIME_SHA256}),
+  '56': Object.freeze({from: 138906002, logSpan: 10000, logWindows: 24, runtimeSha256: ROUND2_RUNTIME_SHA256}),
+  '143': Object.freeze({from: 130141479, logSpan: 1000, logWindows: 24, runtimeSha256: ROUND2_RUNTIME_SHA256}),
+  '99901': Object.freeze({from: 23156695, logSpan: 2000, logWindows: 24, runtimeSha256: ROUND2_RUNTIME_SHA256})
+});
 export const roundVersion = factory => String(factory).toLowerCase() === ROUND2_FACTORY ? 2 : String(factory).toLowerCase() === ROUND_FACTORY ? 1 : 0;
 export function round2Chain(id) {
   const d=ROUND2_DEPLOYS[String(id)];
