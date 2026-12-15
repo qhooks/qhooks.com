@@ -1,3 +1,4 @@
+import {chainById} from './chains.mjs';
 export const CHAIN_ID = '4663';
 export const FLYWHEEL = '0xb85E67cf7728572033A9d36aEe3218DadF85bAA2';
 export const SAFE = '0x2b1Cf7c4071A98A59709166DFA73C7acb7E83E71';
@@ -17,7 +18,8 @@ export const transactionUrl = hash => {
   if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error('Invalid transaction hash');
   return 'https://robinhoodchain.blockscout.com/tx/' + hash;
 };
-export function buttonState(row, connected, busy) {
+export function buttonState(row, connected, busy, network) {
+  if (connected && network && network.chainId !== CHAIN_ID && !row.hash) return {disabled: busy || network.switching, label: network.switching ? 'Switching network…' : 'Switch to Robinhood Chain'};
   return {
     disabled: busy || row.balance == null || row.balance === 0n || !connected || !!row.hash,
     label: row.balance === 0n ? 'Nothing to send' : row.hash ? 'Transaction submitted' : 'Send to Safe',
@@ -58,6 +60,75 @@ export async function sitePrice(token, fetcher = fetch) {
 }
 
 // send resolves only after the shared wallet flow has verified a successful receipt.
+// Same switch path as qhc-embedded-switch: the hub owns SDK handoff and session grace.
+// This helper reads chain identity only. It never signs, sends, disconnects or restores a wallet.
+export function createSweepNetwork({hub, onChange = () => {}}) {
+  let dead = false, revision = 0, provider = null, owner = null, switchFlight = null;
+  const attempted = new WeakMap();
+  let state = {connected: false, chainId: null, name: '', switching: false, error: ''};
+  const capture = () => hub.snapshot().current;
+  const matches = c => !!c && c.owner === owner && c.entry?.provider === provider;
+  const publish = patch => { if (dead) return; state = {...state, ...patch}; onChange({...state}); };
+  const chainKey = value => { try { const n = BigInt(value); return n > 0n && n <= BigInt(Number.MAX_SAFE_INTEGER) ? n.toString() : null; } catch { return null; } };
+  async function refresh() {
+    const c = capture(), epoch = revision;
+    if (!matches(c)) return null;
+    try {
+      const id = chainKey(await c.entry.provider.request({method: 'eth_chainId'}));
+      if (dead || epoch !== revision || !matches(capture())) return null;
+      if (!id) throw Error('Wallet returned an invalid network.');
+      publish({chainId: id, name: chainById(id)?.name || 'Chain ' + id, ...(id === CHAIN_ID ? {error: ''} : {})});
+      return id;
+    } catch (error) {
+      if (!dead && epoch === revision) publish({chainId: null, name: '', error: 'Could not read your wallet network. Tap Switch to Robinhood Chain to try again.'});
+      return null;
+    }
+  }
+  async function performSwitch() {
+    const c = capture();
+    if (!matches(c)) { hub.open(); return false; }
+    const epoch = revision;
+    publish({switching: true, error: ''});
+    try {
+      await hub.switchChain(CHAIN_ID, {timeoutMs: 30000});
+      if (dead || epoch !== revision || !matches(capture())) return false;
+      const id = await refresh();
+      if (id !== CHAIN_ID) throw Error('Your wallet is still on ' + (state.name || 'another network') + '. Switch to Robinhood Chain in your wallet, then try again.');
+      return true;
+    } catch (error) {
+      if (!dead && epoch === revision) publish({error: Number(error?.code) === 4001 ? 'Network switch cancelled. Tap Switch to Robinhood Chain when ready.' : error?.message || 'The network switch did not finish. Try again.'});
+      return false;
+    } finally { if (!dead && epoch === revision) publish({switching: false}); }
+  }
+  function switchToRobinhood() {
+    if (switchFlight) return switchFlight;
+    switchFlight = performSwitch().finally(() => { switchFlight = null; });
+    return switchFlight;
+  }
+  const changed = () => { void refresh(); };
+  function observe() {
+    if (dead) return;
+    const c = capture(), next = c?.entry?.provider || null, nextOwner = c?.owner || null;
+    if (next !== provider || nextOwner !== owner) {
+      provider?.removeListener?.('chainChanged', changed);
+      revision++; provider = next; owner = nextOwner;
+      provider?.on?.('chainChanged', changed);
+      publish({connected: !!provider && !!owner, chainId: null, name: '', switching: false, error: ''});
+      if (provider) void refresh();
+    }
+    if (provider && !hub.snapshot().busy && attempted.get(provider) !== owner) {
+      attempted.set(provider, owner); // Once per connection, not on every render or after a rejected prompt.
+      void refresh().then(id => { if (id && id !== CHAIN_ID && matches(capture())) return switchToRobinhood(); });
+    }
+  }
+  publish({});
+  const unsubscribe = hub.subscribe(observe);
+  observe();
+  return {getSnapshot: () => ({...state}), refresh, switchToRobinhood,
+    dispose() { if (dead) return; dead = true; revision++; unsubscribe?.(); provider?.removeListener?.('chainChanged', changed); },
+  };
+}
+
 export function createSweep(io) {
   const rows = TOKENS.map(token => ({...token, balance: null, decimals: 18, price: null, status: '', hash: null}));
   let busy = false;
@@ -75,7 +146,8 @@ export function createSweep(io) {
     notify();
   }
   async function sweep(row) {
-    if (!rows.includes(row) || buttonState(row, io.address(), busy).disabled) return;
+    if (!rows.includes(row) || buttonState(row, io.address(), busy, io.network?.getSnapshot()).disabled) return;
+    if (io.network && io.network.getSnapshot().chainId !== CHAIN_ID) { await io.network.switchToRobinhood(); return; }
     busy = true;
     row.status = 'Checking transaction…';
     notify();
@@ -126,9 +198,10 @@ export function mountSweep(root, io, doc = document) {
       const n = nodes.get(row.address);
       n.balance.textContent = row.balance == null ? 'Balance unavailable' : formatBalance(row.balance, row.decimals) + ' ' + row.symbol;
       n.usd.textContent = usdValue(row);
-      const state = buttonState(row, io.address(), busy);
+      const state = buttonState(row, io.address(), busy, io.network?.getSnapshot());
       n.button.disabled = state.disabled;
       n.button.textContent = state.label;
+      n.button.setAttribute('aria-label', state.label === 'Send to Safe' ? 'Send ' + row.symbol + ' to Safe' : state.label);
       n.status.textContent = row.error || row.status;
       const hash = row.hash || row.confirmedHash;
       n.link.hidden = !hash;
@@ -166,22 +239,32 @@ async function boot() {
   const [{connectedAddress, onWalletChange, send}, {makeRpc}, {getWalletHub}] = await Promise.all([
     import('/qx-chain.mjs'), import('/qx-simple-collect.mjs'), import('/wallet-hub.mjs'),
   ]);
-  const rpc = makeRpc(CHAIN_ID);
-  const controller = mountSweep(document.getElementById('sweep-rows'), {
-    rpc, address: connectedAddress,
+  const rpc = makeRpc(CHAIN_ID), hub = getWalletHub(window);
+  let controller;
+  const networkLabel = document.getElementById('sweep-network'), switchButton = document.getElementById('sweep-switch');
+  const network = createSweepNetwork({hub, onChange(state) {
+    networkLabel.textContent = (state.connected ? state.chainId ? 'Wallet network: ' + state.name : 'Checking wallet network…' : 'Connect your wallet to choose the network.') + (state.error ? ' · ' + state.error : '');
+    switchButton.hidden = !state.connected || state.chainId === CHAIN_ID;
+    switchButton.disabled = state.switching;
+    switchButton.textContent = state.switching ? 'Switching network…' : 'Switch to Robinhood Chain';
+    controller?.redraw();
+  }});
+  controller = mountSweep(document.getElementById('sweep-rows'), {
+    rpc, address: connectedAddress, network,
     send: (tx, status, assert, onSubmitted) => send(CHAIN_ID, tx, status, assert, {
       onSubmitted,
       receipt: {rpc: (_chain, method, params) => rpc(method, params)},
     }),
   });
-  const hub = getWalletHub(window);
   const connection = document.getElementById('sweep-wallet');
   const update = () => {
     connection.textContent = connectedAddress() ? 'Connected: ' + connectedAddress() : 'Connect any wallet to send. You pay only gas.';
     controller.redraw();
   };
   document.getElementById('sweep-connect').addEventListener('click', () => hub.open());
-  onWalletChange(update);
+  switchButton.addEventListener('click', () => { void network.switchToRobinhood(); });
+  const stopWallet = onWalletChange(update);
+  window.addEventListener('pagehide', () => { network.dispose(); if (typeof stopWallet === 'function') stopWallet(); }, {once: true});
   update();
   const refresh = document.getElementById('sweep-refresh');
   refresh.addEventListener('click', async () => {

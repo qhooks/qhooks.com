@@ -11,6 +11,9 @@ const LEGACY_IDS=Object.freeze([
  ['isTrustWallet','com.trustwallet.app','Trust Wallet'],['isRabby','io.rabby','Rabby'],['isOkxWallet','com.okex.wallet','OKX Wallet'],
  ['isOKExWallet','com.okex.wallet','OKX Wallet'],['isBraveWallet','com.brave.wallet','Brave Wallet'],['isRainbow','me.rainbow','Rainbow'],
  ['isZerion','io.zerion.wallet','Zerion'],['isMetaMask','io.metamask','MetaMask']]);
+// The QHooks login wallet and its WalletConnect phone wallet announce only after sign-in, so with 8+ browser wallets
+// installed the cap used to drop them ("Select an installed EVM wallet" on /stake, 2026-12-14). They always get a slot.
+const OWN_WALLETS=new Set(['a5a1c026-7eb1-4317-89a9-340dca71c881','5d0c7e7a-2f49-4c1e-9a7e-6a1f00c0a1b2']);
 export function legacyIdentity(p){
  try{for(const [flag,rdns,name] of LEGACY_IDS)if(p&&p[flag]===true)return Object.freeze({rdns,name});}catch{/* A hostile getter cannot break discovery. */}
  return null;
@@ -25,7 +28,7 @@ export function discoverWallets(target,onChange){
    const {info,provider:rawProvider}=event.detail||{}, {uuid,name,rdns}=info||{};if(!valid(rawProvider))return;const provider=compatibleWalletProvider(rawProvider);
    if(!valid(provider)||typeof uuid!=='string'||!uuid||uuid.length>80||typeof name!=='string'||!name.trim()||name.length>80)return;
    const previous=[...entries.values()].find(e=>e.provider===provider);
-   if(previous?.rdns&&!previous.inferred||entries.has(uuid)&&entries.get(uuid).provider!==provider||entries.size>=8&&!previous)return;
+   if(previous?.rdns&&!previous.inferred||entries.has(uuid)&&entries.get(uuid).provider!==provider||entries.size>=8&&!previous&&!OWN_WALLETS.has(uuid))return;
    if(previous)entries.delete(previous.uuid);
    const id=typeof rdns==='string'&&rdns.length<=253&&/^[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(rdns)?rdns:null;
    // The wallet's own announcement wins over a window.ethereum entry whose flags named the same wallet (one entry per id).

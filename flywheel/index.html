@@ -31,6 +31,7 @@ h2 { margin: 0 0 8px; font-size: 20px; }
 .sweep-row .balance { color: #f1f2ed; }
 button { min-height: 48px; padding: 12px 18px; border: 1px solid #46503f; background: #1c2318; color: #f1f2ed; cursor: pointer; }
 .sweep-row button { width: 100%; margin-top: 16px; background: #d3ecb3; color: #12180d; font-size: 15px; font-weight: 700; }
+#sweep-switch { width: 100%; margin-bottom: 20px; background: #d3ecb3; color: #12180d; font-size: 15px; font-weight: 700; }
 button:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 2px solid #e6ffba; outline-offset: 4px; }
 [hidden] { display: none !important; }
@@ -59,6 +60,8 @@ footer { margin: 32px 0; font-size: 13px; line-height: 1.6; color: #b8beb3; }
 <p id="sweep-wallet" role="status">Loading wallet tools. If this persists, reload the page.</p>
 <button id="sweep-refresh" type="button">Refresh balances</button>
 </div>
+<p id="sweep-network" role="status" aria-live="polite">Checking wallet network…</p>
+<button id="sweep-switch" type="button" hidden>Switch to Robinhood Chain</button>
 <section id="sweep-rows" aria-label="Launch-token fees"></section>
 <noscript>Enable JavaScript to read balances and connect your wallet.</noscript>
 <footer>
@@ -125,6 +128,6 @@ href="https://robinhoodchain.blockscout.com/address/0xb85E67cf7728572033A9d36aEe
 <script type="module" src="/wallet-site.walletloop-2b2980cc1586.mjs"></script>
 <script type="module" src="/wallet-login.walletpoll-62436E2E.walletloop-6dcb6ac37d99.mjs"></script>
 <script type="module" src="/l121-mobile-login.walletloop-e15f1d88ee2d.mjs"></script>
-<script type="module" src="/qx-flywheel-sweep.71c9c446f7dd.collectany-71C9C446.walletloop-d0ecc056391d.mjs"></script>
+<script type="module" src="/qx-flywheel-sweep.rh-switch-58dc172bcf25.mjs"></script>
 </body>
 </html>

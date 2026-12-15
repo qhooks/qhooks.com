@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<link rel="modulepreload" href="/qx-a/shell.safe9-2b43f62fdc.safe9r2-08bf016ae8.session-e5419023e9a3.walletpoll-4FD2FE9B.walletloop-9a2abc35ff73.mjs" data-qx-preload>
+<link rel="modulepreload" href="/qx-a/components.mjs" data-qx-preload>
+<link rel="modulepreload" href="/qx-a/pages/money-shell.safe9-a0638087f5.safe9r2-1e632e5590.session-541e485414b2.walletpoll-C9CBDA87.walletloop-678180e22cb2.mjs" data-qx-preload><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Set up the flywheel | QHooks</title><link rel="preload" href="/qx-a/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/qx-a/tokens.css"><link rel="stylesheet" href="/qx-a/components.css"><link rel="stylesheet" href="/qx-a/shell.css"><link rel="stylesheet" href="/wallet-site.css"><link rel="stylesheet" href="/qx-a/pages/money-common.css"><link rel="stylesheet" href="/qx-a/pages/money-flow.css"><link rel="stylesheet" href="/qx-a/pages/money-holders.css"><link rel="stylesheet" href="/qx-a/pages/money-flywheel.css"><meta name="robots" content="noindex, nofollow"><meta name="description" content="One-time QFlywheel setup on Robinhood Chain."><link rel="icon" href="/qhooks-logo.jpg"><link data-qhooks-shared-theme rel="stylesheet" href="/b/site-theme/theme.e219782601b0.css"></head>
+<body class="qa" data-a-shell data-a-active="community"><a class="mn-skip" href="#main">Skip to content</a><button type="button" id="qhc-trigger" class="qhc-trigger" aria-haspopup="dialog">Connect wallet</button>
+<div class="qa-ambient" aria-hidden="true"><div class="qa-ambient__art"></div><div class="qa-ambient__grain"></div></div>
+<main id="main" class="qa-page mn-hold mn-fw">
+ <div class="mn-hold__grid">
+ <div class="mn-col mn-fw__flow">
+ <header class="mn-top mn-hold__top">
+  <span class="qa-coin qa-coin--md mn-coin"><img class="qa-coin__img" src="/qhooks-logo.jpg" alt="" width="96" height="96"><span class="qa-coin__ring" aria-hidden="true"></span></span>
+  <p class="mn-kicker"><span class="mn-dot" aria-hidden="true"></span><span>Robinhood Chain</span><span>One-time setup</span></p>
+  <h1 class="mn-h1">Set up the flywheel</h1>
+  <p class="mn-lede">One transaction creates QFlywheel on Robinhood Chain. It splits platform income: 25% to its buyback reserve, 75% to the QHooks Safe. Anyone can send it; it always creates the same contract.</p>
+ </header>
+ <section class="mn-sign" aria-labelledby="fw-checks-h">
+  <h2 class="mn-h3" id="fw-checks-h">Checked live before you send</h2>
+  <ol class="fw-checks mn-checks">
+   <li id="fw-data" data-state="todo"><b>Deploy data</b><span>Loading…</span></li>
+   <li id="fw-safe" data-state="todo"><b>QHooks Safe</b><span>Loading…</span></li>
+   <li id="fw-state" data-state="todo"><b>Flywheel</b><span>Loading…</span></li>
+   <li id="fw-wallet" data-state="todo"><b>Your wallet</b><span>Loading…</span></li>
+  </ol>
+  <div class="mn-sign__go"><button id="fw-go" class="qa-btn qa-btn--primary qa-btn--lg qa-btn--block" type="button" disabled>Set up the flywheel</button>
+  <p id="fw-done" class="mn-done" hidden>The flywheel is live. <a id="fw-link" target="_blank" rel="noopener noreferrer" href="#">View it on Robinhood Chain ↗</a></p>
+  <p id="fw-status" class="mn-status" role="status" aria-live="polite"></p><p id="qt-connection" class="qa-sr" aria-live="polite"></p>
+  <p class="qa-fine">Gas is about 1.8M (well under 0.0001 ETH at current prices). Nothing else is approved or spent.</p></div>
+ </section>
+ </div>
+ <section class="mn-burns" data-mn-burns aria-label="QHOOKS buybacks"></section>
+ </div>
+</main><dialog id="qhc-dialog" class="qhc-dialog" aria-labelledby="qhc-title">
+ <div class="qhc-heading"><h2 id="qhc-title">Your wallet</h2><button id="qhc-close" type="button" aria-label="Close wallet dialog">×</button></div>
+ <section class="qhc-login"><button id="qhc-email-login" type="button" class="qhc-choice">Continue with email or Google</button><p>No wallet extension needed. Your QWallet quantum key stays separate.</p><button id="qhc-email-logout" type="button" class="qhc-secondary" hidden>Sign out of QHooks login</button><p id="qhc-login-status" role="status" aria-live="polite"></p></section><section class="qhc-mobile">
+ <label for="qhc-mobile-chain">Mobile wallet network</label><select id="qhc-mobile-chain"></select>
+ <button id="qhc-mobile-login" type="button" class="qhc-choice">MetaMask Mobile</button>
+ <p id="qhc-mobile-status" role="status" aria-live="polite">Connect your phone with a QR code.</p>
+ <button id="qhc-mobile-disconnect" type="button" class="qhc-secondary" hidden>Disconnect mobile session</button>
+ <p class="qhc-sdk-notice">Uses MetaMask Connect, copyright ConsenSys. <a href="/metamask/LICENSE.txt" target="_blank" rel="noopener">License</a></p>
+</section>
+<div id="qhc-choices">
+  <p>Choose an EVM wallet.</p>
+  <div id="qhc-wallets" class="qhc-wallets"></div>
+  <div id="qhc-empty"><p>No wallet detected in this browser.</p><p>Open <strong>qhooks.com</strong> in Chrome with your wallet extension enabled, or in your wallet app’s built-in browser.</p><p>The in-app preview cannot access Chrome’s wallet extensions. Use MetaMask Mobile above to pair your phone.</p></div>
+  <button id="qhc-rescan" type="button" class="qhc-secondary">Detect wallets again</button>
+ </div>
+ <div id="qhc-account" hidden><p id="qhc-address" class="qhc-address"></p><p id="qhc-chain"></p><p id="qhc-remembered"></p><button id="qhc-forget" type="button" class="qhc-secondary">Disconnect and forget</button></div>
+ <div id="qhc-email-network" hidden><label for="qhc-embedded-chain">Embedded wallet network</label><select id="qhc-embedded-chain"></select><button id="qhc-embedded-switch" type="button" class="qhc-secondary">Switch network</button></div><p id="qhc-status" role="status" aria-live="polite"></p>
+ <p class="qhc-footnote">Connecting does not authorize spending. Review the launch steps before confirming. Keep your recovery phrase private.</p>
+</dialog><script src="/wallet-early.js"></script><script type="module" src="/wallet-site.safe9-ff9ec81535.session-2323e043d6c4.walletloop-519850597b70.mjs"></script><script type="module" src="/wallet-page-resume.mjs"></script><script type="module" src="/wallet-login.safe9-f15fb18683.session-03abea735dd0.walletpoll-AC3D45A1.walletloop-7cc1cd314f55.mjs"></script><script type="module" src="/l121-mobile-login.safe9-e15f1d88ee.session-eb79978d42a7.walletloop-b974e78e7564.mjs"></script><script type="module" src="/qx-shell.safe9-7e057b2092.safe9r2-09d546e7a3.session-c3f2e2f31f3e.walletpoll-3D2881EF.walletloop-e5885c4b2046.mjs"></script><script type="module" src="/qx-a/pages/money-shell.safe9-a0638087f5.safe9r2-1e632e5590.session-541e485414b2.walletpoll-C9CBDA87.walletloop-678180e22cb2.mjs"></script><script type="module" src="/qx-flywheel-setup.safe9-4717f59bac.session-331338b3f076.walletpoll-0E1540F9.walletloop-c5d9e22d79fd.mjs"></script>
+<script type="module" src="/qx-a/pages/money-holders.mjs"></script><script type="module" src="/qx-session-ui.793a216ba0b9.walletpoll-793A216B.walletloop-bed884b64e7c.mjs"></script></body></html>
