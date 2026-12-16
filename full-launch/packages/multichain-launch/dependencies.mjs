@@ -2,7 +2,7 @@
 // A passing observation is not a token-behavior audit or permission to transact.
 import {networkProfile,requireRpcChain} from '../multichain/profiles.mjs';
 import {STOCK_PAIRS,stockPair} from './stock-pairs.mjs';
-export const LAUNCH_DEPENDENCY_POLICY_SHA='7eebb70c350880038ff4e0b750248ec5018b74165e47dd8f8da627ebf0b799a8';
+export const LAUNCH_DEPENDENCY_POLICY_SHA='1e0e83db09ac1b84ff015f1669df464b2e84057e4387278ae6d416b2a8d6a497';
 const ensure=(ok,m)=>{if(!ok)throw new TypeError(m);};
 const freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
 const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');

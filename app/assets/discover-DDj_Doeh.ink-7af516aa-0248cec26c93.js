@@ -1,0 +1,1 @@
+import{j as r}from"./index--cSs0uHb.ink-7af516aa-ac7d214611ad.js";import{M as o}from"./MarketPage-D9imd0zQ.ink-7af516aa-b7ea02caee1f.js";import"./model-8SJr7bZL.js";import"./compact-amount-D32RFGGp.js";import"./search-DuJ0JZxM.ink-7af516aa-95d429162c0d.js";import"./poll-core-DnnygA_G.js";function a(){return r.jsx(o,{kind:"discover"})}export{a as default};

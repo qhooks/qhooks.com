@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="modulepreload" href="/qx-a/shell.ink-7af516aa-917611bcd2f6.mjs" data-qx-preload />
+    <link rel="modulepreload" href="/qx-a/components.mjs" data-qx-preload />
+    <link rel="modulepreload" href="/qx-a/pages/money-shell.ink-7af516aa-b1332da052c5.mjs" data-qx-preload />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Crossing Desk | QHooks</title>
+    <link rel="preload" href="/qx-a/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/qx-a/tokens.css" />
+    <link rel="stylesheet" href="/qx-a/components.css" />
+    <link rel="stylesheet" href="/qx-a/shell.css" />
+    <link rel="stylesheet" href="/wallet-site.css" />
+    <link rel="stylesheet" href="/qx-a/pages/money-common.css" />
+    <link rel="stylesheet" href="/qx-a/pages/money-flow.css" />
+    <link rel="stylesheet" href="/qx-a/pages/money-holders.css" />
+    <link rel="stylesheet" href="/qx-a/pages/money-qlocks.css" />
+    <meta name="description" content="Buy or list fixed-price blocks on Robinhood Chain." />
+    <link rel="icon" href="/qhooks-logo.jpg" type="image/jpeg" />
+    <link rel="modulepreload" href="/wallet-site.ink-7af516aa-d4335e3b10d9.mjs" />
+    <link rel="modulepreload" href="/wallet-hub.ink-7af516aa-96e3ae2265ce.mjs" />
+    <link rel="modulepreload" href="/wallet-hub-fresh.ink-7af516aa-ca8f29959150.mjs" />
+    <link rel="modulepreload" href="/full-launch/prototypes/qwallet/client/wallet-session.mjs" />
+    <link rel="modulepreload" href="/wallet-discovery.mjs" />
+    <link rel="modulepreload" href="/wallet-preference.mjs" />
+    <link rel="modulepreload" href="/wallet-rpc-compat.mjs" />
+    <link rel="modulepreload" href="/chain-catalog.ink-7af516aa-d3bee409949f.mjs" />
+    <link rel="modulepreload" href="/wallet-login.ink-7af516aa-13469138a312.mjs" />
+    <link rel="modulepreload" href="/embedded-wallet-provider.ink-7af516aa-31d3d247fa33.mjs" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="QHooks" />
+    <meta property="og:title" content="Crossing Desk | QHooks" />
+    <meta property="og:description" content="Buy or list fixed-price blocks on Robinhood Chain." />
+    <meta property="og:image" content="https://qhooks.com/og/qhooks-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://qhooks.com/og/qhooks-card.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="QHooks" />
+    <meta name="theme-color" content="#090B0A" />
+    <link rel="stylesheet" href="/qx-desk.css" />
+  </head>
+  <body class="qa" data-a-shell data-a-active="launch">
+    <a class="mn-skip" href="#main">Skip to content</a
+    ><button type="button" id="qhc-trigger" class="qhc-trigger" aria-haspopup="dialog">Connect wallet</button>
+    <div class="qa-ambient" aria-hidden="true">
+      <div class="qa-ambient__art"></div>
+      <div class="qa-ambient__grain"></div>
+    </div>
+    <main id="main" class="qa-page mn-hold desk">
+      <p id="qt-connection" class="qa-sr" aria-live="polite"></p>
+      <div id="workspace" hidden>
+        <header>
+          <span>Robinhood Chain</span>
+          <h1>Crossing Desk</h1>
+        </header>
+        <nav aria-label="Crossing Desk"></nav>
+        <p role="status" id="notice"></p>
+        <div id="view"></div>
+      </div>
+      <details open id="rules">
+        <summary>Crossing Desk opens soon</summary>
+        <p>
+          Buy part of a block at a fixed USDG price without moving the pool price. Tokens unlock evenly over 1
+          to 180 days. Only the buyer can claim them.
+        </p>
+        <p>
+          Staked XING gets first call for 60 minutes. Your share is fixed when the block is listed. Then
+          anyone can buy what’s left at the same price.
+        </p>
+        <p>
+          The seller is paid at once and pays a 1% fee on each fill, rounded up. Half buys XING and burns it.
+          Half goes to the treasury.
+        </p>
+        <p>Sellers can close at any time. After expiry anyone can return unsold tokens to the seller.</p>
+      </details>
+      <dialog id="sheet" aria-label="Fill block"></dialog>
+    </main>
+    <dialog id="qhc-dialog" class="qhc-dialog" aria-labelledby="qhc-title">
+      <div class="qhc-heading">
+        <h2 id="qhc-title">Your wallet</h2>
+        <button id="qhc-close" type="button" aria-label="Close wallet dialog">×</button>
+      </div>
+      <section class="qhc-login">
+        <button id="qhc-email-login" type="button" class="qhc-choice">Continue with email or Google</button>
+        <p>No wallet extension needed. Your QWallet quantum key stays separate.</p>
+        <button id="qhc-email-logout" type="button" class="qhc-secondary" hidden>
+          Sign out of QHooks login
+        </button>
+        <p id="qhc-login-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="qhc-mobile">
+        <label for="qhc-mobile-chain">Mobile wallet network</label
+        ><select id="qhc-mobile-chain"></select>
+        <button id="qhc-mobile-login" type="button" class="qhc-choice">MetaMask Mobile</button>
+        <p id="qhc-mobile-status" role="status" aria-live="polite">Connect your phone with a QR code.</p>
+        <button id="qhc-mobile-disconnect" type="button" class="qhc-secondary" hidden>
+          Disconnect mobile session
+        </button>
+        <p class="qhc-sdk-notice">
+          Uses MetaMask Connect, copyright ConsenSys.
+          <a href="/metamask/LICENSE.txt" target="_blank" rel="noopener">License</a>
+        </p>
+      </section>
+      <div id="qhc-choices">
+        <p>Choose an EVM wallet.</p>
+        <div id="qhc-wallets" class="qhc-wallets"></div>
+        <div id="qhc-empty">
+          <p>No wallet detected in this browser.</p>
+          <p>
+            Open <strong>qhooks.com</strong> in Chrome with your wallet extension enabled, or in your wallet
+            app’s built-in browser.
+          </p>
+          <p>
+            The in-app preview cannot access Chrome’s wallet extensions. Use MetaMask Mobile above to pair
+            your phone.
+          </p>
+        </div>
+        <button id="qhc-rescan" type="button" class="qhc-secondary">Detect wallets again</button>
+      </div>
+      <div id="qhc-account" hidden>
+        <p id="qhc-address" class="qhc-address"></p>
+        <p id="qhc-chain"></p>
+        <p id="qhc-remembered"></p>
+        <button id="qhc-forget" type="button" class="qhc-secondary">Disconnect and forget</button>
+      </div>
+      <div id="qhc-email-network" hidden>
+        <label for="qhc-embedded-chain">Embedded wallet network</label
+        ><select id="qhc-embedded-chain"></select
+        ><button id="qhc-embedded-switch" type="button" class="qhc-secondary">Switch network</button>
+      </div>
+      <p id="qhc-status" role="status" aria-live="polite"></p>
+      <p class="qhc-footnote">
+        Connecting does not authorize spending. Every signature and transaction needs your approval. Never
+        enter your recovery phrase here.
+      </p>
+    </dialog>
+    <script src="/wallet-early.js"></script>
+    <script type="module" src="/wallet-site.ink-7af516aa-d4335e3b10d9.mjs"></script>
+    <script type="module" src="/wallet-page-resume.mjs"></script>
+    <script type="module" src="/wallet-login.ink-7af516aa-13469138a312.mjs"></script>
+    <script type="module" src="/l121-mobile-login.ink-7af516aa-1c6960f8a4e6.mjs"></script>
+    <script type="module" src="/qx-shell.ink-7af516aa-b90b0b26fdda.mjs"></script>
+    <script type="module" src="/qx-a/pages/money-shell.ink-7af516aa-b1332da052c5.mjs"></script>
+    <script type="module" src="/qx-desk.ink-7af516aa-258ed6eed7b7.mjs"></script>
+    <script type="module" src="/qx-a/pages/money-holders.mjs"></script>
+  </body>
+</html>

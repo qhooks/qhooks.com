@@ -3,12 +3,12 @@ import {readNativeBudget,paintGasLine} from './qx-gas-reserve-client.mjs';
 import {homeFetch, withHomeRails} from './qx-home-currency.mjs';
 import {homeSlippage} from './qx-home-core.mjs';
 import {tradeError} from './qx-chain-guard.mjs';
-import { chainById } from './chains.mjs';
+import { chainById,visibleChains } from './chains.mjs';
 import { quote, summarize, execute, status } from './qx-relay.mjs';
 import { relayWallet, relayRpc, relayFees, relayChainId, gasWithHeadroom } from './qx-relay-wallet.mjs';
 
 export const NATIVE_TOKEN = '0x0000000000000000000000000000000000000000';
-export const MOVE_CHAINS = Object.freeze([8453, 1, 42161, 56, 4663, 99901, 143].map(id => chainById(id))); // Includes Monad (MON).
+export const MOVE_CHAINS = Object.freeze([8453, 1, 42161, 56, 4663, 99901, 143, 43114, 57073].map(id => chainById(id)).filter(c=>c&&visibleChains().some(v=>v.id===c.id))); // Includes Monad (MON).
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
 const HASH = /^0x[0-9a-f]{64}$/i;
 const DASH = '—';
@@ -35,9 +35,12 @@ const STABLES = {
   4663: [['USDG', '0x5fc5360d0400a0fd4f2af552add042d716f1d168']],
   99901: [],
   143: [],
+  57073: [['USDC','0x2d270e6886d130d724215a266106e6832161eaed']],
+  43114: [['USDC','0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e'],['USDT','0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7']],
 };
 export const TOKEN_CANDIDATES = Object.freeze(MOVE_CHAINS.flatMap(chain => [
   { chainId: Number(chain.id), address: NATIVE_TOKEN, symbol: chain.native, decimals: 18, native: true, stable: false },
+  ...(['57073','43114'].includes(chain.id) ? [{chainId:Number(chain.id),address:chain.wrappedNative,symbol:chain.quote.symbol,native:false,stable:false}] : []),
   ...STABLES[chain.id].map(([symbol, address]) => ({ chainId: Number(chain.id), address, symbol, native: false, stable: true })),
 ]).map(Object.freeze));
 
@@ -90,7 +93,7 @@ export async function nativePrices({ fetchImpl = (...args) => globalThis.fetch(.
   const timed = async (url, init) => { const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 8000);
     try { return await fetchImpl(url, { ...init, signal: controller.signal }); } finally { clearTimeout(timer); } };
   try {
-    const r = await timed('/api/funding/native-prices?symbols=ETH,BNB,HYPE,MON', { credentials: 'omit', cache: 'no-store' });
+    const r = await timed('/api/funding/native-prices?symbols=ETH,BNB,HYPE,MON'+(MOVE_CHAINS.some(c=>c.id==='43114')?',AVAX':''), { credentials: 'omit', cache: 'no-store' });
     if (r.ok) { const p = (await r.json())?.prices || {}; for (const k of ['ETH', 'BNB', 'HYPE', 'MON']) { const v = usdNumber(p[k]); if (v != null) out[k] = v; } }
   } catch {}
   // Missing prices remain unavailable. Browser/Node callers must not bypass the site's keyless source policy.
@@ -122,7 +125,7 @@ export async function readMoveBalances(owner, { rpc = relayRpc, fetchImpl, price
   });
   const [results, rates] = await Promise.all([Promise.allSettled(reads), priceTask]);
   const tokens = results.filter(r => r.status === 'fulfilled').map(r => {
-    const t = r.value, rate = t.stable ? 1 : rates[t.symbol];
+    const t = r.value, rate = t.stable ? 1 : rates[t.symbol === 'WETH' ? 'ETH' : t.symbol === 'WAVAX' ? 'AVAX' : t.symbol];
     return { ...t, usd: t.amount !== null && known(rate) && rate > 0 ? Number(t.amount) * rate : null };
   });
   return { tokens, prices: rates,

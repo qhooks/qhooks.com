@@ -1,10 +1,10 @@
 import { guardWalletChain, marketFees, guardedSend, asTradeError } from './qx-chain-guard.mjs';
 // Relay's wallet contract, backed only by the wallet selected in wallet-hub.
-import { chainById } from './chains.mjs';
+import { chainById,hiddenChainsOn } from './chains.mjs';
 
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
 const HASH = /^0x[0-9a-f]{64}$/i;
-const SUPPORTED = new Set([1, 8453, 42161, 56, 4663, 99901, 143]); // Includes Monad wallet/bridge support.
+const SUPPORTED = new Set([1, 8453, 42161, 56, 4663, 99901, 143,...(hiddenChainsOn()?[43114,57073]:[])]); // Includes Monad wallet/bridge support.
 const fail = (code, message, extra = {}) => Object.assign(new Error(message), { code, ...extra });
 const hex = n => '0x' + n.toString(16);
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -12,7 +12,7 @@ const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLow
 
 export function relayChainId(value) {
   const n = typeof value === 'number' || /^(?:[1-9]\d*|0x[0-9a-f]+)$/i.test(String(value)) ? Number(value) : NaN;
-  if (!SUPPORTED.has(n)) throw fail('unsupported_chain', 'Choose Base, Ethereum, Arbitrum, BNB Chain, Robinhood Chain, Elysium or Monad.');
+  if (!SUPPORTED.has(n)) throw fail('unsupported_chain', 'Choose Base, Ethereum, Arbitrum, BNB Chain, Robinhood Chain, Elysium, Monad or an available preview chain.');
   return n;
 }
 

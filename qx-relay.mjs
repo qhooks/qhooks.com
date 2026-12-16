@@ -1,6 +1,7 @@
 // Browser/Node ES2022, no dependencies and no DOM. See relay/NOTES.md for the wallet contract.
+import {hiddenChainsOn} from './chains.mjs';
 const API = 'https://api.relay.link';
-const CHAINS = new Set([1, 8453, 42161, 56, 4663, 5042, 130, 99901, 999, 143]); // Includes Monad wallet/bridge support.
+const CHAINS = new Set([1, 8453, 42161, 56, 4663, 5042, 130, 99901, 999, 143,...(hiddenChainsOn()?[43114,57073]:[])]); // Includes Monad wallet/bridge support.
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const validId = value => typeof value === 'string' && /^0x[0-9a-fA-F]{1,128}$/.test(value);
 const error = (code, message, extra = {}) => Object.assign(new Error(message), {code, ...extra});
@@ -24,7 +25,7 @@ async function requestJson(url, init, fetchImpl, allowEmpty = false) {
 }
 
 export function quote(params, {fetchImpl = fetch, base = '/api/relay'} = {}) {
-  return requestJson(proxyPath(base, '/quote'), {method: 'POST',
+  return requestJson(proxyPath(base, '/quote')+(hiddenChainsOn()?'?chains=all':''), {method: 'POST',
     headers: {'content-type': 'application/json'}, body: JSON.stringify(params)}, fetchImpl);
 }
 

@@ -10,6 +10,8 @@ const rows = [
  ['99901','0x1863d','elysium','Elysium','nitro','data-fee-in-estimate-gas','https://rpc.elysium.kinetiq.xyz','https://elysium.kinetiq.xyz','HYPE'],
  // Elysium testnet: hidden test profile (public/chains.mjs status 'testnet'); resolves on the fork harness only.
  ['99801','0x185d9','elysium-testnet','Elysium Testnet','nitro','data-fee-in-estimate-gas','https://testnet-rpc.elysium.kinetiq.xyz','https://explorer-elysium-testnet.t.conduit.xyz','HYPE'],
+ ['57073','0xdef1','ink','Ink','op-stack','separate-data-and-operator-fees','https://rpc-gel.inkonchain.com','https://explorer.inkonchain.com','ETH'],
+ ['43114','0xa86a','avalanche','Avalanche C-Chain','ethereum','execution-only','https://api.avax.network/ext/bc/C/rpc','https://snowtrace.io','AVAX'],
  ['143','0x8f','monad','Monad','ethereum','execution-only','https://rpc.monad.xyz','https://monadvision.com','MON']
 ];
 export const networkProfiles=Object.freeze(rows.map(([id,hexId,slug,name,feeModel,feeAccounting,publicRpc,explorer,nativeSymbol])=>Object.freeze({

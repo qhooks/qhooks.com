@@ -12,6 +12,8 @@ let referrer=null;
 export function setSwapReferrer(a){referrer=typeof a==='string'&&/^0x[0-9a-f]{40}$/.test(a)&&BigInt(a)!==0n?a:null;}
 const hookDataFor=k=>referrer&&(BigInt(k.hooks)&HOOK_MASK)===10956n?'0x'+referrer.slice(2).padStart(64,'0'):'0x';
 const PROFILES=Object.freeze({
+ '57073':Object.freeze({router:'0x112908dac86e20e7241b0927479ea3bf935d1fa0',permit2:'0x000000000022d473030f116ddee9f6b43ac78ba3',quoter:'0x8928074ca1b241d8ec02815881c1af11e8bc5219',extended:false}),
+ '43114':Object.freeze({router:'0x94b75331ae8d42c1b61065089b7d48fe14aa73b7',permit2:'0x000000000022d473030f116ddee9f6b43ac78ba3',quoter:'0xf27e532878b622d6b916f524e8711880107d4ef0',extended:false}),
  '8453':Object.freeze({router:'0x6ff5693b99212da76ad316178a184ab56d299b43',permit2:'0x000000000022d473030f116ddee9f6b43ac78ba3',quoter:'0x0d5e0f971ed27fbff6c2837bf31316121532048d',extended:false}),
  '4663':Object.freeze({router:'0x06afba43fd06227fa663b0daecf536f6eaa6bf99',permit2:'0x000000000022d473030f116ddee9f6b43ac78ba3',quoter:'0x8dc178efb8111bb0973dd9d722ebeff267c98f94',extended:true}),
  '1':Object.freeze({router:'0x66a9893cc07d91d95644aedd05d03f95e1dba8af',permit2:'0x000000000022d473030f116ddee9f6b43ac78ba3',quoter:'0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203',extended:false}),

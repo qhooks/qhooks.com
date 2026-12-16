@@ -257,6 +257,33 @@ const rows = [
     data: { gecko: 'monad', dex: 'monad', alchemy: 'monad-mainnet', zeroEx: false }
   },
   {
+    // Setup targets stay separate from active deployments until runtime verification.
+    id:'57073',hex:'0xdef1',key:'ink',name:'Ink',short:'Ink',icon:'ink',status:'hidden',family:'op-stack',
+    wallet:true,bridge:true,homeAssets:['ETH'],gasReserveWei:'100000000000000',
+    feeModel:'op-stack',feeAccounting:'separate-data-and-operator-fees',feeCapWei:null,gasFloorWei:null,
+    native:'ETH',rpc:'https://rpc-gel.inkonchain.com',logsRpc:'https://rpc-gel.inkonchain.com',logStep:1000,blockTime:1,
+    explorer:'https://explorer.inkonchain.com',
+    contracts:{manager:'0x360e68faccca8ca495c1b759fd9eee466db9fb32',stateView:'0x76fd297e2d437cd7f76d50f01afe6160f86e9990',quoter:'0x8928074ca1b241d8ec02815881c1af11e8bc5219',positionManager:'0x1b35d13a2e2528f192637f14b05f0dc0e7deb566',router:'0x112908dac86e20e7241b0927479ea3bf935d1fa0',permit2:'0x000000000022d473030f116ddee9f6b43ac78ba3',extended:false},
+    quote:{address:'0x4200000000000000000000000000000000000006',symbol:'WETH',decimals:18,wrapNative:true},
+    wrappedNative:'0x4200000000000000000000000000000000000006',usdc:'0x2d270e6886d130d724215a266106e6832161eaed',
+    launchFee:'0.0002',launchFeeWei:'200000000000000',launchDisabledReason:'Ink launches will open after contract verification.',router:false,lab:false,
+    startTiers:{unit:'ETH',standard:0,floor:84,high:130,max:161},
+    data:{gecko:null,dex:null,alchemy:null,zeroEx:true}
+  },
+  {
+    id:'43114',hex:'0xa86a',key:'avalanche',name:'Avalanche C-Chain',short:'Avalanche',icon:'avalanche',status:'hidden',family:'avalanche',
+    wallet:true,bridge:true,homeAssets:['AVAX'],gasReserveWei:'10000000000000000',
+    feeModel:'ethereum',feeAccounting:'execution-only',feeCapWei:'100000000000',gasFloorWei:null,
+    native:'AVAX',rpc:'https://api.avax.network/ext/bc/C/rpc',logsRpc:'https://api.avax.network/ext/bc/C/rpc',logStep:100,blockTime:1.1,
+    explorer:'https://snowtrace.io',
+    contracts:{manager:'0x06380c0e0912312b5150364b9dc4542ba0dbbc85',stateView:'0xc3c9e198c735a4b97e3e683f391ccbdd60b69286',quoter:'0xf27e532878b622d6b916f524e8711880107d4ef0',positionManager:'0xb74b1f14d2754acfcbbe1a221023a5cf50ab8acd',router:'0x94b75331ae8d42c1b61065089b7d48fe14aa73b7',permit2:'0x000000000022d473030f116ddee9f6b43ac78ba3',extended:false},
+    quote:{address:'0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7',symbol:'WAVAX',decimals:18,wrapNative:true},
+    wrappedNative:'0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7',usdc:'0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e',usdt:'0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7',
+    launchFee:'0.07',launchFeeWei:'70000000000000000',launchDisabledReason:'Avalanche launches will open after contract verification.',router:false,lab:false,
+    startTiers:{unit:'USD',standard:0,floor:69,high:115,max:161},
+    data:{gecko:'avax',dex:'avalanche',alchemy:null,zeroEx:true}
+  },
+  {
     id:'33002',hex:'0x80ea',key:'zero',name:'Zero',short:'Zero',icon:null,status:'planned',family:'evm',
     native:'ZRO',rpc:null,logsRpc:null,explorer:null,eid:33002,
     layerZero:{eid:33002,endpoint:'0xc8cb2dfb4e970e66cc1566703cdcd25a3e7cb9c0'},

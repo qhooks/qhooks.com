@@ -2,7 +2,7 @@
 // launch-contract deployment carries exactly this amount and the contract forwards it to the fee wallet, so
 // there is no separate payment step and no launch on this code can skip it.
 import { connectedAddress, onWalletChange, CHAIN_NAME } from '/qx-chain.mjs';
-import { chainMap } from '/chains.mjs';
+import { chainMap,chainById } from '/chains.mjs';
 
 export const FEE_WALLET = '0x2b1cf7c4071a98a59709166dfa73c7acb7e83e71';
 // [display amount, symbol, wei]
@@ -16,7 +16,10 @@ box.className = 'qxb-setup qxb-setup-wallet'; box.id = 'qx-launch-fee'; box.hidd
 d.getElementById('ql-connection')?.after(box);
 
 function render() {
-  const c = chainId(), [amt, sym] = LAUNCH_FEE[c] || LAUNCH_FEE['8453'];
+  const c = chainId();
+  const held=chainById(c)?.launchDisabledReason;
+  if(held){const cost=d.getElementById('qtd-launch-fee');if(cost)cost.textContent='Not available yet';box.hidden=!connectedAddress();box.textContent=held;return;}
+  const [amt, sym] = LAUNCH_FEE[c] || LAUNCH_FEE['8453'];
   const cost = d.getElementById('qtd-launch-fee'); if (cost) cost.textContent = amt + ' ' + sym;
   if (!connectedAddress()) { box.hidden = true; return; }
   const b = d.createElement('h3'), p = d.createElement('p');

@@ -1,0 +1,212 @@
+main.desk {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 14px 64px;
+  color: var(--qx-ink, #f1eee3);
+  font: 14px/1.45 var(--qx-sans, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color-scheme: dark;
+}
+.desk * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.desk header span,
+.desk .chip,
+.desk strong {
+  color: var(--qx-brass, #d2ad72);
+}
+.desk header span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 650;
+}
+.desk h1 {
+  margin: 2px 0 14px;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.desk h2 {
+  font-size: 17px;
+  margin: 14px 0 8px;
+  letter-spacing: -0.02em;
+}
+.desk nav,
+.desk .group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.desk nav {
+  gap: 2px;
+  padding: 3px;
+  background: var(--qx-field, #101310);
+  border: 1px solid var(--qx-line, #282d27);
+  border-radius: 9px;
+}
+.desk button,
+.desk input {
+  font: inherit;
+  color: inherit;
+  background: var(--qx-panel, #181c18);
+  border: 1px solid var(--qx-line-2, #343932);
+  border-radius: 6px;
+  padding: 8px 11px;
+  min-height: 42px;
+}
+.desk button,
+.desk summary {
+  cursor: pointer;
+}
+.desk button {
+  font-weight: 600;
+  font-size: 13px;
+}
+.desk nav button {
+  flex: auto;
+  padding: 6px 3px;
+  border: 0;
+  background: transparent;
+  font-size: clamp(11px, 3.25vw, 14px);
+}
+.desk button[aria-pressed='true'],
+.desk button.primary {
+  background: var(--qx-sage, #a9bc9b);
+  color: var(--qx-bg, #090b0a);
+}
+.desk button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.desk :focus-visible {
+  outline: 2px solid var(--qx-brass, #d2ad72);
+  outline-offset: 2px;
+}
+.desk .group {
+  margin: 8px 0;
+}
+.desk .group button {
+  flex: 1;
+}
+.desk .group :is(h2, p) + button {
+  flex: none;
+}
+.desk .group h2 {
+  margin: 0;
+}
+.desk .block {
+  display: grid;
+  grid-template-columns: 1.24fr 1.15fr 0.8fr;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-top: 1px solid var(--qx-line, #292d28);
+  border-radius: 0;
+  padding: 11px 3px;
+  background: transparent;
+}
+.desk .block:hover {
+  background: var(--qx-panel, #141814);
+}
+.desk .block strong,
+.desk .block small {
+  display: block;
+}
+.desk .block strong {
+  color: inherit;
+  font-size: 15px;
+}
+.desk .block small {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--qx-muted, #a7aea3);
+}
+.desk .block span:nth-child(2) small,
+.desk [role='status'] {
+  color: var(--qx-sage, #a9bc9b);
+}
+.desk .block span:nth-child(3) {
+  text-align: right;
+}
+.desk .chip {
+  grid-column: 1/-1;
+  font-size: 11px;
+  justify-self: start;
+  border-left: 2px solid;
+  padding-left: 6px;
+}
+.desk section,
+.desk article,
+.desk details {
+  border-top: 1px solid var(--qx-line, #292d28);
+  padding: 12px 0;
+  margin-top: 12px;
+}
+.desk article {
+  margin-top: 0;
+  padding: 8px 0;
+}
+.desk article .lock-balances {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  margin: 2px 0 6px;
+  font-size: 13px;
+}
+.desk article > .group {
+  margin: 0;
+}
+.desk article > .group button:last-child {
+  flex: 0 1 auto;
+}
+.desk p,
+.desk label,
+.desk details {
+  font-size: 14px;
+  color: var(--qx-muted, #a7aea3);
+}
+.desk label {
+  display: block;
+  margin-top: 14px;
+}
+.desk input {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  font-size: 16px;
+  background: var(--qx-field, #101310);
+  accent-color: var(--qx-sage, #a9bc9b);
+}
+.desk input[type='range'] {
+  padding: 0;
+}
+.desk :is(section, dialog) > button.primary {
+  width: 100%;
+  min-height: 46px;
+}
+.desk dialog {
+  width: min(100%, 460px);
+  max-width: 100%;
+  max-height: 90dvh;
+  padding: 12px 18px max(20px, env(safe-area-inset-bottom));
+  border-radius: 14px;
+  border: 1px solid var(--qx-line-2, #343932);
+  background: var(--qx-bg, #0c0f0d);
+  color: inherit;
+  overflow-y: auto;
+}
+.desk dialog::backdrop {
+  background: var(--qx-scrim, rgba(0, 0, 0, 0.72));
+}
+@media (max-width: 600px) {
+  .desk dialog {
+    margin: auto auto 0;
+    border-radius: 14px 14px 0 0;
+  }
+}

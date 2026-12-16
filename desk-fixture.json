@@ -1,0 +1,16 @@
+{
+ "owner":"0x1111111111111111111111111111111111111111",
+ "tokens":[
+ ["NOVA",18,1.25],["ARC",6,0.085],["TIDE",18,4.2],["GLOW",8,null]
+ ],
+ "blocks":[
+ {"token":0,"amount":"20000","filled":"3200","price":"1.1","days":30,"age":1140,"ends":604800,"right":"500"},
+ {"token":1,"amount":"750000","filled":"90000","price":"0.0805","days":7,"age":8000,"ends":201600,"mine":true},
+ {"token":2,"amount":"8500","filled":"8415","price":"3.6","days":90,"age":90600,"ends":400000},
+ {"token":3,"amount":"40000","filled":"250","price":"0.004","days":14,"age":78000,"ends":7200},
+ {"token":1,"amount":"5000","filled":"4000","price":"0.075","days":30,"age":200000,"ends":400,"closed":true,"mine":true},
+ {"token":0,"amount":"1900","filled":"0","price":"1.05","days":60,"age":300000,"ends":-400,"mine":true}
+ ],
+ "locks":[[0,"1200","100",9,30],[1,"8500","0",3,7],[2,"50","12",60,90],[3,"700","0",18,14]],
+ "stake":{"staked":"2500","total":"100000","pending":"400","readyDays":5}
+}

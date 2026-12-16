@@ -9,7 +9,7 @@
 // test). A step may carry a value (shown, and counted in the cost) and `predict` {to, salt}: its address is then the
 // factory's predictToken(connected wallet, salt), read once that factory has code (a test launch from this wallet).
 import {getWalletHub} from '/wallet-hub-fresh.mjs';
-import {chainById} from '/chains.mjs';
+import {chainById,hiddenChainsOn} from '/chains.mjs';
 import {readCreateNativeUSD} from '/qx-create-prices.mjs';
 
 // Live lock listing uses the router's current per-owner list, including stale entries.
@@ -51,6 +51,10 @@ export async function readNoteLocks({step,rpc,codeAt,from}){
  return {...plan,status:'none',tx,gas};
 }
 
+// The multi manifest groups the new routers under Trading. Require the
+// chain-specific factory clearance regardless of presentation group.
+export const needsFactoryGo=s=>s.id==='fee-router'||s.id==='multi-launch-contract'||s.group==='Launch contract'||s.group==='Terminal trading';
+
 if(typeof document!=='undefined'){
 const root=document.getElementById('qcs-root'),hub=getWalletHub(window),q=new URLSearchParams(location.search);
 const list=k=>new Set((q.get(k)||'').split(',').map(x=>x.trim()).filter(Boolean));
@@ -62,7 +66,7 @@ const FIRST=[...list('first')],FIRST_GROUPS=new Set(['Orders','Cross-chain buys'
 const firstOf=steps=>FIRST.map(id=>steps.find(s=>s.id===id&&FIRST_GROUPS.has(s.group))).filter(Boolean);
 const BASE_GROUPS=new Set(['Fee Safe','Shared launch contracts']);
 const SET=/^[a-z0-9-]{1,32}$/.test(q.get('set')||'')?q.get('set'):null;
-const needsFactoryGo=s=>s.group==='Launch contract'||s.group==='Terminal trading';
+
 // A chain that is not built in chains.mjs yet (Elysium mainnet before its site release) carries its network in the manifest.
 const net=id=>chainById(id)||M?.chains?.[id]?.network||null;
 const el=(tag,attrs={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs))if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v);n.append(...kids.filter(k=>k!=null&&k!==false));return n;};
@@ -145,6 +149,7 @@ const usdText=(chainId,w)=>{const p=usdOf[net(chainId)?.native||'ETH'];if(!(p>0)
 const native=(chainId,w)=>{const n=Number(w)/1e18;return (n===0?'0':n.toPrecision(3))+' '+(net(chainId)?.native||'ETH');};
 // Reads one chain: every step (in parallel), gas price, and the connected wallet's balance there.
 async function refresh(chainId){
+ if(M.chains[chainId]?.holdReason){draw();return;}
  const C=M.chains[chainId],S=state[chainId]||={steps:{},gasPrice:null,balance:null,read:false};
  const owner=hub.snapshot().current?.owner||null;
  for(const s of C.steps){if(s.kind==='note-locks'||S.steps[s.id]==='error')S.steps[s.id]=null;if(s.kind==='note-locks'){s.note=null;s.gas=null;}}
@@ -159,12 +164,13 @@ async function refresh(chainId){
 }
 async function refreshBalances(){
  const owner=hub.snapshot().current?.owner||null;
- await Promise.all(chainIds().map(async id=>{const S=state[id];if(!S)return;
+ await Promise.all(chainIds().map(async id=>{if(M.chains[id]?.holdReason)return;const S=state[id];if(!S)return;
   if(!owner){S.balance=null;return;}
   try{S.balance={owner,wei:BigInt(await rpc(id,'eth_getBalance',[owner,'latest']))};}catch{S.balance=null;}}));
  draw();
 }
 async function switchTo(chainId){
+ if(M.chains[chainId]?.holdReason){say(chainId,M.chains[chainId].holdReason);return;}
  currentStep=null;
  if(busy){say(chainId,'Wait for the current wallet request to finish.');return;}
  const conn=hub.snapshot().current;if(!conn){say(chainId,'Connect your wallet, then try again.');hub.open();return;}
@@ -176,6 +182,7 @@ async function switchTo(chainId){
  finally{busy=false;draw();refreshBalances();}
 }
 async function send(chainId,s){
+ if(M.chains[chainId]?.holdReason){say(chainId,M.chains[chainId].holdReason);return;}
  currentStep=s.id;
  let conn=hub.snapshot().current;if(!conn){say(chainId,'Connect your wallet, then try this step again.');hub.open();return;}
  if(busy){say(chainId,'Wait for the current wallet request to finish.');return;}
@@ -282,7 +289,7 @@ function chainIds(){
  return [...new Set(want)].filter(id=>M.chains[id]&&net(id));
 }
 function chainList(){
- const ids=Object.keys(M.chains).filter(id=>net(id));
+ const ids=Object.keys(M.chains).filter(id=>net(id)&&(!['43114','57073'].includes(id)||hiddenChainsOn()));
  return el('div',{},el('h2',{},'Choose a chain'),el('ul',{},
   el('li',{},el('a',{href:'?'+(SET?'set='+SET+'&':'')+'chains='+ids.join(',')},'All chains on one page')),
   ...ids.map(id=>el('li',{},el('a',{href:'?'+(SET?'set='+SET+'&':'')+'chain='+id},net(id).name+' ('+id+')')))));
@@ -293,24 +300,30 @@ function refreshNoteButton(chainId,st){
 }
 function section(chainId,many){
  const ch=net(chainId),C=M.chains[chainId],S=state[chainId]||{steps:{},gasPrice:null,balance:null},conn=hub.snapshot().current,cleared=go.has(chainId),rows=[];
+ if(C.holdReason)return el('section',{class:'qcs-chainset','data-chain':chainId},el('h2',{},ch.name+' ('+chainId+')'),el('p',{role:'status'},C.holdReason),el('p',{},'Network gas: '+ch.native),el('ul',{},...[...C.steps,...(C.pendingSteps||[])].map(s=>el('li',{},s.group+' · '+s.name))),el('p',{},'No deployment actions are available for this plan.'));
  if(many)rows.push(el('h2',{class:'qcs-chain'},ch.name+' ('+chainId+')'));
  // Render steps during the first read so Connect wallet remains available.
  let left=0n,leftValue=0n,prev='ok',done=0;
  for(const s of C.steps){const st=S?.steps[s.id]??null;if(st==='ok')done++;else{if(s.gas)left+=BigInt(s.gas);if(s.value)leftValue+=BigInt(s.value);}}
  const cost=S?.gasPrice!=null?left*S.gasPrice+leftValue:null;
+ const executionOnly=chainId==='57073'&&SET==='multi';
+ const unpriced=C.feeRouter&&C.steps.some(s=>!s.gas&&S.steps[s.id]!=='ok');
+ const approval=C.feeRouter?'launch contract and fee router':'launch contract';
+ const estimateNote=executionOnly?' for execution. The wallet may also include data and operator fees.':' in all at today’s '+gwei(S.gasPrice)+'. Keep at least twice that in the wallet.';
  const valued=C.steps.filter(s=>s.value&&BigInt(s.value)>0n);
  const bal=S?.balance&&conn&&S.balance.owner===conn.owner?S.balance.wei:null;
  rows.push(el('dl',{},
   ...(many?[]:[el('dt',{},'Chain'),el('dd',{},ch.name+' ('+chainId+')')]),
   ...(C.safe?[el('dt',{},'Fee Safe'),el('dd',{},C.safe+' · 2-of-2: '+M.owners.join(', '))]:[el('dt',{},'Fee wallet'),el('dd',{},(C.platform||'')+(C.platformName?' · '+C.platformName:''))]),
   el('dt',{},'Launch contract'),el('dd',{},C.factory||M.factory),
+  ...(C.feeRouter?[el('dt',{},'Fee router'),el('dd',{},C.feeRouter)]:[]),
   ...(chainById(chainId)?[]:[el('dt',{},'Network'),el('dd',{},'Chain '+chainId+' · '+ch.native+' · '+ch.rpc+'. The first Send adds and switches it in your wallet; then connect again once.')]),
   el('dt',{},'Every step'),el('dd',{},valued.length?'Network gas, plus '+valued.map(s=>native(chainId,BigInt(s.value))+' sent with “'+s.group+'”').join(', '):'Value 0 · network gas only'),
-  el('dt',{},'Go'),el('dd',{},(cleared?'Cleared for this chain':'Waiting for a go (go='+chainId+')')+(!C.steps.some(needsFactoryGo)?'':factoryGo.has(chainId)?' · launch contract cleared':' · launch contract needs factory='+chainId)),
+  el('dt',{},'Go'),el('dd',{},(cleared?'Cleared for this chain':'Waiting for a go (go='+chainId+')')+(!C.steps.some(needsFactoryGo)?'':factoryGo.has(chainId)?' · '+approval+' cleared':' · '+approval+' require'+(C.feeRouter?'':'s')+' factory='+chainId)),
   ...(C.optional?[el('dt',{},'Optional'),el('dd',{},C.optional)]:[]),
   el('dt',{},'Progress'),el('dd',{},done+' of '+C.steps.length+' set up'),
-  el('dt',{},'Still to send'),el('dd',{},left===0n&&leftValue===0n?(done===C.steps.length?'Nothing. This chain is set up.':C.steps.some(s=>s.kind==='note-locks'&&S.steps[s.id]!=='ok')?'Refresh after the steps above to check the stake locks.':'Nothing. This chain is set up.'):'About '+Number(left).toLocaleString('en-US')+' gas'+(leftValue?' + '+native(chainId,leftValue):'')+(cost!=null?', '+native(chainId,cost)+usdText(chainId,cost)+' in all at today’s '+gwei(S.gasPrice)+'. Keep at least twice that in the wallet.':'.')),
-  el('dt',{},'Your wallet here'),el('dd',{},!conn?'Connect your wallet to see its balance.':bal==null?'Refreshing':native(chainId,bal)+(cost!=null&&left>0n?(bal>=cost*2n?' · enough':bal>=cost?' · enough, but under twice the cost':' · not enough yet'):''))));
+  el('dt',{},'Still to send'),el('dd',{},unpriced?'Verify the Safe prerequisites to see the gas estimate.':left===0n&&leftValue===0n?(done===C.steps.length?'Nothing. This chain is set up.':C.steps.some(s=>s.kind==='note-locks'&&S.steps[s.id]!=='ok')?'Refresh after the steps above to check the stake locks.':'Nothing. This chain is set up.'):'About '+Number(left).toLocaleString('en-US')+' gas'+(leftValue?' + '+native(chainId,leftValue):'')+(cost!=null?', '+native(chainId,cost)+usdText(chainId,cost)+estimateNote:'.')),
+  el('dt',{},'Your wallet here'),el('dd',{},!conn?'Connect your wallet to see its balance.':bal==null?'Refreshing':native(chainId,bal)+(!executionOnly&&!unpriced&&cost!=null&&left>0n?(bal>=cost*2n?' · enough':bal>=cost?' · enough, but under twice the cost':' · not enough yet'):''))));
  // Wallet on another network: one tap to switch (the hub switches; Elysium is added from the manifest).
  if(conn&&conn.chainId!==chainId&&left>0n&&cleared){
   const b=el('button',{type:'button',class:'qtx-mini qas-go',disabled:busy},'Switch to '+ch.name);b.addEventListener('click',()=>switchTo(chainId));
@@ -344,13 +357,14 @@ function section(chainId,many){
 // sends each step that is not set up yet through the same send() as the per-step buttons (same checks, switches the
 // wallet per chain). One wallet confirmation per step; it stops at the first step that does not end Set up.
 let runningAll=false;
+const actionChainIds=()=>chainIds().filter(id=>!M.chains[id]?.holdReason);
 async function runAll(){
- const first=chainIds()[0];currentStep=M.chains[first]?.steps[0]?.id||null;
+ const first=actionChainIds()[0];if(!first)return;currentStep=M.chains[first]?.steps[0]?.id||null;
  if(busy||runningAll){say(first,'Wait for the current wallet request to finish.');return;}
  if(!hub.snapshot().current){say(first,'Connect your wallet, then press Set up everything again.');hub.open();return;}
  runningAll=true;draw();
  try{
-  for(const id of chainIds()){
+  for(const id of actionChainIds()){
    if(!go.has(id)){currentStep=M.chains[id].steps.find(s=>state[id]?.steps[s.id]!=='ok')?.id;say(id,'This chain is waiting for a go.');continue;}
    for(const s of M.chains[id].steps){
     if(state[id]?.steps?.[s.id]==='ok')continue;
@@ -359,14 +373,14 @@ async function runAll(){
     if(state[id]?.steps?.[s.id]!=='ok'){if(status.tone!=='bad')say(id,'Paused at '+net(id).name+'. Press Set up everything again to carry on.','bad');return;}
    }
   }
-  const left=chainIds().reduce((n,id)=>n+M.chains[id].steps.filter(s=>state[id]?.steps?.[s.id]!=='ok').length,0);
-  const remaining=chainIds().find(id=>M.chains[id].steps.some(s=>state[id]?.steps?.[s.id]!=='ok'));
+  const left=actionChainIds().reduce((n,id)=>n+M.chains[id].steps.filter(s=>state[id]?.steps?.[s.id]!=='ok').length,0);
+  const remaining=actionChainIds().find(id=>M.chains[id].steps.some(s=>state[id]?.steps?.[s.id]!=='ok'));
   currentStep=remaining?M.chains[remaining].steps.find(s=>state[remaining]?.steps?.[s.id]!=='ok').id:null;
-  say(remaining||chainIds()[0],left?'Done where this page has a go. '+left+' step(s) still need a go.':'Everything on this page is set up.','ok');
+  say(remaining||actionChainIds()[0],left?'Done where this page has a go. '+left+' step(s) still need a go.':'Everything on this page is set up.','ok');
  }finally{runningAll=false;draw();}
 }
 function allBar(){
- const ids=chainIds();let left=0,chains=0;
+ const ids=actionChainIds();let left=0,chains=0;
  for(const id of ids){const n=M.chains[id].steps.filter(s=>state[id]?.steps?.[s.id]!=='ok').length;left+=n;if(n)chains++;}
  const b=el('button',{type:'button',class:'qtx-mini qas-go',disabled:busy||runningAll||!left},runningAll?'Setting up…':left?'Set up everything ('+left+' steps on '+chains+' chains)':'Everything is set up');
  b.addEventListener('click',runAll);
@@ -377,7 +391,7 @@ function draw(){
  const ids=chainIds();
  if(!ids.length){root.replaceChildren(chainList());return;}
  const many=!!q.get('chains');
- root.replaceChildren(...(many&&ids.length>1?[allBar()]:[]),...ids.map(id=>section(id,many)));
+ root.replaceChildren(...(many&&actionChainIds().length>1?[allBar()]:[]),...ids.map(id=>section(id,many)));
 }
 async function start(){
  M=await fetch(SET==='round2'?'/full-launch/chain-setup-round-v2.json':SET?'/full-launch/chain-setup-'+SET+'-v1.json':'/full-launch/chain-setup-v1.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);

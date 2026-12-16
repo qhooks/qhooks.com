@@ -2,10 +2,10 @@
 import {chainById} from './chains.mjs';
 // Explicit USER wallet floors. chains.mjs currently only has arbRecapture.gasReserveWei:
 // those are keeper-wallet budgets, not user floors, and must not be reused here.
-export const NATIVE_FLOORS = Object.freeze({'1':300000000000000n,'8453':100000000000000n,'42161':100000000000000n,'4663':100000000000000n,'56':500000000000000n,'999':1000000000000000n,'99801':1000000000000000n,'99901':1000000000000000n,'143':10000000000000000n,solana:10000000n});
+export const NATIVE_FLOORS = Object.freeze({'1':300000000000000n,'8453':100000000000000n,'57073':100000000000000n,'42161':100000000000000n,'4663':100000000000000n,'56':500000000000000n,'999':1000000000000000n,'99801':1000000000000000n,'99901':1000000000000000n,'143':10000000000000000n,'43114':10000000000000000n,solana:10000000n});
 // v4 default 450k; Nitro estimates include L1 data in gas units. RH/Elysium's
 // existing signer uses a 900k own-v4 sell cap (server/oneclick.mjs PIPELINE_SELL_GAS).
-export const SELL_GAS_UNITS = Object.freeze({'1':450000n,'8453':450000n,'42161':900000n,'4663':900000n,'56':450000n,'999':450000n,'99801':900000n,'99901':900000n,'143':450000n});
+export const SELL_GAS_UNITS = Object.freeze({'1':450000n,'8453':450000n,'57073':450000n,'42161':900000n,'4663':900000n,'56':450000n,'999':450000n,'99801':900000n,'99901':900000n,'143':450000n,'43114':450000n});
 export function reserveFor({chainId,gasPriceWei=null,nativeUsd=null}) {
  const id=String(chainId),floor=BigInt(chainById(id)?.gasReserveWei??NATIVE_FLOORS[id]??100000000000000n);
  const price=gasPriceWei==null?0n:BigInt(gasPriceWei);

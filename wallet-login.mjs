@@ -46,7 +46,7 @@ export function solanaWalletLinks(url,origin=new URL(url).origin){
 export function loginMethods(inApp,x){return inApp?(x?['email','twitter']:['email']):(x?['email','google','twitter']:['email','google']);}
 export function loginLabel(inApp,x){return inApp?(x?'Continue with email or X':'Continue with email'):(x?'Continue with email, Google or X':'Continue with email or Google');}
 const qhLoginBindings=new WeakMap();
-export function bindWalletLogin({target=window,document:d=document,hub=getWalletHub(target),load=()=>import('/privy/entry.orders-b0bf07fa58.session-735dc26adc95.js')}={}){
+export function bindWalletLogin({target=window,document:d=document,hub=getWalletHub(target),load=()=>import('/privy/entry.orders-b0bf07fa58.session-735dc26adc95.preview-b10af9ce534b.js')}={}){
  const $=id=>d.getElementById('qhc-'+id),button=$('email-login');if(!button)return;
  if(qhLoginBindings.has(target))return qhLoginBindings.get(target);
  const bridge=embeddedWalletProvider(target,{uuid:EMBEDDED_UUID,name:'QHooks login',rdns:EMBEDDED_RDNS});

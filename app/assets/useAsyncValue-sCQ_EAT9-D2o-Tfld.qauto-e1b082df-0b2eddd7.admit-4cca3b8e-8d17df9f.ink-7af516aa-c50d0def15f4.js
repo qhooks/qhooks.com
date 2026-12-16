@@ -1,0 +1,1 @@
+import{r as t}from"./index-Cw7AnAFb.qauto-e1b082df-74186a75.admit-4cca3b8e-11e0c977.ink-7af516aa-29e36ca9a40f.js";const a=e=>{let[r,c]=t.useState();return t.useEffect(()=>{e().then(o=>{c(o)}).catch(()=>{})},[]),r};export{a as e};
