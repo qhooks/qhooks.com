@@ -238,7 +238,7 @@ if (dialog) {
     card.querySelector('.qwm-short').textContent = short(cur.owner);
     card.querySelector('.qwm-wtype').textContent = TYPE[cur.entry?.rdns] || cur.entry?.name || 'Browser wallet';
     renderSwitcher();
-    links.replaceChildren(...[['Edit profile', profileUrl({wallet:cur.owner,edit:true})], ['My QHooks', '/me'], ['Portfolio', portfolio], ['Rewards', '/me#qa-rewards'], ['My launches', '/me#qa-launches'], ['Wallets', '/wallets']].map(([t, h]) => { const a = el('a', null, t); a.href = h; a.addEventListener('click', () => dialog.close()); return a; }));
+    links.replaceChildren(...[['Edit profile', profileUrl({wallet:cur.owner,edit:true})], ['My QHooks', '/me'], ['Portfolio', portfolio], ['Rewards', '/me#qa-rewards'], ['My launches', '/me#qa-launches'], ['Wallets', '/wallets'], ['Bridge', '/bridge']].map(([t, h]) => { const a = el('a', null, t); a.href = h; a.addEventListener('click', () => dialog.close()); return a; }));
     for(const [mode,label]of [['tour','Tour'],['whats-new',"What's new"]]){const b=el('button','qhc-secondary',mode==='whats-new'&&firstRunStatus.owner===cur?.owner?.toLowerCase()&&firstRunStatus.newCount?label+' · New':label);b.type='button';b.dataset.firstRun=mode;b.addEventListener('click',()=>{dialog.close();void openFirstRun(mode,{returnFocus:firstRunReturnFocus(window)},window,cur?.owner);});links.append(b);}
     renderTrades(); loadBalances(); renderCash(); home.refresh();
   };
