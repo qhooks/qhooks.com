@@ -1,0 +1,263 @@
+* {
+  box-sizing: border-box;
+  font-style: normal !important;
+  border-radius: 0;
+}
+::placeholder {
+  font-style: normal;
+  color: #999b96;
+}
+:root {
+  color-scheme: dark;
+  --paper: #f2f2eb;
+  --mint: #a3e2bf;
+  --line: #343635;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+  background: #101211;
+  color: var(--paper);
+  font:
+    16px/1.4 system-ui,
+    sans-serif;
+}
+body {
+  max-width: 1080px;
+  margin: auto;
+  padding: 0 clamp(16px, 4vw, 48px) 64px;
+}
+header,
+nav,
+.row,
+.strip,
+#bar,
+#wallets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+header {
+  height: 80px;
+}
+#brand {
+  letter-spacing: -0.07em;
+  font-size: 29px;
+}
+#brand::before {
+  content: '///';
+  margin-right: 8px;
+  color: var(--mint);
+}
+nav,
+.row {
+  border-bottom: 1px solid var(--line);
+}
+nav small {
+  margin-left: auto;
+  text-align: right;
+}
+small,
+label,
+#estimate,
+p {
+  color: #b7bbb6;
+  font-size: 14px;
+}
+label {
+  display: block;
+  margin: 18px 0 6px;
+}
+button,
+input {
+  appearance: none;
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: 600 14px system-ui;
+  padding: 0 10px;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+button[aria-pressed='true'],
+a,
+output {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+nav button {
+  border-color: transparent;
+  border-bottom-width: 2px;
+}
+nav button[aria-pressed='true'] {
+  border-color: transparent transparent var(--mint);
+}
+@media (hover: hover) {
+  button:enabled:hover {
+    border-color: var(--mint);
+    background: #24372e;
+    color: var(--paper);
+  }
+}
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+input,
+b,
+output,
+a,
+#quick button {
+  font: 16px var(--mono);
+}
+input {
+  width: 100%;
+  background: #181b19;
+}
+#amount {
+  font-size: 30px;
+  height: 60px;
+}
+.grid {
+  display: grid;
+  gap: 24px;
+}
+section {
+  min-width: 0;
+}
+main {
+  margin-top: 24px;
+}
+#panel {
+  max-width: 620px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+h1,
+h2 {
+  font-size: 25px;
+  letter-spacing: -0.045em;
+  margin: 0;
+  line-height: 44px;
+}
+#search {
+  margin-top: 10px;
+}
+.strip,
+#estimate {
+  margin: 10px 0;
+}
+.strip button {
+  flex: 1;
+}
+#picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+#picker button {
+  text-align: left;
+  padding: 6px;
+  font: 600 15px var(--mono);
+  min-height: 54px;
+}
+#picker button[aria-pressed='true'] {
+  background: #1b2c23;
+}
+#picker button::before {
+  content: '+';
+  float: right;
+}
+#picker button[aria-pressed='true']::before {
+  content: '✓';
+}
+#picker small {
+  display: block;
+  font: 11px system-ui;
+  width: 100%;
+}
+.row {
+  min-height: 50px;
+  padding: 4px 0;
+}
+.row > :first-child {
+  margin-right: auto;
+}
+.row input {
+  text-align: right;
+  width: 78px;
+  padding: 3px;
+}
+.row b {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+#bar {
+  gap: 2px;
+  margin: 12px 0;
+  height: 8px;
+}
+#bar span {
+  background: var(--mint);
+  height: 100%;
+}
+.primary {
+  background: var(--mint);
+  color: #101211;
+  border: 0;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  font-size: 16px;
+}
+#error,
+.bad {
+  color: #ff918a;
+}
+#wallets {
+  flex-wrap: wrap;
+}
+[hidden] {
+  display: none !important;
+}
+@media (min-width: 800px) {
+  main {
+    margin-top: 48px;
+  }
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8%;
+  }
+  #picker {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #picker button {
+    min-height: 66px;
+    padding: 12px;
+  }
+}
+#panel a {
+  display: inline-block;
+  min-height: 44px;
+  padding-block: 12px;
+  max-width: 100%;
+}
+#panel h3 {
+  margin: 22px 0 4px;
+  font-size: 17px;
+}
+#panel > button:not(.primary) {
+  margin: 6px 0;
+}
+#picker button:disabled {
+  opacity: 0.85;
+}
+#picker button:disabled::before {
+  content: none;
+}

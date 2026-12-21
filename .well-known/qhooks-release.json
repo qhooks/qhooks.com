@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "05539795-0331-4c04-a718-9004205b32fd",
+  "releaseId": "7a36875b-fd76-4a84-b30f-6a7c399296ab",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -269852,6 +269852,18 @@
       "sha256": "3e29b5367c7dbbac057fac0fee600de118b7be0c21941aa419c3bd2c47cd4199",
       "bytes": 3428
     },
+    "baskets.html": {
+      "sha256": "518a60668d52c23c2c47da08f595101aadd6b3ea1edbe2f397d36d80277d171b",
+      "bytes": 2066
+    },
+    "baskets/app.css": {
+      "sha256": "25e5dedde48b6006f62aaa74da59fd4ad517938cfc853791ae60345abb19a87f",
+      "bytes": 3887
+    },
+    "baskets/app.js": {
+      "sha256": "db7413ae192ef30faea6d602596e79b55b309a1b94018c45858bbde59ad96834",
+      "bytes": 326823
+    },
     "board.html": {
       "sha256": "a5c12fa6b625dbb31018ee609e9a7129cc653c56ea6b0ebdead2adf39dd56573",
       "bytes": 13059
@@ -299901,5 +299913,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "1b749b008e4b9861fc2b2fa468023518804ef1072bd949ca0ece9c0ad3ea6c51"
+  "contentDigest": "beba1aa0c2a9a5c10b3b6ecb1102bdc158b6e9c3e64f718136e67d4e379730f1"
 }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Baskets · QHooks</title>
+    <link rel="stylesheet" href="/baskets/app.css" />
+    <script type="module" src="/baskets/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong id="brand"></strong>
+      <button id="connect">Connect wallet</button>
+    </header>
+    <div id="wallets" hidden></div>
+    <nav aria-label="Basket">
+      <button id="build" aria-pressed="true">Build</button>
+      <button id="holdings" aria-pressed="false">Holdings</button>
+      <small id="mode">Robinhood Chain</small>
+    </nav>
+    <main>
+      <div id="editor" class="grid">
+        <section>
+          <h1>Choose assets</h1>
+          <input
+            type="search"
+            id="search"
+            placeholder="Search by symbol"
+            aria-label="Search by symbol"
+          />
+          <div class="strip" id="filters">
+            <button aria-pressed="true">All</button>
+            <button aria-pressed="false">Stocks</button>
+            <button aria-pressed="false">Crypto</button>
+          </div>
+          <div id="picker"></div>
+        </section>
+        <section>
+          <div class="row">
+            <h2>Your mix</h2>
+            <button id="even">Even out</button>
+          </div>
+          <div id="bar" aria-hidden="true"></div>
+          <div id="weights"></div>
+          <div class="row">Total <output id="total"></output></div>
+          <label for="amount">Amount in USDG</label>
+          <input id="amount" inputmode="decimal" placeholder="0.00" autocomplete="off" />
+          <div id="quick" class="strip">
+            <button>$100</button><button>$500</button><button>$2,000</button>
+          </div>
+          <div id="estimate" role="status"></div>
+          <button class="primary" id="review" disabled>Review basket</button>
+        </section>
+      </div>
+      <section id="panel" hidden></section>
+      <p id="error" role="alert"></p>
+    </main>
+  </body>
+</html>
