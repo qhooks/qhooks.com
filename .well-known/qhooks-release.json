@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "6662ba93-9693-4d51-a287-86815966e515",
+  "releaseId": "ff3aac99-8e4f-4414-9d1e-ed91f52f5f82",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -269856,6 +269856,10 @@
       "sha256": "f6ed5dcb5600d4b5762aa7a08086d13f8c4e11ae99d607c7a53eb16175598ac6",
       "bytes": 17056
     },
+    "basketry-assets-r2.html": {
+      "sha256": "45da618d4de5607f1c2849c1170e16cc6d14aca61cbc88062235964164b7d32c",
+      "bytes": 17043
+    },
     "baskets.html": {
       "sha256": "518a60668d52c23c2c47da08f595101aadd6b3ea1edbe2f397d36d80277d171b",
       "bytes": 2066
@@ -270655,6 +270659,10 @@
     "full-launch/basketry-assets-r1-v1.json": {
       "sha256": "80c5bb9d381804100970d28ce7f82ccbea5d69ffa61d7d9809648e6d66ddc2b1",
       "bytes": 23792
+    },
+    "full-launch/basketry-assets-r2-v1.json": {
+      "sha256": "a62103b83d176888f297eaaf2b294a83465eb145f1368e64fc864a90853665f0",
+      "bytes": 97501
     },
     "full-launch/chain-setup-agents-v1.json": {
       "sha256": "afac56e116cfb3d46081ab30b0a957e021c468bc622b269030093734727fffbc",
@@ -287472,6 +287480,10 @@
       "sha256": "6f3914518e5c6d9ddfe543666dd8b034aee2b4425450653551205bf0f35edb74",
       "bytes": 8675
     },
+    "qx-basketry-assets-r2.mjs": {
+      "sha256": "88f28469b4bc3ef8642627036fe6a78fd7f10221f2cf58f4ccc22185c263a326",
+      "bytes": 9771
+    },
     "qx-bazaar-test-core.mjs": {
       "sha256": "f4cf8d8f0539d9456d2002750faacf81816b158a2065d08fe10cd0e57a3c9b23",
       "bytes": 6908
@@ -299925,5 +299937,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "f2dd70908a641ba8be87cc5bfb3c2fe8179393f85429e40d09b3c578db8f5972"
+  "contentDigest": "49e3d56e879e02b43a42ad8a3f5fd04d02f0786df99b599599d400c991acc6f7"
 }
