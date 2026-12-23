@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "46a1ab1b-d329-446d-ac61-d6aaf9936cdd",
+  "releaseId": "20165925-e006-4804-9f88-d19bd14ba01b",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -273356,6 +273356,10 @@
       "sha256": "c4f17d2d2052ad8ded8d39daacde167411a787c76050dfaac020ef97a2c87374",
       "bytes": 56147
     },
+    "full-launch/chain-setup-basketry2-multichain-v1.json": {
+      "sha256": "91a6a5a45a64a90bbb45fb878628a9b3d25aaa3fe1015b63279c4a1066472f5f",
+      "bytes": 264816
+    },
     "full-launch/chain-setup-basketry2-v1.json": {
       "sha256": "beee94e8d4dfdf21edb96d6a1f2aa9d9cc6d21c97bbcce47965e39a95846bd6f",
       "bytes": 99986
@@ -302617,5 +302621,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "42fd77cbd0a5177335b2a777beecaa5c3e3db0a5cc66ad1de0b10f13c319fe36"
+  "contentDigest": "f365405437c9a211316bdab535fc51e85425c36b10f403d08efa7695308594fe"
 }
