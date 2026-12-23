@@ -34,7 +34,7 @@ const rows = [
     // from 0: the indexer starts at the chain head on its first scan; set the deploy block once it is on chain.
     saleLaunch: { address: '0x707d79c32bea8f9773a81569fbacc64ab0502044', from: 0 },
     feeModel: 'op-stack', feeAccounting: 'separate-data-and-operator-fees', feeCapWei: null, gasFloorWei: null,
-    native: 'ETH', rpc: 'https://mainnet.base.org', logsRpc: 'https://qhooks.com/api/logs-rpc/8453', logStep: 4000, blockTime: 2,
+    native: 'ETH', rpc: 'https://mainnet.base.org', logsRpc: 'https://qhooks.com/api/logs-rpc/8453', logStep: 4000, blockTime: 0.2,
     explorer: 'https://basescan.org',
     contracts: { manager: '0x498581ff718922c3f8e6a244956af099b2652b2b', stateView: '0xa3c0c9b65bad0b08107aa264b0f3db444b867a71', quoter: '0x0d5e0f971ed27fbff6c2837bf31316121532048d', router: '0x6ff5693b99212da76ad316178a184ab56d299b43', permit2: '0x000000000022d473030f116ddee9f6b43ac78ba3', extended: false },
     quote: { address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', decimals: 6, wrapNative: false },
