@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "releaseId": "40703487-c5fe-490a-b11c-f6c8d32b4a0f",
+  "releaseId": "d41a96b1-32c2-4a54-a364-59a10faac855",
   "scope": "full-static-public-assets",
   "algorithm": "sha256",
   "excludedDirectories": [
@@ -220804,6 +220804,10 @@
       "sha256": "842120559271b136a35ff4a18f47e7810f44b7a0d48b33839832d7d44024ab79",
       "bytes": 3453
     },
+    "b/roadmap27/ribbon.a07e87b6c26e.jpg": {
+      "sha256": "a07e87b6c26eba4f96144a2b96ff660453aa3e805c08057762ab3deeee66b793",
+      "bytes": 43139
+    },
     "b/round-20261121/board/c.23ZLJ2EV.mjs": {
       "sha256": "bd0351886eaf0f84829b9ef447dfc906ee918491e967fed47929e56e3eda29cd",
       "bytes": 877
@@ -302133,8 +302137,8 @@
       "bytes": 8142
     },
     "roadmap.html": {
-      "sha256": "4a23a6feabfba3e5852a893293a3e0fd78d15e01741099a2f27d6383d9107100",
-      "bytes": 12911
+      "sha256": "17c3b8a518de936c0a707a0a2a3d1a34ddb419ebbc6540e3334f4ab24da3f960",
+      "bytes": 14108
     },
     "robots.txt": {
       "sha256": "508fb801db3b3376762c14348b6cf8ae10949debaa0762b8b12409cd7b32ba2d",
@@ -303513,5 +303517,5 @@
       "bytes": 7145
     }
   },
-  "contentDigest": "9d0e9e4ebdf207ee677ac103ec61b41c61927a56c4c4acd01d2ac0403bbbece1"
+  "contentDigest": "cf4d0bfe240b3a247e12d6846ebcc9ecdeece1cabae2cbfce050da6ac2f1af0e"
 }
