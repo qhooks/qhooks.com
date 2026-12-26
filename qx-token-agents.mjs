@@ -21,33 +21,146 @@ export async function deriveOrbioKey(provider,wallet){
  return 'sk-orb-0-'+btoa(String.fromCharCode(...bytes));
 }
 const messages={active_agent_limit:'You already have five active agents. Close one before minting another.',connect_in_app:'Connect and sign in to QHooks, then retry.',wallet_unfunded:'Your agent is minted and paused. Fund your connected wallet before activating it.',plan_not_understood:'Some of the plan could not be parsed. Use clear amounts and price, dip or time triggers.',preview_required:'Review a fresh preview before activating this plan.',agent_key_required:'Attach your wallet-derived Orbio key before activating AI.',agent_encryption_unavailable:'AI key storage is not configured. Your key was not saved.',sign_in:'Sign in with your connected wallet.',agent_unavailable:'Agent data is unavailable. Please retry.'};
-function explain(e){return messages[e.message]||'This action could not finish. Your current plan is preserved; check the fields and try again.';}
-function formObject(form){return Object.fromEntries(new FormData(form));}
-function goProfile(id){if(location.pathname.startsWith('/new')||location.hash.startsWith('#/')){location.hash='#/agents/'+id;}else location.href='/agents/'+id;}
-function dialog(html){const previous=document.activeElement,d=document.createElement('dialog');d.className='ta-dialog';d.setAttribute('aria-labelledby','ta-mint-title');d.innerHTML=html;document.body.append(d);d.addEventListener('close',()=>{d.remove();if(previous?.isConnected)previous.focus();},{once:true});d.querySelector('[data-ta-dismiss]')?.addEventListener('click',()=>d.close());d.showModal();return d;}
-export function openMintSheet(context={}){
- const d=dialog(mintSheet(context)),form=d.querySelector('form'),notice=d.querySelector('[data-ta-message]'),submit=form.querySelector('[type=submit]'),previewButton=d.querySelector('[data-ta-preview-button]');let preview=null,fingerprint='',previewKey;d.addEventListener('close',()=>{previewKey=undefined;},{once:true});
- const update=()=>{const values=formObject(form),brain=values.brain;if(brain!=='ai')previewKey=undefined;previewButton.textContent=brain==='ai'&&values.sampleAi?'Preview AI · up to '+Math.min(8,+values.callsPerHour||0)+' CREDIT calls':'Preview last 7 days';d.querySelector('[data-ta-signal]').hidden=brain!=='signal';d.querySelector('[data-ta-ai]').hidden=brain!=='ai';d.querySelector('[data-ta-strategy]').hidden=brain==='signal';form.elements.token.required=brain==='levels';form.elements.strategy.required=brain!=='signal';form.elements.selection.required=brain==='signal';if(JSON.stringify(values)!==fingerprint){preview=null;submit.disabled=true;}};
- form.addEventListener('input',update);form.addEventListener('change',update);update();
- previewButton.addEventListener('click',async()=>{if(!form.reportValidity())return;previewButton.disabled=true;notice.textContent='Replaying available own-index history…';
-  try{await signedIn();const values=formObject(form),draft=mintFormValues(values);if(draft.brain==='ai'&&values.sampleAi){if(!previewKey){const w=globalThis.QHWallet.current();previewKey=await deriveOrbioKey(w.provider,w.address);}draft.apiKey=previewKey;draft.sampleAi=true;}try{preview=await api('preview',draft);}finally{delete draft.apiKey;}fingerprint=JSON.stringify(values);d.querySelector('[data-ta-preview]').innerHTML=previewTable(preview);submit.disabled=false;notice.textContent='Review the results, coverage and limits before activating.';}catch(e){notice.textContent=explain(e);}finally{previewButton.disabled=false;}
- });
- form.addEventListener('submit',async event=>{event.preventDefault();if(!form.reportValidity()||!preview||JSON.stringify(formObject(form))!==fingerprint)return;submit.disabled=true;const draft=mintFormValues(formObject(form));
-  try{await signedIn();if(draft.brain==='ai'){notice.textContent='Approve the Orbio key message in your wallet. This authorizes inference using your own CREDIT.';const w=globalThis.QHWallet?.current?.();draft.apiKey=previewKey||await deriveOrbioKey(w?.provider,w?.address);}
-   const minted=await api('mint',draft);delete draft.apiKey;
-   try{await api('activate',{id:minted.id,previewId:preview.id});}catch{/* The free identity is kept paused; the owner can fund/review on its page. */}
-   d.close();goProfile(minted.id);
-  }catch(e){notice.textContent=explain(e);submit.disabled=false;}finally{delete draft.apiKey;}
- });return d;
+const aiWords = 'AI drafts the rules on the Agents page, and you approve them there.';
+const aiLink = '<p role="status">' + aiWords + ' <a href="/app/community/agents">Open Agents</a></p>';
+Object.assign(messages, {
+  rule_review_required: aiWords,
+  frozen: 'Your agents are frozen. Turn off the freeze before starting an agent.',
+  paused: 'This agent is paused. Resume it when you are ready to trade.',
+  higher_limits: 'Keep your current limits or lower them for this version.',
+  open_positions: 'Wait until all positions and pending trades are settled before changing rules.',
+  pause_required: 'Pause the agent before changing its rules.',
+});
+function aiReview() {
+  return dialog('<h2 id="ta-mint-title">Approve AI rules</h2>' + aiLink +
+    '<button data-ta-dismiss>Close</button>');
+}
+function explain(e) {
+  return messages[e.message] || 'This action could not finish. Your current plan is preserved; check the fields and try again.';
+}
+function formObject(form) {
+  return Object.fromEntries(new FormData(form));
+}
+function goProfile(id) {
+  if (location.pathname.startsWith('/new') || location.hash.startsWith('#/')) {
+    location.hash = '#/agents/' + id;
+  } else {
+    location.href = '/agents/' + id;
+  }
+}
+function dialog(html) {
+  const previous = document.activeElement;
+  const d = document.createElement('dialog');
+  d.className = 'ta-dialog';
+  d.setAttribute('aria-labelledby', 'ta-mint-title');
+  d.innerHTML = html;
+  document.body.append(d);
+  d.addEventListener('close', () => {
+    d.remove();
+    if (previous?.isConnected) previous.focus();
+  }, { once: true });
+  d.querySelector('[data-ta-dismiss]')?.addEventListener('click', () => d.close());
+  d.showModal();
+  return d;
+}
+export function openMintSheet(context = {}) {
+  const d = dialog(mintSheet(context));
+  const form = d.querySelector('form');
+  const notice = d.querySelector('[data-ta-message]');
+  const submit = form.querySelector('[type=submit]');
+  const previewButton = d.querySelector('[data-ta-preview-button]');
+  let preview = null;
+  let fingerprint = '';
+  const update = () => {
+    const values = formObject(form);
+    const brain = values.brain;
+    notice.textContent = '';
+    previewButton.hidden = brain === 'ai';
+    submit.hidden = brain === 'ai';
+    previewButton.textContent = 'Preview last 7 days';
+    d.querySelector('[data-ta-signal]').hidden = brain !== 'signal';
+    d.querySelector('[data-ta-ai]').hidden = brain !== 'ai';
+    d.querySelector('[data-ta-ai]').innerHTML = aiLink;
+    d.querySelector('[data-ta-strategy]').hidden = brain !== 'levels';
+    form.elements.token.required = brain === 'levels';
+    form.elements.strategy.required = brain === 'levels';
+    form.elements.selection.required = brain === 'signal';
+    if (JSON.stringify(values) !== fingerprint) {
+      preview = null;
+      submit.disabled = true;
+    }
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+  previewButton.addEventListener('click', async () => {
+    if (formObject(form).brain === 'ai') {
+      notice.innerHTML = aiLink;
+      return;
+    }
+    if (!form.reportValidity())
+      return;
+    previewButton.disabled = true;
+    notice.textContent = 'Replaying available own-index history…';
+    try {
+      await signedIn();
+      const values = formObject(form);
+      const draft = mintFormValues(values);
+      preview = await api('preview', draft);
+      fingerprint = JSON.stringify(values);
+      d.querySelector('[data-ta-preview]').innerHTML = previewTable(preview);
+      submit.disabled = false;
+      notice.textContent = 'Review the results, coverage and limits before activating.';
+    }
+    catch (e) {
+      notice.textContent = explain(e);
+    }
+    finally {
+      previewButton.disabled = false;
+    }
+  });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (formObject(form).brain === 'ai') {
+      notice.innerHTML = aiLink;
+      return;
+    }
+    if (!form.reportValidity() || !preview || JSON.stringify(formObject(form)) !== fingerprint)
+      return;
+    submit.disabled = true;
+    const draft = mintFormValues(formObject(form));
+    try {
+      await signedIn();
+      const minted = await api('mint', draft);
+      delete draft.apiKey;
+      try {
+        await api('activate', { id: minted.id, previewId: preview.id });
+      }
+      catch { /* The free identity is kept paused; the owner can fund/review on its page. */ }
+      d.close();
+      goProfile(minted.id);
+    }
+    catch (e) {
+      notice.textContent = explain(e);
+      submit.disabled = false;
+    }
+    finally {
+      delete draft.apiKey;
+    }
+  });
+  return d;
 }
 async function reviewExisting(p,agent){
+  if (p.brain === 'ai') return aiReview();
  const config=agent.config,plan={...config,chainId:agent.chainId,token:agent.token};delete plan.personal;delete plan.previewId;
  const preview=await api('preview',{name:p.name,avatar:p.avatar,brain:p.brain,plan});
  const d=dialog('<div class="ta-heading"><h2 id="ta-mint-title">Review before activation</h2><button data-ta-dismiss aria-label="Close preview">×</button></div>'+previewTable(preview)+'<p data-ta-message role="status"></p><button class="ta-primary" data-ta-activate>Activate this plan</button>');
  d.querySelector('[data-ta-activate]').onclick=async()=>{try{await api('activate',{id:p.id,previewId:preview.id});d.close();refreshRoute(true);}catch(e){d.querySelector('[data-ta-message]').textContent=explain(e);}};
 }
 async function editLimits(p){
+  if (p.brain === 'ai') return aiReview();
  const agents=await api('list'),agent=agents.agents.find(a=>a.id===p.id);if(!agent)return;
+  if (agent.config.authorVersion) return aiReview();
  const l=agent.config.limits,d=dialog('<form class="ta-form"><div class="ta-heading"><h2 id="ta-mint-title">Plan & limits</h2><button type="button" data-ta-dismiss aria-label="Close settings">×</button></div><ul>'+p.rules.map(r=>'<li>'+esc(r)+'</li>').join('')+(p.brain==='ai'?'<label>Strategy<textarea name="strategy" minlength="8" maxlength="4000">'+esc(agent.config.strategy)+'</textarea></label>':'')+'<div class="ta-fields">'+[['perTradeUsd','Per trade'],['perDayUsd','Per day'],['totalUsd','Total spend'],['maxOpenPositions','Open positions']].map(([k,label])=>'<label>'+label+'<input name="'+k+'" type="number" min="'+(k==='maxOpenPositions'?'1':'0')+'" '+(k==='maxOpenPositions'?'max="20"':'')+' step="'+(k==='maxOpenPositions'?'1':'any')+'" value="'+l[k]+'" required></label>').join('')+'</div><p data-ta-message role="status"></p><button class="ta-primary" type="submit">Save & preview</button></form>');
  d.querySelector('form').onsubmit=async event=>{event.preventDefault();const v=formObject(event.target),limits={...l};for(const k of Object.keys(limits))if(k in v)limits[k]=+v[k];try{await api('edit',{id:p.id,limits,...(p.brain==='ai'?{strategy:v.strategy}:{})});d.close();const next=(await api('list')).agents.find(a=>a.id===p.id);await reviewExisting(p,next);}catch(e){d.querySelector('[data-ta-message]').textContent=explain(e);}};
 }
