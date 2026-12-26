@@ -1,3 +1,4 @@
+import { guardHolding } from './qx-pool-depth.mjs';
 import {qualifySolanaTotal} from './qx-portfolio-status.mjs';
 import {portfolioPriceFields,allocatePortfolioValuation} from './qx-portfolio-pricing.mjs';
 import {portfolioTotals} from './qx-wallet-pnl.mjs';
@@ -72,6 +73,7 @@ export function reconcilePortfolio(report,previous,now=known(report?.at)?report.
  });
  for(const c of prior.values())next.chains.push({...c,native:{...balanceClock(priced(c.native,previous?.at,now,c.chainId),previous?.at),balanceRefreshing:true},tokens:c.tokens.map(t=>({...balanceClock(priced(t,previous?.at,now,c.chainId),previous?.at),balanceRefreshing:true})),balancesRefreshing:true,error:c.error||'balances_unavailable'});
  next.partial=!!report.partial||inventoryPending||next.chains.some(c=>{const s=chainReadState(c);return s.balances||s.positions||s.prices;});
+ for (const chain of next.chains) chain.tokens.forEach(guardHolding);
  allocatePortfolioValuation(next,{now});next.totals=portfolioTotals(next.chains);return qualifySolanaTotal(next);
 }
 // PORTFOLIOPRICE (2026-11-28): the last pass over every portfolio answer, server and device alike. Each holding goes
@@ -84,7 +86,7 @@ export function applyPortfolioLiveGate(report,{now=Date.now()}={}){
   if(!a||typeof a!=='object'||a.noMarket)return a;
   const next=portfolioPriceFields(a,{chainId,token:a.address,now}),u=amount(next);
   if(known(next.priceUsd)&&next.priceUsd>0)next.valueUsd=u===0?0:known(u)?u*next.priceUsd:null;
-  return next;
+  return a.address ? guardHolding(next) : next;
  };
  for(const c of report.chains){
   c.native=gate(c.native,c.chainId);c.tokens=(c.tokens||[]).map(t=>gate(t,c.chainId));

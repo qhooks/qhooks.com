@@ -1,3 +1,4 @@
+import { thinPool } from './qx-pool-depth.mjs';
 import{discoveryExcludedAsset}from'./qx-major-assets.mjs';
 import {chainById} from './chains.mjs';
 import {stockPair} from './full-launch/packages/multichain-launch/stock-pairs.mjs';
@@ -32,7 +33,7 @@ export function observedActivity(row,window='h24'){
 const finite=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const explicitRange=value=>value!==null&&value!==undefined&&String(value).trim()!==''&&Number.isFinite(Number(value))&&Number(value)>=0;
 export function trendingCandidate(row,{window='h24',filters={}}={}){
- if(!discoveryCandidate(row))return false;
+ if (!discoveryCandidate(row) || thinPool(row)) return false;
  const liquidity=number(row.liquidityUsd),floor=explicitRange(filters.liquidityMin)||explicitRange(filters.liquidityMax)?0:1000;
  if(liquidity===null||liquidity<floor)return false;
  return ![finite(row.change?.h24),finite(row.change?.[window])].some(move=>move!==null&&move<-.9);

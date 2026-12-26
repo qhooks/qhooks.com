@@ -1,3 +1,4 @@
+import { thinPool } from './qx-pool-depth.mjs';
 // Callout scoring core. Pure functions, no I/O. Points split the daily pool (10% of terminal fees).
 // v3 (Randall 2026-11-12, "pattern pumpfun model … improve it a little"): 1 point = 1 US cent of weighted followers'
 // profit. A follower is a wallet that bought the called token because of the call within 24 h: through the call's Buy
@@ -73,7 +74,7 @@ export function scoreCalls({calls,follows,refs=new Map(),tradesOf,mark,excluded=
    for(const [follower,how] of cand){
     if(follower===c.caller){skip('self');continue;}
     const p=positionProfit(tradesOf(c.marketKey,follower)||[],{from:how.from,to:end,markAt,markPrice:m.price});
-    if(!p)continue;
+    if (!p || (p.bought > p.sold && thinPool(m))) continue;
     if(!how.link&&how.since>p.firstBuyAt-rules.minFollowAgeMs){skip('new_follow');continue;}
     const seen=firstSeen(follower);if(!(seen>0)||seen>p.firstBuyAt-rules.minWalletAgeMs){skip('new_wallet');continue;}
     if(p.cost*usd<rules.minCostUsd){skip('small_buy');continue;}
@@ -81,7 +82,8 @@ export function scoreCalls({calls,follows,refs=new Map(),tradesOf,mark,excluded=
     row.followersCounted++;if(how.link)row.viaLink++;net+=p.profit*usd;
    }
    row.profitUsd=Math.round(net*100)/100;
-   const cap=capWeight(c.mcapUsd,rules);if(cap.label)row.labels.push(cap.label);
+   const cap = capWeight(thinPool(c) ? null : c.mcapUsd, rules);
+   if (cap.label) row.labels.push(cap.label);
    if(c.holds===true)row.labels.push('still_holds');else if(c.holds==null)row.labels.push('hold_unchecked');
    row.weight=frequencyWeight(row.rank,rules)*cap.weight*(c.holds===true?rules.holderMultiplier:1);
    row.points=Math.max(0,Math.floor(Math.round(Math.max(0,row.profitUsd)*100)*row.weight+1e-9));

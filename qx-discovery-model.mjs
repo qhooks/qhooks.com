@@ -1,3 +1,4 @@
+import { thinPool, marketFigures } from './qx-pool-depth.mjs';
 // Provider-independent market views. Missing history never becomes a zero return.
 import {safeStartMatches,migrateLegacySafeStart} from './qx-safe-start.mjs';
 export const WINDOWS=[['m5','5m',300],['m15','15m',900],['h1','1h',3600],['h6','6h',21600],['h12','12h',43200],['h24','24h',86400],['d7','1w',604800]];
@@ -44,7 +45,9 @@ export function validateDiscoveryFilters(raw={}){
 }
 export function filterDiscovery(rows,{tab='trending',window='h24',filters={},now=Date.now(),factsOf=row=>row.discoveryFacts||{}}={}){
  const f=validateDiscoveryFilters(filters),lower=(v,key)=>!f[key]||(finite(v)!==null&&v>=Number(f[key]));
- let result=rows.filter(row=>{
+ const ranked = ['trending', 'gainers', 'losers', 'volume'].includes(tab);
+ let result = rows.map(marketFigures).filter(row => {
+  if (ranked && thinPool(row)) return false;
   const stage=lifecycle(row);if(tab==='bonding'&&!nearBond(stage))return false;
   if(tab==='migrated'&&stage.stage!=='migrated')return false;
   const move=changeAt(row,window);if(tab==='gainers'&&!(move>0)||tab==='losers'&&!(move<0))return false;

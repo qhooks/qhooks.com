@@ -1,3 +1,4 @@
+import { guardHolding, poolDepthUsd } from './qx-pool-depth.mjs';
 import {receivedOrderFills} from './qx-order-receipts.mjs';
 import {isQhooksPriceAsset,priceState} from './qx-price-state.mjs';
 // walletpnl (2026-11-12, Randall: "My balances don't load quickly - I'm in profit on this rooq trade").
@@ -452,6 +453,7 @@ export function applyState(chain, cfg, state, now = Date.now) {
   const ethUsd = known(chain.native?.priceUsd) ? chain.native.priceUsd : null;
   const usdOf = s => s?.quote && cfg.stable && s.quote === cfg.stable.symbol ? 1 : ethUsd; // a position in the stable is in dollars
   for (const t of chain.tokens || []) {
+    if (t.noMarket || t.thinMarket) continue;
     const quoteUsd = ethUsd;
     const p = state.pons?.[t.address];
     if (!isQhooksPriceAsset(chain.chainId,t.address) && p?.curve && !p.graduated && known(p.price) && now() - (p.priced || 0) < LIMITS.PONS_MS && quoteUsd && t.spam && t.spamReason === THIN) {
@@ -461,16 +463,27 @@ export function applyState(chain, cfg, state, now = Date.now) {
       t.spam = false; t.spamReason = null; t.venue = {kind: 'pons-curve', curve: p.curve}; touched = true;
     }
     const s = state.tokens?.[t.address], posUsd = usdOf(s);
-    if (!isQhooksPriceAsset(chain.chainId,t.address) && !t.qhooks && t.curve?.phase !== 'curve' && s?.px && known(s.px.eth) && now() - s.px.at < LIMITS.PRICE_MS && posUsd && known(t.units)) {
+    const otherPool = t.pricePoolId && s?.pool?.id && t.pricePoolId.toLowerCase() !== s.pool.id.toLowerCase();
+    const keepMeasured = otherPool && poolDepthUsd(t) !== null;
+    if (!keepMeasured && !isQhooksPriceAsset(chain.chainId, t.address) && !t.qhooks && t.curve?.phase !== 'curve' &&
+        s?.px && known(s.px.eth) && now() - s.px.at < LIMITS.PRICE_MS && posUsd && known(t.units)) {
       // the pool the wallet traded in, read on chain this pass: trackers lag or misprice thin RH tokens (GeckoTerminal had
       // ROOQ at 5× its pool price on 2026-11-12)
       t.priceAt = Math.min(s.px.at, s?.quote && cfg.stable && s.quote===cfg.stable.symbol ? now() : chain.native?.priceAt ?? now()); t.pricesRefreshing = !!chain.native?.pricesRefreshing||priceState(t.priceAt,now()).refreshing;
-      t.priceUsd = s.px.eth * posUsd; t.valueUsd = t.units * t.priceUsd; t.priceSource = 'pool'; touched = true;
+      t.priceUsd = s.px.eth * posUsd;
+      t.valueUsd = t.units * t.priceUsd;
+      t.priceSource = 'pool';
+      guardHolding(t);
+      touched = true;
     }
     if (!t.qhooks && (t.cost == null || t.cost.source === 'chain')) {
       // re-derived on every apply: a new trade pending its price clears an earlier basis instead of leaving it wrong
       const cost = s?.idx ? costFromIndex(s.idx, t, ethUsd, cfg.quoteSymbol) : costFromState(s, t, posUsd, s?.quote || cfg.quoteSymbol);
-      if (cost || t.cost) { t.cost = cost; touched = true; }
+      if (cost || t.cost) {
+        t.cost = cost;
+        if (t.thinMarket) guardHolding(t);
+        touched = true;
+      }
       const state = isCandidate(t, cfg) ? (cost ? 'complete' : cfg.index ? (s?.idx ? 'recent' : 'pending') : costState(s, t)) : null;
       if ((t.costState ?? null) !== state) { if (state) t.costState = state; else delete t.costState; touched = true; }
     }

@@ -1,3 +1,4 @@
+import { thinPool } from './qx-pool-depth.mjs';
 // Price / MC chart unit (ux-pricemc 2026-11-18): one per-device choice for every token, the way GMGN and fomo do it.
 // The chart plots market cap by multiplying each bar by the supply behind the header's own MC figure, so no extra reads
 // are needed and the chart's last value, the header's main figure and the MCap stat cell print the same text.
@@ -20,7 +21,7 @@ const pos = (n) => { const x = Number(n); return Number.isFinite(x) && x > 0 ? x
 // The multiplier from price to market cap. Prefer the header's own pair (MC ÷ price), so the chart's last close × k is the
 // header's MC exactly; fall back to indexed supply. null when the token has no supply we can stand behind.
 export function capSupply(summary) {
-  if (!summary) return null;
+  if (!summary || thinPool(summary)) return null;
   const mcUsd = pos(summary.mcapUsd), pUsd = pos(summary.priceUsd);
   if (mcUsd && pUsd) return mcUsd / pUsd;
   const mc = pos(summary.mcap), p = pos(summary.price);
