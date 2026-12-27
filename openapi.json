@@ -4150,7 +4150,8 @@
                   "slippageBps": {
                     "type": "integer",
                     "minimum": 10,
-                    "maximum": 5000
+                    "maximum": 2000,
+                    "description": "10–2000 whole basis points (0.1–20%; 100 bps = 1%)."
                   },
                   "referrer": {
                     "type": "string",
@@ -4165,7 +4166,8 @@
                   "chain",
                   "token",
                   "trader",
-                  "kind"
+                  "kind",
+                  "amount"
                 ],
                 "additionalProperties": false
               }
@@ -4751,9 +4753,11 @@
                     "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,18})?$"
                   },
                   "floorPct": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 99
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 20,
+                    "multipleOf": 0.01,
+                    "description": "0.1–20 percent (10–2000 whole basis points; 100 bps = 1%); default 3%."
                   },
                   "dryRun": {
                     "type": "boolean",
@@ -9327,7 +9331,8 @@
           "slippageBps": {
             "type": "integer",
             "minimum": 10,
-            "maximum": 5000
+            "maximum": 2000,
+            "description": "10–2000 whole basis points (0.1–20%; 100 bps = 1%)."
           },
           "referrer": {
             "type": "string",
@@ -9342,7 +9347,8 @@
           "chain",
           "token",
           "trader",
-          "kind"
+          "kind",
+          "amount"
         ],
         "additionalProperties": false
       }
@@ -9544,9 +9550,11 @@
             "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,18})?$"
           },
           "floorPct": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 99
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 20,
+            "multipleOf": 0.01,
+            "description": "0.1–20 percent (10–2000 whole basis points; 100 bps = 1%); default 3%."
           },
           "dryRun": {
             "type": "boolean",

@@ -19,7 +19,9 @@ function marketsFrom(payload) {
   if (!Array.isArray(payload) || !Array.isArray(payload[0]?.universe) || !Array.isArray(payload[1])) throw Error("Refreshing");
   return payload[0].universe.map((m, asset) => {
     const ctx = payload[1][asset] || {}, mid = Number(ctx.midPx || ctx.markPx), prev = Number(ctx.prevDayPx);
-    return { ...m, asset, mid, mark: Number(ctx.markPx), change: prev > 0 ? (mid / prev - 1) * 100 : null, funding: Number(ctx.funding), openInterest: Number(ctx.openInterest) };
+    const tiers = payload[0].marginTables?.find(([id]) => id === m.marginTableId)?.[1]?.marginTiers || (m.marginTableId > 50 ? [] : void 0);
+    return { ...m, asset, mid, maintenanceTiers: tiers, mark: Number(ctx.markPx), change: prev > 0 ? (mid / prev - 1) * 100 : null,
+      funding: Number(ctx.funding), openInterest: Number(ctx.openInterest) };
   }).filter((m) => !m.isDelisted);
 }
 function positive(v, label) {
@@ -42,13 +44,15 @@ function triggerOrders({ market, buy, size, tp, sl, reference }) {
   }
   return out;
 }
-function buildEntry({ market, buy = true, kind = "market", amount, unit = "USDC", limit, slippage = 1, tp, sl, reduceOnly = false }, config) {
+function buildEntry({ market, buy = true, kind = "market", amount, unit = "USDC", limit, slippage = 1, tp, sl,
+  reduceOnly = false, liquidation }, config) {
   if (!market || !Number.isInteger(market.asset)) throw Error("Choose a market.");
   if (!["market", "limit"].includes(kind) || !["USDC", "coin"].includes(unit)) throw Error("Check the order type and size unit.");
   const reference = kind === "limit" ? Number(formatPrice(positive(limit, "limit price"), market.szDecimals, "perp")) : positive(market.mid, "price");
   const size = formatSize(positive(amount, "size") / (unit === "USDC" ? reference : 1), market.szDecimals);
   if (!reduceOnly && Number(size) * reference < 10) throw Error("Minimum order is 10 USDC.");
   const brackets = triggerOrders({ market, buy, size, tp, sl, reference });
+  checkStop(brackets, buy, liquidation);
   if (reduceOnly && brackets.length) throw Error("Use Set TP/SL on a position.");
   return withBuilder({ orders: [{ a: market.asset, b: buy, p: kind === "market" ? marketPrice(reference, buy, slippage, market.szDecimals) : String(reference), s: size, r: !!reduceOnly, t: { limit: { tif: kind === "market" ? "Ioc" : "Gtc" } } }, ...brackets], grouping: brackets.length ? "normalTpsl" : "na" }, config);
 }
@@ -67,11 +71,39 @@ function buildCloseAll(positions, markets, config, slippage = 1) {
 function buildPositionTpsl(position, market, { tp, sl }, config) {
   const orders = triggerOrders({ market, buy: Number(position.szi) > 0, size: formatSize(Math.abs(Number(position.szi)), market.szDecimals), tp, sl, reference: positive(market.mid, "price") });
   if (!orders.length) throw Error("Enter a TP or SL price.");
+  checkStop(orders, Number(position.szi) > 0, position.liquidationPx);
   return withBuilder({ orders, grouping: "positionTpsl" }, config);
 }
-function estimatedLiquidation({ mid, buy, leverage, maxLeverage }) {
-  const mm = 1 / (2 * Number(maxLeverage));
-  return Math.max(0, Number(mid) * (buy ? 1 - 1 / Number(leverage) + mm : 1 + 1 / Number(leverage) - mm));
+function checkStop(orders, buy, liquidation) {
+  const stop = orders.find((o) => o.t.trigger?.tpsl === "sl");
+  // An unknown liquidation price (cross margin, for instance) never takes a stop away from somebody.
+  if (!stop || liquidation == null || !Number.isFinite(Number(liquidation))) return;
+  const px = Number(stop.t.trigger.triggerPx), liq = Number(liquidation);
+  if (buy ? px <= liq : px >= liq) throw Error("Your stop is beyond the liquidation price. Move it closer to the entry price.");
+}
+function estimatedLiquidation({ mid, buy, leverage, maxLeverage, size = 1, collateral,
+  fees = 0, funding = 0, maintenanceTiers }) {
+  const entry = Number(mid), quantity = Number(size), direction = buy ? 1 : -1;
+  const margin = collateral === void 0 ? entry * quantity / Number(leverage) : Number(collateral);
+  const available = margin - Number(fees) - Number(funding);
+  const tiers = maintenanceTiers || [{ lowerBound: 0, maxLeverage }];
+  if (!(entry > 0 && quantity > 0) || !Number.isFinite(available) || !tiers.length) return null;
+  let deduction = 0, previousRate = 0;
+  for (let i = 0; i < tiers.length; i++) {
+    const lower = Number(tiers[i].lowerBound), rate = 1 / (2 * Number(tiers[i].maxLeverage));
+    if (!Number.isFinite(lower + rate) || rate <= 0 || rate >= 1 || rate < previousRate
+      || (i === 0 ? lower !== 0 : lower <= Number(tiers[i - 1].lowerBound))) return null;
+    deduction += lower * (rate - previousRate);
+    previousRate = rate;
+    const price = Math.max(0, (entry - direction * (available + deduction) / quantity) / (1 - direction * rate));
+    if (price * quantity >= lower && (i + 1 === tiers.length || price * quantity < Number(tiers[i + 1].lowerBound))) return price;
+  }
+  return null;
+}
+function roundedLiquidation(price, buy) {
+  if (price === null || !Number.isFinite(price)) return null;
+  const scale = price < 1 ? 1e6 : 100;
+  return (buy ? Math.ceil(price * scale) : Math.floor(price * scale)) / scale;
 }
 function candleBar(c) {
   const bar = { time: Math.floor(Number(c.t) / 1e3), open: Number(c.o), high: Number(c.h), low: Number(c.l), close: Number(c.c) };
@@ -82,7 +114,10 @@ function orderResult(result) {
   const statuses = result.response?.data?.statuses;
   if (statuses) {
     const errors = statuses.map((s, i) => s?.error ? "Order " + (i + 1) + ": " + s.error : null).filter(Boolean);
-    if (errors.length) throw Error(errors.join(" ") + " Refresh positions and orders before retrying.");
+    if (errors.length) {
+      const filled = statuses.filter((s) => s?.filled).map((s) => "Filled " + s.filled.totalSz + ".").join(" ");
+      throw Error(filled + " " + errors.join(" ") + " Refresh positions and orders before retrying.");
+    }
   }
   return result;
 }
@@ -95,6 +130,7 @@ export {
   canTrade,
   candleBar,
   estimatedLiquidation,
+  roundedLiquidation,
   marketPrice,
   marketsFrom,
   normalizeConfig,
