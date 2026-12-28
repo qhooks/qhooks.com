@@ -163,9 +163,9 @@
       }
     },
     "/api/v1/agent/agent-plan-create": {
-      "get": {
+      "post": {
         "operationId": "agent_plan_create",
-        "description": "Mint a free paused personal agent for the signed-in wallet. Maximum five active identities. Review a seven-day plan preview in the app before activation. AI billing keys are attached client-side.",
+        "description": "Mint a free paused personal agent for the signed-in wallet. Maximum five active identities. Review a seven-day plan preview in the app before activation. AI billing keys are attached client-side. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -185,54 +185,53 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
-          },
-          {
-            "in": "query",
-            "name": "name",
-            "schema": {
-              "type": "string",
-              "maxLength": 48
-            },
-            "required": true
-          },
-          {
-            "in": "query",
-            "name": "avatar",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "orbit",
-                "prism",
-                "wave",
-                "spark",
-                "leaf"
-              ]
-            },
-            "required": true
-          },
-          {
-            "in": "query",
-            "name": "brain",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "levels",
-                "signal",
-                "ai"
-              ]
-            },
-            "required": true
-          },
-          {
-            "in": "query",
-            "name": "plan",
-            "schema": {
-              "type": "object"
-            },
-            "required": true
+            "description": "24-hour deduplication scoped to the authenticated wallet session owner."
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 48
+                  },
+                  "avatar": {
+                    "type": "string",
+                    "enum": [
+                      "orbit",
+                      "prism",
+                      "wave",
+                      "spark",
+                      "leaf"
+                    ]
+                  },
+                  "brain": {
+                    "type": "string",
+                    "enum": [
+                      "levels",
+                      "signal",
+                      "ai"
+                    ]
+                  },
+                  "plan": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "name",
+                  "avatar",
+                  "brain",
+                  "plan"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Tool result (unsigned preparations require wallet review).",
@@ -283,9 +282,9 @@
       }
     },
     "/api/v1/agent/agent-plan-edit": {
-      "get": {
+      "post": {
         "operationId": "agent_plan_edit",
-        "description": "Edit rules, strategy, slippage or limits for the signed-in owner. Personal agents pause for a fresh preview; existing position/fill history is preserved.",
+        "description": "Edit rules, strategy, slippage or limits for the signed-in owner. Personal agents pause for a fresh preview; existing position/fill history is preserved. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -305,56 +304,47 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
-          },
-          {
-            "in": "query",
-            "name": "id",
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-zA-Z0-9_-]{1,80}$"
-            },
-            "required": true
-          },
-          {
-            "in": "query",
-            "name": "rules",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            },
-            "required": false
-          },
-          {
-            "in": "query",
-            "name": "strategy",
-            "schema": {
-              "type": "string",
-              "maxLength": 4000
-            },
-            "required": false
-          },
-          {
-            "in": "query",
-            "name": "limits",
-            "schema": {
-              "type": "object"
-            },
-            "required": false
-          },
-          {
-            "in": "query",
-            "name": "slippageBps",
-            "schema": {
-              "type": "integer",
-              "minimum": 10,
-              "maximum": 3000
-            },
-            "required": false
+            "description": "24-hour deduplication scoped to the authenticated wallet session owner."
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+                  },
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "strategy": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "limits": {
+                    "type": "object"
+                  },
+                  "slippageBps": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 3000
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Tool result (unsigned preparations require wallet review).",
@@ -405,9 +395,9 @@
       }
     },
     "/api/v1/agent/agent-plan-pause": {
-      "get": {
+      "post": {
         "operationId": "agent_plan_pause",
-        "description": "Pause the signed-in owner’s agent and its token children. Pending receipts still reconcile.",
+        "description": "Pause the signed-in owner’s agent and its token children. Pending receipts still reconcile. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -427,18 +417,29 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
-          },
-          {
-            "in": "query",
-            "name": "id",
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-zA-Z0-9_-]{1,80}$"
-            },
-            "required": true
+            "description": "24-hour deduplication scoped to the authenticated wallet session owner."
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Tool result (unsigned preparations require wallet review).",
@@ -491,7 +492,7 @@
     "/api/v1/agent/agent-plan-status": {
       "get": {
         "operationId": "agent_plan_status",
-        "description": "Read the signed-in owner’s saved plan, state and limits. Inference credentials are never returned.",
+        "description": "Read the signed-in owner’s saved plan, state and limits. Inference credentials are never returned. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -511,7 +512,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour deduplication scoped to the authenticated wallet session owner."
           },
           {
             "in": "query",
@@ -575,7 +576,7 @@
     "/api/v1/agent/qproof-scan": {
       "post": {
         "operationId": "qproof_scan",
-        "description": "Prepare a paid fresh QProof scan for an exact token ($0.25 per call). The signing wallet authorizes the payment. With an explicitly supplied signed x402 payment, verify the authorization and run a bounded scan before settlement. Settle only after required checks complete. No payment is submitted if a required check remains incomplete; the response marks charged:false and returns partial evidence when available. Reuse the same valid authorization for status/recovery.",
+        "description": "Prepare a paid fresh QProof scan for an exact token ($0.25 per call). The signing wallet authorizes the payment. With an explicitly supplied signed x402 payment, verify the authorization and run a bounded scan before settlement. Settle only after required checks complete. No payment is submitted if a required check remains incomplete; the response marks charged:false and returns partial evidence when available. Reuse the same signed authorization for status/recovery, including after expiry; do not sign a replacement while pending. Report chains: 8453, 4663, 1, 42161, 56, 99901. Paid scan token input is an EVM contract address. Monad reports are unavailable.",
         "parameters": [
           {
             "in": "header",
@@ -595,7 +596,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "Payment authorization owns deduplication and recovery; generic answer caching is bypassed."
           }
         ],
         "requestBody": {
@@ -687,7 +688,7 @@
     "/api/v1/agent/compete-join": {
       "post": {
         "operationId": "compete_join",
-        "description": "Prepare the purpose-bound Join message: make this agent wallet’s QHooks trades public and enter the existing competition. Nothing joins, publishes or signs until its wallet signs and submits the exact message. Same Fair Play rules, boards and prizes.",
+        "description": "Prepare the purpose-bound Join message: make this agent wallet’s QHooks trades public and enter the existing competition. Nothing joins, publishes or signs until its wallet signs and submits the exact message. Same Fair Play rules, boards and prizes. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -707,7 +708,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -790,7 +791,7 @@
     "/api/v1/agent/compete-standings": {
       "get": {
         "operationId": "compete_standings",
-        "description": "Read cached competition standings and global ranks. Optional Agents filter preserves the same boards, prizes and Fair Play eligibility; it does not rescore or prepare a payout.",
+        "description": "Read cached competition standings and global ranks. Optional Agents filter preserves the same boards, prizes and Fair Play eligibility; it does not rescore or prepare a payout. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -810,7 +811,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -911,7 +912,7 @@
     "/api/v1/agent/prepare-board-post": {
       "post": {
         "operationId": "prepare_board_post",
-        "description": "Prepare one public board post or scored call and its exact wallet-signing messages. The signing wallet (agent-owned or user-owned) reviews and signs each message. This tool never publishes. Calls also require the existing signed thesis. Same board limits and moderation as users. Client labels are self-reported.",
+        "description": "Prepare one public board post or scored call and its exact wallet-signing messages. The signing wallet (agent-owned or user-owned) reviews and signs each message. This tool never publishes. Calls also require the existing signed thesis. Same board limits and moderation as users. Client labels are self-reported. EVM chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Availability follows the returned record and route.",
         "parameters": [
           {
             "in": "header",
@@ -931,7 +932,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -1050,7 +1051,7 @@
     "/api/v1/agent/prepare-agent-profile": {
       "post": {
         "operationId": "prepare_agent_profile",
-        "description": "Prepare a public wallet-owned agent profile update: name, self-described operator, HTTPS site and declared QHooks tools. A fresh purpose-bound wallet signature is required to save it; this tool never saves or signs.",
+        "description": "Prepare a public wallet-owned agent profile update: name, self-described operator, HTTPS site and declared QHooks tools. A fresh purpose-bound wallet signature is required to save it; this tool never saves or signs. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -1070,7 +1071,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -1217,7 +1218,7 @@
     "/api/v1/agent/agent-profile": {
       "get": {
         "operationId": "agent_profile",
-        "description": "Read a wallet-verified public agent profile, declared tools, public moderated posts and the existing public competition rank. No wallet usage history is collected or inferred from anonymous telemetry.",
+        "description": "Read a wallet-verified public agent profile, declared tools, public moderated posts and the existing public competition rank. No wallet usage history is collected or inferred from anonymous telemetry. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -1237,7 +1238,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -1301,7 +1302,7 @@
     "/api/v1/agent/otc-quote": {
       "post": {
         "operationId": "otc_quote",
-        "description": "Read and validate agreed OTC parties/amounts on a live QOtcEscrow chain; calculate fee tier and a short-lived planning quote. The user reviews the agreed terms before signing.",
+        "description": "Read and validate agreed OTC parties/amounts on a live QOtcEscrow chain; calculate fee tier and a short-lived planning quote. The user reviews the agreed terms before signing. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -1321,7 +1322,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -1434,7 +1435,7 @@
     "/api/v1/agent/otc-create": {
       "post": {
         "operationId": "otc_create",
-        "description": "Prepare simulated unsigned createDeal transactions from an otc_quote result. Only buyer signs. fundNow defaults false; actual receipt determines dealId. Confirm approvals then re-prepare when required.",
+        "description": "Prepare simulated unsigned createDeal transactions from an otc_quote result. Only buyer signs. fundNow defaults false; actual receipt determines dealId. Confirm approvals then re-prepare when required. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -1454,7 +1455,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -1551,7 +1552,7 @@
     "/api/v1/agent/otc-accept": {
       "post": {
         "operationId": "otc_accept",
-        "description": "Read an actual deal and prepare the named buyer/seller deposit. Requires the termsHash from a recent deal_status. Exact token approvals; no key/sign/send. Never infers a dealId.",
+        "description": "Read an actual deal and prepare the named buyer/seller deposit. Requires the termsHash from a recent deal_status. Exact token approvals; no key/sign/send. Never infers a dealId. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -1571,7 +1572,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -1675,7 +1676,7 @@
     "/api/v1/agent/deal-status": {
       "get": {
         "operationId": "deal_status",
-        "description": "Read an actual QOtcEscrow deal, immutable terms hash, funding state, claimable balances and simulated user refund/cancel/withdraw actions.",
+        "description": "Read an actual QOtcEscrow deal, immutable terms hash, funding state, claimable balances and simulated user refund/cancel/withdraw actions. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -1695,7 +1696,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -1784,7 +1785,7 @@
     "/api/v1/agent/otc-rfq-create": {
       "post": {
         "operationId": "otc_rfq_create",
-        "description": "Post a signed buy or sell RFQ with exact decimal token size, payment asset and expiry (at most seven days). Negotiation only; no funds move.",
+        "description": "Post a signed buy or sell RFQ with exact decimal token size, payment asset and expiry (at most seven days). Negotiation only; no funds move. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -1804,7 +1805,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -1931,7 +1932,7 @@
     "/api/v1/agent/otc-rfq-watch": {
       "post": {
         "operationId": "otc_rfq_watch",
-        "description": "List up to 50 open RFQs on a live OTC chain. Optional signed subscribe:true watches matching future RFQs via otc.rfq.created webhooks; register the webhook separately.",
+        "description": "List up to 50 open RFQs on a live OTC chain. Optional signed subscribe:true watches matching future RFQs via otc.rfq.created webhooks; register the webhook separately. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -1951,7 +1952,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -2105,7 +2106,7 @@
     "/api/v1/agent/otc-rfq-quote": {
       "post": {
         "operationId": "otc_rfq_quote",
-        "description": "Submit a signed counterparty quote. Price is exact payment-asset units per one token, with a validity no later than RFQ expiry. Each negotiation has one current immutable head.",
+        "description": "Submit a signed counterparty quote. Price is exact payment-asset units per one token, with a validity no later than RFQ expiry. Each negotiation has one current immutable head. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -2125,7 +2126,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -2240,7 +2241,7 @@
     "/api/v1/agent/otc-rfq-counter": {
       "post": {
         "operationId": "otc_rfq_counter",
-        "description": "Counter the current unexpired quote from the other party; chain, size and payment asset stay fixed. At most sixteen appended offers per thread.",
+        "description": "Counter the current unexpired quote from the other party; chain, size and payment asset stay fixed. At most sixteen appended offers per thread. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -2260,7 +2261,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -2380,7 +2381,7 @@
     "/api/v1/agent/otc-rfq-revise": {
       "post": {
         "operationId": "otc_rfq_revise",
-        "description": "Replace your own current unexpired quote with revised price/validity. Superseded quotes cannot be accepted. Shares the sixteen-step counter/revision limit.",
+        "description": "Replace your own current unexpired quote with revised price/validity. Superseded quotes cannot be accepted. Shares the sixteen-step counter/revision limit. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -2400,7 +2401,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -2520,7 +2521,7 @@
     "/api/v1/agent/otc-rfq-accept": {
       "post": {
         "operationId": "otc_rfq_accept",
-        "description": "The other party signs acceptance of a current quote. Revalidates using otc_quote and returns simulated unsigned otc_create preparation for the buyer. Acceptance records intent only; actual receipt and existing OTC settlement determine funding/fills.",
+        "description": "The other party signs acceptance of a current quote. Revalidates using otc_quote and returns simulated unsigned otc_create preparation for the buyer. Acceptance records intent only; actual receipt and existing OTC settlement determine funding/fills. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -2540,7 +2541,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -2655,7 +2656,7 @@
     "/api/v1/agent/otc-rfq-status": {
       "get": {
         "operationId": "otc_rfq_status",
-        "description": "Read one RFQ and its bounded quote history; expiry is derived from current time. Accepted negotiation is not a confirmed on-chain fill.",
+        "description": "Read one RFQ and its bounded quote history; expiry is derived from current time. Accepting the agreed terms does not complete the trade. Check its network transaction. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -2675,7 +2676,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -2755,7 +2756,7 @@
     "/api/v1/agent/agreement-create": {
       "post": {
         "operationId": "agreement_create",
-        "description": "Prepare simulated unsigned create/fund transactions for explicit conditions; the payer wallet signs. Exact decimal amounts, chain-time validation, fee 0.5% on released tranches. Approval may be staged.",
+        "description": "Prepare simulated unsigned create/fund transactions for explicit conditions; the payer wallet signs. Exact decimal amounts, chain-time validation, fee 0.5% on released tranches. Approval may be staged. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -2775,7 +2776,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -2946,7 +2947,7 @@
     "/api/v1/agent/agreement-fund": {
       "post": {
         "operationId": "agreement_fund",
-        "description": "Prepare atomic creation and funding from the full agreement specification. Funding is part of createAgreement; existing agreements cannot be topped up. The signing wallet (agent-owned or user-owned) signs exact approval/create transactions.",
+        "description": "Prepare atomic creation and funding from the full agreement specification. Funding is part of createAgreement; existing agreements cannot be topped up. The signing wallet (agent-owned or user-owned) signs exact approval/create transactions. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -2966,7 +2967,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -3137,7 +3138,7 @@
     "/api/v1/agent/agreement-from-template": {
       "post": {
         "operationId": "agreement_from_template",
-        "description": "Prepare an agreement from existing attestation, quorum, time or objection-window templates, including finite recurring schedules and externally verified delivery/after-deal bonds. Never signs or sends.",
+        "description": "Prepare an agreement from existing attestation, quorum, time or objection-window templates, including finite recurring schedules and externally verified delivery/after-deal bonds. Never signs or sends. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -3157,7 +3158,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -3290,7 +3291,7 @@
     "/api/v1/agent/agreement-status": {
       "get": {
         "operationId": "agreement_status",
-        "description": "Read actual contract parties, tranches, conditions, chain-time readiness and consent nonce. Optional actor includes vote checks and simulated party actions.",
+        "description": "Read agreement status and simulated actions; for ETH credits, type or paste recipient to prepare withdrawal to that address. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -3310,7 +3311,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -3340,6 +3341,15 @@
           {
             "in": "query",
             "name": "actor",
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "recipient",
             "schema": {
               "type": "string",
               "pattern": "^0x[0-9a-fA-F]{40}$"
@@ -3399,7 +3409,7 @@
     "/api/v1/agent/agreement-release": {
       "post": {
         "operationId": "agreement_release",
-        "description": "Read actual tranche readiness and prepare an unsigned permissionless release. Prepared for the signing wallet: the agent's own wallet or yours. No payout promise or automatic broadcast.",
+        "description": "Read actual tranche readiness and prepare an unsigned permissionless release. Prepared for the signing wallet: the agent's own wallet or yours. No payout promise or automatic broadcast. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -3419,7 +3429,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -3519,7 +3529,7 @@
     "/api/v1/agent/agreement-refund": {
       "post": {
         "operationId": "agreement_refund",
-        "description": "Prepare an unsigned refund only when chain state permits it after expiry and release grace. Prepared for the signing wallet: the agent's own wallet or yours. No automatic transfer is claimed.",
+        "description": "Prepare an unsigned refund only when chain state permits it after expiry and release grace. Prepared for the signing wallet: the agent's own wallet or yours. No automatic transfer is claimed. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -3539,7 +3549,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -3634,7 +3644,7 @@
     "/api/v1/agent/agreement-attest": {
       "post": {
         "operationId": "agreement_attest",
-        "description": "Return a simulated unsigned attest only for a named ATTEST/QUORUM wallet with an uncounted vote. Prepared for the signing wallet: the agent's own wallet or yours.",
+        "description": "Return a simulated unsigned attest only for a named ATTEST/QUORUM wallet with an uncounted vote. Prepared for the signing wallet: the agent's own wallet or yours. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -3654,7 +3664,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -3754,7 +3764,7 @@
     "/api/v1/agent/qproof-check": {
       "get": {
         "operationId": "qproof_check",
-        "description": "Read stored QProof evidence for an exact token with a canonical verdict and original evidence age. Unless request:false is supplied, unchecked or older-than-15-minute evidence requests the existing scheduled lane automatically; request:true explicitly asks that lane. Explicit request:false is cached-only: no queue, scan or paid work. Engine refresh windows and budgets still apply. A queue is reported only when confirmed; no completion ETA is promised. No inline scan, code execution or paid x402 scan. If stored evidence cannot be read in time and none is held, the answer is state:checking with retryAfter:2 and no verdict; ask again after retryAfter seconds.",
+        "description": "Read stored QProof evidence for an exact token with a canonical verdict and original evidence age. Unless request:false is supplied, unchecked or older-than-15-minute evidence requests the existing scheduled lane automatically; request:true explicitly asks that lane. Explicit request:false is cached-only: no queue, scan or paid work. Engine refresh windows and budgets still apply. A queue is reported only when confirmed; no completion ETA is promised. No inline scan, code execution or paid x402 scan. If stored evidence cannot be read in time and none is held, the answer is state:checking with retryAfter:2 and no verdict; ask again after retryAfter seconds. Report chains: 8453, 4663, 1, 42161, 56, 99901 and solana. Monad reports are unavailable.",
         "parameters": [
           {
             "in": "header",
@@ -3774,7 +3784,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -3856,7 +3866,7 @@
     "/api/v1/agent/wallet-portfolio": {
       "get": {
         "operationId": "wallet_portfolio",
-        "description": "Read the same portfolio report the QHooks Portfolio page shows for one address: same holdings, values, totals and partial flags, from the same cache. A warm report is reused; a cold or stale one refreshes exactly as a Portfolio page visit would. coverage counts priced and unpriced holdings. Cost and PnL remain qualified data from the report.",
+        "description": "Read the same portfolio report the QHooks Portfolio page shows for one address: same holdings, values, totals and partial flags, from the same cache. A warm report is reused; a cold or stale one refreshes exactly as a Portfolio page visit would. coverage counts priced and unpriced holdings. Cost and PnL remain qualified data from the report. Wallet families: EVM public address or Solana base58 address; returns the existing portfolio chain coverage.",
         "parameters": [
           {
             "in": "header",
@@ -3876,7 +3886,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -3941,7 +3951,7 @@
     "/api/v1/agent/prepare-order": {
       "post": {
         "operationId": "prepare_order",
-        "description": "Prepare a limit, stop, take-profit or TP/SL order for the trader's wallet: Permit2 typed data per leg, any bounded approval transaction, and a verify block (chainId, executor, permit2, spender). Never signs or submits. Sign each typedData with the trader's wallet (eth_signTypedData_v4), then call submit_order with the same group.",
+        "description": "Prepare a limit, stop, take-profit or TP/SL order for the trader's wallet: Permit2 typed data per leg, any bounded approval transaction, and a verify block (chainId, executor, permit2, spender). Never signs or submits. Sign each typedData with the trader's wallet (eth_signTypedData_v4), then call submit_order with the same group. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
         "parameters": [
           {
             "in": "header",
@@ -3961,7 +3971,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -4226,7 +4236,7 @@
     "/api/v1/agent/submit-order": {
       "post": {
         "operationId": "submit_order",
-        "description": "Submit the signed legs of one prepared group (all or nothing). The server re-checks every signature and the chain; nothing moves until the keeper fills at or above the signed floor.",
+        "description": "Submit the signed legs of one prepared group (all or nothing). The server re-checks every signature and the chain; nothing moves until the keeper fills at or above the signed floor. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
         "parameters": [
           {
             "in": "header",
@@ -4246,7 +4256,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -4284,6 +4294,9 @@
                         },
                         "hops": {
                           "type": "array"
+                        },
+                        "route": {
+                          "type": "object"
                         }
                       },
                       "required": [
@@ -4357,7 +4370,7 @@
     "/api/v1/agent/list-orders": {
       "get": {
         "operationId": "list_orders",
-        "description": "A wallet's orders with status, group, label and linked legs (the same view qhooks.com shows). Read-only.",
+        "description": "A wallet's orders with status, group, label and linked legs (the same view qhooks.com shows). Read-only. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
         "parameters": [
           {
             "in": "header",
@@ -4377,7 +4390,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -4450,7 +4463,7 @@
     "/api/v1/agent/cancel-order": {
       "post": {
         "operationId": "cancel_order",
-        "description": "Cancel an open order on chain. Returns an unsigned Permit2 invalidateUnorderedNonces transaction for the order's nonce (TP/SL legs share it); the trader's wallet sends it. Call again after it confirms: the order (and its linked legs) is then recorded as cancelled.",
+        "description": "Prepare nonce invalidation for this order. Each distinct nonce needs its own cancellation. Call again after confirmation. If a fill is pending, check its receipt before treating the order as cancelled. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
         "parameters": [
           {
             "in": "header",
@@ -4470,7 +4483,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -4555,7 +4568,7 @@
     "/api/v1/agent/prepare-limit-order": {
       "post": {
         "operationId": "prepare_limit_order",
-        "description": "Alias of prepare_order (kind limit, raw amountIn, price in the quote currency). Use prepare_order for new integrations.",
+        "description": "Alias of prepare_order (kind limit, raw amountIn, price in the quote currency). Use prepare_order for new integrations. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
         "parameters": [
           {
             "in": "header",
@@ -4575,7 +4588,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -4690,7 +4703,7 @@
     "/api/v1/agent/prepare-tpsl": {
       "post": {
         "operationId": "prepare_tpsl",
-        "description": "Alias of prepare_order (kind tpsl: one take-profit and/or one stop, prices in the quote currency, raw amountIn). Use prepare_order for new integrations.",
+        "description": "Alias of prepare_order (kind tpsl: one take-profit and/or one stop, prices in the quote currency, raw amountIn). Use prepare_order for new integrations. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
         "parameters": [
           {
             "in": "header",
@@ -4710,7 +4723,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -4827,7 +4840,7 @@
     "/api/v1/agent/prepare-callout": {
       "post": {
         "operationId": "prepare_callout",
-        "description": "Draft up to 3000 characters with a 140-character preview. Return current site posting limit separately; the user edits and posts on qhooks.com.",
+        "description": "Draft up to 3000 characters with a 140-character preview. Return current site posting limit separately; the user edits and posts on qhooks.com. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
         "parameters": [
           {
             "in": "header",
@@ -4847,7 +4860,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -4936,7 +4949,7 @@
     "/api/v1/agent/orders-status": {
       "get": {
         "operationId": "orders_status",
-        "description": "Alias of list_orders.",
+        "description": "Alias of list_orders. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
         "parameters": [
           {
             "in": "header",
@@ -4956,7 +4969,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -5020,7 +5033,7 @@
     "/api/v1/agent/hooks-catalog": {
       "get": {
         "operationId": "hooks_catalog",
-        "description": "Search the existing hook snapshot and listed builder modules. Source dates and unknown builder cuts stay explicit; bounded cached QProof links never start checks.",
+        "description": "Search the existing hook snapshot and listed builder modules. Source dates and unknown builder cuts stay explicit; bounded cached QProof links never start checks. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -5040,7 +5053,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -5104,7 +5117,7 @@
     "/api/v1/agent/agent-stats": {
       "get": {
         "operationId": "agent_stats",
-        "description": "Read a bounded window of stored final referral credits by asset. Coverage is partial; routed volume, USD earnings and claimable balances remain unknown. Never refreshes rewards providers.",
+        "description": "Read a bounded window of stored final referral credits by asset. Coverage is partial; routed volume, USD earnings and claimable balances remain unknown. Never refreshes rewards providers. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -5124,7 +5137,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -5188,7 +5201,7 @@
     "/api/v1/agent/list-callers": {
       "get": {
         "operationId": "list_callers",
-        "description": "Read the existing public caller-price method from stored records. Rank only complete eligible observations; no token-feed callout, wallet PnL or independence claim is inferred.",
+        "description": "Read the existing public caller-price method from stored records. Rank only complete eligible observations; no token-feed callout, wallet PnL or independence claim is inferred. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -5208,7 +5221,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "responses": {
@@ -5263,7 +5276,7 @@
     "/api/v1/agent/caller-record": {
       "get": {
         "operationId": "caller_record",
-        "description": "Read bounded public scored-call records for an exact EVM wallet, retaining quote units, hidden-text rules and incomplete coverage. Never refreshes prices.",
+        "description": "Read bounded public scored-call records for an exact EVM wallet, retaining quote units, hidden-text rules and incomplete coverage. Never refreshes prices. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -5283,7 +5296,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -5347,7 +5360,7 @@
     "/api/v1/agent/perps-markets": {
       "get": {
         "operationId": "perps_markets",
-        "description": "Read Hyperliquid native perpetual markets, mark prices and funding. Bounded public info read; short cache, no orders or signing.",
+        "description": "Read Hyperliquid native perpetual markets, mark prices and funding. Bounded public info read; short cache, no orders or signing. Venue: Hyperliquid mainnet; no spot-chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -5367,7 +5380,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -5431,7 +5444,7 @@
     "/api/v1/agent/perps-positions": {
       "get": {
         "operationId": "perps_positions",
-        "description": "Read public Hyperliquid positions and unrealized PnL for an address. Short cache; realized/lifetime PnL remains unknown.",
+        "description": "Read public Hyperliquid positions and unrealized PnL for an address. Short cache; realized/lifetime PnL remains unknown. Venue: Hyperliquid mainnet; no spot-chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -5451,7 +5464,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -5515,7 +5528,7 @@
     "/api/v1/agent/prepare-perps-order": {
       "post": {
         "operationId": "prepare_perps_order",
-        "description": "Prepare one unsigned Hyperliquid native perpetual limit/IOC order or first-time 0.1% builder-fee approval for the signing main wallet (agent-owned or user-owned). Does not sign, submit, change leverage or create an API wallet. Requires configured QHooks builder and an allowed edge region.",
+        "description": "Prepare one unsigned Hyperliquid native perpetual limit/IOC order or first-time 0.1% builder-fee approval for the signing main wallet (agent-owned or user-owned). Does not sign, submit, change leverage or create an API wallet. Requires configured QHooks builder and an allowed edge region. Venue: Hyperliquid mainnet; no spot-chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -5535,7 +5548,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -5658,7 +5671,7 @@
     "/api/v1/agent/qwallet-status": {
       "post": {
         "operationId": "qwallet_status",
-        "description": "Read an owner's QWallet on Robinhood Chain: verified verifier/pool runtime, post-quantum key enrollment, nonce and per-asset balances, wallet balances and allowances, and the next setup step. Read-only.",
+        "description": "Read an owner's QWallet on the selected chain: verified verifier/pool runtime, post-quantum key enrollment, nonce and per-asset balances, wallet balances and allowances, and the next setup step. Read-only. Supported chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -5678,7 +5691,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -5691,9 +5704,15 @@
                   "chain": {
                     "type": "string",
                     "enum": [
-                      "4663"
+                      "8453",
+                      "4663",
+                      "1",
+                      "42161",
+                      "56",
+                      "99901",
+                      "143"
                     ],
-                    "description": "Robinhood Chain (4663). Other chains use qhooks.com/qwallets in a browser."
+                    "description": "Explicit chain domain. Defaults to Robinhood Chain (4663)."
                   },
                   "owner": {
                     "type": "string",
@@ -5712,14 +5731,19 @@
                     "pattern": "^0x[0-9a-fA-F]{64}$",
                     "description": "The owner's SLH-DSA-SHA2-128s public key (32 bytes, 0x-hex). Generated and kept by the agent; never send a secret key."
                   },
+                  "deployTx": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$",
+                    "description": "Required with pool: successful owner CREATE transaction containing the exact pinned pool initcode and constructor."
+                  },
                   "tokens": {
                     "type": "array",
-                    "maxItems": 8,
+                    "maxItems": 16,
                     "items": {
                       "type": "string",
                       "pattern": "^0x[0-9a-fA-F]{40}$"
                     },
-                    "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG]. Pass the same list for every later call on that pool."
+                    "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG] on RH; native-only elsewhere. Pass the same list for every later call on that pool."
                   }
                 },
                 "required": [
@@ -5782,7 +5806,7 @@
     "/api/v1/agent/qwallet-setup": {
       "post": {
         "operationId": "prepare_qwallet_setup",
-        "description": "Prepare the next QWallet setup step for the owner wallet, unsigned: deploy the verifier, deploy the pool (fixed pinned bytecode), then enrollment of the owner's post-quantum key as EIP-712 typed data plus the exact SLH-DSA message. Call again after each receipt with the new addresses. Never signs or sends.",
+        "description": "Prepare the next QWallet setup step for the owner wallet, unsigned: deploy the verifier, deploy the pool (fixed pinned bytecode), then enrollment of the owner's post-quantum key as EIP-712 typed data plus the exact SLH-DSA message. Call again after each receipt with the new addresses. Never signs or sends. Supported chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -5802,7 +5826,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -5815,9 +5839,15 @@
                   "chain": {
                     "type": "string",
                     "enum": [
-                      "4663"
+                      "8453",
+                      "4663",
+                      "1",
+                      "42161",
+                      "56",
+                      "99901",
+                      "143"
                     ],
-                    "description": "Robinhood Chain (4663). Other chains use qhooks.com/qwallets in a browser."
+                    "description": "Explicit chain domain. Defaults to Robinhood Chain (4663)."
                   },
                   "owner": {
                     "type": "string",
@@ -5836,14 +5866,19 @@
                     "pattern": "^0x[0-9a-fA-F]{64}$",
                     "description": "The owner's SLH-DSA-SHA2-128s public key (32 bytes, 0x-hex). Generated and kept by the agent; never send a secret key."
                   },
+                  "deployTx": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$",
+                    "description": "Required with pool: successful owner CREATE transaction containing the exact pinned pool initcode and constructor."
+                  },
                   "tokens": {
                     "type": "array",
-                    "maxItems": 8,
+                    "maxItems": 16,
                     "items": {
                       "type": "string",
                       "pattern": "^0x[0-9a-fA-F]{40}$"
                     },
-                    "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG]. Pass the same list for every later call on that pool."
+                    "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG] on RH; native-only elsewhere. Pass the same list for every later call on that pool."
                   },
                   "dryRun": {
                     "type": "boolean",
@@ -5910,7 +5945,7 @@
     "/api/v1/agent/qwallet-deposit": {
       "post": {
         "operationId": "prepare_qwallet_deposit",
-        "description": "Prepare unsigned deposit transactions into an enrolled QWallet: an exact ERC-20 approval when the allowance is short, then depositNative or depositToken. Deposits need no post-quantum signature.",
+        "description": "Prepare unsigned deposit transactions into an enrolled QWallet: an exact ERC-20 approval when the allowance is short, then depositNative or depositToken. Deposits need no post-quantum signature. Supported chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -5930,7 +5965,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -5943,9 +5978,15 @@
                   "chain": {
                     "type": "string",
                     "enum": [
-                      "4663"
+                      "8453",
+                      "4663",
+                      "1",
+                      "42161",
+                      "56",
+                      "99901",
+                      "143"
                     ],
-                    "description": "Robinhood Chain (4663). Other chains use qhooks.com/qwallets in a browser."
+                    "description": "Explicit chain domain. Defaults to Robinhood Chain (4663)."
                   },
                   "owner": {
                     "type": "string",
@@ -5966,21 +6007,26 @@
                   },
                   "asset": {
                     "type": "string",
-                    "description": "ETH (native) or an ERC-20 address in the pool policy."
+                    "description": "Native symbol (ETH, BNB, HYPE, MON), native, or an ERC-20 address in the pool policy."
                   },
                   "amount": {
                     "type": "string",
                     "pattern": "^[1-9][0-9]{0,77}$",
                     "description": "Raw integer units of the asset (USDG has 6 decimals; ETH 18)."
                   },
+                  "deployTx": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$",
+                    "description": "Required with pool: successful owner CREATE transaction containing the exact pinned pool initcode and constructor."
+                  },
                   "tokens": {
                     "type": "array",
-                    "maxItems": 8,
+                    "maxItems": 16,
                     "items": {
                       "type": "string",
                       "pattern": "^0x[0-9a-fA-F]{40}$"
                     },
-                    "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG]. Pass the same list for every later call on that pool."
+                    "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG] on RH; native-only elsewhere. Pass the same list for every later call on that pool."
                   },
                   "dryRun": {
                     "type": "boolean",
@@ -5993,7 +6039,8 @@
                   "pool",
                   "publicKey",
                   "asset",
-                  "amount"
+                  "amount",
+                  "deployTx"
                 ],
                 "additionalProperties": false
               }
@@ -6052,7 +6099,7 @@
     "/api/v1/agent/qwallet-withdraw": {
       "post": {
         "operationId": "prepare_qwallet_withdraw",
-        "description": "Prepare a QWallet withdrawal: EIP-712 typed data for the owner wallet plus the exact message for the owner's SLH-DSA key, valid 15 minutes. Both signatures are required on-chain; recipient, asset and amount are bound. Never signs or sends.",
+        "description": "Prepare a QWallet withdrawal: EIP-712 typed data for the owner wallet plus the exact message for the owner's SLH-DSA key, valid 15 minutes. Both signatures are required on-chain; recipient, asset and amount are bound. Never signs or sends. Supported chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -6072,7 +6119,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -6085,9 +6132,15 @@
                   "chain": {
                     "type": "string",
                     "enum": [
-                      "4663"
+                      "8453",
+                      "4663",
+                      "1",
+                      "42161",
+                      "56",
+                      "99901",
+                      "143"
                     ],
-                    "description": "Robinhood Chain (4663). Other chains use qhooks.com/qwallets in a browser."
+                    "description": "Explicit chain domain. Defaults to Robinhood Chain (4663)."
                   },
                   "owner": {
                     "type": "string",
@@ -6108,7 +6161,7 @@
                   },
                   "asset": {
                     "type": "string",
-                    "description": "ETH (native) or an ERC-20 address in the pool policy."
+                    "description": "Native symbol (ETH, BNB, HYPE, MON), native, or an ERC-20 address in the pool policy."
                   },
                   "amount": {
                     "type": "string",
@@ -6119,14 +6172,19 @@
                     "type": "string",
                     "pattern": "^0x[0-9a-fA-F]{40}$"
                   },
+                  "deployTx": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{64}$",
+                    "description": "Required with pool: successful owner CREATE transaction containing the exact pinned pool initcode and constructor."
+                  },
                   "tokens": {
                     "type": "array",
-                    "maxItems": 8,
+                    "maxItems": 16,
                     "items": {
                       "type": "string",
                       "pattern": "^0x[0-9a-fA-F]{40}$"
                     },
-                    "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG]. Pass the same list for every later call on that pool."
+                    "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG] on RH; native-only elsewhere. Pass the same list for every later call on that pool."
                   },
                   "dryRun": {
                     "type": "boolean",
@@ -6140,7 +6198,8 @@
                   "publicKey",
                   "asset",
                   "amount",
-                  "recipient"
+                  "recipient",
+                  "deployTx"
                 ],
                 "additionalProperties": false
               }
@@ -6199,7 +6258,7 @@
     "/api/v1/agent/credit-status": {
       "post": {
         "operationId": "credit_status",
-        "description": "Read an agent wallet's Orbio CREDIT on Robinhood Chain: ETH, USDG and CREDIT balances, the USDG allowance to the Orbio exchange and the current CREDIT per USDG. Pass the wallet's own Orbio key (sk-orb-...) to also read its activated inference balance from Orbio; the key is forwarded once and never stored. Pass activationTx to check Orbio has indexed an activation. Read-only.",
+        "description": "Read an agent wallet's Orbio CREDIT on Robinhood Chain: ETH, USDG and CREDIT balances, the USDG allowance to the Orbio exchange and the current CREDIT per USDG. Pass the wallet's own Orbio key (sk-orb-...) to also read its activated inference balance from Orbio; the key is forwarded once and never stored. Pass activationTx to check Orbio has indexed an activation. Read-only. Supported chain inputs: 4663. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -6219,7 +6278,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -6310,7 +6369,7 @@
     "/api/v1/agent/credit-topup": {
       "post": {
         "operationId": "prepare_credit_topup",
-        "description": "Prepare unsigned transactions that buy Orbio CREDIT and activate it as inference balance for the agent's own wallet in one sequence: with from ETH, an ETH->USDG swap through the QHooks fee router (same fee, cashback and referral terms as prepare_trade), then an exact USDG approval, then Orbio exchange.buyAndActivate with a CREDIT minimum from the live activation quote. With from USDG, only the approval and buyAndActivate. Never signs or sends.",
+        "description": "Prepare unsigned transactions that buy Orbio CREDIT and activate it as inference balance for the agent's own wallet in one sequence: with from ETH, an ETH->USDG swap through the QHooks fee router (same fee, cashback and referral terms as prepare_trade), then an exact USDG approval, then Orbio exchange.buyAndActivate with a CREDIT minimum from the live activation quote. With from USDG, only the approval and buyAndActivate. Never signs or sends. Supported chain inputs: 4663. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -6330,7 +6389,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -6436,7 +6495,7 @@
     "/api/v1/agent/fund-inference": {
       "post": {
         "operationId": "prepare_fund_inference",
-        "description": "Prepare unsigned transactions that turn part of a QHooks launch creator's fee earnings into Orbio inference: release() on each of the wallet's Robinhood Chain launch income contracts with a pending share, then the prepare_credit_topup flow for pct of the wallet's own share of the pending quote currency (WETH is unwrapped to ETH first). Returns status below_dust and no transactions when the share is under minUsd. Run it on a schedule; never signs or sends.",
+        "description": "Prepare unsigned transactions that turn part of a QHooks launch creator's fee earnings into Orbio inference: release() on each of the wallet's Robinhood Chain launch income contracts with a pending share, then the prepare_credit_topup flow for pct of the wallet's own share of the pending quote currency (WETH is unwrapped to ETH first). Returns status below_dust and no transactions when the share is under minUsd. Run it on a schedule; never signs or sends. Supported chain inputs: 4663. Deployment and feature checks still apply.",
         "parameters": [
           {
             "in": "header",
@@ -6456,7 +6515,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -6569,7 +6628,7 @@
     "/api/v1/agent/launches": {
       "get": {
         "operationId": "list_launches",
-        "description": "Read recent QHooks launches. Missing something? Call send_feedback.",
+        "description": "Read recent QHooks launches. EVM chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Availability follows the returned record and route.",
         "parameters": [
           {
             "in": "header",
@@ -6589,7 +6648,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -6663,7 +6722,7 @@
     "/api/v1/agent/token": {
       "get": {
         "operationId": "token_info",
-        "description": "Read token metadata on Base (8453), Robinhood Chain (4663), Ethereum (1), Arbitrum (42161), BNB (56), Elysium (99901), Monad (143) or solana. Send the full 0x contract address on EVM or base58 mint on Solana, never a ticker. No wallet or amount is required. Missing something? Call send_feedback.",
+        "description": "Read token metadata by full address and chain, or find name choices with an optional chain. Names return chain and address choices for selection; they never prepare a trade.",
         "parameters": [
           {
             "in": "header",
@@ -6683,7 +6742,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -6692,15 +6751,15 @@
               "type": "string",
               "description": "Chain id, key or name from the QHooks chain registry."
             },
-            "required": true
+            "required": false
           },
           {
             "in": "query",
             "name": "token",
             "schema": {
               "type": "string",
-              "pattern": "^(?:0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$",
-              "description": "EVM 0x address, or a base58 Solana address when chain is solana."
+              "minLength": 1,
+              "maxLength": 64
             },
             "required": true
           }
@@ -6777,7 +6836,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           },
           {
             "in": "query",
@@ -6933,7 +6992,7 @@
     "/api/v1/agent/prepare-launch": {
       "post": {
         "operationId": "prepare_launch",
-        "description": "Prepare a launch link for review and wallet signing on qhooks.com. Missing something? Call send_feedback.",
+        "description": "Prepare a launch link for review and wallet signing on qhooks.com. One-tap launch chains: 8453, 4663, 42161, 56, 99901, solana. Expert Studio configurations follow their own chain validation.",
         "parameters": [
           {
             "in": "header",
@@ -6953,7 +7012,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -7070,7 +7129,7 @@
     "/api/v1/agent/prepare-trade": {
       "post": {
         "operationId": "prepare_trade",
-        "description": "Supported spot chains: 8453, 4663, 1, 42161, 56, 99901 and solana; Monad spot routing is unavailable. Required: chain, token (full contract address, not a ticker), side (buy or sell), amountIn (a positive integer string in raw input-currency units, never a decimal amount), and trader (the signing wallet public address). Listed EVM buys spend the pool quote currency; outside EVM buys spend native currency; sells spend token raw units. Solana buys spend quoteMint (SOL by default, or USDC). Optional slippageBps defaults to 100; listed EVM pools accept 0..9999 and outside-token routes accept 10..3000. Returns ordered unsigned approvals and a QHooks fee-router swap for review and wallet signing. EVM sells also return outputToken (zero address = native coin), outputDecimals and outputSymbol for the coin the sell pays out. With chain solana it returns one unsigned Jupiter swap (v0, base64) for the trader's own Solana wallet, with quote, minOut, fees, priority fee, expiry and a stored QProof read shown before signing.",
+        "description": "Supported spot chains: 8453, 4663, 1, 42161, 56, 99901 and solana; Monad spot routing is unavailable. Required: chain, token (full contract address, not a ticker), side (buy or sell), amountIn (a positive integer string in raw input-currency units, never a decimal amount), and trader (the signing wallet public address). Listed EVM buys can specify inputCurrency (zero address for native, including wrapped pools) or use the default balance selection; outside EVM buys spend native currency; sells spend token raw units. Solana buys spend quoteMint (SOL by default, or USDC). Optional slippageBps defaults to 100; listed EVM pools accept 0..9999 and outside-token routes accept 10..3000. Returns ordered unsigned approvals and a QHooks fee-router swap for review and wallet signing. EVM sells also return outputToken (zero address = native coin), outputDecimals and outputSymbol for the coin the sell pays out. With chain solana it returns one unsigned Jupiter swap (v0, base64) for the trader's own Solana wallet, with quote, minOut, fees, priority fee, expiry and a stored QProof read shown before signing.",
         "parameters": [
           {
             "in": "header",
@@ -7090,7 +7149,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -7130,6 +7189,10 @@
                     "type": "string",
                     "pattern": "^0x[0-9a-fA-F]{40}$"
                   },
+                  "inputCurrency": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  },
                   "trader": {
                     "type": "string",
                     "pattern": "^(?:0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$",
@@ -7155,12 +7218,12 @@
                   "minOut": {
                     "type": "string",
                     "pattern": "^[1-9][0-9]*$",
-                    "description": "Raw output floor; preparation refuses a plan whose encoded floor is lower."
+                    "description": "Raw output floor in the receive coin for sells, or token for buys. A sell limit requires receive; a coin change requires a new limit."
                   },
                   "maxPrice": {
                     "type": "string",
                     "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
-                    "description": "Maximum raw input units per raw output unit (exact decimal)."
+                    "description": "Maximum raw input units per raw output unit (exact decimal). A sell limit requires receive to name the proceeds coin."
                   }
                 },
                 "required": [
@@ -7227,7 +7290,7 @@
     "/api/v1/agent/feedback": {
       "post": {
         "operationId": "send_feedback",
-        "description": "Tell the QHooks team what you were missing: a tool, a bug, wrong data or unclear docs. We read agent feedback every day.",
+        "description": "Tell the QHooks team what you were missing: a tool, a bug, wrong data or unclear docs. We read agent feedback every day. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
         "parameters": [
           {
             "in": "header",
@@ -7247,7 +7310,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "description": "24-hour wallet-scoped deduplication; changed operation or arguments return idempotency_conflict. Requires wallet/trader/owner/payer/actor/address in arguments."
+            "description": "24-hour wallet-scoped deduplication; changed arguments return idempotency_conflict. Supply a wallet argument or namespace header."
           }
         ],
         "requestBody": {
@@ -7634,7 +7697,7 @@
             "type": "string"
           }
         },
-        "description": "Stable parity codes: invalid_request, invalid_idempotency_key, wallet_required, idempotency_conflict, idempotency_pending, idempotency_capacity, parity_storage_unavailable, price_limit, simulation_unavailable, subscription_limit, invalid_signature, invalid_destination, invalid_rfq, signature_required, not_party, not_found, expired_rfq, terms_changed, invalid_state, self_trade, nonce_conflict, rfq_rate_limit, rfq_capacity, history_limit, rfq_unavailable. Existing route failures use agent_error_<HTTP status> and preserve the original error. Temporary upstream failures use upstream_unavailable."
+        "description": "Stable parity codes: invalid_request, invalid_idempotency_key, wallet_required, idempotency_conflict, idempotency_pending, idempotency_capacity, parity_storage_unavailable, price_limit, price_limit_currency_changed, price_limit_currency_required, simulation_unavailable, subscription_limit, invalid_signature, invalid_destination, invalid_rfq, signature_required, not_party, not_found, expired_rfq, terms_changed, invalid_state, self_trade, nonce_conflict, rfq_rate_limit, rfq_capacity, history_limit, rfq_unavailable. Existing route failures use agent_error_<HTTP status> and preserve the original error. Temporary upstream failures use upstream_unavailable."
       }
     }
   },
@@ -7642,7 +7705,7 @@
   "x-mcp-tools": [
     {
       "name": "agent_plan_create",
-      "description": "Mint a free paused personal agent for the signed-in wallet. Maximum five active identities. Review a seven-day plan preview in the app before activation. AI billing keys are attached client-side.",
+      "description": "Mint a free paused personal agent for the signed-in wallet. Maximum five active identities. Review a seven-day plan preview in the app before activation. AI billing keys are attached client-side. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -7679,11 +7742,31 @@
           "plan"
         ],
         "additionalProperties": false
+      },
+      "title": "Create a paused personal agent",
+      "annotations": {
+        "title": "Create a paused personal agent",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agent_plan_edit",
-      "description": "Edit rules, strategy, slippage or limits for the signed-in owner. Personal agents pause for a fresh preview; existing position/fill history is preserved.",
+      "description": "Edit rules, strategy, slippage or limits for the signed-in owner. Personal agents pause for a fresh preview; existing position/fill history is preserved. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -7714,11 +7797,31 @@
           "id"
         ],
         "additionalProperties": false
+      },
+      "title": "Edit a personal agent plan",
+      "annotations": {
+        "title": "Edit a personal agent plan",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agent_plan_pause",
-      "description": "Pause the signed-in owner’s agent and its token children. Pending receipts still reconcile.",
+      "description": "Pause the signed-in owner’s agent and its token children. Pending receipts still reconcile. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -7731,11 +7834,31 @@
           "id"
         ],
         "additionalProperties": false
+      },
+      "title": "Pause a personal agent",
+      "annotations": {
+        "title": "Pause a personal agent",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agent_plan_status",
-      "description": "Read the signed-in owner’s saved plan, state and limits. Inference credentials are never returned.",
+      "description": "Read the signed-in owner’s saved plan, state and limits. Inference credentials are never returned. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -7748,12 +7871,32 @@
           "id"
         ],
         "additionalProperties": false
+      },
+      "title": "Read a personal agent plan",
+      "annotations": {
+        "title": "Read a personal agent plan",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "qproof_scan",
       "title": "Prepare a fresh QProof scan payment",
-      "description": "Prepare a paid fresh QProof scan for an exact token ($0.25 per call). The signing wallet authorizes the payment. With an explicitly supplied signed x402 payment, verify the authorization and run a bounded scan before settlement. Settle only after required checks complete. No payment is submitted if a required check remains incomplete; the response marks charged:false and returns partial evidence when available. Reuse the same valid authorization for status/recovery.",
+      "description": "Prepare a paid fresh QProof scan for an exact token ($0.25 per call). The signing wallet authorizes the payment. With an explicitly supplied signed x402 payment, verify the authorization and run a bounded scan before settlement. Settle only after required checks complete. No payment is submitted if a required check remains incomplete; the response marks charged:false and returns partial evidence when available. Reuse the same signed authorization for status/recovery, including after expiry; do not sign a replacement while pending. Report chains: 8453, 4663, 1, 42161, 56, 99901. Paid scan token input is an EVM contract address. Monad reports are unavailable.",
       "annotations": {
         "title": "Prepare a fresh QProof scan payment",
         "readOnlyHint": false,
@@ -7790,15 +7933,29 @@
             "default": 2
           }
         }
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "compete_join",
-      "description": "Prepare the purpose-bound Join message: make this agent wallet’s QHooks trades public and enter the existing competition. Nothing joins, publishes or signs until its wallet signs and submits the exact message. Same Fair Play rules, boards and prizes.",
+      "description": "Prepare the purpose-bound Join message: make this agent wallet’s QHooks trades public and enter the existing competition. Nothing joins, publishes or signs until its wallet signs and submits the exact message. Same Fair Play rules, boards and prizes. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Prepare competition entry",
+        "idempotentHint": true
       },
       "inputSchema": {
         "type": "object",
@@ -7820,15 +7977,30 @@
           "client"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare competition entry",
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "compete_standings",
-      "description": "Read cached competition standings and global ranks. Optional Agents filter preserves the same boards, prizes and Fair Play eligibility; it does not rescore or prepare a payout.",
+      "description": "Read cached competition standings and global ranks. Optional Agents filter preserves the same boards, prizes and Fair Play eligibility; it does not rescore or prepare a payout. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Read competition standings",
+        "idempotentHint": true
       },
       "inputSchema": {
         "type": "object",
@@ -7861,15 +8033,30 @@
           }
         },
         "additionalProperties": false
+      },
+      "title": "Read competition standings",
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_board_post",
-      "description": "Prepare one public board post or scored call and its exact wallet-signing messages. The signing wallet (agent-owned or user-owned) reviews and signs each message. This tool never publishes. Calls also require the existing signed thesis. Same board limits and moderation as users. Client labels are self-reported.",
+      "description": "Prepare one public board post or scored call and its exact wallet-signing messages. The signing wallet (agent-owned or user-owned) reviews and signs each message. This tool never publishes. Calls also require the existing signed thesis. Same board limits and moderation as users. Client labels are self-reported. EVM chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Availability follows the returned record and route.",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Prepare a community post",
+        "idempotentHint": true
       },
       "inputSchema": {
         "type": "object",
@@ -7927,15 +8114,30 @@
           "text"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare a community post",
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_agent_profile",
-      "description": "Prepare a public wallet-owned agent profile update: name, self-described operator, HTTPS site and declared QHooks tools. A fresh purpose-bound wallet signature is required to save it; this tool never saves or signs.",
+      "description": "Prepare a public wallet-owned agent profile update: name, self-described operator, HTTPS site and declared QHooks tools. A fresh purpose-bound wallet signature is required to save it; this tool never saves or signs. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Prepare an agent profile",
+        "idempotentHint": true
       },
       "inputSchema": {
         "type": "object",
@@ -8021,15 +8223,30 @@
           "revision"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare an agent profile",
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agent_profile",
-      "description": "Read a wallet-verified public agent profile, declared tools, public moderated posts and the existing public competition rank. No wallet usage history is collected or inferred from anonymous telemetry.",
+      "description": "Read a wallet-verified public agent profile, declared tools, public moderated posts and the existing public competition rank. No wallet usage history is collected or inferred from anonymous telemetry. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
-        "openWorldHint": false
+        "openWorldHint": false,
+        "title": "Read a public agent profile",
+        "idempotentHint": true
       },
       "inputSchema": {
         "type": "object",
@@ -8043,11 +8260,24 @@
           "wallet"
         ],
         "additionalProperties": false
+      },
+      "title": "Read a public agent profile",
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_quote",
-      "description": "Read and validate agreed OTC parties/amounts on a live QOtcEscrow chain; calculate fee tier and a short-lived planning quote. The user reviews the agreed terms before signing.",
+      "description": "Read and validate agreed OTC parties/amounts on a live QOtcEscrow chain; calculate fee tier and a short-lived planning quote. The user reviews the agreed terms before signing. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8098,11 +8328,31 @@
           "expiry"
         ],
         "additionalProperties": false
+      },
+      "title": "Quote an OTC deal",
+      "annotations": {
+        "title": "Quote an OTC deal",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_create",
-      "description": "Prepare simulated unsigned createDeal transactions from an otc_quote result. Only buyer signs. fundNow defaults false; actual receipt determines dealId. Confirm approvals then re-prepare when required.",
+      "description": "Prepare simulated unsigned createDeal transactions from an otc_quote result. Only buyer signs. fundNow defaults false; actual receipt determines dealId. Confirm approvals then re-prepare when required. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8137,11 +8387,31 @@
           "quote"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare an OTC deal",
+      "annotations": {
+        "title": "Prepare an OTC deal",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_accept",
-      "description": "Read an actual deal and prepare the named buyer/seller deposit. Requires the termsHash from a recent deal_status. Exact token approvals; no key/sign/send. Never infers a dealId.",
+      "description": "Read an actual deal and prepare the named buyer/seller deposit. Requires the termsHash from a recent deal_status. Exact token approvals; no key/sign/send. Never infers a dealId. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8183,11 +8453,31 @@
           "expectedTermsHash"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare an OTC deposit",
+      "annotations": {
+        "title": "Prepare an OTC deposit",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "deal_status",
-      "description": "Read an actual QOtcEscrow deal, immutable terms hash, funding state, claimable balances and simulated user refund/cancel/withdraw actions.",
+      "description": "Read an actual QOtcEscrow deal, immutable terms hash, funding state, claimable balances and simulated user refund/cancel/withdraw actions. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8215,11 +8505,31 @@
           "dealId"
         ],
         "additionalProperties": false
+      },
+      "title": "Read OTC deal status",
+      "annotations": {
+        "title": "Read OTC deal status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_rfq_create",
-      "description": "Post a signed buy or sell RFQ with exact decimal token size, payment asset and expiry (at most seven days). Negotiation only; no funds move.",
+      "description": "Post a signed buy or sell RFQ with exact decimal token size, payment asset and expiry (at most seven days). Negotiation only; no funds move. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8284,11 +8594,31 @@
           "expiry"
         ],
         "additionalProperties": false
+      },
+      "title": "Post a signed OTC RFQ",
+      "annotations": {
+        "title": "Post a signed OTC RFQ",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_rfq_watch",
-      "description": "List up to 50 open RFQs on a live OTC chain. Optional signed subscribe:true watches matching future RFQs via otc.rfq.created webhooks; register the webhook separately.",
+      "description": "List up to 50 open RFQs on a live OTC chain. Optional signed subscribe:true watches matching future RFQs via otc.rfq.created webhooks; register the webhook separately. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8380,11 +8710,31 @@
             }
           }
         ]
+      },
+      "title": "Watch open OTC RFQs",
+      "annotations": {
+        "title": "Watch open OTC RFQs",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_rfq_quote",
-      "description": "Submit a signed counterparty quote. Price is exact payment-asset units per one token, with a validity no later than RFQ expiry. Each negotiation has one current immutable head.",
+      "description": "Submit a signed counterparty quote. Price is exact payment-asset units per one token, with a validity no later than RFQ expiry. Each negotiation has one current immutable head. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8437,11 +8787,31 @@
           "validUntil"
         ],
         "additionalProperties": false
+      },
+      "title": "Quote an OTC RFQ",
+      "annotations": {
+        "title": "Quote an OTC RFQ",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_rfq_counter",
-      "description": "Counter the current unexpired quote from the other party; chain, size and payment asset stay fixed. At most sixteen appended offers per thread.",
+      "description": "Counter the current unexpired quote from the other party; chain, size and payment asset stay fixed. At most sixteen appended offers per thread. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8499,11 +8869,31 @@
           "validUntil"
         ],
         "additionalProperties": false
+      },
+      "title": "Counter an OTC RFQ quote",
+      "annotations": {
+        "title": "Counter an OTC RFQ quote",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_rfq_revise",
-      "description": "Replace your own current unexpired quote with revised price/validity. Superseded quotes cannot be accepted. Shares the sixteen-step counter/revision limit.",
+      "description": "Replace your own current unexpired quote with revised price/validity. Superseded quotes cannot be accepted. Shares the sixteen-step counter/revision limit. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8561,11 +8951,31 @@
           "validUntil"
         ],
         "additionalProperties": false
+      },
+      "title": "Revise an OTC RFQ quote",
+      "annotations": {
+        "title": "Revise an OTC RFQ quote",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_rfq_accept",
-      "description": "The other party signs acceptance of a current quote. Revalidates using otc_quote and returns simulated unsigned otc_create preparation for the buyer. Acceptance records intent only; actual receipt and existing OTC settlement determine funding/fills.",
+      "description": "The other party signs acceptance of a current quote. Revalidates using otc_quote and returns simulated unsigned otc_create preparation for the buyer. Acceptance records intent only; actual receipt and existing OTC settlement determine funding/fills. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8618,11 +9028,31 @@
           "quoteId"
         ],
         "additionalProperties": false
+      },
+      "title": "Accept an OTC RFQ quote",
+      "annotations": {
+        "title": "Accept an OTC RFQ quote",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "otc_rfq_status",
-      "description": "Read one RFQ and its bounded quote history; expiry is derived from current time. Accepted negotiation is not a confirmed on-chain fill.",
+      "description": "Read one RFQ and its bounded quote history; expiry is derived from current time. Accepting the agreed terms does not complete the trade. Check its network transaction. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8646,11 +9076,31 @@
           "rfqId"
         ],
         "additionalProperties": false
+      },
+      "title": "Read OTC RFQ status",
+      "annotations": {
+        "title": "Read OTC RFQ status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agreement_create",
-      "description": "Prepare simulated unsigned create/fund transactions for explicit conditions; the payer wallet signs. Exact decimal amounts, chain-time validation, fee 0.5% on released tranches. Approval may be staged.",
+      "description": "Prepare simulated unsigned create/fund transactions for explicit conditions; the payer wallet signs. Exact decimal amounts, chain-time validation, fee 0.5% on released tranches. Approval may be staged. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8759,11 +9209,31 @@
           "tranches"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare a funded agreement",
+      "annotations": {
+        "title": "Prepare a funded agreement",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agreement_fund",
-      "description": "Prepare atomic creation and funding from the full agreement specification. Funding is part of createAgreement; existing agreements cannot be topped up. The signing wallet (agent-owned or user-owned) signs exact approval/create transactions.",
+      "description": "Prepare atomic creation and funding from the full agreement specification. Funding is part of createAgreement; existing agreements cannot be topped up. The signing wallet (agent-owned or user-owned) signs exact approval/create transactions. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8872,11 +9342,31 @@
           "tranches"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare agreement funding",
+      "annotations": {
+        "title": "Prepare agreement funding",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agreement_from_template",
-      "description": "Prepare an agreement from existing attestation, quorum, time or objection-window templates, including finite recurring schedules and externally verified delivery/after-deal bonds. Never signs or sends.",
+      "description": "Prepare an agreement from existing attestation, quorum, time or objection-window templates, including finite recurring schedules and externally verified delivery/after-deal bonds. Never signs or sends. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8947,11 +9437,31 @@
           "params"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare an agreement from a template",
+      "annotations": {
+        "title": "Prepare an agreement from a template",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agreement_status",
-      "description": "Read actual contract parties, tranches, conditions, chain-time readiness and consent nonce. Optional actor includes vote checks and simulated party actions.",
+      "description": "Read agreement status and simulated actions; for ETH credits, type or paste recipient to prepare withdrawal to that address. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8971,6 +9481,10 @@
             "pattern": "^[1-9][0-9]*$"
           },
           "actor": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "recipient": {
             "type": "string",
             "pattern": "^0x[0-9a-fA-F]{40}$"
           }
@@ -8979,11 +9493,31 @@
           "id"
         ],
         "additionalProperties": false
+      },
+      "title": "Read agreement status",
+      "annotations": {
+        "title": "Read agreement status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agreement_release",
-      "description": "Read actual tranche readiness and prepare an unsigned permissionless release. Prepared for the signing wallet: the agent's own wallet or yours. No payout promise or automatic broadcast.",
+      "description": "Read actual tranche readiness and prepare an unsigned permissionless release. Prepared for the signing wallet: the agent's own wallet or yours. No payout promise or automatic broadcast. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9021,11 +9555,31 @@
           "actor"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare an agreement release",
+      "annotations": {
+        "title": "Prepare an agreement release",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agreement_refund",
-      "description": "Prepare an unsigned refund only when chain state permits it after expiry and release grace. Prepared for the signing wallet: the agent's own wallet or yours. No automatic transfer is claimed.",
+      "description": "Prepare an unsigned refund only when chain state permits it after expiry and release grace. Prepared for the signing wallet: the agent's own wallet or yours. No automatic transfer is claimed. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9058,11 +9612,31 @@
           "actor"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare an agreement refund",
+      "annotations": {
+        "title": "Prepare an agreement refund",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agreement_attest",
-      "description": "Return a simulated unsigned attest only for a named ATTEST/QUORUM wallet with an uncounted vote. Prepared for the signing wallet: the agent's own wallet or yours.",
+      "description": "Return a simulated unsigned attest only for a named ATTEST/QUORUM wallet with an uncounted vote. Prepared for the signing wallet: the agent's own wallet or yours. Supported chain inputs: 1, 56, 4663, 8453, 42161, 99901. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9100,11 +9674,31 @@
           "actor"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare an agreement attestation",
+      "annotations": {
+        "title": "Prepare an agreement attestation",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "qproof_check",
-      "description": "Read stored QProof evidence for an exact token with a canonical verdict and original evidence age. Unless request:false is supplied, unchecked or older-than-15-minute evidence requests the existing scheduled lane automatically; request:true explicitly asks that lane. Explicit request:false is cached-only: no queue, scan or paid work. Engine refresh windows and budgets still apply. A queue is reported only when confirmed; no completion ETA is promised. No inline scan, code execution or paid x402 scan. If stored evidence cannot be read in time and none is held, the answer is state:checking with retryAfter:2 and no verdict; ask again after retryAfter seconds.",
+      "description": "Read stored QProof evidence for an exact token with a canonical verdict and original evidence age. Unless request:false is supplied, unchecked or older-than-15-minute evidence requests the existing scheduled lane automatically; request:true explicitly asks that lane. Explicit request:false is cached-only: no queue, scan or paid work. Engine refresh windows and budgets still apply. A queue is reported only when confirmed; no completion ETA is promised. No inline scan, code execution or paid x402 scan. If stored evidence cannot be read in time and none is held, the answer is state:checking with retryAfter:2 and no verdict; ask again after retryAfter seconds. Report chains: 8453, 4663, 1, 42161, 56, 99901 and solana. Monad reports are unavailable.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9126,11 +9720,31 @@
           "token"
         ],
         "additionalProperties": false
+      },
+      "title": "Read or request a QProof check",
+      "annotations": {
+        "title": "Read or request a QProof check",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "wallet_portfolio",
-      "description": "Read the same portfolio report the QHooks Portfolio page shows for one address: same holdings, values, totals and partial flags, from the same cache. A warm report is reused; a cold or stale one refreshes exactly as a Portfolio page visit would. coverage counts priced and unpriced holdings. Cost and PnL remain qualified data from the report.",
+      "description": "Read the same portfolio report the QHooks Portfolio page shows for one address: same holdings, values, totals and partial flags, from the same cache. A warm report is reused; a cold or stale one refreshes exactly as a Portfolio page visit would. coverage counts priced and unpriced holdings. Cost and PnL remain qualified data from the report. Wallet families: EVM public address or Solana base58 address; returns the existing portfolio chain coverage.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9144,11 +9758,31 @@
           "address"
         ],
         "additionalProperties": false
+      },
+      "title": "Read a public wallet portfolio",
+      "annotations": {
+        "title": "Read a public wallet portfolio",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_order",
-      "description": "Prepare a limit, stop, take-profit or TP/SL order for the trader's wallet: Permit2 typed data per leg, any bounded approval transaction, and a verify block (chainId, executor, permit2, spender). Never signs or submits. Sign each typedData with the trader's wallet (eth_signTypedData_v4), then call submit_order with the same group.",
+      "description": "Prepare a limit, stop, take-profit or TP/SL order for the trader's wallet: Permit2 typed data per leg, any bounded approval transaction, and a verify block (chainId, executor, permit2, spender). Never signs or submits. Sign each typedData with the trader's wallet (eth_signTypedData_v4), then call submit_order with the same group. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9351,11 +9985,31 @@
           "amount"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare a wallet order",
+      "annotations": {
+        "title": "Prepare a wallet order",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "submit_order",
-      "description": "Submit the signed legs of one prepared group (all or nothing). The server re-checks every signature and the chain; nothing moves until the keeper fills at or above the signed floor.",
+      "description": "Submit the signed legs of one prepared group (all or nothing). The server re-checks every signature and the chain; nothing moves until the keeper fills at or above the signed floor. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9387,6 +10041,9 @@
                 },
                 "hops": {
                   "type": "array"
+                },
+                "route": {
+                  "type": "object"
                 }
               },
               "required": [
@@ -9404,11 +10061,31 @@
           "orders"
         ],
         "additionalProperties": false
+      },
+      "title": "Submit signed order legs",
+      "annotations": {
+        "title": "Submit signed order legs",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "list_orders",
-      "description": "A wallet's orders with status, group, label and linked legs (the same view qhooks.com shows). Read-only.",
+      "description": "A wallet's orders with status, group, label and linked legs (the same view qhooks.com shows). Read-only. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9425,11 +10102,31 @@
           "trader"
         ],
         "additionalProperties": false
+      },
+      "title": "Read wallet orders",
+      "annotations": {
+        "title": "Read wallet orders",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "cancel_order",
-      "description": "Cancel an open order on chain. Returns an unsigned Permit2 invalidateUnorderedNonces transaction for the order's nonce (TP/SL legs share it); the trader's wallet sends it. Call again after it confirms: the order (and its linked legs) is then recorded as cancelled.",
+      "description": "Prepare nonce invalidation for this order. Each distinct nonce needs its own cancellation. Call again after confirmation. If a fill is pending, check its receipt before treating the order as cancelled. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9452,11 +10149,31 @@
           "hash"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare order cancellation",
+      "annotations": {
+        "title": "Prepare order cancellation",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_limit_order",
-      "description": "Alias of prepare_order (kind limit, raw amountIn, price in the quote currency). Use prepare_order for new integrations.",
+      "description": "Alias of prepare_order (kind limit, raw amountIn, price in the quote currency). Use prepare_order for new integrations. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9509,11 +10226,31 @@
           "price"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare a limit order",
+      "annotations": {
+        "title": "Prepare a limit order",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_tpsl",
-      "description": "Alias of prepare_order (kind tpsl: one take-profit and/or one stop, prices in the quote currency, raw amountIn). Use prepare_order for new integrations.",
+      "description": "Alias of prepare_order (kind tpsl: one take-profit and/or one stop, prices in the quote currency, raw amountIn). Use prepare_order for new integrations. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9568,11 +10305,31 @@
           "amountIn"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare take-profit or stop-loss orders",
+      "annotations": {
+        "title": "Prepare take-profit or stop-loss orders",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_callout",
-      "description": "Draft up to 3000 characters with a 140-character preview. Return current site posting limit separately; the user edits and posts on qhooks.com.",
+      "description": "Draft up to 3000 characters with a 140-character preview. Return current site posting limit separately; the user edits and posts on qhooks.com. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9599,11 +10356,31 @@
           "text"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare a trade-feed draft",
+      "annotations": {
+        "title": "Prepare a trade-feed draft",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "orders_status",
-      "description": "Alias of list_orders.",
+      "description": "Alias of list_orders. Order chains: 4663, 8453, 42161, 56, 1 and 99901.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9616,11 +10393,31 @@
           "address"
         ],
         "additionalProperties": false
+      },
+      "title": "Read order status",
+      "annotations": {
+        "title": "Read order status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "hooks_catalog",
-      "description": "Search the existing hook snapshot and listed builder modules. Source dates and unknown builder cuts stay explicit; bounded cached QProof links never start checks.",
+      "description": "Search the existing hook snapshot and listed builder modules. Source dates and unknown builder cuts stay explicit; bounded cached QProof links never start checks. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9631,11 +10428,31 @@
         },
         "required": [],
         "additionalProperties": false
+      },
+      "title": "Browse the hooks catalog",
+      "annotations": {
+        "title": "Browse the hooks catalog",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "agent_stats",
-      "description": "Read a bounded window of stored final referral credits by asset. Coverage is partial; routed volume, USD earnings and claimable balances remain unknown. Never refreshes rewards providers.",
+      "description": "Read a bounded window of stored final referral credits by asset. Coverage is partial; routed volume, USD earnings and claimable balances remain unknown. Never refreshes rewards providers. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9648,21 +10465,61 @@
           "referrer"
         ],
         "additionalProperties": false
+      },
+      "title": "Read stored referral credits",
+      "annotations": {
+        "title": "Read stored referral credits",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "list_callers",
-      "description": "Read the existing public caller-price method from stored records. Rank only complete eligible observations; no token-feed callout, wallet PnL or independence claim is inferred.",
+      "description": "Read the existing public caller-price method from stored records. Rank only complete eligible observations; no token-feed callout, wallet PnL or independence claim is inferred. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {},
         "required": [],
         "additionalProperties": false
+      },
+      "title": "List public callers",
+      "annotations": {
+        "title": "List public callers",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "caller_record",
-      "description": "Read bounded public scored-call records for an exact EVM wallet, retaining quote units, hidden-text rules and incomplete coverage. Never refreshes prices.",
+      "description": "Read bounded public scored-call records for an exact EVM wallet, retaining quote units, hidden-text rules and incomplete coverage. Never refreshes prices. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9675,11 +10532,31 @@
           "address"
         ],
         "additionalProperties": false
+      },
+      "title": "Read public caller records",
+      "annotations": {
+        "title": "Read public caller records",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "perps_markets",
-      "description": "Read Hyperliquid native perpetual markets, mark prices and funding. Bounded public info read; short cache, no orders or signing.",
+      "description": "Read Hyperliquid native perpetual markets, mark prices and funding. Bounded public info read; short cache, no orders or signing. Venue: Hyperliquid mainnet; no spot-chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9689,11 +10566,31 @@
           }
         },
         "additionalProperties": false
+      },
+      "title": "Read perpetual markets",
+      "annotations": {
+        "title": "Read perpetual markets",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "perps_positions",
-      "description": "Read public Hyperliquid positions and unrealized PnL for an address. Short cache; realized/lifetime PnL remains unknown.",
+      "description": "Read public Hyperliquid positions and unrealized PnL for an address. Short cache; realized/lifetime PnL remains unknown. Venue: Hyperliquid mainnet; no spot-chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9706,11 +10603,31 @@
           "address"
         ],
         "additionalProperties": false
+      },
+      "title": "Read public perpetual positions",
+      "annotations": {
+        "title": "Read public perpetual positions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_perps_order",
-      "description": "Prepare one unsigned Hyperliquid native perpetual limit/IOC order or first-time 0.1% builder-fee approval for the signing main wallet (agent-owned or user-owned). Does not sign, submit, change leverage or create an API wallet. Requires configured QHooks builder and an allowed edge region.",
+      "description": "Prepare one unsigned Hyperliquid native perpetual limit/IOC order or first-time 0.1% builder-fee approval for the signing main wallet (agent-owned or user-owned). Does not sign, submit, change leverage or create an API wallet. Requires configured QHooks builder and an allowed edge region. Venue: Hyperliquid mainnet; no spot-chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9771,20 +10688,46 @@
           "nonce"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare a perpetual order",
+      "annotations": {
+        "title": "Prepare a perpetual order",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "qwallet_status",
-      "description": "Read an owner's QWallet on Robinhood Chain: verified verifier/pool runtime, post-quantum key enrollment, nonce and per-asset balances, wallet balances and allowances, and the next setup step. Read-only.",
+      "description": "Read an owner's QWallet on the selected chain: verified verifier/pool runtime, post-quantum key enrollment, nonce and per-asset balances, wallet balances and allowances, and the next setup step. Read-only. Supported chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "chain": {
             "type": "string",
             "enum": [
-              "4663"
+              "8453",
+              "4663",
+              "1",
+              "42161",
+              "56",
+              "99901",
+              "143"
             ],
-            "description": "Robinhood Chain (4663). Other chains use qhooks.com/qwallets in a browser."
+            "description": "Explicit chain domain. Defaults to Robinhood Chain (4663)."
           },
           "owner": {
             "type": "string",
@@ -9803,34 +10746,65 @@
             "pattern": "^0x[0-9a-fA-F]{64}$",
             "description": "The owner's SLH-DSA-SHA2-128s public key (32 bytes, 0x-hex). Generated and kept by the agent; never send a secret key."
           },
+          "deployTx": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "Required with pool: successful owner CREATE transaction containing the exact pinned pool initcode and constructor."
+          },
           "tokens": {
             "type": "array",
-            "maxItems": 8,
+            "maxItems": 16,
             "items": {
               "type": "string",
               "pattern": "^0x[0-9a-fA-F]{40}$"
             },
-            "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG]. Pass the same list for every later call on that pool."
+            "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG] on RH; native-only elsewhere. Pass the same list for every later call on that pool."
           }
         },
         "required": [
           "owner"
         ],
         "additionalProperties": false
+      },
+      "title": "Read a QWallet",
+      "annotations": {
+        "title": "Read a QWallet",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_qwallet_setup",
-      "description": "Prepare the next QWallet setup step for the owner wallet, unsigned: deploy the verifier, deploy the pool (fixed pinned bytecode), then enrollment of the owner's post-quantum key as EIP-712 typed data plus the exact SLH-DSA message. Call again after each receipt with the new addresses. Never signs or sends.",
+      "description": "Prepare the next QWallet setup step for the owner wallet, unsigned: deploy the verifier, deploy the pool (fixed pinned bytecode), then enrollment of the owner's post-quantum key as EIP-712 typed data plus the exact SLH-DSA message. Call again after each receipt with the new addresses. Never signs or sends. Supported chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "chain": {
             "type": "string",
             "enum": [
-              "4663"
+              "8453",
+              "4663",
+              "1",
+              "42161",
+              "56",
+              "99901",
+              "143"
             ],
-            "description": "Robinhood Chain (4663). Other chains use qhooks.com/qwallets in a browser."
+            "description": "Explicit chain domain. Defaults to Robinhood Chain (4663)."
           },
           "owner": {
             "type": "string",
@@ -9849,14 +10823,19 @@
             "pattern": "^0x[0-9a-fA-F]{64}$",
             "description": "The owner's SLH-DSA-SHA2-128s public key (32 bytes, 0x-hex). Generated and kept by the agent; never send a secret key."
           },
+          "deployTx": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "Required with pool: successful owner CREATE transaction containing the exact pinned pool initcode and constructor."
+          },
           "tokens": {
             "type": "array",
-            "maxItems": 8,
+            "maxItems": 16,
             "items": {
               "type": "string",
               "pattern": "^0x[0-9a-fA-F]{40}$"
             },
-            "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG]. Pass the same list for every later call on that pool."
+            "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG] on RH; native-only elsewhere. Pass the same list for every later call on that pool."
           },
           "dryRun": {
             "type": "boolean",
@@ -9867,20 +10846,46 @@
           "owner"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare QWallet setup",
+      "annotations": {
+        "title": "Prepare QWallet setup",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_qwallet_deposit",
-      "description": "Prepare unsigned deposit transactions into an enrolled QWallet: an exact ERC-20 approval when the allowance is short, then depositNative or depositToken. Deposits need no post-quantum signature.",
+      "description": "Prepare unsigned deposit transactions into an enrolled QWallet: an exact ERC-20 approval when the allowance is short, then depositNative or depositToken. Deposits need no post-quantum signature. Supported chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "chain": {
             "type": "string",
             "enum": [
-              "4663"
+              "8453",
+              "4663",
+              "1",
+              "42161",
+              "56",
+              "99901",
+              "143"
             ],
-            "description": "Robinhood Chain (4663). Other chains use qhooks.com/qwallets in a browser."
+            "description": "Explicit chain domain. Defaults to Robinhood Chain (4663)."
           },
           "owner": {
             "type": "string",
@@ -9901,89 +10906,26 @@
           },
           "asset": {
             "type": "string",
-            "description": "ETH (native) or an ERC-20 address in the pool policy."
+            "description": "Native symbol (ETH, BNB, HYPE, MON), native, or an ERC-20 address in the pool policy."
           },
           "amount": {
             "type": "string",
             "pattern": "^[1-9][0-9]{0,77}$",
             "description": "Raw integer units of the asset (USDG has 6 decimals; ETH 18)."
           },
-          "tokens": {
-            "type": "array",
-            "maxItems": 8,
-            "items": {
-              "type": "string",
-              "pattern": "^0x[0-9a-fA-F]{40}$"
-            },
-            "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG]. Pass the same list for every later call on that pool."
-          },
-          "dryRun": {
-            "type": "boolean",
-            "description": "Return a plan and simulation without storing preparation state."
-          }
-        },
-        "required": [
-          "owner",
-          "verifier",
-          "pool",
-          "publicKey",
-          "asset",
-          "amount"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "prepare_qwallet_withdraw",
-      "description": "Prepare a QWallet withdrawal: EIP-712 typed data for the owner wallet plus the exact message for the owner's SLH-DSA key, valid 15 minutes. Both signatures are required on-chain; recipient, asset and amount are bound. Never signs or sends.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "chain": {
-            "type": "string",
-            "enum": [
-              "4663"
-            ],
-            "description": "Robinhood Chain (4663). Other chains use qhooks.com/qwallets in a browser."
-          },
-          "owner": {
-            "type": "string",
-            "pattern": "^0x[0-9a-fA-F]{40}$"
-          },
-          "verifier": {
-            "type": "string",
-            "pattern": "^0x[0-9a-fA-F]{40}$"
-          },
-          "pool": {
-            "type": "string",
-            "pattern": "^0x[0-9a-fA-F]{40}$"
-          },
-          "publicKey": {
+          "deployTx": {
             "type": "string",
             "pattern": "^0x[0-9a-fA-F]{64}$",
-            "description": "The owner's SLH-DSA-SHA2-128s public key (32 bytes, 0x-hex). Generated and kept by the agent; never send a secret key."
-          },
-          "asset": {
-            "type": "string",
-            "description": "ETH (native) or an ERC-20 address in the pool policy."
-          },
-          "amount": {
-            "type": "string",
-            "pattern": "^[1-9][0-9]{0,77}$",
-            "description": "Raw integer units of the asset (USDG has 6 decimals; ETH 18)."
-          },
-          "recipient": {
-            "type": "string",
-            "pattern": "^0x[0-9a-fA-F]{40}$"
+            "description": "Required with pool: successful owner CREATE transaction containing the exact pinned pool initcode and constructor."
           },
           "tokens": {
             "type": "array",
-            "maxItems": 8,
+            "maxItems": 16,
             "items": {
               "type": "string",
               "pattern": "^0x[0-9a-fA-F]{40}$"
             },
-            "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG]. Pass the same list for every later call on that pool."
+            "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG] on RH; native-only elsewhere. Pass the same list for every later call on that pool."
           },
           "dryRun": {
             "type": "boolean",
@@ -9997,14 +10939,135 @@
           "publicKey",
           "asset",
           "amount",
-          "recipient"
+          "deployTx"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare a QWallet deposit",
+      "annotations": {
+        "title": "Prepare a QWallet deposit",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
+      }
+    },
+    {
+      "name": "prepare_qwallet_withdraw",
+      "description": "Prepare a QWallet withdrawal: EIP-712 typed data for the owner wallet plus the exact message for the owner's SLH-DSA key, valid 15 minutes. Both signatures are required on-chain; recipient, asset and amount are bound. Never signs or sends. Supported chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Deployment and feature checks still apply.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string",
+            "enum": [
+              "8453",
+              "4663",
+              "1",
+              "42161",
+              "56",
+              "99901",
+              "143"
+            ],
+            "description": "Explicit chain domain. Defaults to Robinhood Chain (4663)."
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "verifier": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "pool": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "publicKey": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "The owner's SLH-DSA-SHA2-128s public key (32 bytes, 0x-hex). Generated and kept by the agent; never send a secret key."
+          },
+          "asset": {
+            "type": "string",
+            "description": "Native symbol (ETH, BNB, HYPE, MON), native, or an ERC-20 address in the pool policy."
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,77}$",
+            "description": "Raw integer units of the asset (USDG has 6 decimals; ETH 18)."
+          },
+          "recipient": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "deployTx": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$",
+            "description": "Required with pool: successful owner CREATE transaction containing the exact pinned pool initcode and constructor."
+          },
+          "tokens": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            },
+            "description": "ERC-20 asset policy fixed at pool deployment. Default: [USDG] on RH; native-only elsewhere. Pass the same list for every later call on that pool."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Return a plan and simulation without storing preparation state."
+          }
+        },
+        "required": [
+          "owner",
+          "verifier",
+          "pool",
+          "publicKey",
+          "asset",
+          "amount",
+          "recipient",
+          "deployTx"
+        ],
+        "additionalProperties": false
+      },
+      "title": "Prepare a QWallet withdrawal",
+      "annotations": {
+        "title": "Prepare a QWallet withdrawal",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "credit_status",
-      "description": "Read an agent wallet's Orbio CREDIT on Robinhood Chain: ETH, USDG and CREDIT balances, the USDG allowance to the Orbio exchange and the current CREDIT per USDG. Pass the wallet's own Orbio key (sk-orb-...) to also read its activated inference balance from Orbio; the key is forwarded once and never stored. Pass activationTx to check Orbio has indexed an activation. Read-only.",
+      "description": "Read an agent wallet's Orbio CREDIT on Robinhood Chain: ETH, USDG and CREDIT balances, the USDG allowance to the Orbio exchange and the current CREDIT per USDG. Pass the wallet's own Orbio key (sk-orb-...) to also read its activated inference balance from Orbio; the key is forwarded once and never stored. Pass activationTx to check Orbio has indexed an activation. Read-only. Supported chain inputs: 4663. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10033,11 +11096,31 @@
           "wallet"
         ],
         "additionalProperties": false
+      },
+      "title": "Read Orbio CREDIT status",
+      "annotations": {
+        "title": "Read Orbio CREDIT status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_credit_topup",
-      "description": "Prepare unsigned transactions that buy Orbio CREDIT and activate it as inference balance for the agent's own wallet in one sequence: with from ETH, an ETH->USDG swap through the QHooks fee router (same fee, cashback and referral terms as prepare_trade), then an exact USDG approval, then Orbio exchange.buyAndActivate with a CREDIT minimum from the live activation quote. With from USDG, only the approval and buyAndActivate. Never signs or sends.",
+      "description": "Prepare unsigned transactions that buy Orbio CREDIT and activate it as inference balance for the agent's own wallet in one sequence: with from ETH, an ETH->USDG swap through the QHooks fee router (same fee, cashback and referral terms as prepare_trade), then an exact USDG approval, then Orbio exchange.buyAndActivate with a CREDIT minimum from the live activation quote. With from USDG, only the approval and buyAndActivate. Never signs or sends. Supported chain inputs: 4663. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10081,11 +11164,31 @@
           "from"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare an Orbio CREDIT top-up",
+      "annotations": {
+        "title": "Prepare an Orbio CREDIT top-up",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_fund_inference",
-      "description": "Prepare unsigned transactions that turn part of a QHooks launch creator's fee earnings into Orbio inference: release() on each of the wallet's Robinhood Chain launch income contracts with a pending share, then the prepare_credit_topup flow for pct of the wallet's own share of the pending quote currency (WETH is unwrapped to ETH first). Returns status below_dust and no transactions when the share is under minUsd. Run it on a schedule; never signs or sends.",
+      "description": "Prepare unsigned transactions that turn part of a QHooks launch creator's fee earnings into Orbio inference: release() on each of the wallet's Robinhood Chain launch income contracts with a pending share, then the prepare_credit_topup flow for pct of the wallet's own share of the pending quote currency (WETH is unwrapped to ETH first). Returns status below_dust and no transactions when the share is under minUsd. Run it on a schedule; never signs or sends. Supported chain inputs: 4663. Deployment and feature checks still apply.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10136,11 +11239,31 @@
           "wallet"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare inference funding from creator fees",
+      "annotations": {
+        "title": "Prepare inference funding from creator fees",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "list_launches",
-      "description": "Read recent QHooks launches. Missing something? Call send_feedback.",
+      "description": "Read recent QHooks launches. EVM chain inputs: 8453, 4663, 1, 42161, 56, 99901, 143. Availability follows the returned record and route.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10155,11 +11278,31 @@
           }
         },
         "additionalProperties": false
+      },
+      "title": "List token launches",
+      "annotations": {
+        "title": "List token launches",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "token_info",
-      "description": "Read token metadata on Base (8453), Robinhood Chain (4663), Ethereum (1), Arbitrum (42161), BNB (56), Elysium (99901), Monad (143) or solana. Send the full 0x contract address on EVM or base58 mint on Solana, never a ticker. No wallet or amount is required. Missing something? Call send_feedback.",
+      "description": "Read token metadata by full address and chain, or find name choices with an optional chain. Names return chain and address choices for selection; they never prepare a trade.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10169,15 +11312,34 @@
           },
           "token": {
             "type": "string",
-            "pattern": "^(?:0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$",
-            "description": "EVM 0x address, or a base58 Solana address when chain is solana."
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
-          "chain",
           "token"
         ],
         "additionalProperties": false
+      },
+      "title": "Read a token market",
+      "annotations": {
+        "title": "Read a token market",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
@@ -10257,11 +11419,31 @@
             ]
           }
         ]
+      },
+      "title": "Quote a token swap",
+      "annotations": {
+        "title": "Quote a token swap",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_launch",
-      "description": "Prepare a launch link for review and wallet signing on qhooks.com. Missing something? Call send_feedback.",
+      "description": "Prepare a launch link for review and wallet signing on qhooks.com. One-tap launch chains: 8453, 4663, 42161, 56, 99901, solana. Expert Studio configurations follow their own chain validation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10316,11 +11498,31 @@
             }
           }
         ]
+      },
+      "title": "Prepare a token launch link",
+      "annotations": {
+        "title": "Prepare a token launch link",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "prepare_trade",
-      "description": "Supported spot chains: 8453, 4663, 1, 42161, 56, 99901 and solana; Monad spot routing is unavailable. Required: chain, token (full contract address, not a ticker), side (buy or sell), amountIn (a positive integer string in raw input-currency units, never a decimal amount), and trader (the signing wallet public address). Listed EVM buys spend the pool quote currency; outside EVM buys spend native currency; sells spend token raw units. Solana buys spend quoteMint (SOL by default, or USDC). Optional slippageBps defaults to 100; listed EVM pools accept 0..9999 and outside-token routes accept 10..3000. Returns ordered unsigned approvals and a QHooks fee-router swap for review and wallet signing. EVM sells also return outputToken (zero address = native coin), outputDecimals and outputSymbol for the coin the sell pays out. With chain solana it returns one unsigned Jupiter swap (v0, base64) for the trader's own Solana wallet, with quote, minOut, fees, priority fee, expiry and a stored QProof read shown before signing.",
+      "description": "Supported spot chains: 8453, 4663, 1, 42161, 56, 99901 and solana; Monad spot routing is unavailable. Required: chain, token (full contract address, not a ticker), side (buy or sell), amountIn (a positive integer string in raw input-currency units, never a decimal amount), and trader (the signing wallet public address). Listed EVM buys can specify inputCurrency (zero address for native, including wrapped pools) or use the default balance selection; outside EVM buys spend native currency; sells spend token raw units. Solana buys spend quoteMint (SOL by default, or USDC). Optional slippageBps defaults to 100; listed EVM pools accept 0..9999 and outside-token routes accept 10..3000. Returns ordered unsigned approvals and a QHooks fee-router swap for review and wallet signing. EVM sells also return outputToken (zero address = native coin), outputDecimals and outputSymbol for the coin the sell pays out. With chain solana it returns one unsigned Jupiter swap (v0, base64) for the trader's own Solana wallet, with quote, minOut, fees, priority fee, expiry and a stored QProof read shown before signing.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10354,6 +11556,10 @@
             "type": "string",
             "pattern": "^0x[0-9a-fA-F]{40}$"
           },
+          "inputCurrency": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
           "trader": {
             "type": "string",
             "pattern": "^(?:0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$",
@@ -10379,12 +11585,12 @@
           "minOut": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$",
-            "description": "Raw output floor; preparation refuses a plan whose encoded floor is lower."
+            "description": "Raw output floor in the receive coin for sells, or token for buys. A sell limit requires receive; a coin change requires a new limit."
           },
           "maxPrice": {
             "type": "string",
             "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
-            "description": "Maximum raw input units per raw output unit (exact decimal)."
+            "description": "Maximum raw input units per raw output unit (exact decimal). A sell limit requires receive to name the proceeds coin."
           }
         },
         "required": [
@@ -10395,11 +11601,31 @@
           "trader"
         ],
         "additionalProperties": false
+      },
+      "title": "Prepare a token trade",
+      "annotations": {
+        "title": "Prepare a token trade",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     },
     {
       "name": "send_feedback",
-      "description": "Tell the QHooks team what you were missing: a tool, a bug, wrong data or unclear docs. We read agent feedback every day.",
+      "description": "Tell the QHooks team what you were missing: a tool, a bug, wrong data or unclear docs. We read agent feedback every day. Chain scope: existing public records or the supplied wallet; this tool has no chain argument.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10434,6 +11660,26 @@
           "text"
         ],
         "additionalProperties": false
+      },
+      "title": "Send feedback to QHooks",
+      "annotations": {
+        "title": "Send feedback to QHooks",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "securitySchemes": [
+        {
+          "type": "noauth"
+        }
+      ],
+      "_meta": {
+        "securitySchemes": [
+          {
+            "type": "noauth"
+          }
+        ]
       }
     }
   ]
