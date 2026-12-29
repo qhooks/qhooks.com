@@ -19,35 +19,76 @@ export function selectedSignal(source,f,s){
  if(source==='launchpad')return f.events.includes(s.event);
  return (f.volumeSurgePct>0&&s.volumeSurgePct>=f.volumeSurgePct)||(f.holderSurgePct>0&&s.holderSurgePct>=f.holderSurgePct);
 }
-/** '5 minutes', '1 hour', '3 days': the largest unit that says it exactly, minutes rounded. */
+/** Human-readable display numbers; never used to build an order. */
+const numberWords = value => Number(value).toLocaleString('en-US', {maximumSignificantDigits: 12});
 export function timeWords(ms) {
-  const [size, name] = ms % 86400000 === 0 ? [86400000, 'day'] : ms % 3600000 === 0 ? [3600000, 'hour'] : [60000, 'minute'];
-  const n = Math.round(ms / size);
-  return n + ' ' + name + (n === 1 ? '' : 's');
+  const units = [[86400000, 'day'], [3600000, 'hour'], [60000, 'minute'], [1000, 'second']];
+  const total = ms > 0 ? Math.max(1000, Math.round(ms / 1000) * 1000) : 0;
+  const words = (n, name) => n.toLocaleString('en-US') + ' ' + name + (n === 1 ? '' : 's');
+  // One unit says it all, or the time is short: "90 minutes", "90 seconds". Otherwise the largest units: "47 minutes 19 seconds".
+  const whole = units.find(([size]) => total % size === 0);
+  if (whole[1] !== 'second' || total < 120000) return words(total / whole[0], whole[1]);
+  let left = total;
+  return units.map(([size, name]) => {
+    const n = Math.floor(left / size);
+    left -= n * size;
+    return n ? words(n, name) : '';
+  }).filter(Boolean).join(' ');
 }
-export function ruleWords(r){
- if (r.type === 'signalEntry' && r.amountUsd !== undefined) return habitEntryWords(r).join(' ');
- if (r.type === 'add' || r.type === 'sell_levels' && r.levels?.[0]?.pctOfBought !== undefined) return habitRuleWords(r);
- if (r.type === 'stop_loss' && r.habit) return `Sells everything at ${r.lossPct}% down.`;
- if (r.type === 'time_exit' && (r.habit || r.when)) return habitRuleWords(r);
- const size=r.amountIn??'',threshold=l=>l.multiple?l.multiple+'× average cost':l.mcapUsd?'$'+l.mcapUsd+' market cap':'$'+l.priceUsd;
- switch(r.type){
- case 'buy_ladder':return r.levels?r.levels.map(l=>'Buy '+l.amountIn+' native at or below '+threshold(l)).join('; '):'Buy '+size+' native every '+r.dipPct+'% dip, down to $'+(r.floorPriceUsd??r.floorMcapUsd)+(r.floorMcapUsd?' market cap':'');
- case 'dca':return 'Buy '+size+' native every '+(r.intervalMs/3600000)+' hours, '+r.count+' times';
- case 'sell_levels':
-  return r.levels.map(l => 'Try to sell ' + l.pctOfPosition + '% of the position remaining at ' + threshold(l) + ' or higher').join('; ');
- case 'trailing_stop':return 'Trail '+r.trailPct+'% after a '+r.armPct+'% rise';
- case 'stop_loss':
-  return r.lossPct ? 'Try to exit if the price falls ' + r.lossPct + '% below average cost' : 'Try to exit below $' + r.priceUsd;
- case 'grid':return 'Buy the '+r.bottom+' bottom and sell the '+r.top+' top'+(r.repeat?', repeating':'');
- case 'time_exit':
-  return r.afterMs !== undefined ? 'Try to exit after ' + timeWords(r.afterMs)
-   + (r.fromFirstPurchase ? ' from the first purchase of this coin' : ' from agent start') : 'Try to exit at ' + new Date(r.atMs).toISOString();
- case 'signalEntry':
-  return 'Buy ' + size + ' native from your selected ' + r.source + ' signals'
-   + (r.buyHoursUtc ? ', only from ' + r.buyHoursUtc.start + ':00 UTC inclusive to ' + r.buyHoursUtc.end + ':00 UTC exclusive' : '');
- default:return 'Rule unavailable';
- }
+export function momentWords(at, timeZone) {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+    ...(timeZone ? {timeZone} : {})
+  }).format(new Date(at));
+}
+export function ruleWords(r, chainId = r.chainId ?? r.filters?.chains?.[0]) {
+  if (r.type === 'signalEntry' && r.amountUsd !== undefined) return habitEntryWords(r).join(' ');
+  if (r.type === 'add' || r.type === 'sell_levels' && r.levels?.[0]?.pctOfBought !== undefined) return habitRuleWords(r);
+  if (r.type === 'stop_loss' && r.habit && (r.pctOfPosition ?? 100) === 100) {
+    return `Sells everything at ${numberWords(r.lossPct)}% down.`;
+  }
+  if (r.type === 'time_exit' && (r.habit || r.when)) return habitRuleWords(r);
+  const coin = r.filters?.chains?.length > 1 ? 'in each network’s coin'
+    : chainById(chainId)?.native ?? 'of the chain’s coin';
+  const size = numberWords(r.amountIn ?? 0);
+  const threshold = l => l.multiple ? numberWords(l.multiple) + '× average cost'
+    : l.mcapUsd ? '$' + numberWords(l.mcapUsd) + ' market cap' : '$' + numberWords(l.priceUsd);
+  switch (r.type) {
+    case 'buy_ladder':
+      return r.levels ? r.levels.map(l => 'Buy ' + numberWords(l.amountIn) + ' ' + coin
+        + ' at or below ' + threshold(l)).join('; ')
+        : 'Buy ' + size + ' ' + coin + ' every ' + numberWords(r.dipPct) + '% dip, down to $'
+          + numberWords(r.floorPriceUsd ?? r.floorMcapUsd) + (r.floorMcapUsd ? ' market cap' : '');
+    case 'dca':
+      return 'Buy ' + size + ' ' + coin + ' every ' + timeWords(r.intervalMs).replace(/^1 /, '')
+        + ', ' + numberWords(r.count) + ' times';
+    case 'sell_levels':
+      return r.levels.map(l => 'Try to sell ' + numberWords(l.pctOfPosition)
+        + '% of the position remaining at ' + threshold(l) + ' or higher').join('; ');
+    case 'trailing_stop':
+      return 'Trail ' + numberWords(r.trailPct) + '% after a ' + numberWords(r.armPct) + '% rise'
+        + (r.pctOfPosition !== undefined ? '; try to sell ' + numberWords(r.pctOfPosition) + '% of the position' : '');
+    case 'stop_loss':
+      return (r.pctOfPosition !== undefined ? 'Try to sell ' + numberWords(r.pctOfPosition) + '% of the position' : 'Try to exit')
+        + (r.lossPct ? ' if the price falls ' + numberWords(r.lossPct) + '% below average cost'
+          : ' at or below $' + numberWords(r.priceUsd));
+    case 'grid':
+      return 'Buy ' + size + ' ' + coin + ' at or below $' + numberWords(r.bottom)
+        + (r.metric === 'mcapUsd' ? ' market cap' : ' price') + ' and try to sell '
+        + numberWords(r.pctOfPosition ?? 100) + '% of the position at or above $' + numberWords(r.top)
+        + (r.metric === 'mcapUsd' ? ' market cap' : ' price') + (r.repeat ? ', repeating' : '');
+    case 'time_exit':
+      return (r.pctOfPosition !== undefined ? 'Try to sell ' + numberWords(r.pctOfPosition) + '% of the position' : 'Try to exit')
+        + (r.afterMs !== undefined ? ' after ' + timeWords(r.afterMs)
+        + (r.fromFirstPurchase ? ' from the first purchase of this coin' : ' from agent start')
+        : ' ' + momentWords(r.atMs, 'UTC') + ' UTC');
+    case 'signalEntry':
+      return 'Buy ' + size + ' ' + coin + ' from your selected ' + r.source.replaceAll('-', ' ') + ' signals'
+        + (r.buyHoursUtc ? ', only from ' + r.buyHoursUtc.start + ':00 UTC inclusive to '
+          + r.buyHoursUtc.end + ':00 UTC exclusive' : '');
+    default:
+      return 'Rule unavailable';
+  }
 }
 // The server takes a limit with the first start only. Later changes are signed on the agent's own settings page.
 export function lossChoiceOpen(agent) {
@@ -81,8 +122,8 @@ const eventWords = {
 function habitRuleWords(rule) {
   if (rule.type === 'signalEntry') {
     const f = rule.filters;
-    const trigger = f.holderSurgePct ? `its holder count rises by at least ${f.holderSurgePct}%`
-      : f.volumeSurgePct ? `its volume rises by at least ${f.volumeSurgePct}%`
+    const trigger = f.holderSurgePct ? `its holder count rises by at least ${numberWords(f.holderSurgePct)}%`
+      : f.volumeSurgePct ? `its volume rises by at least ${numberWords(f.volumeSurgePct)}%`
       : f.wallets ? `wallet ${f.wallets[0]} buys` : f.callers ? `caller ${f.callers[0]} posts a call`
       : eventWords[f.events[0]];
     const chains = f.chains.map(id => chainById(id).name).join(', ');
@@ -95,14 +136,17 @@ function habitRuleWords(rule) {
       + ` on its average cost, ${end}.`;
   }
   if (rule.type === 'time_exit') {
-    return rule.when ? `Sells a coin that is ${rule.when} after ${timeWords(rule.afterMs)}.`
-      : `Sells what is left after ${timeWords(rule.afterMs)}.`;
+    const partial = rule.pctOfPosition !== undefined && rule.pctOfPosition !== 100;
+    const share = partial ? numberWords(rule.pctOfPosition) + '% of a coin' : 'a coin';
+    return rule.when ? `Sells ${share} that is ${rule.when} after ${timeWords(rule.afterMs)}.`
+      : partial ? `Sells ${numberWords(rule.pctOfPosition)}% of what is left after ${timeWords(rule.afterMs)}.`
+        : `Sells what is left after ${timeWords(rule.afterMs)}.`;
   }
   let total = 0;
   const parts = rule.levels.map((level, i) => {
     total += level.pctOfBought;
-    const share = total === 100 && i > 0 ? 'the rest' : `${level.pctOfBought}%${i ? ' more' : ''}`;
-    return `${share} at ${level.multiple}x${i === 0 ? ' its average cost' : ''}`;
+    const share = total === 100 && i > 0 ? 'the rest' : `${numberWords(level.pctOfBought)}%${i ? ' more' : ''}`;
+    return `${share} at ${numberWords(level.multiple)}x${i === 0 ? ' its average cost' : ''}`;
   });
   const last = parts.pop();
   return 'Sells ' + (parts.length ? parts.join(', ') + ' and ' : '') + last + '.';
@@ -118,8 +162,8 @@ export function habitWords(rules, limits) {
   const add = rules.find(rule => rule.type === 'add');
   if (add) words.push(ruleWords(add));
   words.push(entry.again ? 'Can buy a coin again after selling it.' : 'Buys each coin once.');
-  if (entry.coinsPerDay) words.push(`Buys at most ${entry.coinsPerDay} new coins a day.`);
-  words.push(`Holds up to ${limits.maxOpenPositions} coins at once.`);
+  if (entry.coinsPerDay) words.push(`Buys at most ${numberWords(entry.coinsPerDay)} new coins a day.`);
+  words.push(`Holds up to ${numberWords(limits.maxOpenPositions)} coins at once.`);
   if (entry.buyHoursUtc) {
     words.push(`Buys only from ${hourWords(entry.buyHoursUtc.start)} to ${hourWords(entry.buyHoursUtc.end)} UTC.`);
   }
@@ -128,9 +172,9 @@ export function habitWords(rules, limits) {
   if (levels) words.push(ruleWords(levels));
   const stop = rules.find(rule => rule.type === 'stop_loss');
   const rest = levels && levels.levels.reduce((sum, level) => sum + level.pctOfBought, 0) < 100;
-  if (rest && !times.length) words.push(`Keeps the rest until it is ${stop.lossPct}% down.`);
+  if (rest && !times.length) words.push(`Keeps the rest until it is ${numberWords(stop.lossPct)}% down.`);
   words.push(ruleWords(stop));
-  words.push(...times.map(ruleWords));
+  words.push(...times.map(rule => ruleWords(rule)));
   if (entry.afterLoss?.waitMs) words.push(`Waits ${timeWords(entry.afterLoss.waitMs)} after a loss.`);
   if (entry.afterLoss?.size) words.push(`Buys ${dollars(entry.amountUsd * entry.afterLoss.size)} the next time after a loss.`);
   words.push(`Spends at most ${dollars(limits.perDayUsd)} a day and ${dollars(limits.totalUsd)} in all. A day is a UTC day.`,
@@ -140,7 +184,7 @@ export function habitWords(rules, limits) {
 
 function habitEntryWords(entry) {
   const words = [habitRuleWords(entry), entry.again ? 'Can buy a coin again after selling it.' : 'Buys each coin once.'];
-  if (entry.coinsPerDay) words.push(`Buys at most ${entry.coinsPerDay} new coins a day.`);
+  if (entry.coinsPerDay) words.push(`Buys at most ${numberWords(entry.coinsPerDay)} new coins a day.`);
   if (entry.buyHoursUtc) {
     words.push(`Buys only from ${hourWords(entry.buyHoursUtc.start)} to ${hourWords(entry.buyHoursUtc.end)} UTC.`);
   }

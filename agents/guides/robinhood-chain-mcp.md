@@ -1,7 +1,9 @@
 ---
 title: "Robinhood Chain MCP in 2 minutes"
 seo_title: "Robinhood Chain MCP in 2 Minutes | QHooks"
-description: "Connect Claude, Cursor or Codex to QHooks MCP. Read Robinhood Chain launches and stored QProof results with real tool examples and wallet-controlled actions."
+description: >-
+  Connect Claude, Cursor or Codex to QHooks MCP. Read Robinhood Chain launches and stored QProof results with real tool examples and wallet-controlled
+  actions.
 canonical: "https://qhooks.com/agents/guides/robinhood-chain-mcp"
 slug: "robinhood-chain-mcp"
 date: "2026-11-15"
@@ -11,7 +13,8 @@ draft: true
 
 # Robinhood Chain MCP in 2 minutes
 
-Connect your existing AI client to `https://qhooks.com/mcp`. QHooks needs no API key or sign-in. Start with a read; Prepared for the signing wallet: the agent's own wallet or yours. No custody. We never hold keys.
+Connect your existing AI client to `https://qhooks.com/mcp`. QHooks needs no API key or sign-in. Start with a read; Prepared for the signing wallet:
+the agent's own wallet or yours. No custody. We never hold keys.
 
 ## 1. Connect your client
 
@@ -76,11 +79,13 @@ Keep the chain and address together. This is a returned launch record, not a cla
 ## 3. Add a stored safety check
 
 ```text
-Call qproof_check for the exact chain and token above. Show its
+Call qproof_check with request:false for the exact chain and token above. Show its
 state, verdict, unknown checks and report time. If evidence is
-missing or too old for my policy, pause instead of calling it safe.
+missing or outside my age limit, pause instead of calling it safe.
 ```
 
-Use `tools/list` to discover current names and argument schemas. Check JSON-RPC `error` and `result.isError` even when HTTP is 200; successful tool data is in `result.structuredContent`. The client handles MCP initialization; the advertised MCP protocol is `2025-06-18`.
+Use `tools/list` to discover current names and argument schemas. Check JSON-RPC `error` and `result.isError` even when HTTP is 200; successful tool
+data is in `result.structuredContent`. The client handles MCP initialization; the advertised MCP protocol is `2025-06-18`.
 
-Next: [Token safety checks](/agents/guides/token-safety-mcp) · [Agent escrow](/agents/guides/agent-escrow). Full instructions: [skill.md](https://qhooks.com/skill.md).
+Next: [Token safety checks](/agents/guides/token-safety-mcp) · [Agent escrow](/agents/guides/agent-escrow). Full instructions:
+[skill.md](https://qhooks.com/skill.md).

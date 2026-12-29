@@ -58,6 +58,11 @@ def allowed(root,name):
  # Ink changes 40 module paths only. The three brand mentions remain source comments.
  if relative=='qx-terminal.orders-618cb71b6a.multi-021b8197d1.safe9-bd4ac95fd9.session-a09aa8c66f9b.walletpoll-DA28A029.collectany-5C35A2FE.round2-51c310544acb.walletloop-33538af29f22.admit-4cca3b8e-11a69a82.ink-7af516aa-2c5a29f6358c.mjs':
   return file.stat().st_size==153927 and hashlib.sha256(file.read_bytes()).hexdigest()=='4410b79efb1a86ccb1a5cab5b930c41c45164b3bcf739b662865ce6912aeca89'
+ # Exact repairs-release copies (2026-12-29) of the reviewed own integration source: our own code edits; the same three brand mentions on the same two comment lines.
+ authored_repairs={'qx-terminal.locks2-bc44308dee.mjs': [152206, 'bc44308deefab3c761072e6fb11c0bf88e5d474bd9e7cd33dae3c548e1fe65b8'], 'qx-terminal.orders-618cb71b6a.multi-021b8197d1.safe9-bd4ac95fd9.session-a09aa8c66f9b.walletpoll-DA28A029.collectany-5C35A2FE.round2-51c310544acb.walletloop-33538af29f22.admit-4cca3b8e-11a69a82.ink-7af516aa-2c5a29f6358c.locks2-447e5e8ff0.mjs': [155466, '447e5e8ff096bca3faa3ed2489ddfb424722b452f37128f34f1e9f8bb8d95885']}
+ if relative in authored_repairs:
+  size,pin=authored_repairs[relative]
+  return file.stat().st_size==size and hashlib.sha256(file.read_bytes()).hexdigest()==pin
  if not relative.startswith(('b/','app/assets/')):return False
  policy=json.loads((root/'.ci/lwc-bundle-allowlist.json').read_text())
  expected=policy['bundles'].get(relative)

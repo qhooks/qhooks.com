@@ -1,0 +1,107 @@
+/* The agent pages in the site's own colors: near-black, bone and one gold. Layout as before; phone sizes below. */
+body {
+  --bg: #090b0a;
+  --panel: #121513;
+  --raised: #1b1f1c;
+  --ink: #f4f1e9;
+  --muted: #aeaba4;
+  --line: #2b2f2c;
+  --accent: #d2ad72;
+  --lime: #d2ad72;
+}
+html[data-theme="light"] body {
+  --bg: #f7f4ed;
+  --panel: #fff;
+  --raised: #ece7dc;
+  --ink: #211f1a;
+  --muted: #645d50;
+  --line: #ddd6c8;
+  --accent: #7a5a24;
+  --lime: #7a5a24;
+}
+.ag-main,
+.ag-editor-layout > *,
+.ag-profile-hero > *,
+.ag-guide-layout > * {
+  min-width: 0;
+}
+.ag-main :is(p, h1, h2, code, a, summary, label) {
+  overflow-wrap: anywhere;
+}
+.ag-main :is(em, i) {
+  font-style: normal;
+}
+.ag-main pre {
+  max-width: 100%;
+  overflow: auto;
+}
+.ag-guide-prose table {
+  max-width: 100%;
+}
+/* The button used to hold one sign; it holds a word now. */
+.ag-header .ag-theme {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .ag-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ag-header nav {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 8px 16px;
+  }
+  .ag-header nav a,
+  .ag-footer a,
+  .ag-main a:not(.ag-guide-card),
+  .ag-main summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .ag-header button,
+  .ag-main button,
+  .ag-main :is(input:not([type="checkbox"]), select, textarea) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* A link inside a sentence keeps the sentence's own line height. */
+  .ag-main p a:not(.ag-button),
+  .ag-main li a:not(.ag-button) {
+    display: inline;
+  }
+  :where(.ag-header) {
+    position: relative;
+  }
+  .ag-header .ag-theme {
+    position: absolute;
+    top: 4px;
+    right: 20px;
+    min-width: 60px;
+    font-size: 12px;
+  }
+  .ag-main :is(input, select, textarea) {
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .ag-tool-picker label,
+  .ag-inference-toggle {
+    min-height: 44px;
+    align-items: center;
+  }
+  .ag-profile-address {
+    flex-wrap: wrap;
+  }
+  .ag-guide-code pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

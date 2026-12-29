@@ -1,0 +1,12 @@
+export const MIN_NOTIONAL: number;
+export function sizeFor(value: any, szDecimals: any): any;
+export function priceFor(value: any, buy: any, szDecimals: any): any;
+export function minimumMet(size: any, price: any): boolean;
+export function validateOrderNumbers(size: any, price: any, market: any, reduceOnly?: boolean): any;
+export function maintenanceFor(meta: any, market: any): any;
+export function priceText(value: unknown, currency?: boolean): string;
+export function canonicalMarket(markets: any, name: any): any;
+export function validAccountState(state: any): boolean;
+export function reviewFacts(positions: any, markets: any): any;
+export function withDeadline<T>(promise: Promise<T>, ms?: number): Promise<T>;
+export function estimatedLiquidation(input: any): any;

@@ -1,125 +1,166 @@
 <!doctype html>
-<html lang="en" data-theme="dark"><head><meta charset="utf-8">
-<link rel="modulepreload" href="/qx-a/shell.safe9-2b43f62fdc.safe9r2-08bf016ae8.session-e5419023e9a3.walletpoll-4FD2FE9B.walletloop-9a2abc35ff73.ink-7af516aa-e08616a3c702.mjs" data-qx-preload>
-<link rel="modulepreload" href="/qx-a/components.mjs" data-qx-preload>
-<link rel="modulepreload" href="/qx-a/pages/markets-perps.safe9-85b16e8fcc.safe9r2-de07f652aa.session-f21b3c1a94e8.walletpoll-F761497A.walletloop-b482351e4916.ink-7af516aa-aa02c2b24be9.mjs" data-qx-preload><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="/theme.safe9-5f71aaa6c9.safe9r2-f8ae935d23.walletpoll-D282F21F.ink-7af516aa-248482b3bd67.js"></script><title>Perps | QHooks</title><meta name="description" content="Trade Hyperliquid perpetuals with your own wallet. Charts, positions and margin in one workspace.">
-<link rel="icon" href="/qhooks-logo.jpg">
-<link rel="preload" href="/qx-a/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/qx-a/tokens.css"><link rel="stylesheet" href="/qx-a/components.css"><link rel="stylesheet" href="/qx-a/shell.css">
-<link rel="stylesheet" href="/wallet-site.css"><link rel="stylesheet" href="/qx-a/pages/markets-common.css"><link rel="stylesheet" href="/qx-a/pages/markets-perps.css">
-<script src="/qx-telegram.mjs"></script><script src="/tg-early.js"></script><link data-qhooks-shared-theme rel="stylesheet" href="/b/site-theme/theme.e219782601b0.css"></head>
-<body class="qa pp" data-a-shell><a class="mk-skip" href="#ticket">Skip to order ticket</a>
-<button type="button" id="qhc-trigger" class="qhc-trigger" aria-haspopup="dialog">Connect wallet</button>
-<main class="qa-page pp-page qxp-desk" id="qa-main">
-<div class="pp-band" id="pp-band" aria-label="Perps markets, live"></div>
-<section class="pp-head" aria-label="Selected market">
- <div class="pp-ident">
-  <details id="markets-disclosure" class="pp-picker">
-   <summary class="pp-pick"><span class="pp-coin" id="pp-coin" aria-hidden="true">B</span><h1 class="pp-sym"><span id="coin">BTC</span><span class="pp-denom"> / USDC</span></h1><span class="pp-pick__chev" aria-hidden="true"></span><span class="qa-vh">Choose a perps market</span></summary>
-   <div class="pp-menu qxp-markets">
-    <div class="pp-menu__top"><b>Perps markets</b><span id="feed-status" class="pp-feed qxp-feed">Loading</span></div>
-    <label class="pp-search"><span class="qa-vh">Search perps markets</span><input id="market-search" type="search" placeholder="Search markets" autocomplete="off"></label>
-    <p class="pp-menu__cols"><span>Market</span><span>Price / 24h</span></p>
-    <div id="markets" class="qxp-market-list" aria-label="Perps markets"><p class="qa-muted">Loading</p></div>
-   </div>
-  </details>
-  <p class="pp-meta"><span class="pp-venue"><i aria-hidden="true"></i>Hyperliquid</span><span>Perpetual</span><span id="pp-last" class="pp-last"></span></p>
- </div>
- <div class="pp-quote">
-  <p class="qa-price pp-price" id="price">—</p>
-  <p class="pp-change-line"><span id="change" class="pp-change">—</span><small>24h</small></p>
- </div>
- <dl class="pp-stats">
-  <div class="pp-stat pp-stat--funding"><dt>Funding / 1h</dt><dd id="funding">—</dd><dd class="pp-next">Next in <b id="pp-next-funding">—</b><span class="pp-fuse" aria-hidden="true"><i id="pp-fuse"></i></span></dd></div>
-  <div class="pp-stat"><dt>Mark price</dt><dd id="mark">—</dd></div>
-  <div class="pp-stat"><dt>Open interest</dt><dd id="interest">—</dd></div>
-  <div class="pp-stat"><dt>Max leverage</dt><dd id="max-leverage">—</dd></div>
- </dl>
-</section>
-<div class="pp-board">
-<section class="pp-main qxp-workspace" aria-label="Selected market and account">
- <section class="pp-chart" aria-label="Price chart">
-  <div class="pp-chart__bar"><div id="timeframes" class="pp-tfs" role="group" aria-label="Candle timeframe"><button type="button" data-tf="1m">1m</button><button type="button" data-tf="5m">5m</button><button type="button" data-tf="15m">15m</button><button type="button" data-tf="1h" aria-pressed="true">1h</button><button type="button" data-tf="4h">4h</button><button type="button" data-tf="1d">1d</button></div><span id="chart-status" class="pp-chart__status" role="status">Loading</span></div>
-  <div id="chart" class="pp-chart__canvas qxp-chart" role="img" aria-label="BTC price candles"></div>
-  <a class="pp-credit qxp-chart-credit" href="https://www.tradingview.com/" target="_blank" rel="noopener">Charts by TradingView</a>
- </section>
- <section class="pp-flow" id="pp-flow" aria-label="Order book and trades">
-  <div class="pp-flow__tabs" role="tablist" aria-label="Order book and trades"><button type="button" role="tab" id="pp-tab-book" aria-selected="true" aria-controls="pp-book">Book</button><button type="button" role="tab" id="pp-tab-trades" aria-selected="false" aria-controls="pp-trades">Trades</button><span class="pp-flow__note" id="pp-flow-note">Loading</span></div>
-  <div class="pp-book" id="pp-book" role="tabpanel" aria-labelledby="pp-tab-book">
-   <p class="pp-book__cols"><span>Price</span><span>Size</span><span>Total</span></p>
-   <ol class="pp-book__asks" id="pp-asks" aria-label="Asks"></ol>
-   <p class="pp-book__mid"><b id="pp-mid">—</b><span>Spread <b id="pp-spread">—</b></span></p>
-   <ol class="pp-book__bids" id="pp-bids" aria-label="Bids"></ol>
-   <div class="pp-book__lean" aria-hidden="true"><span id="pp-lean-b"></span><span id="pp-lean-a"></span></div>
-   <p class="pp-book__leanl"><span id="pp-lean-bl">Bids</span><span id="pp-lean-al">Asks</span></p>
-  </div>
-  <div class="pp-trades" id="pp-trades" role="tabpanel" aria-labelledby="pp-tab-trades">
-   <p class="pp-book__cols"><span>Price</span><span>Size</span><span>Time</span></p>
-   <ol class="pp-trades__list" id="pp-trades-list" aria-live="off"></ol>
-  </div>
- </section>
- <section class="pp-account qxp-account" aria-labelledby="pp-account-title">
-  <header class="pp-sec"><h2 id="pp-account-title">Your account</h2><button type="button" id="refresh-account" class="qa-btn qa-btn--secondary qa-btn--sm">Refresh</button></header>
-  <p id="account-status" class="pp-account__status" role="status">Connect your wallet to see positions.</p>
-  <dl class="pp-figs"><div><dt>Perps equity</dt><dd id="equity">—</dd></div><div><dt>Withdrawable</dt><dd id="withdrawable">—</dd></div></dl>
-  <div class="pp-sub"><h3>Positions <sup id="position-count">0</sup></h3><button type="button" id="close-all" class="qa-btn qa-btn--quiet" disabled>Close all</button></div>
-  <div id="positions" class="pp-rows"><p class="qa-muted">No positions to show.</p></div>
-  <div class="pp-sub"><h3>Open orders <sup id="order-count">0</sup></h3></div>
-  <div id="orders" class="pp-rows"><p class="qa-muted">No orders to show.</p></div>
- </section>
-</section>
-<aside class="pp-side qxp-side" aria-label="Trade">
- <p id="region-message" class="pp-region" role="status">Perps trading isn't available in your region.</p>
- <section id="ticket" class="qa-slab pp-ticket qxp-ticket" hidden aria-labelledby="pp-ticket-title"><h2 id="pp-ticket-title" class="qa-vh">Place an order</h2>
-  <form id="order-form">
-   <div class="pp-sides" role="group" aria-label="Direction"><button type="button" id="long" aria-pressed="true" class="pp-side-btn is-long">Long</button><button type="button" id="short" aria-pressed="false" class="pp-side-btn is-short">Short</button></div>
-   <div class="pp-pair"><label class="pp-f">Order type<select id="order-kind" class="qa-select"><option value="market">Market</option><option value="limit">Limit</option></select></label><label class="pp-f">Margin mode<select id="margin-mode" class="qa-select"><option value="cross">Cross</option><option value="isolated">Isolated</option></select></label></div>
-   <div class="pp-amount"><label class="pp-amount__l" for="amount">Size</label><div class="pp-amount__row"><input id="amount" type="number" min="0" step="any" inputmode="decimal" required placeholder="0.00"><label class="pp-unit"><span class="qa-vh">Unit</span><select id="size-unit" class="qa-select"><option value="USDC">USDC</option><option value="coin">Coin</option></select></label></div></div>
-   <label id="limit-label" class="pp-f pp-f--wide" hidden>Limit price<input id="limit-price" class="qa-input" type="number" min="0" step="any" inputmode="decimal" placeholder="USDC"></label>
-   <div class="pp-lev"><label class="pp-lev__l" for="leverage">Leverage <output id="leverage-value" for="leverage">3×</output></label><input id="leverage" type="range" min="1" max="3" value="3" step="1"><div class="pp-lev__presets" id="pp-lev-presets" role="group" aria-label="Leverage presets"></div></div>
-   <div class="pp-pair"><label class="pp-f">Slippage %<input id="slippage" class="qa-input" type="number" min="0.01" max="5" step="0.01" value="1" inputmode="decimal" required></label><label class="pp-check"><input id="reduce-only" type="checkbox"><span>Reduce only</span></label></div>
-   <details class="pp-brackets qxp-brackets"><summary>Take profit / Stop loss</summary><div class="pp-pair"><label class="pp-f">TP price<input id="tp" class="qa-input" type="number" step="any" min="0" inputmode="decimal" placeholder="Optional"></label><label class="pp-f">SL price<input id="sl" class="qa-input" type="number" step="any" min="0" inputmode="decimal" placeholder="Optional"></label></div></details>
-   <dl class="qa-lines pp-est"><div><dt>Est. initial margin</dt><dd id="margin-estimate">—</dd></div><div><dt>Est. liquidation</dt><dd id="liq-estimate">—</dd></div></dl>
-   <p class="qa-fine"><a href="/trust">Trust Hub · checks, fees &amp; contracts</a></p>
-   <p class="qa-fine">Hyperliquid trading fees apply. <span id="builder-fee" hidden>QHooks builder fee: 0.1% of trade value per fill, in addition to Hyperliquid fees. Your main wallet approves this once.</span></p>
-   <button type="submit" id="review-order" class="qa-btn qa-btn--buy qa-btn--block pp-review" disabled>Review Long</button>
-   <p class="qa-fine">Liquidation estimate is for a new isolated position. Cross margin depends on your whole account.</p>
-  </form>
-  <p class="pp-risk qxp-risk">Perps are leveraged. Positions can be liquidated and you can lose your margin.</p>
- </section>
- <p id="action-status" class="pp-action" role="status" aria-live="polite"></p>
- <section id="fast-trading" class="pp-panel qxp-fast" hidden aria-labelledby="pp-fast-title"><h2 id="pp-fast-title">Fast trading</h2><p>Agent keys cannot withdraw.</p><p class="qa-fine">The trading key stays in this browser. Use a trusted device.</p><button type="button" id="setup-agent" class="qa-btn qa-btn--secondary qa-btn--block">Turn on fast trading</button><button type="button" id="forget-agent" class="qa-btn qa-btn--quiet" hidden>Turn off fast trading</button><p id="setup-status" class="qa-fine" role="status"></p></section>
- <section class="pp-panel qxp-funding" aria-labelledby="pp-funds-title"><h2 id="pp-funds-title">Move funds</h2>
-  <form id="deposit-form" class="pp-fund" hidden><label class="pp-f pp-f--wide">Deposit USDC on Arbitrum<input id="deposit-amount" class="qa-input" type="number" min="5" step="0.000001" value="5" inputmode="decimal" required></label><p class="qa-fine">Minimum 5 USDC. Arbitrum ETH is needed for gas. Funds arrive in your Hyperliquid perps account.</p><button type="submit" id="deposit-button" class="qa-btn qa-btn--secondary qa-btn--block">Deposit from Arbitrum</button></form>
-  <form id="withdraw-form" class="pp-fund"><label class="pp-f pp-f--wide">Withdraw USDC<input id="withdraw-amount" class="qa-input" type="number" min="1.000001" step="0.000001" inputmode="decimal" required placeholder="Amount including fee"></label><p class="qa-fine">Hyperliquid fee: 1 USDC. Sent to your connected wallet on Arbitrum.</p><button type="submit" id="withdraw-button" class="qa-btn qa-btn--secondary qa-btn--block" disabled>Withdraw to my wallet</button></form>
- </section>
-</aside>
-</div>
-</main>
-<div class="pp-dock qa-dock" id="pp-dock" hidden><button type="button" class="qa-btn qa-btn--buy" data-pp-side="long">Long</button><button type="button" class="qa-btn qa-btn--sell" data-pp-side="short">Short</button></div>
-<dialog id="perps-confirm" class="mk-slab pp-confirm qxp-confirm" aria-labelledby="confirm-title"><h2 id="confirm-title">Review</h2><div id="confirm-description"></div><div class="pp-confirm__acts"><button type="button" id="confirm-cancel" class="qa-btn qa-btn--secondary">Cancel</button><button type="button" id="confirm-send" class="qa-btn qa-btn--primary">Confirm</button></div></dialog>
-<noscript><p>Enable JavaScript to use Perps.</p></noscript>
-<dialog id="qhc-dialog" class="qhc-dialog" aria-labelledby="qhc-title">
- <div class="qhc-heading"><h2 id="qhc-title">Your wallet</h2><button id="qhc-close" type="button" aria-label="Close wallet dialog">×</button></div>
- <section class="qhc-login"><button id="qhc-email-login" type="button" class="qhc-choice">Continue with email or Google</button><p>No wallet extension needed. Your QWallet quantum key stays separate.</p><button id="qhc-email-logout" type="button" class="qhc-secondary" hidden>Sign out of QHooks login</button><p id="qhc-login-status" role="status" aria-live="polite"></p></section><section class="qhc-mobile">
- <label for="qhc-mobile-chain">Mobile wallet network</label><select id="qhc-mobile-chain"></select>
- <button id="qhc-mobile-login" type="button" class="qhc-choice">MetaMask Mobile</button>
- <p id="qhc-mobile-status" role="status" aria-live="polite">Connect your phone with a QR code.</p>
- <button id="qhc-mobile-disconnect" type="button" class="qhc-secondary" hidden>Disconnect mobile session</button>
- <p class="qhc-sdk-notice">Uses MetaMask Connect, copyright ConsenSys. <a href="/metamask/LICENSE.txt" target="_blank" rel="noopener">License</a></p>
-</section>
-<div id="qhc-choices">
-  <p>Choose an EVM wallet.</p>
-  <div id="qhc-wallets" class="qhc-wallets"></div>
-  <div id="qhc-empty"><p>No wallet detected in this browser.</p><p>Open <strong>qhooks.com</strong> in Chrome with your wallet extension enabled, or in your wallet app’s built-in browser.</p><p>The in-app preview cannot access Chrome’s wallet extensions. Use MetaMask Mobile above to pair your phone.</p></div>
-  <button id="qhc-rescan" type="button" class="qhc-secondary">Detect wallets again</button>
- </div>
- <div id="qhc-account" hidden><p id="qhc-address" class="qhc-address"></p><p id="qhc-chain"></p><p id="qhc-remembered"></p><button id="qhc-forget" type="button" class="qhc-secondary">Disconnect and forget</button></div>
- <div id="qhc-email-network" hidden><label for="qhc-embedded-chain">Embedded wallet network</label><select id="qhc-embedded-chain"></select><button id="qhc-embedded-switch" type="button" class="qhc-secondary">Switch network</button></div><p id="qhc-status" role="status" aria-live="polite"></p>
- <p class="qhc-footnote">Connecting does not authorize spending. Every signature and transaction needs your approval. Never enter your recovery phrase here.</p>
-</dialog><script src="/wallet-early.js"></script>
-<script type="module" src="/wallet-site.safe9-ff9ec81535.session-2323e043d6c4.walletloop-519850597b70.ink-7af516aa-292691faba51.mjs"></script><script type="module" src="/wallet-page-resume.mjs"></script><script type="module" src="/wallet-login.safe9-f15fb18683.session-03abea735dd0.walletpoll-AC3D45A1.walletloop-7cc1cd314f55.ink-7af516aa-21d0e5638e50.mjs"></script><script type="module" src="/l121-mobile-login.safe9-e15f1d88ee.session-eb79978d42a7.walletloop-b974e78e7564.ink-7af516aa-809beea4cdbb.mjs"></script>
-<script type="module" src="/qx-a/pages/markets-perps.safe9-85b16e8fcc.safe9r2-de07f652aa.session-f21b3c1a94e8.walletpoll-F761497A.walletloop-b482351e4916.ink-7af516aa-aa02c2b24be9.mjs"></script>
-<script type="module" src="/qx-perps.safe9-6046d39a09.session-5522cb6370e3.walletloop-48a4d7f252f7.ink-7af516aa-091f4a42ae39.mjs"></script>
-<script type="module" src="/qx-tg-link.safe9-eb6bac57ef.session-282dd6ccb7af.walletloop-d5049b34df33.ink-7af516aa-d700d6da5412.mjs"></script><script type="module" src="/qx-appbar.safe9-4f07212bc3.safe9r2-0bec4ce2d6.session-88b04a7c344b.walletpoll-11FF1C2F.walletloop-be27d57f5e15.ink-7af516aa-99918e419ba7.mjs"></script><script type="module" src="/qx-session-ui.793a216ba0b9.walletpoll-793A216B.walletloop-bed884b64e7c.ink-7af516aa-4f522f6f63a6.mjs"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Perps · QHooks</title>
+    <link rel="stylesheet" href="/qx-perps-page.locks2-5d52ace5a1.css" />
+    <script type="module" src="/qx-perps-shell.locks2-868e59337b.mjs"></script>
+    <script type="module" src="/qx-perps.safe9-6046d39a09.session-5522cb6370e3.walletloop-48a4d7f252f7.ink-7af516aa-091f4a42ae39.locks2-5583632a65.mjs"></script>
+  </head>
+  <body>
+    <header class="page-head">
+      <a href="/app/trade/perps">QHooks · Perps</a>
+      <button type="button" id="connect-wallet">Sign in</button>
+      <span id="wallet-status" role="status"></span>
+    </header>
+    <main>
+      <div id="pp-band" aria-label="Market prices"></div>
+      <section class="market-head" aria-label="Selected market">
+        <h1><span id="pp-coin" aria-hidden="true"></span> <span id="coin">Choose market</span></h1>
+        <strong id="price">—</strong><span id="change">—</span>
+        <dl>
+          <dt>Mark</dt>
+          <dd id="mark">—</dd>
+          <dt>Funding</dt>
+          <dd id="funding">—</dd>
+          <dt>Open interest</dt>
+          <dd id="interest">—</dd>
+          <dt>Maximum leverage</dt>
+          <dd id="max-leverage">—</dd>
+        </dl>
+        <span id="feed-status" role="status"></span>
+      </section>
+      <div class="workspace">
+        <div>
+          <details id="markets-disclosure" open>
+            <summary>Choose market</summary>
+            <label>Find market <input id="market-search" type="search" /></label>
+            <div id="markets"></div>
+          </details>
+          <section aria-label="Price chart">
+            <div id="timeframes" aria-label="Timeframe">
+              <button type="button" data-tf="15m">15m</button
+              ><button type="button" data-tf="1h" aria-pressed="true">1h</button>
+              <button type="button" data-tf="4h">4h</button><button type="button" data-tf="1d">1d</button>
+            </div>
+            <div id="chart"></div>
+            <p id="chart-status" role="status"></p>
+          </section>
+        </div>
+        <aside>
+          <p id="region-message">Trading availability is being checked. Positions and closing remain available.</p>
+          <section id="fast-trading">
+            <h2>Fast trading</h2>
+            <p id="setup-status"></p>
+            <button id="setup-agent" type="button">Turn on fast trading</button>
+            <button id="forget-agent" type="button">Turn off fast trading</button>
+          </section>
+          <section id="ticket">
+            <h2>Order</h2>
+            <form id="order-form">
+              <div>
+                <button id="long" type="button" aria-pressed="true">Long</button>
+                <button id="short" type="button" aria-pressed="false">Short</button>
+              </div>
+              <label
+                >Order type
+                <select id="order-kind">
+                  <option value="market">Market</option>
+                  <option value="limit">Limit</option>
+                </select></label
+              >
+              <label>Size <input id="amount" type="number" min="0" step="any" value="100" required /></label>
+              <label
+                >Size unit
+                <select id="size-unit">
+                  <option>USDC</option>
+                  <option value="coin">Coin</option>
+                </select></label
+              >
+              <label id="limit-label" hidden
+                >Limit price <input id="limit-price" type="number" min="0" step="any"
+              /></label>
+              <label
+                >Leverage <input id="leverage" type="range" min="1" max="40" value="3" /><output id="leverage-value"
+                  >3×</output
+                ></label
+              >
+              <div id="pp-lev-presets"></div>
+              <label
+                >Margin mode
+                <select id="margin-mode">
+                  <option value="cross">Cross</option>
+                  <option value="isolated" selected>Isolated</option>
+                </select></label
+              >
+              <label
+                >Maximum price change (%) <input id="slippage" type="number" min="0.01" max="5" step="0.01" value="1"
+              /></label>
+              <label>Take profit price <input id="tp" type="number" min="0" step="any" /></label>
+              <label>Stop loss price <input id="sl" type="number" min="0" step="any" /></label>
+              <label><input id="reduce-only" type="checkbox" />Reduce only</label>
+              <dl>
+                <dt>Estimated margin</dt>
+                <dd id="margin-estimate">—</dd>
+                <dt>Estimated liquidation</dt>
+                <dd id="liq-estimate">—</dd>
+              </dl>
+              <p id="builder-fee" hidden>QHooks fee 0.1% per fill, plus exchange fees.</p>
+              <button id="review-order" type="submit" disabled>Review order</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+      <section aria-label="Account">
+        <h2>Your account</h2>
+        <p id="account-status" role="status">Connect your wallet to see positions.</p>
+        <dl>
+          <dt>Account value</dt>
+          <dd id="equity">—</dd>
+          <dt>Available to withdraw</dt>
+          <dd id="withdrawable">—</dd>
+        </dl>
+        <button id="refresh-account" type="button">Refresh account</button
+        ><button id="close-all" type="button" disabled>Close all positions</button>
+        <h3>Positions <span id="position-count">—</span></h3>
+        <div id="positions"></div>
+        <h3>Orders <span id="order-count">—</span></h3>
+        <div id="orders"></div>
+        <form id="deposit-form">
+          <label
+            >Deposit USDC from Arbitrum <input id="deposit-amount" type="number" min="5" step="0.000001" required
+          /></label>
+          <button id="deposit-button" type="submit">Review deposit</button>
+        </form>
+        <form id="withdraw-form">
+          <label
+            >Withdraw USDC to Arbitrum
+            <input id="withdraw-amount" type="number" min="1.000001" step="0.000001" required
+          /></label>
+          <button id="withdraw-button" type="submit">Review withdrawal</button>
+        </form>
+      </section>
+      <div id="action-status" role="status" aria-live="polite"></div>
+    </main>
+    <dialog id="perps-confirm" aria-labelledby="confirm-title">
+      <h2 id="confirm-title"></h2>
+      <div id="confirm-description"></div>
+      <button id="confirm-cancel" type="button">Cancel</button><button id="confirm-send" type="button">Confirm</button>
+    </dialog>
+    <dialog id="qhc-dialog" aria-labelledby="qhc-title">
+      <h2 id="qhc-title">Sign in</h2>
+      <div class="qhc-login"><button id="qhc-email-login" type="button">Continue with email</button></div>
+      <div id="qhc-choices"></div>
+      <div class="qhc-mobile"></div>
+      <p id="qhc-login-status" role="status"></p>
+      <p id="qhc-email-network"></p>
+      <label
+        >Wallet network
+        <select id="qhc-embedded-chain"></select
+      ></label>
+      <button id="qhc-embedded-switch" type="button">Switch network</button>
+      <button id="qhc-email-logout" type="button">Sign out</button><button id="close-login" type="button">Close</button>
+    </dialog>
+  </body>
+</html>

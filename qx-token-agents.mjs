@@ -201,14 +201,40 @@ export async function renderProfile(root,id){
       ? 'You have three paper agents. Close one first.' : 'That did not go through. Try again.'; }
   };
   const message=root.querySelector('[data-ta-profile-message]');
-  root.querySelector('[data-ta-pause]').onclick=async()=>{try{await api(['active','closing'].includes(p.status)?'pause':'resume',{id});await renderProfile(root,id);}catch(e){if(e.message==='preview_required'){const a=(await api('list')).agents.find(a=>a.id===id);await reviewExisting(p,a);}else message.textContent=explain(e);}};
-  root.querySelector('[data-ta-close]').onclick=async()=>{try{await api('close',{id});await renderProfile(root,id);}catch(e){message.textContent=explain(e);}};
-  root.querySelector('[data-ta-settings]').onclick=()=>editLimits(p).catch(e=>{message.textContent=explain(e);});
+  const pause = root.querySelector('[data-ta-pause]');
+  if (pause) pause.onclick = async () => {
+    try {
+      await api(['active', 'closing'].includes(p.status) ? 'pause' : 'resume', {id});
+      await renderProfile(root, id);
+    } catch (error) {
+      if (error.message === 'preview_required') {
+        const agent = (await api('list')).agents.find(a => a.id === id);
+        await reviewExisting(p, agent);
+      } else message.textContent = explain(error);
+    }
+  };
+  const close = root.querySelector('[data-ta-close]');
+  if (close) close.onclick = async () => {
+    try {
+      await api('close', {id});
+      await renderProfile(root, id);
+    } catch (error) {
+      message.textContent = explain(error);
+    }
+  };
+  const settings = root.querySelector('[data-ta-settings]');
+  if (settings) settings.onclick = () => editLimits(p).catch(error => {
+    message.textContent = explain(error);
+  });
   const orbio=root.querySelector('[data-ta-orbio]');if(orbio)orbio.onclick=async()=>{let apiKey;try{await signedIn();const w=globalThis.QHWallet.current();apiKey=await deriveOrbioKey(w.provider,w.address);await api('key',{id:p.id,apiKey});message.textContent='Orbio connected. Preview and activate when your wallet is funded.';}catch(e){message.textContent=explain(e);}finally{apiKey=undefined;}};
  }catch(e){root.innerHTML='<p role="status">'+esc(explain(e))+'</p><button data-ta-retry>Retry</button>';root.querySelector('button').onclick=()=>renderProfile(root,id);}
 }
 async function renderHome(root,context={}){
- root.innerHTML='<section class="ta-hero"><p class="ta-eyebrow">PERSONAL AGENTS</p><h1>Give your strategy a name.</h1><p>Pick levels, follow sources you choose, or describe your style. Review a seven-day price replay, set hard limits and keep control from your wallet.</p><button class="ta-primary" data-ta-mint>Mint an agent · free</button></section><div data-ta-list role="status">Loading your agents…</div><div data-ta-queue></div>';
+  root.innerHTML = '<section class="ta-hero"><p class="ta-eyebrow">Personal agents</p>'
+    + '<h1>Give your strategy a name.</h1><p>Pick levels, follow sources you choose, or describe your style. '
+    + 'Review a seven-day price replay, set hard limits and keep control from your wallet.</p>'
+    + '<button class="ta-primary" data-ta-mint>Mint an agent · free</button></section>'
+    + '<div data-ta-list role="status">Loading your agents…</div><div data-ta-queue></div>';
  root.querySelector('[data-ta-mint]').onclick=()=>openMintSheet(context);
  const list=root.querySelector('[data-ta-list]');
  if(!session()){list.innerHTML='<p>Sign in to see your agents.</p><button data-ta-signin>Connect & sign in</button>';list.querySelector('button').onclick=()=>signedIn().then(()=>renderHome(root,context)).catch(e=>{list.querySelector('p').textContent=explain(e);});return;}

@@ -1,0 +1,31 @@
+/* The Solana half of the QLocks page. Colors and type come from the page's own tokens. */
+.sol-locks [hidden] { display: none !important; }
+.sol-locks .qlk-card > * + *, .sol-locks .qlk-place > * + * { margin-top: 14px; }
+.sol-locks .qtb-note { margin-bottom: 0; color: var(--qa-tx-2); }
+.sol-locks h3 { margin: 0; font-size: 19px; }
+.sol-locks .qlk-main { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; color: var(--qa-tx-on-gold); background: var(--qa-gold-metal); font: 700 16px var(--qa-sans); text-decoration: none; cursor: pointer; }
+.sol-locks .qlk-main:disabled { opacity: .5; cursor: default; }
+.sol-locks .qlk-second { min-height: 48px; padding: 0 18px; border: 1px solid var(--qa-rule-2, rgba(255, 255, 255, .16)); border-radius: 14px; color: var(--qa-tx); background: none; font: 700 15px var(--qa-sans); cursor: pointer; }
+.sol-locks :is(.qlk-main, .qlk-second, summary, a):focus-visible { outline: 2px solid var(--qa-gold-hi); outline-offset: 3px; }
+.sol-locks .qlk-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.sol-locks .qlk-buttons a:not(.qlk-main) { color: var(--qa-tx); text-underline-offset: 4px; }
+.sol-locks .qtx-row + .qtx-row { margin-top: 14px; }
+.sol-locks .qlk-facts { display: grid; grid-template-columns: minmax(96px, 150px) 1fr; margin: 0; }
+.sol-locks .qlk-facts > * { margin: 0; padding: 11px 0; border-top: 1px solid var(--qa-rule); overflow-wrap: anywhere; }
+.sol-locks .qlk-facts dt { padding-right: 14px; color: var(--qa-tx-2); }
+.sol-locks .qlk-warn { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--qa-gold-wash); color: var(--qa-tx); }
+.sol-locks .qtx-locks { display: grid; gap: 18px; margin-bottom: 0; padding: 0; list-style: none; }
+.sol-locks .qtx-locks > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+.sol-locks .qtx-locks > li + li { padding-top: 18px; border-top: 1px solid var(--qa-rule); }
+.sol-locks .qtx-meta { color: var(--qa-tx-2); font-size: 14px; line-height: 1.5; }
+.sol-locks .qtx-locks p { margin: 0; }
+.sol-locks .qlk-act { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start; }
+.sol-locks .qlk-act .qlk-field { width: min(100%, 380px); }
+.sol-locks summary { padding: 10px 0; color: var(--qa-tx-2); cursor: pointer; }
+.sol-locks details { width: 100%; }
+.sol-locks details > div, .sol-locks details > div > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; padding: 14px 0; border-top: 1px solid var(--qa-rule); }
+.sol-locks .qtx-status:empty { display: none; }
+@media (max-width: 520px) { .sol-locks .qlk-buttons > :is(.qlk-main, .qlk-second) { flex: 1 1 100%; } }
+.sol-locks .qlk-ask:empty { display: none; }
+.sol-locks .qlk-place .qtb-note + .qlk-warn { margin-top: 14px; }
+.sol-locks .qlk-ask .qlk-facts > :nth-child(-n+2) { border-top: 0; }

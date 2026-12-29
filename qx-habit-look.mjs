@@ -60,7 +60,7 @@ export function habitMarkup(profile) {
       + (sale.n === 1 ? '' : ' on average') + (sale.pn ? '. On paper: ' + say(sale.px) : '') + '.'
       + (sale.slips ? ' That is far from what you picked.' : ''));
   }
-  if (sales.length) details.push('What it buys has no line of its own. It shows in the totals above.');
+  if (sales.length) details.push('How well it buys is part of the totals above.');
   const stopped = !!profile.habitStopped;
   const said = list => list.map(line => '<p>' + esc(line) + '</p>').join('');
   return '<section class="ta-card habit-look" data-habit-look><h2>Weekly check</h2><p>'
