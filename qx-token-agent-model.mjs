@@ -49,6 +49,10 @@ export function ruleWords(r){
  default:return 'Rule unavailable';
  }
 }
+// The server takes a limit with the first start only. Later changes are signed on the agent's own settings page.
+export function lossChoiceOpen(agent) {
+  return agent.state?.activatedAt === undefined && agent.config?.limits?.lossUsd == null;
+}
 export function pnlTone(n){return n<0?'loss':n>0?'gain':'flat';}
 export function mintFormValues(form){
  const brain=form.brain,plan={limits:{perTradeUsd:+form.perTradeUsd,perDayUsd:+form.perDayUsd,totalUsd:+form.totalUsd,maxOpenPositions:+form.maxOpenPositions,onePositionPerToken:true},chainId:form.chainId,token:form.token};

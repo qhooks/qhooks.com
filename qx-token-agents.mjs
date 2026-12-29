@@ -1,5 +1,5 @@
-import {AGENT_AVATARS,mintFormValues,ORBIO_KEY_MESSAGE} from './qx-token-agent-model.mjs';
-import {esc,mintSheet,previewTable,profileView} from './qx-token-agent-view.mjs';
+import {AGENT_AVATARS,lossChoiceOpen,mintFormValues,ORBIO_KEY_MESSAGE} from './qx-token-agent-model.mjs';
+import {esc,lossFields,mintSheet,previewTable,profileView} from './qx-token-agent-view.mjs';
 const sessionKey='qhooks:board-session:v1';
 function session(){try{const s=JSON.parse(localStorage.getItem(sessionKey)||'null'),current=globalThis.QHWallet?.current?.();return s?.token&&s.expiresAt>Date.now()&&(!current?.address||s.wallet===current.address)?s:null;}catch{return null;}}
 async function api(action,body,{publicRead=false}={}){
@@ -30,16 +30,25 @@ Object.assign(messages, {
   higher_limits: 'Keep your current limits or lower them for this version.',
   open_positions: 'Wait until all positions and pending trades are settled before changing rules.',
   pause_required: 'Pause the agent before changing its rules.',
+  loss_choice_required: 'Enter a loss limit, or tick No loss limit.',
+  loss_confirmation_required: 'Change the loss limit with its own link on the agent page.',
+  loss_restart_required: 'This agent reached its loss limit. Start it again from the agent page first.',
+  habit_restart_required: 'This agent stopped buying after its weekly check. Start it again from its page first.',
 });
 function aiReview() {
   return dialog('<h2 id="ta-mint-title">Approve AI rules</h2>' + aiLink +
     '<button data-ta-dismiss>Close</button>');
 }
-function explain(e) {
+export function explain(e) {
   return messages[e.message] || 'This action could not finish. Your current plan is preserved; check the fields and try again.';
 }
 function formObject(form) {
   return Object.fromEntries(new FormData(form));
+}
+// The loss limit is chosen beside the plan. Choosing it must not cancel the preview of the plan itself.
+function planOf(form) {
+  const {lossUsd, noLossLimit, ...plan} = formObject(form);
+  return JSON.stringify(plan);
 }
 function goProfile(id) {
   if (location.pathname.startsWith('/new') || location.hash.startsWith('#/')) {
@@ -64,8 +73,10 @@ function dialog(html) {
   return d;
 }
 export function openMintSheet(context = {}) {
-  const d = dialog(mintSheet(context));
+  const place = '<div data-ta-preview></div>';
+  const d = dialog(mintSheet(context).replace(place, lossFields() + place));
   const form = d.querySelector('form');
+  bindLossFields(form);
   const notice = d.querySelector('[data-ta-message]');
   const submit = form.querySelector('[type=submit]');
   const previewButton = d.querySelector('[data-ta-preview-button]');
@@ -85,7 +96,7 @@ export function openMintSheet(context = {}) {
     form.elements.token.required = brain === 'levels';
     form.elements.strategy.required = brain === 'levels';
     form.elements.selection.required = brain === 'signal';
-    if (JSON.stringify(values) !== fingerprint) {
+    if (planOf(form) !== fingerprint) {
       preview = null;
       submit.disabled = true;
     }
@@ -106,8 +117,9 @@ export function openMintSheet(context = {}) {
       await signedIn();
       const values = formObject(form);
       const draft = mintFormValues(values);
+      const plan = planOf(form);
       preview = await api('preview', draft);
-      fingerprint = JSON.stringify(values);
+      fingerprint = plan;
       d.querySelector('[data-ta-preview]').innerHTML = previewTable(preview);
       submit.disabled = false;
       notice.textContent = 'Review the results, coverage and limits before activating.';
@@ -125,8 +137,9 @@ export function openMintSheet(context = {}) {
       notice.innerHTML = aiLink;
       return;
     }
-    if (!form.reportValidity() || !preview || JSON.stringify(formObject(form)) !== fingerprint)
+    if (!form.reportValidity() || !preview || planOf(form) !== fingerprint)
       return;
+    try { lossSelection(form); } catch (e) { notice.textContent = explain(e); return; }
     submit.disabled = true;
     const draft = mintFormValues(formObject(form));
     try {
@@ -134,7 +147,7 @@ export function openMintSheet(context = {}) {
       const minted = await api('mint', draft);
       delete draft.apiKey;
       try {
-        await api('activate', { id: minted.id, previewId: preview.id });
+        await api('activate', { id: minted.id, previewId: preview.id, lossUsd: lossSelection(form) });
       }
       catch { /* The free identity is kept paused; the owner can fund/review on its page. */ }
       d.close();
@@ -154,8 +167,20 @@ async function reviewExisting(p,agent){
   if (p.brain === 'ai') return aiReview();
  const config=agent.config,plan={...config,chainId:agent.chainId,token:agent.token};delete plan.personal;delete plan.previewId;
  const preview=await api('preview',{name:p.name,avatar:p.avatar,brain:p.brain,plan});
- const d=dialog('<div class="ta-heading"><h2 id="ta-mint-title">Review before activation</h2><button data-ta-dismiss aria-label="Close preview">×</button></div>'+previewTable(preview)+'<p data-ta-message role="status"></p><button class="ta-primary" data-ta-activate>Activate this plan</button>');
- d.querySelector('[data-ta-activate]').onclick=async()=>{try{await api('activate',{id:p.id,previewId:preview.id});d.close();refreshRoute(true);}catch(e){d.querySelector('[data-ta-message]').textContent=explain(e);}};
+  const askLoss = lossChoiceOpen(agent);
+  const d = dialog('<div class="ta-heading"><h2 id="ta-mint-title">Review before activation</h2>' +
+    '<button data-ta-dismiss aria-label="Close preview">×</button></div>' + previewTable(preview) + (askLoss ? lossFields() : '') +
+    '<p data-ta-message role="status"></p><button class="ta-primary" data-ta-activate>Activate this plan</button>');
+  if (askLoss) bindLossFields(d);
+  d.querySelector('[data-ta-activate]').onclick = async () => {
+    try {
+      await api('activate', {id: p.id, previewId: preview.id, ...(askLoss ? {lossUsd: lossSelection(d)} : {})});
+      d.close();
+      refreshRoute(true);
+    } catch (e) {
+      d.querySelector('[data-ta-message]').textContent = explain(e);
+    }
+  };
 }
 async function editLimits(p){
   if (p.brain === 'ai') return aiReview();
@@ -166,7 +191,16 @@ async function editLimits(p){
 }
 export async function renderProfile(root,id){
  try{const p=await api('profile/'+id,undefined,{publicRead:true});root.innerHTML=profileView(p);
-  if(!p.ownerControls)return;const message=root.querySelector('[data-ta-profile-message]');
+  if(!p.ownerControls)return;
+  const back = root.querySelector('[data-habit-paper]');
+  if (back) back.onclick = async () => {
+    if (!confirm(p.habitPractice === false ? 'Stop real purchases? Selling rules keep running.'
+      : 'Stop real purchases and go on with the same rules on paper? Selling rules keep running.')) return;
+    try { await api('habit-paper', {id, confirm: true}); await renderProfile(root, id); }
+    catch (error) { root.querySelector('[data-ta-profile-message]').textContent = error.message === 'paper_agent_limit'
+      ? 'You have three paper agents. Close one first.' : 'That did not go through. Try again.'; }
+  };
+  const message=root.querySelector('[data-ta-profile-message]');
   root.querySelector('[data-ta-pause]').onclick=async()=>{try{await api(['active','closing'].includes(p.status)?'pause':'resume',{id});await renderProfile(root,id);}catch(e){if(e.message==='preview_required'){const a=(await api('list')).agents.find(a=>a.id===id);await reviewExisting(p,a);}else message.textContent=explain(e);}};
   root.querySelector('[data-ta-close]').onclick=async()=>{try{await api('close',{id});await renderProfile(root,id);}catch(e){message.textContent=explain(e);}};
   root.querySelector('[data-ta-settings]').onclick=()=>editLimits(p).catch(e=>{message.textContent=explain(e);});
@@ -205,3 +239,17 @@ export async function mountPersonalAgents(){
  const app=document.getElementById('app');if(app)new MutationObserver(schedule).observe(app,{childList:true});refreshRoute();
 }
 if(typeof document!=='undefined')mountPersonalAgents();
+
+function lossSelection(root) {
+  if (root.querySelector('[name="noLossLimit"]').checked) return null;
+  const input = root.querySelector('[name="lossUsd"]');
+  const amount = Number(input.value);
+  if (!input.value.trim() || !input.checkValidity() || !(amount > 0)) throw Error('loss_choice_required');
+  return amount;
+}
+
+function bindLossFields(root) {
+  const none = root.querySelector('[name="noLossLimit"]');
+  const amount = root.querySelector('[name="lossUsd"]');
+  none.addEventListener('change', () => { amount.disabled = none.checked; });
+}
