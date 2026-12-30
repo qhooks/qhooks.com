@@ -1,0 +1,1 @@
+function i(o){if(o==null||!Number.isFinite(o))return"";const a=o===0?"":o>0?"+":"−",t=Math.abs(o),e=t>0&&t<.01?"<0.01":t>0&&t<.1?"<0.1":t<1e3?t.toFixed(1):new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:t<1e4?2:1}).format(t);return a+e+"%"}export{i as f};
